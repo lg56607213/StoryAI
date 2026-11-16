@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2dc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="mascots/byeol.jpg">
+  <title>히어로 친구들 글자 쓰기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 홈 -->
+  <main id="home" class="screen active">
+    <header class="home-head">
+      <p class="home-kicker">히어로 친구들과 함께</p>
+      <h1>글자 따라 쓰기</h1>
+      <div class="star-total" aria-label="모은 별"><span>⭐</span><b id="starTotal">0</b></div>
+    </header>
+    <div id="setList" class="set-list"></div>
+  </main>
+
+  <!-- 글자 고르기 -->
+  <main id="pick" class="screen">
+    <header class="bar">
+      <button class="round-btn" data-go="home" aria-label="처음으로">←</button>
+      <div class="bar-title"><span id="pickAvatar" class="avatar sm"></span><span id="pickTitle"></span></div>
+      <span class="bar-spacer"></span>
+    </header>
+    <div id="letterGrid" class="letter-grid"></div>
+  </main>
+
+  <!-- 따라 쓰기 -->
+  <main id="play" class="screen">
+    <header class="bar">
+      <button class="round-btn" data-go="pick" aria-label="글자 고르기">←</button>
+      <div id="strokeDots" class="stroke-dots"></div>
+      <div class="bar-right">
+        <button id="btnReset" class="round-btn" aria-label="다시 쓰기">↻</button>
+        <button id="btnSound" class="round-btn" aria-label="소리">🔊</button>
+      </div>
+    </header>
+
+    <div class="play-body">
+      <div class="board-wrap">
+        <svg id="board" viewBox="0 0 100 100" aria-label="따라 쓰기 판"></svg>
+      </div>
+
+      <div class="side">
+        <div class="buddy">
+          <span id="buddy" class="avatar lg"></span>
+          <div id="bubble" class="bubble"></div>
+        </div>
+        <div id="actions" class="actions" hidden>
+          <button id="btnAgain" class="big-btn ghost">↻ 한 번 더</button>
+          <button id="btnNext" class="big-btn">다음 ▶</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="confetti" aria-hidden="true"></div>
+  <svg id="measure" width="0" height="0" style="position:absolute;visibility:hidden"><path id="measurePath"/></svg>
+
+  <script src="letters.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
