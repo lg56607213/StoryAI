@@ -80,6 +80,7 @@
 
   // ── 홈 ────────────────────────────────────────────────────
   let curSet = SETS[0];
+  const groupAt = {}; // 세트별로 보고 있는 묶음(가 줄, 구 줄 …)
   function renderHome() {
     $('#starTotal').textContent = SETS.reduce((n, s) => n + doneCount(s), 0);
     const list = $('#setList');
@@ -108,9 +109,31 @@
     theme($('#pick'), m);
     avatar($('#pickAvatar'), m);
     $('#pickTitle').textContent = curSet.sub;
+    const tabs = $('#groupTabs');
+    const groups = curSet.groups;
+    tabs.hidden = !groups;
+    tabs.innerHTML = '';
+    let from = 0, to = curSet.items.length;
+    if (groups) {
+      const gi = Math.min(groupAt[curSet.id] || 0, groups.length - 1);
+      from = groups[gi].start;
+      to = from + groups[gi].count;
+      groups.forEach((g, j) => {
+        const t = document.createElement('button');
+        const all = curSet.items.slice(g.start, g.start + g.count).every((it) => save.done[doneKey(curSet, it)]);
+        t.className = 'tab' + (j === gi ? ' on' : '') + (all ? ' done' : '');
+        t.textContent = g.label;
+        t.setAttribute('aria-label', g.label + ' 줄');
+        t.addEventListener('click', () => { groupAt[curSet.id] = j; renderPick(); });
+        tabs.appendChild(t);
+      });
+      const on = tabs.querySelector('.on');
+      if (on) tabs.scrollLeft = on.offsetLeft - tabs.clientWidth / 2 + on.offsetWidth / 2;
+    }
     const grid = $('#letterGrid');
     grid.innerHTML = '';
     curSet.items.forEach((item, i) => {
+      if (i < from || i >= to) return;
       const b = document.createElement('button');
       b.className = 'tile' + (save.done[doneKey(curSet, item)] ? ' done' : '');
       b.textContent = item.ch;
@@ -156,6 +179,7 @@
   function startLetter(idx) {
     const item = curSet.items[idx];
     const m = MASCOTS[curSet.mascot];
+    if (curSet.groups) groupAt[curSet.id] = curSet.groups.findIndex((g) => idx >= g.start && idx < g.start + g.count);
     const play = $('#play');
     theme(play, m);
     go('play');
@@ -165,15 +189,16 @@
 
     const [cx, cy, r] = m.face;
     const k = PEN_R / r;
+    const sw = curSet.strokeWidth || STROKE_W;
     const line = `fill="none" stroke-linecap="round" stroke-linejoin="round"`;
     board.classList.remove('win');
     board.innerHTML = `
       <defs><clipPath id="penClip"><circle r="${PEN_R}"/></clipPath></defs>
       <g fill="none" stroke="#f1e7d2" stroke-width="0.7">${GUIDES[curSet.guide]}</g>
       <g class="ink">
-        <g ${line} stroke="#e6dccb" stroke-width="${STROKE_W}">${strokes.map((p) => `<path d="${toD(p)}"/>`).join('')}</g>
-        <g id="gDone" ${line} stroke="${m.color}" stroke-width="${STROKE_W}"></g>
-        <path id="curProg" ${line} stroke="${m.color}" stroke-width="${STROKE_W}"/>
+        <g ${line} stroke="#e6dccb" stroke-width="${sw}">${strokes.map((p) => `<path d="${toD(p)}"/>`).join('')}</g>
+        <g id="gDone" ${line} stroke="${m.color}" stroke-width="${sw}"></g>
+        <path id="curProg" ${line} stroke="${m.color}" stroke-width="${sw}"/>
       </g>
       <path id="curDash" ${line} stroke="#fff" stroke-width="1.8" stroke-dasharray="0.1 4.5"/>
       <g id="chev" ${line} stroke="${m.color}" stroke-width="1.7"></g>
@@ -301,16 +326,18 @@
     const en = curSet.lang === 'en-US';
     const at = en ? Math.max(0, item.word.toLowerCase().indexOf(item.ch.toLowerCase())) : 0;
     const w = item.word;
-    $('#bubble').innerHTML = `
+    $('#bubble').innerHTML = w ? `
       <span class="emoji">${item.emoji}</span>
-      <div class="word">${w.slice(0, at)}<b>${w.slice(at, at + 1)}</b>${w.slice(at + 1)}<small>${praise}</small></div>`;
+      <div class="word">${w.slice(0, at)}<b>${w.slice(at, at + 1)}</b>${w.slice(at + 1)}<small>${praise}</small></div>` : `
+      <span class="emoji">🌟</span>
+      <div class="word"><b>${item.ch}</b><small>${praise}</small></div>`;
     $('#buddy').classList.add('happy');
     $('#actions').hidden = false;
 
     sfxWin();
     confetti();
     setTimeout(() => {
-      if (cur && cur.item === item && cur.done) speak([[item.name, curSet.lang], [item.word, curSet.lang], [praise, 'ko-KR']]);
+      if (cur && cur.item === item && cur.done) speak([[item.name, curSet.lang], ...(item.word ? [[item.word, curSet.lang]] : []), [praise, 'ko-KR']]);
     }, 550);
   }
 
