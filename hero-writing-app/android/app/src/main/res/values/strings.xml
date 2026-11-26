@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">히어로 글자쓰기</string>
+    <string name="title_activity_main">히어로 글자쓰기</string>
+    <string name="package_name">kr.co.todayhero.herowriting</string>
+    <string name="custom_url_scheme">kr.co.todayhero.herowriting</string>
+</resources>

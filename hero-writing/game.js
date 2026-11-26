@@ -41,8 +41,25 @@
   const sfxStroke = () => { tone(660, 0.12); tone(880, 0.2, 0.09); };
   const sfxWin = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, i * 0.11, 0.18));
 
+  const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+    ? window.Capacitor : null;
+  const nativeCall = (plugin, method, args) => native.nativePromise(plugin, method, args || {});
+  let speakTurn = 0;
+  async function speakNative(parts) {
+    const turn = ++speakTurn;
+    try {
+      await nativeCall('TextToSpeech', 'stop');
+      for (const [text, lang] of parts) {
+        if (turn !== speakTurn || save.muted) return;
+        await nativeCall('TextToSpeech', 'speak', { text, lang, rate: lang === 'ko-KR' ? 0.9 : 0.8, pitch: 1.25, volume: 1 });
+      }
+    } catch (e) { /* 음성 없이 진행 */ }
+  }
+
   function speak(parts) {
-    if (save.muted || !('speechSynthesis' in window)) return;
+    if (save.muted) return;
+    if (native) { speakNative(parts); return; }
+    if (!('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
       parts.forEach(([text, lang]) => {
@@ -54,7 +71,11 @@
       });
     } catch (e) { /* 음성 없이 진행 */ }
   }
-  const hush = () => { try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } };
+  const hush = () => {
+    speakTurn++;
+    if (native) { nativeCall('TextToSpeech', 'stop').catch(() => {}); return; }
+    try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+  };
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = 'home';
@@ -357,7 +378,10 @@
     }
   }
 
-  // 손가락 입력
+  // 손가락 입력 — 브라우저가 스크롤·확대·길게 누르기로 가져가지 못하게 막는다
+  ['touchstart', 'touchmove', 'gesturestart'].forEach((type) => {
+    board.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  });
   board.addEventListener('pointerdown', (e) => {
     if (!cur || cur.done) return;
     e.preventDefault();
@@ -423,6 +447,16 @@
     if (save.muted) hush(); else tone(880, 0.12);
   });
   paintSound();
+
+  if (native) {
+    try {
+      native.addListener('App', 'backButton', () => {
+        if (screen === 'play') go('pick');
+        else if (screen === 'pick') go('home');
+        else nativeCall('App', 'exitApp').catch(() => {});
+      });
+    } catch (e) { /* 뒤로 가기 기본 동작 사용 */ }
+  }
 
   // 테스트·디버깅용
   window.__game = { get cur() { return cur; }, advance, startLetter, go, SETS };

@@ -1,0 +1,7 @@
+{
+  "appId": "kr.co.todayhero.herowriting",
+  "appName": "히어로 글자쓰기",
+  "webDir": "www",
+  "backgroundColor": "#fbf2dc",
+  "android": { "backgroundColor": "#fbf2dc", "allowMixedContent": false }
+}
