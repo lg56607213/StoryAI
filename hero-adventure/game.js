@@ -28,6 +28,12 @@
   const PRACTICE_STARS = 5;
   const WORLD_W = 2.6;
 
+  // 그림(assets/index.js)이 있으면 그림을, 없으면 이모지·코드 그림을 쓴다
+  const A = Object.assign({ bg: {}, mob: {}, misc: {}, npc: {}, item: {} }, window.ASSETS || {});
+  const imgTag = (src, cls = 'em-img') => `<img class="${cls}" src="${src}" alt="" draggable="false">`;
+  const itemArt = (q, cls) => (A.item[q.id] ? imgTag(A.item[q.id], cls) : q.item);
+  const npcArt = (q, cls) => (A.npc[q.id] ? imgTag(A.npc[q.id], cls) : q.icon);
+
   const MODES = CONTENT.modes;
   const WORLDS = {};
   MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
@@ -100,7 +106,8 @@
 
   function setAvatar(el, who) {
     const m = MASCOTS[who];
-    el.textContent = ''; el.style.backgroundImage = '';
+    el.textContent = ''; el.style.backgroundImage = ''; el.style.backgroundSize = ''; el.style.backgroundPosition = '';
+    if (typeof who === 'string' && who.startsWith('img:')) { el.style.backgroundImage = `url(${who.slice(4)})`; el.style.backgroundSize = '120%'; el.style.backgroundPosition = 'center 30%'; return; }
     if (!m) { el.textContent = who || ''; return; }
     const S2 = el.clientWidth || 64, k = S2 / (2.3 * m.face[2]);
     el.style.backgroundImage = `url(${m.img})`;
@@ -152,6 +159,8 @@
   }
 
   // ── 타이틀 ────────────────────────────────────────────────
+  if (A.misc.title_bg) $('#title').style.backgroundImage = `url('${A.misc.title_bg}')`;
+  if (A.misc.map_bg) $('#map').style.background = `url('${A.misc.map_bg}') center/cover`;
   function renderTitle() {
     $('#titleHero').innerHTML = H.svg(save.hero || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
     $('#btnPlay').textContent = save.hero ? '▶ 이어서 놀기' : '▶ 모험 시작';
@@ -348,16 +357,17 @@
     const w = world(), p = P();
     const list = [{ id: 'toMap', x: 3, label: '지도로', portal: true }];
     w.quests.forEach((q, i) => {
-      if (i > p.q) { list.push({ id: q.id, x: q.x, icon: q.icon, label: '???', cls: 'hidden-npc' }); return; }
+      if (i > p.q) { list.push({ id: q.id, x: q.x, icon: npcArt(q, 'npc-img'), label: '???', cls: 'hidden-npc' }); return; }
       const helped = i < p.q;
       if (helped && q.buddy) return; // 동료가 된 친구는 주인공을 따라다닌다
       let extra;
-      if (helped) extra = q.fixed ? `<i class="fixed">${q.fixed}</i>` : '';
+      const fixedArt = () => (q.fixed && q.fixed === q.item ? itemArt(q) : q.fixed);
+      if (helped) extra = q.fixed ? `<i class="fixed">${fixedArt()}</i>` : '';
       else {
         extra = `<i class="trouble">${q.flag || q.trouble}</i>`;
-        extra += p.step === 2 ? `<i class="mark go">${q.item}</i>` : '<i class="mark ex">!</i>';
+        extra += p.step === 2 ? `<i class="mark go">${itemArt(q)}</i>` : '<i class="mark ex">!</i>';
       }
-      list.push({ id: q.id, x: q.x, icon: q.icon, label: q.npc, cls: helped ? 'happy' : 'npc', extra });
+      list.push({ id: q.id, x: q.x, icon: npcArt(q, 'npc-img'), label: q.npc, cls: helped ? 'happy' : 'npc', extra, fixedArt: fixedArt() });
     });
     return list;
   }
@@ -368,9 +378,9 @@
     const art = window.Art.scene(name, WORLD_W, { rainbow: allDone(), complete: allDone() });
     const target = targetId();
     let track = `<div class="ground">${art.ground}</div>`;
-    PLATFORMS.forEach((p) => { track += `<div class="plat" style="left:${p.x}%;width:${p.w}%;bottom:calc(${p.y * 100}% - 5.5cqh)"></div>`; });
+    PLATFORMS.forEach((p) => { track += `<div class="plat ${A.misc.platform ? 'has-img' : ''}" style="left:${p.x}%;width:${p.w}%;bottom:calc(${p.y * 100}% - 5.5cqh)${A.misc.platform ? `;background-image:url('${A.misc.platform}')` : ''}"></div>`; });
     spots().forEach((s) => {
-      if (s.portal) track += `<button class="portal" data-spot="${s.id}" style="left:${s.x}%;bottom:${GROUND * 100}%"><span class="swirl"></span><span class="lab">${s.label}</span></button>`;
+      if (s.portal) track += `<button class="portal ${A.misc.portal ? 'has-img' : ''}" data-spot="${s.id}" style="left:${s.x}%;bottom:${GROUND * 100}%">${A.misc.portal ? imgTag(A.misc.portal, 'portal-img') : '<span class="swirl"></span>'}<span class="lab">${s.label}</span></button>`;
       else track += `<button class="spot ${s.cls || ''} ${s.id === target ? 'target' : ''}" data-spot="${s.id}" style="left:${s.x}%;bottom:${GROUND * 100}%"><span class="shadow"></span><span class="ico">${s.icon}${s.extra || ''}</span><span class="lab">${s.label}</span></button>`;
     });
     const bud = hasBuddy();
@@ -408,7 +418,7 @@
       for (let k = 0; k < p.coins; k++) {
         const x = ((p.x - p.w / 2 + (p.w * (k + 0.5)) / p.coins) / 100) * Wpx, y = G.plats[pi].y + sh * 0.06;
         const el = document.createElement('span');
-        el.className = 'coin'; el.textContent = '⭐';
+        el.className = 'coin'; el.innerHTML = A.misc.coin ? imgTag(A.misc.coin) : '⭐';
         el.style.left = `${x}px`; el.style.bottom = `${y + GROUND * sh}px`;
         els.track.appendChild(el);
         G.coins.push({ x, y, el });
@@ -428,7 +438,7 @@
     const el = document.createElement('div');
     el.className = `mob ${kind}`;
     el.style.width = `${size}px`;
-    el.innerHTML = `<span class="shadow"></span><div class="hpbar"><i style="width:100%"></i></div><div class="body"><div class="bob">${window.Art.mob(kind, c1, c2)}</div></div>`;
+    el.innerHTML = `<span class="shadow"></span><div class="hpbar"><i style="width:100%"></i></div><div class="body"><div class="bob">${A.mob[`${world().theme}_${k % T.mobs.length}`] ? imgTag(A.mob[`${world().theme}_${k % T.mobs.length}`], 'mob-img') : window.Art.mob(kind, c1, c2)}</div></div>`;
     els.track.appendChild(el);
     G.mobs.push({ x, home: x, y: 0, vx: 0, dir: Math.random() < 0.5 ? -1 : 1, hp: MOB_HP, kind, k, name, el, size, t: Math.random() * 2, dead: false, kb: 0 });
   }
@@ -722,7 +732,7 @@
   let hideTimer = 0;
   function speakerOf(who) {
     if (MASCOTS[who]) return { name: MASCOTS[who].name, face: who };
-    if (who && who.npc) return { name: who.npc, face: who.mascot || who.icon };
+    if (who && who.npc) return { name: who.npc, face: who.mascot || (A.npc[who.id] ? `img:${A.npc[who.id]}` : who.icon) };
     return { name: '', face: who };
   }
   function say(who, html, btns = [], box = 'world', lang) {
@@ -841,7 +851,7 @@
     const isQuiz = q.task === 'quiz';
     openModal(`
       <div class="rays"></div>
-      <div class="big-em">${q.item}</div>
+      <div class="big-em">${itemArt(q)}</div>
       <h2>${practice ? '참 잘했어요!' : isQuiz ? `${q.word} 카드를 얻었어요!` : `${q.word} 완성!`}</h2>
       <p class="sub">${practice ? `한 번 더 연습했어요. 별 ${PRACTICE_STARS}개!` : `${q.npc}에게 가져다주자!`}</p>
       ${practice ? `<div class="reward-row"><div class="reward-star">⭐<b>+${PRACTICE_STARS}</b></div></div>` : ''}
@@ -863,8 +873,8 @@
     const ico = spot.querySelector('.ico');
     spot.querySelector('.mark')?.remove();
     S.sfx('whoosh');
-    await FX.fly(q.item, els.hero, ico, { dur: 650, arc: 90, size: 46, spin: 360 });
-    ico.insertAdjacentHTML('beforeend', `<i class="tool">${q.item}</i>`);
+    await FX.fly(itemArt(q), els.hero, ico, { dur: 650, arc: 90, size: 46, spin: 360 });
+    ico.insertAdjacentHTML('beforeend', `<i class="tool">${itemArt(q)}</i>`);
     S.sfx('sparkle');
     await wait(800);
     S.sfx('poof');
@@ -872,7 +882,7 @@
     FX.shake(scene, 'shake-soft');
     spot.querySelector('.trouble')?.remove();
     spot.querySelector('.tool')?.remove();
-    if (q.fixed) ico.insertAdjacentHTML('beforeend', `<i class="fixed pop-in">${q.fixed}</i>`);
+    if (q.fixed) ico.insertAdjacentHTML('beforeend', `<i class="fixed pop-in">${q.fixed === q.item ? itemArt(q) : q.fixed}</i>`);
     spot.classList.add('happy');
     FX.burstAt(ico, { bits: ['💛', '💕', '✨'], n: 12, spread: 100 });
     const w = world(), p = P();
@@ -906,9 +916,9 @@
     openModal(`
       <div class="ribbon">${world().mode === 'travel' ? '여행 도장!' : '새 스티커!'}</div>
       <div class="rays"></div>
-      <div class="big-em">${q.icon}</div>
+      <div class="big-em">${npcArt(q)}</div>
       <h2>${q.title}</h2>
-      <div class="reward-row">${sticker(q.flag || q.item, q.word, 'tilt-l')}<div class="reward-star">⭐<b>+${stars}</b></div></div>
+      <div class="reward-row">${sticker(q.flag || itemArt(q), q.word, 'tilt-l')}<div class="reward-star">⭐<b>+${stars}</b></div></div>
       ${q.fact ? `<p class="fact">💡 ${q.fact}</p>` : ''}
       ${q.buddy ? `<p class="sub"><b>${q.npc}</b>${josa(q.npc, '이', '가')} 동료가 되어 함께 걸어요! ${q.buddy}</p>` : ''}
       <div class="btns"><button class="big-btn go" data-act="next">다음 모험 ▶</button></div>`,
@@ -945,7 +955,7 @@
     const en = q.task === 'traceEn';
     wr = { en, letters: [...q.word], li: 0 };
     $('#writeBack').onclick = () => { hush(); go(task.back); };
-    $('#writeItem').textContent = q.item;
+    $('#writeItem').innerHTML = itemArt(q);
     $('#writeMeaning').textContent = en ? q.meaning : '';
     go('write');
     nextLetter(true);
@@ -1000,7 +1010,7 @@
     if (tokens.length > 1) while (order.every((v, i) => v === i)) order = shuffle(order);
     ar = { tokens, k: 0, wrong: 0 };
     $('#arBack').onclick = () => { hush(); go(task.back); };
-    $('#arItem').textContent = q.item;
+    $('#arItem').innerHTML = itemArt(q);
     $('#arMeaning').textContent = q.meaning;
     $('#arSlots').innerHTML = tokens.map(() => '<i></i>').join('');
     $('#arCards').innerHTML = order.map((i) => `<button class="word-card" data-t="${tokens[i].replace(/"/g, '&quot;')}">${tokens[i]}</button>`).join('');
@@ -1039,7 +1049,7 @@
     qz = { order: shuffle([0, 1, 2]), done: false };
     $('#qzBack').onclick = () => { hush(); go(task.back); };
     $('#qzTitle').textContent = `${q.flag || q.icon} ${q.word}`;
-    $('#qzNpc').textContent = q.icon;
+    $('#qzNpc').innerHTML = npcArt(q);
     $('#qzQ').textContent = q.question;
     $('#qzChoices').innerHTML = qz.order.map((ci) => `<button class="choice" data-c="${ci}"><span>${q.choices[ci][0]}</span><b>${q.choices[ci][1]}</b></button>`).join('');
     $('#qzFact').hidden = true;
@@ -1057,7 +1067,7 @@
       S.sfx('win'); FX.burstAt(b, { n: 16 }); FX.floatAt(b, '정답!', 'praise');
       setTimeout(() => {
         $('#qzFact').hidden = false;
-        $('#qzFactText').innerHTML = `<span class="fe">${q.item}</span>${q.fact}`;
+        $('#qzFactText').innerHTML = `<span class="fe">${itemArt(q)}</span>${q.fact}`;
         speak(q.fact);
       }, 700);
     } else {
@@ -1074,7 +1084,7 @@
       const chars = q.task === 'arrange' ? q.word.split(' ') : q.task === 'quiz' ? [q.flag || '✨'] : [...q.word];
       box.innerHTML = `<div class="m-rays"></div>
         <div class="m-letters ${q.task === 'arrange' ? 'words' : ''}">${chars.map((c, k) => `<span style="--k:${k};--n:${chars.length}">${c}</span>`).join('')}</div>
-        <div class="m-flash"></div><div class="m-item">${q.item}</div><div class="m-label">${q.word}!</div>`;
+        <div class="m-flash"></div><div class="m-item">${itemArt(q)}</div><div class="m-label">${q.word}!</div>`;
       box.hidden = false;
       box.classList.remove('run'); void box.offsetWidth; box.classList.add('run');
       S.sfx('magic');
@@ -1139,7 +1149,7 @@
         const st = unlockState(w), locked = st !== 'open' && !p.q;
         return `<div class="book-world ${locked ? 'locked' : ''}"><h3>${worldIcon(w)} ${m.unit} ${w.step} · ${w.name} ${save.done[w.id] ? '✅' : locked ? (st === 'premium' ? '👑' : '🔒') : ''}</h3>
           <div class="book-grid">${w.quests.map((q, i) => (got(i)
-            ? `<button class="sticker slot ${i % 2 ? 'tilt-r' : 'tilt-l'} ${m.id === 'travel' ? 'stamp' : ''}" data-w="${w.id}" data-i="${i}"><span>${q.flag || q.item}</span><b>${q.word}</b></button>`
+            ? `<button class="sticker slot ${i % 2 ? 'tilt-r' : 'tilt-l'} ${m.id === 'travel' ? 'stamp' : ''}" data-w="${w.id}" data-i="${i}"><span>${q.flag || itemArt(q)}</span><b>${q.word}</b></button>`
             : '<div class="sticker slot empty"><span>?</span></div>')).join('')}</div></div>`;
       }).join('')}</div>`;
     }
@@ -1154,7 +1164,7 @@
       const w = WORLDS[b.dataset.w], i = +b.dataset.i, q = w.quests[i];
       S.sfx('pop'); FX.burstAt(b, { n: 8 });
       if (w.mode === 'english') speakEn(q.word); else speak(q.word);
-      openModal(`<div class="big-em">${q.flag || q.item}</div><h2>${q.word}</h2>
+      openModal(`<div class="big-em">${q.flag || itemArt(q)}</div><h2>${q.word}</h2>
         ${q.meaning ? `<p class="sub">${q.meaning}</p>` : ''}${q.fact ? `<p class="fact">💡 ${q.fact}</p>` : ''}
         <p class="sub">한 번 더 하면 별 ${PRACTICE_STARS}개!</p>
         <div class="btns"><button class="big-btn go" data-act="again">${TASK_BTN[q.task]}</button><button class="big-btn ghost" data-act="back">돌아가기</button></div>`,

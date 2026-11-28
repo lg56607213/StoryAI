@@ -141,10 +141,11 @@
     if (!THEMES[t]) t = 'forest';
     const T = THEMES[t];
     const fw = widthPct(W, FACTORS.far), mw = widthPct(W, FACTORS.mid);
-    const far = wide(fw, T.far.map(([kind, base, h, color, extra], i) => FAR[kind](fw, base, h, color, 3 + i * 6, extra)).join(''));
+    const bgImg = ((window.ASSETS || {}).bg || {})[t];
+    const far = bgImg ? `<div class="bgimg" style="background-image:url('${bgImg}')"></div>` : wide(fw, T.far.map(([kind, base, h, color, extra], i) => FAR[kind](fw, base, h, color, 3 + i * 6, extra)).join(''));
     const r = rnd(31 + t.length);
-    let mid = wide(mw, FAR.hills(mw, 62, 5, T.near[0], 6, 18));
-    const count = Math.round(8 * W);
+    let mid = bgImg ? '' : wide(mw, FAR.hills(mw, 62, 5, T.near[0], 6, 18));
+    const count = bgImg ? 0 : Math.round(8 * W);
     for (let i = 0; i < count; i++) {
       const [make, c1, c2, h0, h1] = T.mid[i % T.mid.length];
       mid += at((i / count) * 100 + r() * 4, 34 + r() * 4, h0 + r() * (h1 - h0), M[make](c1, c2));
