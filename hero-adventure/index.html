@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf2dc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="mascots/byeol.jpg">
+  <title>히어로 한글 탐험대</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 주인공 만들기 -->
+  <main id="setup" class="screen">
+    <h1 class="setup-title">주인공을 만들어요</h1>
+    <div class="setup-body">
+      <div class="setup-preview">
+        <div id="previewHero" class="preview-hero"></div>
+        <input id="heroName" class="name-input" type="text" maxlength="8" placeholder="이름" autocomplete="off" aria-label="주인공 이름">
+      </div>
+      <div class="setup-panel">
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab" data-mode="make" role="tab">🎨 직접 꾸미기</button>
+          <button class="mode-tab" data-mode="photo" role="tab">📷 사진으로 만들기</button>
+        </div>
+
+        <div id="panelMake" class="panel">
+          <div class="opt-row"><span class="opt-label">얼굴</span><div class="opts" data-key="skin"></div></div>
+          <div class="opt-row"><span class="opt-label">머리</span><div class="opts" data-key="hair"></div></div>
+          <div class="opt-row"><span class="opt-label">머리색</span><div class="opts" data-key="hairColor"></div></div>
+        </div>
+
+        <div id="panelPhoto" class="panel" hidden>
+          <p class="photo-help">사진을 넣으면 내 얼굴이 주인공이 돼요.<br><small>사진은 이 기기에만 저장되고 다른 곳으로 보내지 않아요.</small></p>
+          <div id="cropWrap" class="crop-wrap" hidden>
+            <div id="crop" class="crop"><img id="cropImg" alt=""></div>
+            <p class="crop-tip">얼굴이 동그라미 안에 오게 손가락으로 옮겨 주세요</p>
+            <input id="cropZoom" class="zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="사진 크기">
+            <button id="cropOk" class="big-btn small">이 얼굴로 하기</button>
+          </div>
+          <label class="big-btn ghost file-btn">
+            <span id="fileLabel">🖼️ 사진 고르기</span>
+            <input id="photoFile" type="file" accept="image/*" hidden>
+          </label>
+        </div>
+
+        <div class="opt-row"><span class="opt-label">옷</span><div class="opts" data-key="outfit"></div></div>
+      </div>
+    </div>
+    <button id="btnStart" class="big-btn start-btn">모험 시작 ▶</button>
+  </main>
+
+  <!-- 마을·숲 -->
+  <main id="world" class="screen">
+    <header class="bar">
+      <div id="quest" class="quest-pill"></div>
+      <div class="bar-right">
+        <span class="star-pill">⭐ <b id="stars">0</b></span>
+        <button id="btnBag" class="round-btn" aria-label="가방">🎒</button>
+        <button id="btnParent" class="round-btn hold" aria-label="보호자 화면 (길게 누르기)">⚙️</button>
+      </div>
+    </header>
+    <div id="scene" class="scene"></div>
+    <div class="talk">
+      <span id="talkWho" class="avatar"></span>
+      <div class="bubble">
+        <p id="talkText"></p>
+        <div id="talkBtns" class="talk-btns"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 대장간 -->
+  <main id="forge" class="screen">
+    <header class="bar">
+      <button class="round-btn" data-go="world" aria-label="마을로">←</button>
+      <div class="bar-title">⚒️ 대장간</div>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="talk">
+      <span id="forgeWho" class="avatar"></span>
+      <div class="bubble"><p id="forgeText"></p></div>
+    </div>
+    <div id="recipes" class="recipes"></div>
+  </main>
+
+  <!-- 낱말 쓰기 -->
+  <main id="write" class="screen">
+    <header class="bar">
+      <button class="round-btn" data-go="forge" aria-label="대장간으로">←</button>
+      <div id="slots" class="slots"></div>
+      <button id="btnRedo" class="round-btn" aria-label="다시 쓰기">↻</button>
+    </header>
+    <div class="write-body">
+      <div class="board-wrap"><svg id="board" viewBox="0 0 100 100" aria-label="따라 쓰기 판"></svg></div>
+      <div class="talk">
+        <span id="writeWho" class="avatar"></span>
+        <div class="bubble"><p id="writeText"></p></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="modal" class="modal" hidden><div id="sheet" class="sheet"></div></div>
+  <div id="confetti" aria-hidden="true"></div>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden"><path id="measurePath"/></svg>
+
+  <script src="hangul.js"></script>
+  <script src="trace.js"></script>
+  <script src="hero.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

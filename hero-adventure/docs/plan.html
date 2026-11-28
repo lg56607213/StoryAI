@@ -1,0 +1,491 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>히어로 한글 탐험대 기획안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 레이아웃: 한 줄 폭의 읽는 문서 + 화면 목업은 넓게 2열. 목업 안쪽은 실제 게임의 크림색 종이 테마를 그대로 쓴다. */
+:root {
+  --bg: #f4f7f2;
+  --surface: #ffffff;
+  --fg: #23312a;
+  --muted: #5f7067;
+  --line: #d9e2da;
+  --forest: #27855f;
+  --forest-soft: #dff1e7;
+  --sea: #2a78b8;
+  --sea-soft: #dcecf8;
+  --sun: #b97a06;
+  --sun-soft: #fbedc9;
+  --display: 'Jua', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --body: 'IBM Plex Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+
+  /* 목업 속 게임 화면 색: 게임 자체가 한 가지 밝은 테마라 두 테마에서 같다 */
+  --m-paper: #fbf2dc;
+  --m-card: #fffaf0;
+  --m-ink: #5a4632;
+  --m-soft: #9b876f;
+  --m-line: #ead9b8;
+  --m-guide: #e6dccb;
+  --m-pink: #e77fae;
+  --m-green: #45b998;
+  --m-blue: #3f9fdc;
+  --m-gold: #e2a312;
+  --m-grass: #cfe9c4;
+  --m-water: #bfe1f5;
+  --m-frame: #2b2f2d;
+  --m-white: #ffffff;
+  --m-skin: #ffe0b8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121815; --surface: #1b2420; --fg: #e6eee9; --muted: #9fb0a6; --line: #2e3a34;
+    --forest: #5fcf9f; --forest-soft: #1d3a2e; --sea: #74b8ee; --sea-soft: #1b3145;
+    --sun: #f0bd55; --sun-soft: #3a2f14; --m-frame: #050706; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #1b2420; --fg: #e6eee9; --muted: #9fb0a6; --line: #2e3a34;
+  --forest: #5fcf9f; --forest-soft: #1d3a2e; --sea: #74b8ee; --sea-soft: #1b3145;
+  --sun: #f0bd55; --sun-soft: #3a2f14; --m-frame: #050706; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--body); font-size: 16px; line-height: 1.7;
+  padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; line-height: 1.25; }
+h1 { font-size: clamp(34px, 6vw, 52px); }
+h2 { font-size: 28px; }
+h3 { font-size: 20px; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.lead { font-size: 18px; color: var(--muted); }
+.label { font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--forest); }
+
+/* 머리말 */
+.head { display: flex; flex-direction: column; gap: 14px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); font-size: 14px; }
+.facts div { display: flex; gap: 8px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 500; }
+
+/* 놀이 흐름 */
+.loop { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); counter-reset: step; }
+.loop li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.loop li::before { content: counter(step); font-family: var(--display); font-size: 22px; color: var(--forest); line-height: 1; }
+.loop b { font-family: var(--display); font-weight: 400; font-size: 18px; }
+.loop span { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+/* 화면 목록 */
+.screens { display: grid; gap: 28px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); }
+.screen-item { display: flex; gap: 20px; align-items: flex-start; min-width: 0; }
+.screen-item .note { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.screen-item .num { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.screen-item ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 480px) {
+  .screen-item { flex-direction: column; align-items: center; }
+  .screen-item .note { width: 100%; }
+}
+
+/* ── 목업(휴대폰 화면) ── */
+.phone {
+  width: 190px; max-width: 100%; flex: none; aspect-ratio: 9 / 18;
+  border: 6px solid var(--m-frame); border-radius: 28px; overflow: hidden;
+  background: var(--m-paper); color: var(--m-ink);
+  font-family: var(--display); font-size: 11px; line-height: 1.3;
+  display: flex; flex-direction: column; gap: 7px; padding: 12px 9px 10px; position: relative;
+}
+.phone.grass { background: var(--m-grass); }
+.m-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: none; }
+.m-round { width: 24px; height: 24px; border-radius: 50%; background: var(--m-card); display: grid; place-items: center; font-size: 12px; box-shadow: 0 2px 0 rgba(120, 90, 40, .15); flex: none; }
+.m-pill { background: var(--m-card); border-radius: 999px; padding: 3px 9px; box-shadow: 0 2px 0 rgba(120, 90, 40, .15); font-size: 11px; white-space: nowrap; }
+.m-title { text-align: center; font-size: 15px; }
+.m-sub { text-align: center; font-size: 10px; color: var(--m-soft); }
+.m-btn { background: var(--m-card); border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 12px; box-shadow: 0 3px 0 rgba(120, 90, 40, .15); flex: none; }
+.m-btn.pri { background: var(--m-pink); color: var(--m-white); }
+.m-btn.go { background: var(--m-green); color: var(--m-white); }
+.m-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.m-bubble { background: var(--m-card); border-radius: 12px; padding: 7px 9px; font-size: 11px; box-shadow: 0 3px 0 rgba(120, 90, 40, .13); flex: 1; min-width: 0; }
+.m-bubble b { font-weight: 400; color: var(--m-pink); }
+.m-row { display: flex; align-items: center; gap: 6px; flex: none; }
+
+.hero { --s: 44px; display: grid; justify-items: center; flex: none; }
+.hero .face { width: var(--s); height: var(--s); border-radius: 50%; background: var(--m-skin); border: 3px solid var(--m-white); display: grid; place-items: center; font-size: calc(var(--s) * .56); line-height: 1; position: relative; z-index: 1; box-shadow: 0 2px 0 rgba(120, 90, 40, .18); }
+.hero .face.empty { background: var(--m-card); border: 2px dashed var(--m-soft); font-size: 10px; color: var(--m-soft); box-shadow: none; }
+.hero .body { width: calc(var(--s) * .78); height: calc(var(--s) * .55); margin-top: calc(var(--s) * -.1); background: var(--m-pink); border-radius: 45% 45% 30% 30%; }
+
+.m-world { display: flex; align-items: center; gap: 8px; border-radius: 14px; padding: 8px; box-shadow: 0 3px 0 rgba(120, 90, 40, .13); flex: none; }
+.m-world .ico { font-size: 24px; line-height: 1; }
+.m-world .t { font-size: 14px; }
+.m-world .s { font-size: 9px; color: var(--m-soft); }
+.m-world.w1 { background: var(--m-grass); }
+.m-world.w2 { background: var(--m-water); }
+.m-world.lock { background: var(--m-card); opacity: .6; }
+.m-world > span:last-child { margin-left: auto; font-size: 12px; }
+
+.m-scene { flex: 1; min-height: 0; border-radius: 14px; background: linear-gradient(var(--m-water) 0 38%, var(--m-grass) 38% 100%); position: relative; overflow: hidden; }
+.m-scene .river { position: absolute; left: 44%; top: 38%; bottom: 0; width: 30%; background: var(--m-blue); opacity: .75; transform: skewX(-8deg); }
+.m-scene .bridge { position: absolute; left: 36%; top: 60%; width: 46%; height: 13px; background: var(--m-gold); border-radius: 4px; box-shadow: 0 3px 0 rgba(120, 90, 40, .3); }
+.m-scene .hero { position: absolute; left: 10%; bottom: 12%; --s: 34px; }
+.m-scene .far { position: absolute; right: 6%; bottom: 14%; font-size: 26px; }
+.m-scene .sky { position: absolute; left: 8%; top: 8%; font-size: 18px; }
+
+.m-slots { display: flex; justify-content: center; gap: 6px; flex: none; }
+.m-slots i { width: 30px; height: 30px; border-radius: 9px; background: var(--m-card); display: grid; place-items: center; font-style: normal; font-size: 18px; color: var(--m-guide); box-shadow: 0 2px 0 rgba(120, 90, 40, .13); }
+.m-slots i.on { outline: 2px solid var(--m-pink); color: var(--m-pink); }
+.m-board { width: 100%; aspect-ratio: 1; background: var(--m-white); border-radius: 16px; box-shadow: 0 4px 0 rgba(120, 90, 40, .13); position: relative; flex: none; display: grid; place-items: center; }
+.m-board .glyph { font-size: 118px; line-height: 1; color: var(--m-guide); }
+.m-board .start { position: absolute; left: 21%; top: 27%; width: 18px; height: 18px; border-radius: 50%; background: var(--m-pink); color: var(--m-white); font-size: 10px; display: grid; place-items: center; }
+.m-board .hero { position: absolute; left: 30%; top: 19%; --s: 24px; }
+.m-board .hero .body { display: none; }
+
+.m-sticker { width: 78px; height: 78px; border-radius: 50%; background: var(--m-white); border: 3px dashed var(--m-gold); display: grid; place-items: center; font-size: 36px; }
+.m-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: none; }
+.m-grid div { background: var(--m-card); border-radius: 10px; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9px; gap: 1px; }
+.m-grid div span { font-size: 19px; line-height: 1.1; }
+.m-grid div.none { color: var(--m-soft); background: transparent; border: 2px dashed var(--m-line); font-size: 14px; }
+.m-tabs { display: flex; gap: 5px; flex: none; }
+.m-tabs span { border-radius: 9px; padding: 3px 8px; background: var(--m-card); font-size: 10px; }
+.m-tabs span.on { background: var(--m-green); color: var(--m-white); }
+.m-map { flex: 1; min-height: 0; width: 100%; display: block; }
+
+/* 표 */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.word { font-family: var(--display); font-size: 20px; white-space: nowrap; color: var(--forest); }
+
+/* 단계 */
+.stages { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.stage { border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 1px solid var(--line); background: var(--surface); }
+.stage .tag { align-self: flex-start; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+.stage.s1 .tag { background: var(--forest-soft); color: var(--forest); }
+.stage.s2 .tag { background: var(--sea-soft); color: var(--sea); }
+.stage.s3 .tag { background: var(--sun-soft); color: var(--sun); }
+.stage p { font-size: 15px; line-height: 1.6; }
+.stage .words { font-family: var(--display); font-size: 17px; line-height: 1.5; }
+
+.two { display: grid; gap: 14px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.two > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.two p, .plain li { font-size: 15.5px; }
+.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
+.callout { border-left: 4px solid var(--sun); background: var(--sun-soft); border-radius: 0 12px 12px 0; padding: 14px 18px; max-width: 68ch; font-size: 15.5px; }
+.decide { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.decide div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 15px; line-height: 1.6; }
+.decide .rec { color: var(--forest); font-weight: 500; }
+</style>
+
+<div class="wrap">
+
+  <header class="head">
+    <span class="label">기획안 초안 · 이름은 임시</span>
+    <h1>히어로 한글 탐험대</h1>
+    <p class="lead prose">아이가 자기 얼굴을 한 주인공이 되어 숲속과 바닷속을 걷습니다. 길이 막히면 필요한 물건의 이름을 손가락으로 따라 쓰고, 쓴 글자가 진짜 물건으로 변해 길을 열어 줍니다.</p>
+    <dl class="facts">
+      <div><dt>대상</dt><dd>4~7세</dd></div>
+      <div><dt>기기</dt><dd>안드로이드 폰·태블릿</dd></div>
+      <div><dt>한 번 놀이</dt><dd>5~10분 (월드 하나)</dd></div>
+      <div><dt>바탕</dt><dd>지금의 글자 따라 쓰기 앱</dd></div>
+      <div><dt>작성일</dt><dd>2026-11-28</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <h2>놀이가 돌아가는 순서</h2>
+    <p class="prose">한 번의 만남은 아래 여섯 걸음으로 끝나고, 월드 하나에 이런 만남이 여섯 번 있습니다. 싸움, 목숨, 시간제한은 없습니다. 틀려도 잃는 것이 없고, 다 쓸 때까지 친구가 기다려 줍니다.</p>
+    <ol class="loop">
+      <li><b>걷기</b><span>지도에서 다음 칸을 누르면 주인공이 걸어갑니다.</span></li>
+      <li><b>만남</b><span>강, 높은 나무, 배고픈 친구처럼 풀어야 할 일이 나옵니다.</span></li>
+      <li><b>단어 듣기</b><span>친구가 필요한 물건을 말해 줍니다. "다리가 있으면 좋겠어!"</span></li>
+      <li><b>따라 쓰기</b><span>단어를 한 글자씩 따라 씁니다. 펜은 아이 얼굴입니다.</span></li>
+      <li><b>변신</b><span>쓴 글자가 물건으로 바뀌어 문제를 풀어 줍니다.</span></li>
+      <li><b>보상</b><span>그 물건이 스티커가 되어 도감에 붙습니다.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>화면 구성</h2>
+    <p class="prose">화면은 일곱 개입니다. 그림은 배치를 보여 주는 밑그림이고, 실제 배경과 물건 그림은 따로 그려야 합니다. 주인공 얼굴 자리에는 아이 사진이 들어갑니다.</p>
+
+    <div class="screens">
+
+      <div class="screen-item">
+        <div class="phone" role="img" aria-label="주인공 만들기 화면 밑그림">
+          <div class="m-title">주인공을 만들어요</div>
+          <div class="m-fill">
+            <div class="hero" style="--s:78px"><div class="face empty">얼굴</div><div class="body"></div></div>
+            <div class="m-pill">이름 · 지우</div>
+          </div>
+          <div class="m-btn pri">📷 사진 찍기</div>
+          <div class="m-btn">🖼️ 사진 고르기</div>
+          <div class="m-sub">사진 없이 친구 얼굴로 하기</div>
+        </div>
+        <div class="note">
+          <span class="num">화면 1</span>
+          <h3>주인공 만들기</h3>
+          <ul>
+            <li>사진을 찍거나 고른 뒤, 동그란 틀 안에서 얼굴을 손가락으로 옮기고 키워 맞춥니다.</li>
+            <li>보호자가 처음 한 번만 합니다. 나중에 보호자 메뉴에서 바꿀 수 있습니다.</li>
+            <li>사진 없이 부기·별이 얼굴로도 시작할 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="screen-item">
+        <div class="phone" role="img" aria-label="월드 고르기 화면 밑그림">
+          <div class="m-bar">
+            <div class="hero" style="--s:26px"><div class="face">🧒</div></div>
+            <span class="m-pill">⭐ 12</span>
+            <span class="m-round">📒</span>
+          </div>
+          <div class="m-title">어디로 갈까?</div>
+          <div class="m-world w1"><span class="ico">🌳</span><span><div class="t">숲속</div><div class="s">초코와 함께 · 3/6</div></span><span>▶</span></div>
+          <div class="m-world w2"><span class="ico">🌊</span><span><div class="t">바닷속</div><div class="s">파도와 함께</div></span><span>🔒</span></div>
+          <div class="m-world lock"><span class="ico">⛰️</span><span><div class="t">눈 산</div><div class="s">부리와 함께</div></span><span>🔒</span></div>
+          <div class="m-fill"></div>
+          <div class="m-btn">✏️ 글자 연습</div>
+        </div>
+        <div class="note">
+          <span class="num">화면 2</span>
+          <h3>월드 고르기</h3>
+          <ul>
+            <li>월드마다 안내하는 친구가 있습니다. 숲속은 초코, 바닷속은 파도입니다.</li>
+            <li>앞 월드를 끝내야 다음 월드가 열립니다.</li>
+            <li>지금의 따라 쓰기 화면은 "글자 연습"으로 남깁니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="screen-item">
+        <div class="phone grass" role="img" aria-label="탐험 지도 화면 밑그림">
+          <div class="m-bar"><span class="m-round">←</span><span class="m-pill">🌳 숲속 3/6</span><span class="m-round">📒</span></div>
+          <svg class="m-map" viewBox="0 0 170 230" aria-hidden="true">
+            <path d="M40 215 C 130 200, 140 165, 85 150 S 20 110, 90 90 S 150 50, 85 22" fill="none" stroke="#fffaf0" stroke-width="13" stroke-linecap="round"/>
+            <path d="M40 215 C 130 200, 140 165, 85 150 S 20 110, 90 90 S 150 50, 85 22" fill="none" stroke="#ead9b8" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+            <g font-size="13" text-anchor="middle">
+              <circle cx="40" cy="215" r="12" fill="#e2a312"/><text x="40" y="220">⭐</text>
+              <circle cx="122" cy="186" r="12" fill="#e2a312"/><text x="122" y="191">⭐</text>
+              <circle cx="85" cy="150" r="12" fill="#e2a312"/><text x="85" y="155">⭐</text>
+              <circle cx="52" cy="112" r="16" fill="#ffe0b8" stroke="#ffffff" stroke-width="3"/><text x="52" y="118" font-size="17">🧒</text>
+              <circle cx="122" cy="72" r="12" fill="#fffaf0"/><text x="122" y="77" fill="#9b876f" font-family="Jua, sans-serif">?</text>
+              <circle cx="85" cy="22" r="13" fill="#fffaf0"/><text x="85" y="27">🐵</text>
+            </g>
+            <text x="18" y="70" font-size="20">🌲</text><text x="140" y="140" font-size="20">🌳</text><text x="12" y="165" font-size="16">🍄</text><text x="140" y="30" font-size="18">🌲</text>
+          </svg>
+          <div class="m-row"><span class="m-round">🐵</span><div class="m-bubble">다음 칸을 눌러 봐!</div></div>
+        </div>
+        <div class="note">
+          <span class="num">화면 3</span>
+          <h3>탐험 지도</h3>
+          <ul>
+            <li>길 위에 만남 칸이 여섯 개 있습니다. 끝낸 칸은 별, 지금 칸은 아이 얼굴, 남은 칸은 물음표입니다.</li>
+            <li>다음 칸을 누르면 주인공이 걸어가고 만남이 시작됩니다.</li>
+            <li>끝낸 칸은 다시 눌러 또 쓸 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="screen-item">
+        <div class="phone" role="img" aria-label="만남 화면 밑그림">
+          <div class="m-bar"><span class="m-round">←</span><span class="m-round">🔊</span></div>
+          <div class="m-scene">
+            <span class="sky">☁️</span>
+            <div class="river"></div>
+            <div class="hero"><div class="face">🧒</div><div class="body"></div></div>
+            <span class="far">🐵</span>
+          </div>
+          <div class="m-row"><span class="m-round">🐵</span><div class="m-bubble">강이 나왔어! <b>다리</b>가 있으면 건널 수 있어.</div></div>
+          <div class="m-btn pri">✏️ 다리 쓰기</div>
+        </div>
+        <div class="note">
+          <span class="num">화면 4</span>
+          <h3>만남</h3>
+          <ul>
+            <li>장면 그림과 친구의 말로 무슨 일인지 알려 줍니다. 말은 소리로도 읽어 줍니다.</li>
+            <li>필요한 단어는 색으로 강조하고, 버튼 하나로 바로 쓰기에 들어갑니다.</li>
+            <li>글을 못 읽는 아이도 그림과 소리만으로 알 수 있게 합니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="screen-item">
+        <div class="phone" role="img" aria-label="단어 따라 쓰기 화면 밑그림">
+          <div class="m-bar"><span class="m-round">←</span><span class="m-pill">🌉 다리</span><span class="m-round">↻</span></div>
+          <div class="m-slots"><i class="on">다</i><i>리</i></div>
+          <div class="m-board">
+            <span class="glyph">다</span>
+            <span class="start">1</span>
+            <div class="hero"><div class="face">🧒</div></div>
+          </div>
+          <div class="m-row"><span class="m-round">🐵</span><div class="m-bubble">얼굴을 따라 선을 그어 봐!</div></div>
+        </div>
+        <div class="note">
+          <span class="num">화면 5</span>
+          <h3>단어 따라 쓰기</h3>
+          <ul>
+            <li>지금 앱의 따라 쓰기 방식을 그대로 씁니다. 선을 따라가는 펜이 아이 얼굴로 바뀝니다.</li>
+            <li>위쪽 칸에 단어의 글자가 차례로 채워집니다. 한 글자를 끝내면 다음 글자로 넘어갑니다.</li>
+            <li>글자를 끝낼 때마다 소리로 읽어 주고, 다 쓰면 단어 전체를 읽어 줍니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="screen-item">
+        <div class="phone" role="img" aria-label="해결과 보상 화면 밑그림">
+          <div class="m-title">다리가 생겼어요!</div>
+          <div class="m-scene">
+            <span class="sky">🎉</span>
+            <div class="river"></div>
+            <div class="bridge"></div>
+            <div class="hero" style="left:48%;bottom:38%"><div class="face">🧒</div><div class="body"></div></div>
+            <span class="far">🐵</span>
+          </div>
+          <div class="m-row" style="justify-content:center"><div class="m-sticker">🌉</div></div>
+          <div class="m-sub">새 스티커 · 다리 ⭐ +1</div>
+          <div class="m-btn go">계속 가기 ▶</div>
+        </div>
+        <div class="note">
+          <span class="num">화면 6</span>
+          <h3>해결과 보상</h3>
+          <ul>
+            <li>쓴 글자가 물건으로 변하고, 주인공이 그 물건을 써서 지나갑니다.</li>
+            <li>물건 스티커와 별 하나를 받습니다.</li>
+            <li>월드의 마지막 만남을 끝내면 안내하던 친구가 동료로 합류합니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="screen-item">
+        <div class="phone" role="img" aria-label="스티커 도감 화면 밑그림">
+          <div class="m-bar"><span class="m-round">←</span><span class="m-title">내 스티커</span><span class="m-pill">⭐ 12</span></div>
+          <div class="m-tabs"><span class="on">🌳 숲속</span><span>🌊 바닷속</span></div>
+          <div class="m-grid">
+            <div><span>🌉</span>다리</div>
+            <div><span>🪜</span>사다리</div>
+            <div><span>🌰</span>도토리</div>
+            <div class="none">?</div>
+            <div class="none">?</div>
+            <div class="none">?</div>
+          </div>
+          <div class="m-sub">함께하는 친구</div>
+          <div class="m-row" style="justify-content:center"><span class="m-round">🦉</span><span class="m-round">🦄</span><span class="m-round" style="opacity:.35">🐵</span></div>
+          <div class="m-fill"></div>
+        </div>
+        <div class="note">
+          <span class="num">화면 7</span>
+          <h3>스티커 도감</h3>
+          <ul>
+            <li>모은 스티커를 월드별로 봅니다. 아직 못 모은 자리는 물음표로 보여 줍니다.</li>
+            <li>스티커를 누르면 단어를 읽어 주고, 그 단어를 다시 쓸 수 있습니다.</li>
+            <li>합류한 친구도 여기에 모입니다.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+    <p class="prose">이 밖에 보호자 메뉴가 하나 있습니다. 아이가 실수로 들어가지 않도록 버튼을 길게 눌러야 열리고, 사진 바꾸기, 소리 끄기, 기록 지우기만 둡니다.</p>
+  </section>
+
+  <section>
+    <h2>첫 월드: 숲속의 만남 여섯 개</h2>
+    <p class="prose">모두 지금 앱에 이미 있는 글자만으로 쓸 수 있는 단어입니다. 뒤로 갈수록 글자 수가 늘어납니다.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>순서</th><th>만남</th><th>쓰는 단어</th><th>쓰고 나면</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>강이 길을 막고 있다</td><td class="word">다리</td><td>강 위에 다리가 놓여 건너간다</td></tr>
+          <tr><td>2</td><td>햇볕이 너무 뜨겁다</td><td class="word">모자</td><td>모자를 쓰고 시원하게 걷는다</td></tr>
+          <tr><td>3</td><td>다람쥐가 배가 고프다</td><td class="word">도토리</td><td>도토리를 받은 다람쥐가 지름길을 알려 준다</td></tr>
+          <tr><td>4</td><td>높은 언덕을 올라가야 한다</td><td class="word">사다리</td><td>사다리를 타고 올라간다</td></tr>
+          <tr><td>5</td><td>초코가 나무 위에서 내려오지 않는다</td><td class="word">바나나</td><td>바나나를 본 초코가 내려와 동료가 된다</td></tr>
+          <tr><td>6</td><td>숲 끝의 빈 땅이 쓸쓸하다</td><td class="word">나무</td><td>나무가 자라 숲이 완성되고 월드가 끝난다</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>쓸 수 있는 단어와 넓혀 가는 순서</h2>
+    <div class="callout">앞서 "가위"는 바로 쓸 수 있다고 말씀드렸는데 틀렸습니다. "위"에 들어가는 모음 ㅟ가 지금 앱에 없습니다. 지금 있는 것은 기본 모음 열 개(ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ)로 만든 받침 없는 글자 140개입니다. 가위는 2단계에서 쓸 수 있게 됩니다.</div>
+    <div class="stages">
+      <div class="stage s1">
+        <span class="tag">1단계 · 지금 글자 그대로</span>
+        <h3>숲속</h3>
+        <p class="words">다리 모자 나무 도토리 사다리 바나나 포도 우유 나비 기차 여우 오리 거미 고구마</p>
+        <p>글자를 새로 만들 필요가 없어 탐험 구조를 만드는 데만 집중합니다.</p>
+      </div>
+      <div class="stage s2">
+        <span class="tag">2단계 · 모음 추가</span>
+        <h3>바닷속</h3>
+        <p class="words">가위 배 새우 고래 조개 해 게 돼지 사과 의자</p>
+        <p>ㅐ ㅔ ㅟ ㅘ ㅚ ㅢ 같은 모음을 더합니다. 바다 단어는 이 모음이 있어야 넉넉해집니다.</p>
+      </div>
+      <div class="stage s3">
+        <span class="tag">3단계 · 받침 추가</span>
+        <h3>눈 산과 그 뒤</h3>
+        <p class="words">숲 물 별 곰 눈 문 집 우산 열쇠 풍선</p>
+        <p>받침 글자는 수가 많아, 월드에 쓰는 단어에 필요한 글자부터 만듭니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>만드는 방법</h2>
+    <div class="two">
+      <div>
+        <h3>아이 얼굴</h3>
+        <p>사진을 고르면 동그란 틀에 맞춰 잘라 작은 그림으로 저장합니다. 사진은 기기 밖으로 나가지 않습니다. 안드로이드의 사진 선택 창을 쓰면 저장소 권한도 받지 않아도 됩니다. 이렇게 해야 어린이 앱 심사와 개인정보처리방침이 단순해집니다.</p>
+      </div>
+      <div>
+        <h3>단어 쓰기</h3>
+        <p>지금 앱의 따라 쓰기 부분을 그대로 가져와, 글자 하나가 아니라 단어의 글자들을 차례로 넘기도록 바꿉니다. 손가락 인식 방식은 이미 만든 것과 같습니다.</p>
+      </div>
+      <div>
+        <h3>지도와 만남</h3>
+        <p>월드 하나는 "배경, 길 모양, 만남 목록"을 적은 자료 한 묶음으로 만듭니다. 새 월드는 이 자료만 더하면 되고 프로그램은 다시 손대지 않습니다.</p>
+      </div>
+      <div>
+        <h3>그림</h3>
+        <p>처음에는 이모지와 단순한 도형으로 만들어 재미를 확인합니다. 그다음 배경과 물건 그림을 지금 캐릭터와 같은 그림체로 바꿉니다.</p>
+      </div>
+      <div>
+        <h3>기록 저장</h3>
+        <p>어디까지 갔는지, 어떤 스티커를 모았는지는 기기 안에만 저장합니다. 회원 가입과 서버가 필요 없습니다. 대신 앱을 지우면 기록도 사라집니다.</p>
+      </div>
+      <div>
+        <h3>나이에 맞추기</h3>
+        <p>4~5세는 지금처럼 굵은 안내선을 따라 씁니다. 6~7세용으로는 안내선을 흐리게 하거나 첫 획만 보여 주는 단계를 나중에 더할 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>보상을 주는 방식</h2>
+    <ul class="plain">
+      <li><b>스티커</b>: 단어 하나를 쓰면 그 물건 스티커를 받습니다. 가장 자주 받는 보상입니다.</li>
+      <li><b>동료</b>: 월드 하나를 끝내면 안내하던 친구가 합류해 다음 월드부터 함께 걷습니다.</li>
+      <li><b>별</b>: 단어마다 하나씩 모입니다. 나중에 주인공의 망토나 모자를 바꾸는 데 쓰도록 넓힐 수 있습니다.</li>
+      <li><b>넣지 않는 것</b>: 광고, 결제, 뽑기, 매일 접속 보상은 넣지 않습니다. 어린이 앱 규정에도 맞고 부모가 안심합니다.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>먼저 정해 주실 것</h2>
+    <div class="decide">
+      <div><h3>사진을 넣는 방식</h3><p>얼굴을 잘라 붙이는 방식과, StoryAI처럼 AI가 그림체로 바꿔 주는 방식이 있습니다. AI 방식은 사진을 서버로 보내야 하고 비용이 듭니다.</p><p class="rec">권장: 잘라 붙이기로 시작</p></div>
+      <div><h3>첫 시제품의 범위</h3><p>숲속 월드 하나와 화면 일곱 개를 이모지 그림으로 먼저 만들지, 그림부터 준비할지 정합니다.</p><p class="rec">권장: 이모지로 숲속 먼저</p></div>
+      <div><h3>지금 앱과의 관계</h3><p>지금 앱에 탐험을 더할지, 새 앱으로 따로 낼지 정합니다. 더하면 지금의 따라 쓰기가 "글자 연습"이 됩니다.</p><p class="rec">권장: 지금 앱에 더하기</p></div>
+    </div>
+  </section>
+
+</div>
