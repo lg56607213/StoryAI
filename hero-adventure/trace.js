@@ -35,13 +35,14 @@ window.createTracer = function (board, measurePath) {
       <path class="t-now" ${line} stroke="#d9cbb2" stroke-width="${w}"/>
       <path class="t-dash" ${line} stroke="#fff" stroke-width="1.3" stroke-dasharray="0.1 4.5"/>
       <path class="t-prog" ${line} stroke="${opt.color}" stroke-width="${w}"/>
+      <g class="t-fx"></g>
       <g class="t-nums"></g>
       <text class="t-finger" font-size="13" text-anchor="middle" opacity="0">👆</text>
       <g class="t-pen">${opt.pen || ''}</g>`;
     const q = (s) => board.querySelector(s);
     cur = {
       pts, si: 0, p: 0, done: false, active: false, pid: null, idleSince: performance.now(), opt,
-      els: { done: q('.t-done'), now: q('.t-now'), dash: q('.t-dash'), prog: q('.t-prog'), nums: q('.t-nums'), finger: q('.t-finger'), pen: q('.t-pen') },
+      els: { done: q('.t-done'), now: q('.t-now'), dash: q('.t-dash'), prog: q('.t-prog'), nums: q('.t-nums'), fx: q('.t-fx'), finger: q('.t-finger'), pen: q('.t-pen') },
     };
     setupStroke();
     if (!raf) raf = requestAnimationFrame(tick);
@@ -65,6 +66,25 @@ window.createTracer = function (board, measurePath) {
     const q = cur.pts[cur.si][cur.p];
     cur.els.pen.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
   }
+  // 펜이 지나간 자리에 반짝이를 떨군다
+  let sparkAcc = 0;
+  function sparkle(q, gained) {
+    sparkAcc += gained;
+    if (sparkAcc < 3) return;
+    sparkAcc = 0;
+    const colors = ['#ffd54a', '#ff8fb8', '#8fd8ff', '#b59bff', '#fff'];
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const x = (q[0] + (Math.random() - 0.5) * 6).toFixed(1), y = (q[1] + (Math.random() - 0.5) * 6).toFixed(1);
+    const star = Math.random() < 0.4;
+    const el = document.createElementNS('http://www.w3.org/2000/svg', star ? 'text' : 'circle');
+    if (star) { el.setAttribute('x', x); el.setAttribute('y', y); el.setAttribute('font-size', '5'); el.setAttribute('text-anchor', 'middle'); el.setAttribute('fill', c); el.textContent = '✦'; }
+    else { el.setAttribute('cx', x); el.setAttribute('cy', y); el.setAttribute('r', (0.8 + Math.random() * 1.4).toFixed(1)); el.setAttribute('fill', c); }
+    el.setAttribute('class', 'spark');
+    cur.els.fx.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+    if (cur.opt.onProgress) cur.opt.onProgress(q);
+  }
+
   function boardPoint(e) {
     const r = board.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100];
@@ -81,7 +101,11 @@ window.createTracer = function (board, measurePath) {
       if (d2 <= bd) { bd = d2; best = j; }
     }
     if (best < 0) return;
-    if (best > cur.p) { cur.p = best; cur.els.prog.setAttribute('d', toD(pts, cur.p)); movePen(); }
+    if (best > cur.p) {
+      const gained = best - cur.p;
+      cur.p = best; cur.els.prog.setAttribute('d', toD(pts, cur.p)); movePen();
+      sparkle(pts[cur.p], gained);
+    }
     if (cur.p >= last - END_SLACK) finishStroke();
   }
 

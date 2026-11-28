@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#fbf2dc">
+  <meta name="theme-color" content="#7cc8f0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="mascots/byeol.jpg">
@@ -12,15 +12,41 @@
 </head>
 <body>
 
+  <!-- 타이틀 -->
+  <main id="title" class="screen">
+    <div class="title-bg" aria-hidden="true">
+      <div class="cloud" style="left:6%;top:12%;--s:1"></div>
+      <div class="cloud" style="left:62%;top:6%;--s:.8;animation-delay:-20s"></div>
+      <div class="cloud" style="left:34%;top:22%;--s:.6;animation-delay:-35s"></div>
+      <div class="title-hills"></div>
+      <span class="t-spark" style="left:12%;top:40%">✦</span><span class="t-spark" style="left:84%;top:30%;animation-delay:-.7s">✦</span>
+      <span class="t-spark" style="left:72%;top:58%;animation-delay:-1.3s">✧</span><span class="t-spark" style="left:22%;top:66%;animation-delay:-.4s">✧</span>
+    </div>
+    <div class="title-main">
+      <h1 class="logo" aria-label="히어로 한글 탐험대">
+        <span class="logo-top"><i>히</i><i>어</i><i>로</i></span>
+        <span class="logo-band">한글 탐험대</span>
+      </h1>
+      <div class="title-cast">
+        <span class="cast-pal" data-pal="byeol"></span>
+        <div id="titleHero" class="title-hero"></div>
+        <span class="cast-pal" data-pal="buri"></span>
+      </div>
+      <button id="btnPlay" class="big-btn go play">▶ 모험 시작</button>
+      <p id="titleProg" class="title-prog"></p>
+    </div>
+  </main>
+
   <!-- 주인공 만들기 -->
   <main id="setup" class="screen">
     <h1 class="setup-title">주인공을 만들어요</h1>
     <div class="setup-body">
       <div class="setup-preview">
-        <div id="previewHero" class="preview-hero"></div>
+        <div class="stage"><div id="previewHero" class="preview-hero"></div></div>
         <input id="heroName" class="name-input" type="text" maxlength="8" placeholder="이름" autocomplete="off" aria-label="주인공 이름">
+        <button id="btnRandom" class="big-btn ghost small">🎲 아무거나</button>
       </div>
-      <div class="setup-panel">
+      <div class="setup-panel card">
         <div class="mode-tabs" role="tablist">
           <button class="mode-tab" data-mode="make" role="tab">🎨 직접 꾸미기</button>
           <button class="mode-tab" data-mode="photo" role="tab">📷 사진으로 만들기</button>
@@ -46,69 +72,91 @@
           </label>
         </div>
 
-        <div class="opt-row"><span class="opt-label">옷</span><div class="opts" data-key="outfit"></div></div>
+        <div class="opt-row"><span class="opt-label">망토</span><div class="opts" data-key="outfit"></div></div>
       </div>
     </div>
-    <button id="btnStart" class="big-btn start-btn">모험 시작 ▶</button>
+    <button id="btnStart" class="big-btn go start-btn">모험 시작 ▶</button>
   </main>
 
   <!-- 마을·숲 -->
   <main id="world" class="screen">
-    <header class="bar">
-      <div id="quest" class="quest-pill"></div>
-      <div class="bar-right">
-        <span class="star-pill">⭐ <b id="stars">0</b></span>
-        <button id="btnBag" class="round-btn" aria-label="가방">🎒</button>
+    <header class="hud">
+      <div id="questCard" class="quest-card">
+        <span id="questIco" class="q-ico"></span>
+        <div class="q-body"><b id="questText"></b><div id="questProg" class="q-prog"></div></div>
+      </div>
+      <div class="hud-right">
+        <span id="starPill" class="star-pill"><i>⭐</i><b id="stars">0</b></span>
+        <button id="btnBook" class="round-btn" aria-label="스티커 도감">📒</button>
+        <button id="btnMusic" class="round-btn" aria-label="음악">🎵</button>
         <button id="btnParent" class="round-btn hold" aria-label="보호자 화면 (길게 누르기)">⚙️</button>
       </div>
     </header>
     <div id="scene" class="scene"></div>
-    <div class="talk">
-      <span id="talkWho" class="avatar"></span>
-      <div class="bubble">
-        <p id="talkText"></p>
-        <div id="talkBtns" class="talk-btns"></div>
-      </div>
+    <div class="expbar"><span id="lv" class="lv">Lv.1</span><div class="exp"><i id="expFill"></i><span id="expText"></span></div></div>
+    <div id="dlg-world" class="dialog">
+      <span class="avatar"></span>
+      <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
     </div>
   </main>
 
   <!-- 대장간 -->
   <main id="forge" class="screen">
-    <header class="bar">
-      <button class="round-btn" data-go="world" aria-label="마을로">←</button>
-      <div class="bar-title">⚒️ 대장간</div>
-      <span class="bar-spacer"></span>
-    </header>
-    <div class="talk">
-      <span id="forgeWho" class="avatar"></span>
-      <div class="bubble"><p id="forgeText"></p></div>
+    <div class="forge-bg" aria-hidden="true">
+      <div class="furnace"><i class="flame f1"></i><i class="flame f2"></i><i class="flame f3"></i></div>
+      <div class="embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="anvil">⚒️</span>
     </div>
+    <header class="hud">
+      <button class="round-btn" data-go="world" aria-label="마을로">←</button>
+      <div class="bar-title">⚒️ 부리의 대장간</div>
+      <span class="star-pill"><i>⭐</i><b id="forgeStars">0</b></span>
+    </header>
     <div id="recipes" class="recipes"></div>
+    <div id="dlg-forge" class="dialog">
+      <span class="avatar"></span>
+      <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
+    </div>
   </main>
 
   <!-- 낱말 쓰기 -->
   <main id="write" class="screen">
-    <header class="bar">
-      <button class="round-btn" data-go="forge" aria-label="대장간으로">←</button>
-      <div id="slots" class="slots"></div>
+    <header class="hud">
+      <button id="writeBack" class="round-btn" data-go="forge" aria-label="돌아가기">←</button>
+      <div class="slots-wrap"><span id="writeItem" class="write-item"></span><div id="slots" class="slots"></div></div>
       <button id="btnRedo" class="round-btn" aria-label="다시 쓰기">↻</button>
     </header>
     <div class="write-body">
-      <div class="board-wrap"><svg id="board" viewBox="0 0 100 100" aria-label="따라 쓰기 판"></svg></div>
-      <div class="talk">
-        <span id="writeWho" class="avatar"></span>
-        <div class="bubble"><p id="writeText"></p></div>
+      <div class="board-wrap"><div class="board-glow"></div><svg id="board" viewBox="0 0 100 100" aria-label="따라 쓰기 판"></svg></div>
+      <div id="dlg-write" class="dialog">
+        <span class="avatar"></span>
+        <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
       </div>
     </div>
   </main>
 
   <div id="modal" class="modal" hidden><div id="sheet" class="sheet"></div></div>
+  <div id="morph" class="morph" hidden></div>
   <div id="confetti" aria-hidden="true"></div>
+  <div id="fx" aria-hidden="true"></div>
   <svg width="0" height="0" style="position:absolute;visibility:hidden"><path id="measurePath"/></svg>
 
+  <script src="audio.js"></script>
+  <script src="fx.js"></script>
+  <script src="art.js"></script>
   <script src="hangul.js"></script>
   <script src="trace.js"></script>
   <script src="hero.js"></script>
   <script src="game.js"></script>
+  <script>
+    // 타이틀의 친구 얼굴
+    document.querySelectorAll('.cast-pal').forEach(function (el) {
+      var f = { byeol: [258, 198, 108], buri: [283, 200, 118] }[el.dataset.pal];
+      var S = 84, k = S / (2.3 * f[2]);
+      el.style.backgroundImage = 'url(mascots/' + el.dataset.pal + '.jpg)';
+      el.style.backgroundSize = 512 * k + 'px';
+      el.style.backgroundPosition = (S / 2 - f[0] * k) + 'px ' + (S / 2 - f[1] * k) + 'px';
+    });
+  </script>
 </body>
 </html>
