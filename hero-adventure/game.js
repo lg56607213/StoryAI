@@ -33,6 +33,10 @@
   const imgTag = (src, cls = 'em-img') => `<img class="${cls}" src="${src}" alt="" draggable="false">`;
   const itemArt = (q, cls) => (A.item[q.id] ? imgTag(A.item[q.id], cls) : q.item);
   const npcArt = (q, cls) => (A.npc[q.id] ? imgTag(A.npc[q.id], cls) : q.icon);
+  // 이야기 1화 그림(assets/ep1/index.js). 그림이 없는 것은 코드 그림·이모지로 대신한다.
+  const EP = window.EP1_ART || {};
+  const artSrc = (id) => (EP[id] ? EP[id].src : window.RPGArt.url(id));
+  const RPG = window.RPG;
 
   // 이야기 모험(story.js)은 맨 앞 모드. 화마다 장면을 차례로 진행한다.
   const STORY_MODE = { id: 'story', name: '이야기 모험', icon: '📖', color: '#ff8a3a', unit: '화', desc: '주인공이 되어 동화 속으로!', worlds: window.STORY || [] };
@@ -43,11 +47,11 @@
   MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
 
   // ── 저장 ──────────────────────────────────────────────────
-  const fresh = () => ({ hero: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {} });
+  const fresh = () => ({ hero: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {} });
   let save = fresh();
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소를 못 써도 놀 수 있다 */ }
   if (!Array.isArray(save.owned)) save.owned = [0];
-  ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag'].forEach((k) => { if (!save[k] || typeof save[k] !== 'object') save[k] = {}; });
+  ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg'].forEach((k) => { if (!save[k] || typeof save[k] !== 'object') save[k] = {}; });
   if (!save.lv) { save.lv = 1; save.exp = 0; }
   // 예전 체험판(숲 하나) 진행을 한글 1단계로 옮긴다
   if (save.q != null) {
@@ -115,11 +119,14 @@
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
   const MUSIC = { title: 'title', setup: 'title', modes: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write' };
+  let rpgMusic = 'town';
   function go(name) {
     if (screen === 'write' && name !== 'write') tracer.stop();
+    if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
     screen = name;
     document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === name));
-    S.music(name === 'world' ? (['forest', 'jungle', 'sea'].includes(world().theme) ? 'forest' : 'town') : MUSIC[name]);
+    RPG.active(name === 'rpg');
+    S.music(name === 'world' ? (['forest', 'jungle', 'sea'].includes(world().theme) ? 'forest' : 'town') : name === 'rpg' ? rpgMusic : MUSIC[name]);
     if (name === 'title') renderTitle();
     if (name === 'setup') renderSetup();
     if (name === 'modes') renderModes();
@@ -135,7 +142,9 @@
   function setAvatar(el, who) {
     const m = MASCOTS[who];
     el.textContent = ''; el.style.backgroundImage = ''; el.style.backgroundSize = ''; el.style.backgroundPosition = '';
+    if (who === 'hero' && EP.hero_face) who = `art:${EP.hero_face.src}`;
     if (who === 'hero') { el.innerHTML = H.headSvg(save.hero); return; }
+    if (typeof who === 'string' && who.startsWith('art:')) { el.style.backgroundImage = `url(${who.slice(4)})`; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center 12%'; return; }
     if (typeof who === 'string' && who.startsWith('img:')) { el.style.backgroundImage = `url(${who.slice(4)})`; el.style.backgroundSize = '120%'; el.style.backgroundPosition = 'center 30%'; return; }
     if (!m) { el.textContent = who || ''; return; }
     const S2 = el.clientWidth || 64, k = S2 / (2.3 * m.face[2]);
@@ -191,7 +200,8 @@
   if (A.misc.title_bg) $('#title').style.backgroundImage = `url('${A.misc.title_bg}')`;
   if (A.misc.map_bg) $('#map').style.background = `url('${A.misc.map_bg}') center/cover`;
   function renderTitle() {
-    $('#titleHero').innerHTML = H.svg(save.hero || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
+    const art = EP.hero_cheer || EP.hero_down_0;
+    $('#titleHero').innerHTML = art ? imgTag(art.src, 'title-art') : H.svg(save.hero || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
     $('#btnPlay').textContent = save.hero ? '▶ 이어서 놀기' : '▶ 모험 시작';
     const doneN = Object.keys(save.done).length;
     $('#titleProg').innerHTML = save.hero ? `Lv.${save.lv} · ⭐ ${save.stars} · 끝낸 월드 ${doneN}` : '';
@@ -786,19 +796,19 @@
       if (i >= tokens.length) finish();
     }, 30);
   }
-  let hideTimer = 0;
+  const hideTimer = {}, AUTO_HIDE = { world: 5500, rpg: 6500 };
   function speakerOf(who) {
     if (who === 'narr') return { name: '이야기', face: '📖' };
     if (who === 'hero') return { name: heroName(), face: 'hero' };
     if (MASCOTS[who]) return { name: MASCOTS[who].name, face: who };
-    if (who && who.npc) return { name: who.npc, face: who.mascot || (A.npc[who.id] ? `img:${A.npc[who.id]}` : who.icon) };
+    if (who && who.npc) return { name: who.npc, face: who.face || who.mascot || (artSrc(who.art) ? `art:${artSrc(who.art)}` : A.npc[who.id] ? `img:${A.npc[who.id]}` : who.icon) };
     return { name: '', face: who };
   }
   function say(who, html, btns = [], box = 'world', lang) {
     const sp = speakerOf(who);
     const root = $(`#dlg-${box}`);
     if (!root) return;
-    if (box === 'world') clearTimeout(hideTimer);
+    if (AUTO_HIDE[box]) clearTimeout(hideTimer[box]);
     root.classList.remove('off');
     setAvatar(root.querySelector('.avatar'), sp.face);
     root.querySelector('.nameplate').textContent = sp.name;
@@ -816,7 +826,7 @@
         if (b.hold) { el.classList.add('hold'); bindHold(el, b.fn); } else el.addEventListener('click', (e) => { e.stopPropagation(); S.sfx('tap'); b.fn(); });
         btnBox.appendChild(el);
       });
-      if (box === 'world' && !btns.length) hideTimer = setTimeout(() => root.classList.add('off'), 5500);
+      if (AUTO_HIDE[box] && !btns.length) hideTimer[box] = setTimeout(() => root.classList.add('off'), AUTO_HIDE[box]);
     });
     if (lang !== false) speak(html, lang || 'ko-KR');
   }
@@ -825,7 +835,7 @@
     const box = d.id.replace('dlg-', ''), T = typers[box];
     if (T && T.finish) T.finish();
     else if (box === 'cut') cutNext();
-    else if (box === 'world' && !d.querySelector('.talk-btns button')) d.classList.add('off');
+    else if (AUTO_HIDE[box] && !d.querySelector('.talk-btns button')) d.classList.add('off');
   }));
 
   function guide() {
@@ -1023,7 +1033,7 @@
   function startStory(ch) {
     let i = save.story[ch.id] || 0;
     if (save.done[ch.id] || i >= ch.steps.length) { i = 0; save.bag[ch.id] = []; }
-    if (i === 0) save.bag[ch.id] = [];
+    if (i === 0) { save.bag[ch.id] = []; save.rpg[ch.id] = { got: {}, pos: null }; }
     Object.assign(storyState, { ch, i, lastX: null });
     persist();
     runStep();
@@ -1038,17 +1048,9 @@
     const { ch, i } = storyState, s = ch.steps[i];
     if (!s) return finishStory(ch);
     if (s.type === 'cut') return showCut(ch, s);
-    if (s.type === 'explore') {
-      const id = `${ch.id}-${i}`;
-      const w = WORLDS[id] || (WORLDS[id] = { id, theme: s.theme, name: s.name, guide: ch.guide, focus: s.goal, mode: 'story', idx: 1, step: ch.step, quests: [], modeObj: STORY_MODE });
-      w.story = { ch, step: s, i };
-      if (save.pos[id] == null) save.pos[id] = storyState.lastX != null ? storyState.lastX : 8;
-      save.world = id;
-      return go('world');
-    }
+    if (s.type === 'explore') return showRpg(ch, s);
     if (s.type === 'write') {
-      const wid = save.world && WORLDS[save.world] && WORLDS[save.world].story ? save.world : 'h1';
-      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc, icon: '✏️' }, story: true, back: 'world', world: wid };
+      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc, icon: '✏️' }, story: true, back: 'map', world: ch.id, who: s.who };
       return startWrite(s.line);
     }
     if (s.type === 'care') return showCare(ch, s);
@@ -1064,7 +1066,8 @@
     openModal(`<div class="rays"></div><div class="big-em">${q.item}</div>
       <h2>${q.word}${josa(q.word, '을', '를')} 얻었어요!</h2>
       <p class="sub">가방에 쏙! 🎒 ${save.bag[ch.id].join(' ')}</p>
-      <div class="btns"><button class="big-btn go" data-act="ok">좋아! ▶</button></div>`, { ok: () => { closeModal(); storyNext(); } }, 'reward');
+      <div class="btns"><button class="big-btn go" data-act="ok">좋아! ▶</button></div>`, { ok: () => { closeModal(); hush(); storyNext(); } }, 'reward');
+    speak(`${q.word}${josa(q.word, '을', '를')} 얻었어요! 가방에 쏙!`);
   }
   function finishStory(ch) {
     const firstTime = !save.done[ch.id];
@@ -1079,21 +1082,84 @@
       <h2>${withName(`{name}는 진짜 히어로야!`)}</h2>
       <p class="sub">"${ch.name}" 이야기를 끝냈어요.<br>${ch.reward.label}${josa(ch.reward.label, '이', '가')} 생겼어요!</p>
       <div class="reward-row"><div class="reward-star">⭐<b>+${stars}</b></div></div>
-      <div class="btns"><button class="big-btn go" data-act="map">다음 이야기 보러 가기 📖</button></div>`, { map: () => { closeModal(); save.mode = 'story'; go('map'); } }, 'reward');
+      <div class="btns"><button class="big-btn go" data-act="map">다음 이야기 보러 가기 📖</button></div>`, { map: () => { closeModal(); hush(); save.mode = 'story'; go('map'); } }, 'reward');
+    speak(withName('{name}는 진짜 히어로야! 토끼 친구가 생겼어요.'));
   }
+
+  // ── 이야기 속 지도 걷기 (rpg.js) ─────────────────────────────
+  const rpgState = (ch) => {
+    const st = save.rpg[ch.id] || (save.rpg[ch.id] = { got: {}, pos: null });
+    if (!st.got) st.got = {};
+    return st;
+  };
+  function saveRpgPos() {
+    const ch = storyState.ch, p = RPG.pos();
+    if (!ch || !p) return;
+    rpgState(ch).pos = Object.assign(p, { i: storyState.i });
+    persist();
+  }
+  function showRpg(ch, s) {
+    const st = rpgState(ch), p = st.pos;
+    // 같은 장면을 이어서 하면 있던 자리에서, 새 장면이면 정해진 자리(없으면 방금 있던 자리)에서
+    const keep = p && p.map && (p.i === storyState.i || (!s.at && p.map === s.map));
+    go('rpg');
+    RPG.enter({ map: keep ? p.map : s.map, x: keep ? p.x : s.at && s.at[0], y: keep ? p.y : s.at && s.at[1],
+      objective: { target: s.target }, show: s.show || {}, follow: s.follow || [], talk: s.talk || {}, got: st.got });
+    renderRpgHud();
+    say(s.intro[0], withName(s.intro[1]), [], 'rpg');
+  }
+  function renderRpgHud(pulse) {
+    const { ch, i } = storyState, s = ch.steps[i] || {};
+    $('#rpgStars').textContent = save.stars;
+    $('#rpgIco').textContent = s.icon || '📖';
+    $('#rpgGoal').textContent = s.goal || '';
+    const bag = save.bag[ch.id] || [];
+    $('#rpgProg').innerHTML = `<span class="bag">🎒 ${bag.join(' ') || '빈 가방'}</span><span>${i + 1}/${ch.steps.length}</span>`;
+    if (pulse) FX.shake($('#rpgStarPill'), 'pulse');
+  }
+  const PLACE = { room: '방', village: '마을', forest: '숲속' };
+  RPG.init($('#rpgCanvas'), {
+    sfx: (name) => S.sfx(name),
+    music: (name) => { rpgMusic = name; if (screen === 'rpg') S.music(name); },
+    heroSvg: () => H.svg(save.hero),
+    say: (who, html) => say(who, withName(html), [], 'rpg'),
+    star: (k) => { save.stars += k; persist(); renderRpgHud(true); },
+    allStars: (map) => {
+      save.stars += 10; persist(); renderRpgHud(true);
+      S.sfx('fanfare'); confetti(30);
+      say(storyState.ch.guide, `우와, ${PLACE[map.id]}에 있는 별을 다 모았어! 대단해!`, [], 'rpg');
+    },
+    target: () => {
+      saveRpgPos();
+      hush();
+      setTimeout(() => { if (screen === 'rpg') storyNext(); }, 700);
+    },
+    portalNotYet: () => say(storyState.ch.guide, '아직은 집에 갈 수 없어. 친구를 먼저 도와주자!', [], 'rpg'),
+    mapChange: () => saveRpgPos(),
+    confirm: () => {
+      const d = $('#dlg-rpg'), T = typers.rpg;
+      if (T && T.finish) { T.finish(); return true; }
+      if (!d.classList.contains('off') && !d.querySelector('.talk-btns button')) { d.classList.add('off'); return true; }
+      return false;
+    },
+  });
 
   // 그림 장면: 무대 + 대사. 대사를 누르면 다음 대사로.
   const STAGES = {
     'room-morning': () => roomStage('morning', `<span class="prop clock">⏰</span><span class="prop bear">🧸</span>${heroAt('hero-bed')}`),
+    'room-ready': () => roomStage('morning', `<span class="prop bear">🧸</span>${heroAt('hero-left')}`),
     'room-portal': () => roomStage('morning', `<span class="prop bear">🧸</span>${heroAt('hero-left')}<div class="big-portal"><span class="swirl"></span></div><span class="pal-float" data-pal="byeol"></span>`),
     'room-night': () => roomStage('night', `<div class="bed"><div class="sleeper">${H.svg(save.hero)}</div><span class="sleep-buddy">🐰</span><div class="blanket"></div></div>
       <span class="zzz">Z<i>z</i><i>z</i></span><div class="dream"><span>🐰</span><span>🎒</span><span>🩹</span><span>🌳</span></div>`),
-    'rabbit-hurt': (s) => forestStage(`${heroAt('hero-left')}<div class="actor rabbit hurt">${npcBig(s)}<i class="wound"></i><i class="tear">💧</i></div>`),
+    'rabbit-hurt': (s) => forestStage(`${heroAt('hero-left')}<div class="actor rabbit hurt">${npcBig(s, 'hurt')}</div>`),
     'rabbit-happy': (s) => forestStage(`${heroAt('hero-left')}<div class="actor rabbit happy">${npcBig(s)}<i class="band">🩹</i></div><span class="hearts">💕💛💕</span>`),
     pharmacy: (s) => forestStage(`${heroAt('hero-left')}<div class="actor turtle">${npcBig(s)}</div><div class="shelf"><span>🧴</span><span>🩹</span><span>🌿</span><span>🍯</span></div>`),
   };
   const heroAt = (cls) => `<div class="stage-hero ${cls}">${H.svg(save.hero)}</div>`;
-  const npcBig = (s) => `<span class="npc-big">${s.npc ? s.npc.icon : ''}</span>`;
+  const npcBig = (s, mood) => {
+    const src = s.npc && (artSrc(`${s.npc.art}_${mood}`) || artSrc(s.npc.art));
+    return `<span class="npc-big">${src ? imgTag(src, 'npc-img') : s.npc ? s.npc.icon : ''}</span>`;
+  };
   function roomStage(time, inner) {
     return `<div class="room ${time}"><div class="wall"><div class="window"><i class="sky-thing"></i></div><div class="frame">🖼️</div></div><div class="floor"></div>
       ${time === 'morning' ? '<div class="bed"><div class="blanket"></div></div>' : ''}${inner}</div>`;
@@ -1105,7 +1171,8 @@
   function showCut(ch, s) {
     storyState.cut = { s, k: 0 };
     go('cut');
-    $('#cutStage').innerHTML = (STAGES[s.scene] || STAGES['room-morning'])(s);
+    const art = EP[s.art];
+    $('#cutStage').innerHTML = art ? `<div class="cut-art" style="background-image:url('${art.src}')"><img src="${art.src}" alt="" draggable="false"></div>` : (STAGES[s.scene] || STAGES['room-morning'])(s);
     $('#cutStage').querySelectorAll('[data-pal]').forEach((el) => setAvatar(el, el.dataset.pal));
     $('#cutTitle').textContent = `📖 ${ch.step}화 · ${ch.name}`;
     cutLine();
@@ -1124,13 +1191,20 @@
   }
   $('#cutStage').addEventListener('click', () => { const T = typers.cut; if (T && T.finish) T.finish(); else cutNext(); });
   $('#cutSkip').addEventListener('click', () => { hush(); storyState.cut = null; S.sfx('tap'); storyNext(); });
+  window.addEventListener('keydown', (e) => {
+    if (screen !== 'cut' || (e.key !== ' ' && e.key !== 'Enter') || e.repeat || !modal.hidden) return;
+    e.preventDefault();
+    const T = typers.cut;
+    if (T && T.finish) T.finish(); else cutNext();
+  });
 
   // 치료 미니게임: 도구를 상처에 끌어다 놓는다
   let care = null;
   function showCare(ch, s) {
     care = { s, k: 0 };
     go('care');
-    $('#careRabbit').innerHTML = `<span class="npc-big">${s.npc.icon}</span><i class="wound" id="careWound"></i>`;
+    const art = artSrc(`${s.npc.art}_hurt`) || artSrc(s.npc.art);
+    $('#careRabbit').innerHTML = `${art ? imgTag(art, 'npc-big care-art') : `<span class="npc-big">${s.npc.icon}</span>`}<i class="wound" id="careWound"></i>`;
     $('#careTitle').textContent = `🩺 ${s.npc.npc} 치료하기`;
     renderCareTools();
     say(storyState.ch.guide, s.tools[0].hint, [], 'care');
@@ -1176,6 +1250,8 @@
     if (care.k < s.tools.length) setTimeout(() => say(storyState.ch.guide, s.tools[care.k].hint, [], 'care'), 1600);
     else {
       $('#careRabbit').classList.add('healed');
+      const im = $('#careRabbit img'), well = artSrc(s.npc.art);
+      if (im && well) im.src = well;
       S.sfx('win'); confetti(30);
       setTimeout(() => { $('#careRabbit').classList.remove('healed'); storyNext(); }, 2600);
     }
@@ -1213,7 +1289,9 @@
     const strokes = wr.en ? window.LATIN.compose(ch) : window.HANGUL.compose(ch);
     tracer.start(strokes, { color: '#e77fae', width: strokeWidth(ch), pen: H.pen(save.hero, 8), onStroke: () => S.sfx('stroke'), onDone: letterDone });
     const g = WORLDS[task.world].guide;
-    if (wr.en) {
+    if (task.story && first && wr.line) {
+      say(task.who || g, wr.letters.length > 1 ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');
+    } else if (wr.en) {
       say(g, first ? `<b>${task.q.word}</b> = ${task.q.meaning}! 한 글자씩 써 보자. 먼저 <b>${ch}</b>!` : `다음은 <b>${ch}</b>!`, [], 'write', false);
       speakEn(first ? `${task.q.word}. ${ch}` : ch);
     } else if (first && wr.line) {
@@ -1225,12 +1303,14 @@
   function letterDone() {
     const ch = wr.letters[wr.li];
     S.sfx('letter');
-    if (wr.en) speakEn(ch); else speak(ch);
+    // 이야기에서는 글자마다 정해진 칭찬을 함께 말해 준다 (녹음된 목소리와 맞추려고)
+    const praise = task.story ? PRAISE[ch.charCodeAt(0) % PRAISE.length] : pick(PRAISE);
+    if (wr.en) speakEn(ch); else speak(task.story ? `${ch}! ${praise}` : ch);
     gainExp(5);
     board.classList.add('win');
     const r = board.getBoundingClientRect();
     FX.burst(r.left + r.width / 2, r.top + r.height / 2, { n: 16, spread: r.width * 0.45 });
-    FX.floatText(pick(PRAISE), r.left + r.width / 2, r.top + r.height * 0.25, 'praise');
+    FX.floatText(praise, r.left + r.width / 2, r.top + r.height * 0.25, 'praise');
     wr.li++;
     renderSlots();
     const slot = $('#slots').children[wr.li - 1];
@@ -1453,6 +1533,6 @@
   refreshMusicBtn();
 
   // ── 시작 ──────────────────────────────────────────────────
-  window.__adv = { startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; } };
+  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; } };
   go('title');
 })();

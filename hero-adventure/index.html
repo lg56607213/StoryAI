@@ -192,6 +192,28 @@
     </div>
   </main>
 
+  <!-- 이야기 속 지도 걷기 -->
+  <main id="rpg" class="screen">
+    <canvas id="rpgCanvas" class="rpg-canvas" aria-label="모험 지도"></canvas>
+    <header class="hud rpg-hud">
+      <button class="round-btn" data-go="map" aria-label="이야기 고르기로">←</button>
+      <div class="quest-card">
+        <span id="rpgIco" class="q-ico"></span>
+        <div class="q-body"><b id="rpgGoal"></b><div id="rpgProg" class="q-prog"></div></div>
+      </div>
+      <div class="hud-right">
+        <span id="rpgStarPill" class="star-pill"><i>⭐</i><b id="rpgStars">0</b></span>
+        <button class="round-btn btn-music" aria-label="음악">🎵</button>
+      </div>
+    </header>
+    <div id="rpgToast" class="rpg-toast"></div>
+    <button id="rpgAct" class="rpg-act" aria-label="말 걸기">✨</button>
+    <div id="dlg-rpg" class="dialog rpg-dialog off">
+      <span class="avatar"></span>
+      <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
+    </div>
+  </main>
+
   <!-- 치료하기 -->
   <main id="care" class="screen">
     <header class="hud">
@@ -226,6 +248,10 @@
   <script src="latin.js"></script>
   <script src="trace.js"></script>
   <script src="hero.js"></script>
+  <script src="assets/ep1/index.js"></script>
+  <script src="maps.js"></script>
+  <script src="rpg_art.js"></script>
+  <script src="rpg.js"></script>
   <script src="game.js"></script>
   <script>
     // 타이틀의 친구 얼굴

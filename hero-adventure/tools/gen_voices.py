@@ -2,10 +2,11 @@
 """성우 목소리 만들기 — assets/voice/lines.json 의 대사를 일레븐랩스로 녹음해 assets/voice/*.mp3 로 저장한다.
 
 준비: node tools/dump_lines.js 상우      (대사 목록. 이야기 속 이름을 넣어 만든다)
-      assets/voice/voices.json 에 캐릭터별 목소리 ID
+      assets/voice/voices.json 에 캐릭터별 목소리 ID (여러 개를 적으면 앞의 것이 안 될 때 다음 것을 쓴다)
       StoryAI/.env 에 ELEVENLABS_API_KEY=...
 실행: python hero-adventure/tools/gen_voices.py [--limit 5] [--speaker byeol]
 녹음이 있는 대사는 게임이 그 파일을 틀고, 없는 대사는 기기 음성으로 읽는다.
+쓴 글자 수는 tools/_raw/voice_usage.jsonl 에 남는다.
 """
 import argparse, json, os, sys, time
 import concurrent.futures as cf
@@ -54,19 +55,29 @@ def main():
     print(f'녹음할 대사 {len(todo)}줄 ({sum(len(l["text"]) for l in todo)}자)')
     api = env('ELEVENLABS_API_KEY')
 
+    os.makedirs(os.path.join(HERE, '_raw'), exist_ok=True)
+    usage = open(os.path.join(HERE, '_raw', 'voice_usage.jsonl'), 'a', encoding='utf-8')
+
     def rec(l):
-        vid = voices.get(l['speaker']) or voices.get('default')
-        if not vid: return f'✗ 목소리 ID 없음({l["speaker"]})'
+        vids = voices.get(l['speaker']) or voices.get('default')
+        if isinstance(vids, str): vids = [vids]
+        if not vids: return f'✗ 목소리 ID 없음({l["speaker"]})'
         body = {'text': l['text'], 'model_id': a.model,
                 'voice_settings': {'stability': 0.45, 'similarity_boost': 0.8, 'style': 0.35, 'use_speaker_boost': True, 'speed': 0.92}}
-        for t in range(4):
-            r = requests.post(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_64',
-                              headers={'xi-api-key': api}, json=body, timeout=90)
-            if r.status_code == 429: time.sleep(5 * (t + 1)); continue
-            if r.ok:
-                open(os.path.join(VDIR, key_of(l['text']) + '.mp3'), 'wb').write(r.content); return 'ok'
-            return f'✗ {r.status_code} {r.text[:120]}'
-        return '✗ 너무 많은 요청'
+        err = ''
+        for vid in vids:
+            for t in range(4):
+                r = requests.post(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_64',
+                                  headers={'xi-api-key': api}, json=body, timeout=90)
+                if r.status_code == 429: time.sleep(5 * (t + 1)); continue
+                if r.ok:
+                    open(os.path.join(VDIR, key_of(l['text']) + '.mp3'), 'wb').write(r.content)
+                    usage.write(json.dumps({'key': key_of(l['text']), 'speaker': l['speaker'], 'voice': vid, 'chars': len(l['text']),
+                                            'cost': r.headers.get('character-cost')}, ensure_ascii=False) + '\n'); usage.flush()
+                    return 'ok' if vid == vids[0] else f'ok(대신 {vid[:6]})'
+                err = f'✗ {r.status_code} {r.text[:120]}'; break
+            else: err = '✗ 너무 많은 요청'
+        return err
 
     with cf.ThreadPoolExecutor(a.workers) as ex:
         for l, res in zip(todo, ex.map(rec, todo)):

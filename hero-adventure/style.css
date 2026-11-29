@@ -112,6 +112,7 @@ p { margin: 0; }
 .title-cast { display: flex; align-items: flex-end; gap: clamp(10px, 4vw, 30px); }
 .title-hero { width: clamp(90px, 22vmin, 170px); animation: float 2.4s ease-in-out infinite; filter: drop-shadow(0 10px 0 rgba(0,0,0,.12)); }
 .title-hero svg { display: block; width: 100%; }
+.title-hero .title-art { display: block; width: 130%; margin: 0 -15%; }
 @keyframes float { 50% { transform: translateY(-10px); } }
 .cast-pal { width: 84px; height: 84px; border-radius: 50%; border: 5px solid #fff; background-color: var(--paper); background-repeat: no-repeat; box-shadow: var(--shadow); animation: float 2.4s ease-in-out infinite; animation-delay: -1.2s; }
 .btnPlay, .play { min-width: 260px; font-size: 28px; min-height: 66px; animation: pulse-btn 1.4s ease-in-out infinite; }
@@ -860,3 +861,35 @@ p { margin: 0; }
 .care-tool.lift { opacity: .4; }
 .care-ghost { position: fixed; left: 0; top: 0; z-index: 60; font-size: 72px; pointer-events: none; filter: drop-shadow(0 8px 6px rgba(0,0,0,.25)); }
 #questProg .bag { font-size: 13px; margin-right: 6px; }
+
+/* ── 이야기 속 지도 걷기 ── */
+#rpg { padding: 0; gap: 0; background: #2a2550; }
+.rpg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.rpg-hud { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); z-index: 10; pointer-events: none; }
+.rpg-hud > *, .rpg-hud .hud-right > * { pointer-events: auto; }
+.rpg-hud .quest-card { max-width: min(520px, 62vw); }
+.rpg-toast { position: absolute; left: 50%; top: 40%; z-index: 9; transform: translateX(-50%); pointer-events: none; opacity: 0; white-space: nowrap;
+  font-size: clamp(24px, 5vw, 40px); color: #fff; padding: 6px 28px 8px; border-radius: 99px; background: rgba(42, 59, 107, .78); border: 3px solid #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.rpg-toast.show { animation: rpg-toast 2.4s ease-out forwards; }
+@keyframes rpg-toast { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.9); } 12%, 70% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px) scale(1); } }
+.rpg-act { position: absolute; z-index: 11; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(26px, env(safe-area-inset-bottom, 0px)); width: clamp(84px, 17vmin, 112px); aspect-ratio: 1; border-radius: 50%;
+  font-size: clamp(38px, 8vmin, 54px); line-height: 1; background: radial-gradient(circle at 35% 30%, #fff6c9, #ffc93c 70%); border: 5px solid #fff; box-shadow: 0 7px 0 #c98f12, 0 12px 18px rgba(0,0,0,.25);
+  opacity: 0; transform: scale(.4); pointer-events: none; transition: opacity .15s, transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.rpg-act.on { opacity: 1; transform: scale(1); pointer-events: auto; animation: rpg-act 1s ease-in-out infinite; }
+.rpg-act.on:active { transform: scale(.92) translateY(4px); box-shadow: 0 3px 0 #c98f12; animation: none; }
+@keyframes rpg-act { 50% { transform: scale(1.09); } }
+.rpg-dialog { top: auto; bottom: max(16px, env(safe-area-inset-bottom, 0px)); width: min(640px, calc(100% - 370px)); min-width: 0; }
+.rpg-dialog.pop { animation: dlg-up .3s cubic-bezier(.3, 1.5, .5, 1); }
+.rpg-dialog.off { transform: translate(-50%, 12px); }
+@media (max-width: 720px) { .rpg-dialog { width: calc(100% - 24px); bottom: calc(max(26px, env(safe-area-inset-bottom, 0px)) + 190px); } }
+.rpg-dialog .dlg-box { font-size: clamp(17px, 2.6vw, 22px); }
+.rpg-dialog .avatar svg, #dlg-write .avatar svg { width: 100%; height: 100%; display: block; }
+@media (max-height: 460px) { .rpg-dialog { width: min(560px, calc(100% - 24px)); } .rpg-dialog .avatar { width: 52px; height: 52px; } .rpg-dialog .dlg-box { min-height: 46px; padding: 9px 14px 7px; } }
+
+/* 그림으로 된 이야기 장면 */
+.cut-art { position: absolute; inset: 0; background: #1d1840 center/cover no-repeat; overflow: hidden; }
+.cut-art::before { content: ''; position: absolute; inset: -40px; background: inherit; filter: blur(26px) brightness(.7); }
+.cut-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: cut-pan 14s ease-in-out infinite alternate; }
+@keyframes cut-pan { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-1.5%); } }
+.care-rabbit .care-art { width: min(52cqh, 62vw); height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) { .cut-art img, .rpg-act.on { animation: none; } }

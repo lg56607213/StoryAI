@@ -38,3 +38,7 @@ docs/poc*/
 # 키움페이 연동 참고자료(레포에 커밋하지 않음)
 KIWOOMPAY_LINK/
 KIWOOMPAY_LINK.zip
+
+# 그림 원본·사용량 기록(게임에는 안 쓴다)
+hero-adventure/tools/_raw/
+__pycache__/
