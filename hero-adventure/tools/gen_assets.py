@@ -40,7 +40,9 @@ def api_key():
         if os.path.exists(p):
             for line in open(p, encoding='utf-8'):
                 if line.strip().startswith('GEMINI_API_KEY='):
-                    return line.split('=', 1)[1].strip().strip('"\'')
+                    k = line.split('=', 1)[1].strip().strip('"\'')
+                    if k and k.isascii():  # '여기에_키를...' 같은 안내 문구는 키가 아니다
+                        return k
     sys.exit('GEMINI_API_KEY 가 없습니다. StoryAI/.env 에 GEMINI_API_KEY=... 를 넣거나 환경변수로 주세요.')
 
 
