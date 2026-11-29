@@ -178,6 +178,37 @@
     </div>
   </main>
 
+  <!-- 이야기 장면 -->
+  <main id="cut" class="screen">
+    <header class="hud cut-hud">
+      <button class="round-btn" data-go="map" aria-label="지도로">←</button>
+      <div id="cutTitle" class="bar-title"></div>
+      <button id="cutSkip" class="round-btn" aria-label="건너뛰기">⏭</button>
+    </header>
+    <div id="cutStage" class="cut-stage"></div>
+    <div id="dlg-cut" class="dialog cut-dialog">
+      <span class="avatar"></span>
+      <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
+    </div>
+  </main>
+
+  <!-- 치료하기 -->
+  <main id="care" class="screen">
+    <header class="hud">
+      <button class="round-btn" data-go="map" aria-label="지도로">←</button>
+      <div id="careTitle" class="bar-title"></div>
+      <span></span>
+    </header>
+    <div class="care-body">
+      <div id="careRabbit" class="care-rabbit"></div>
+      <div id="careTools" class="care-tools"></div>
+    </div>
+    <div id="dlg-care" class="dialog cut-dialog">
+      <span class="avatar"></span>
+      <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
+    </div>
+  </main>
+
   <div id="modal" class="modal" hidden><div id="sheet" class="sheet"></div></div>
   <div id="morph" class="morph" hidden></div>
   <div id="confetti" aria-hidden="true"></div>
@@ -185,10 +216,12 @@
   <svg width="0" height="0" style="position:absolute;visibility:hidden"><path id="measurePath"/></svg>
 
   <script src="assets/index.js"></script>
+  <script src="assets/voice/index.js"></script>
   <script src="audio.js"></script>
   <script src="fx.js"></script>
   <script src="art.js"></script>
   <script src="content.js"></script>
+  <script src="story.js"></script>
   <script src="hangul.js"></script>
   <script src="latin.js"></script>
   <script src="trace.js"></script>

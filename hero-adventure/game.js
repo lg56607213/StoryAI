@@ -34,16 +34,20 @@
   const itemArt = (q, cls) => (A.item[q.id] ? imgTag(A.item[q.id], cls) : q.item);
   const npcArt = (q, cls) => (A.npc[q.id] ? imgTag(A.npc[q.id], cls) : q.icon);
 
-  const MODES = CONTENT.modes;
+  // 이야기 모험(story.js)은 맨 앞 모드. 화마다 장면을 차례로 진행한다.
+  const STORY_MODE = { id: 'story', name: '이야기 모험', icon: '📖', color: '#ff8a3a', unit: '화', desc: '주인공이 되어 동화 속으로!', worlds: window.STORY || [] };
+  STORY_MODE.worlds.forEach((c) => { c.mode = 'story'; c.quests = []; });
+  const MODES = [STORY_MODE].concat(CONTENT.modes);
+  const LEARN_MODES = CONTENT.modes;
   const WORLDS = {};
   MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
 
   // ── 저장 ──────────────────────────────────────────────────
-  const fresh = () => ({ hero: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'hangul', world: 'h1', premium: false, unlockAll: false });
+  const fresh = () => ({ hero: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {} });
   let save = fresh();
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소를 못 써도 놀 수 있다 */ }
   if (!Array.isArray(save.owned)) save.owned = [0];
-  ['pos', 'jamo', 'prog', 'done', 'words'].forEach((k) => { if (!save[k] || typeof save[k] !== 'object') save[k] = {}; });
+  ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag'].forEach((k) => { if (!save[k] || typeof save[k] !== 'object') save[k] = {}; });
   if (!save.lv) { save.lv = 1; save.exp = 0; }
   // 예전 체험판(숲 하나) 진행을 한글 1단계로 옮긴다
   if (save.q != null) {
@@ -51,18 +55,24 @@
     if (save.q >= 6) save.done.h1 = true;
     delete save.q; delete save.step; delete save.scene; delete save.gifts;
   }
-  if (!WORLDS[save.world]) save.world = 'h1';
+  if (!WORLDS[save.world] || WORLDS[save.world].mode === 'story') save.world = 'h1';
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 무시 */ } };
   S.setMuted(save.muted); S.setMusic(save.music !== false);
 
   const world = () => WORLDS[save.world];
   const P = (wid = save.world) => (save.prog[wid] || (save.prog[wid] = { q: 0, step: 0 }));
   const quest = () => world().quests[P().q];
-  const allDone = () => P().q >= world().quests.length;
-  const hasBuddy = () => world().quests.find((q, i) => q.buddy && i < P().q);
+  const allDone = () => !world().story && P().q >= world().quests.length;
+  const hasBuddy = () => (world().story ? (world().story.step.buddy ? { buddy: world().story.step.buddy } : null) : world().quests.find((q, i) => q.buddy && i < P().q));
   const heroName = () => (save.hero && save.hero.name) || '히어로';
+  // {name}가 / {name}는 / {name}야 / {name}를 → 받침에 맞게
+  const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };
+  const withName = (t) => t.replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
+    const n = heroName(), c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;
+    return n + (j ? (bat ? PAIRS[j] : j) : '');
+  });
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
-  const worldIcon = (w) => WORLD_ICON[w.id] || THEME_ICON[w.theme] || '⭐';
+  const worldIcon = (w) => w.icon || WORLD_ICON[w.id] || THEME_ICON[w.theme] || '⭐';
   function unlockState(w) {
     if (w.free || save.unlockAll) return 'open';
     if (!save.premium) return 'premium';
@@ -71,8 +81,26 @@
   }
 
   // ── 말하기 (한국어·영어·여행지 말) ─────────────────────────
+  // 성우 녹음(assets/voice/index.js)이 있으면 그 파일을, 없으면 기기 음성을 쓴다.
+  const VO = window.VOICES || {};
+  const vkey = (t) => {
+    t = t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    let h = 5381;
+    for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  };
+  let voiceAudio = null;
   function speak(html, lang = 'ko-KR') {
-    if (save.muted || !('speechSynthesis' in window)) return;
+    if (save.muted) return;
+    const clip = VO[vkey(html)];
+    if (clip) {
+      try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+      if (voiceAudio) voiceAudio.pause();
+      voiceAudio = new Audio(clip);
+      voiceAudio.play().catch(() => { /* 자동재생 막힘 */ });
+      return;
+    }
+    if (!('speechSynthesis' in window)) return;
     const text = html.replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\s.,!?'’]/gu, ' ');
     try {
       speechSynthesis.cancel();
@@ -82,11 +110,11 @@
     } catch (e) { /* 무시 */ }
   }
   const speakEn = (t) => speak(t, 'en-US');
-  const hush = () => { try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } };
+  const hush = () => { if (voiceAudio) voiceAudio.pause(); try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } };
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', modes: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge' };
+  const MUSIC = { title: 'title', setup: 'title', modes: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write' };
   function go(name) {
     if (screen === 'write' && name !== 'write') tracer.stop();
     screen = name;
@@ -107,6 +135,7 @@
   function setAvatar(el, who) {
     const m = MASCOTS[who];
     el.textContent = ''; el.style.backgroundImage = ''; el.style.backgroundSize = ''; el.style.backgroundPosition = '';
+    if (who === 'hero') { el.innerHTML = H.headSvg(save.hero); return; }
     if (typeof who === 'string' && who.startsWith('img:')) { el.style.backgroundImage = `url(${who.slice(4)})`; el.style.backgroundSize = '120%'; el.style.backgroundPosition = 'center 30%'; return; }
     if (!m) { el.textContent = who || ''; return; }
     const S2 = el.clientWidth || 64, k = S2 / (2.3 * m.face[2]);
@@ -311,13 +340,15 @@
         <span class="n-step">${m.unit} ${w.step}</span>
         <b class="n-name">${w.name}</b>
         <small class="n-focus">${w.focus}</small>
-        <span class="n-dots">${w.quests.map((q, k) => `<i class="${k < p.q ? 'ok' : ''}"></i>`).join('')}</span>
+        <span class="n-dots">${w.mode === 'story' ? (w.soon ? '<small>곧 공개</small>' : w.steps.map((s, k) => `<i class="${k < (save.story[w.id] || 0) || save.done[w.id] ? 'ok' : ''}"></i>`).join(''))
+          : w.quests.map((q, k) => `<i class="${k < p.q ? 'ok' : ''}"></i>`).join('')}</span>
       </button>`;
     }).join('');
     $('#mapPath').innerHTML = `<div class="path-line"></div>${nodes}`;
     const cur = $('#mapPath .node.cur') || $('#mapPath .node');
     if (cur) setTimeout(() => cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 80);
-    say(m.worlds[0].guide, save.mode === 'english' ? 'STEP 1부터 차근차근! 낱말을 쓰다 보면 나중엔 영어로 문장을 말할 수 있어.'
+    say(m.worlds[0].guide, save.mode === 'story' ? '{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!'.replace('{name}가', withName('{name}가'))
+      : save.mode === 'english' ? 'STEP 1부터 차근차근! 낱말을 쓰다 보면 나중엔 영어로 문장을 말할 수 있어.'
       : save.mode === 'history' ? '옛날 옛적 이야기 속으로 떠나 볼까? 시대 순서대로 가 보자!'
         : save.mode === 'travel' ? '여권 준비됐지? 여러 나라 친구들을 만나러 가자!'
           : '1단계부터 차근차근! 단계가 올라갈수록 받침과 쌍자음이 나와.', [], 'map');
@@ -326,6 +357,12 @@
     const b = e.target.closest('[data-world]');
     if (!b) return;
     const w = WORLDS[b.dataset.world], st = unlockState(w);
+    if (w.mode === 'story') {
+      if (w.soon) { S.sfx('nope'); return say(w.guide, `<b>${w.name}</b> 이야기는 곧 찾아올 거야! 조금만 기다려 줘.`, [], 'map'); }
+      if (st !== 'open') { S.sfx('nope'); return openModal(`<div class="big-em">👑</div><h2>${w.name}</h2><p class="sub">구독하면 열리는 이야기예요.</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }); }
+      S.sfx('portal');
+      return startStory(w);
+    }
     if (st === 'premium') {
       S.sfx('nope');
       return openModal(`<div class="big-em">👑</div><h2>${w.name}</h2>
@@ -355,6 +392,12 @@
 
   function spots() {
     const w = world(), p = P();
+    if (w.story) {
+      const s = w.story.step;
+      const list = s.spots.some((v) => v.portal) ? [] : [{ id: 'toMap', x: 3, label: '지도로', portal: true }];
+      return list.concat(s.spots.map((v) => (v.portal ? { id: v.id, x: v.x, label: v.label, portal: true }
+        : { id: v.id, x: v.x, icon: v.icon, label: v.label, cls: v.id === s.target ? 'npc' : 'happy', extra: v.id === s.target ? '<i class="mark ex">!</i>' : '' })));
+    }
     const list = [{ id: 'toMap', x: 3, label: '지도로', portal: true }];
     w.quests.forEach((q, i) => {
       if (i > p.q) { list.push({ id: q.id, x: q.x, icon: npcArt(q, 'npc-img'), label: '???', cls: 'hidden-npc' }); return; }
@@ -371,7 +414,7 @@
     });
     return list;
   }
-  const targetId = () => (allDone() ? null : quest().id);
+  const targetId = () => (world().story ? world().story.step.target : allDone() ? null : quest().id);
 
   function renderScene() {
     const w = world(), name = w.theme;
@@ -380,7 +423,7 @@
     let track = `<div class="ground">${art.ground}</div>`;
     PLATFORMS.forEach((p) => { track += `<div class="plat ${A.misc.platform ? 'has-img' : ''}" style="left:${p.x}%;width:${p.w}%;bottom:calc(${p.y * 100}% - 5.5cqh)${A.misc.platform ? `;background-image:url('${A.misc.platform}')` : ''}"></div>`; });
     spots().forEach((s) => {
-      if (s.portal) track += `<button class="portal ${A.misc.portal ? 'has-img' : ''}" data-spot="${s.id}" style="left:${s.x}%;bottom:${GROUND * 100}%">${A.misc.portal ? imgTag(A.misc.portal, 'portal-img') : '<span class="swirl"></span>'}<span class="lab">${s.label}</span></button>`;
+ if (s.portal) track += `<button class="portal ${A.misc.portal ? 'has-img' : ''} ${s.id === target ? 'target' : ''}" data-spot="${s.id}" style="left:${s.x}%;bottom:${GROUND * 100}%">${A.misc.portal ? imgTag(A.misc.portal, 'portal-img') : '<span class="swirl"></span>'}<span class="lab">${s.label}</span></button>`;
       else track += `<button class="spot ${s.cls || ''} ${s.id === target ? 'target' : ''}" data-spot="${s.id}" style="left:${s.x}%;bottom:${GROUND * 100}%"><span class="shadow"></span><span class="ico">${s.icon}${s.extra || ''}</span><span class="lab">${s.label}</span></button>`;
     });
     const bud = hasBuddy();
@@ -596,10 +639,16 @@
   }
   // 지금 모험 낱말의 조각: 한글은 자음·모음(가위 → ㄱ ㅏ ㅇ ㅟ), 영어는 알파벳
   function currentPieces() {
+    if (world().story) return pieceOf(world().story.ch.steps.filter((s) => s.type === 'write').map((s) => s.word).join(''));
     const q = quest() || world().quests[world().quests.length - 1];
-    if (world().mode === 'hangul') {
+    if (world().mode === 'hangul') return pieceOf(q.word);
+    if (world().mode === 'english') return [...q.word.toLowerCase()].filter((c) => c >= 'a' && c <= 'z');
+    return [];
+  }
+  function pieceOf(word) {
+    {
       const out = [];
-      [...q.word].forEach((ch) => {
+      [...word].forEach((ch) => {
         const n = ch.charCodeAt(0) - 0xac00;
         if (n < 0 || n > 11171) return;
         out.push(window.HANGUL.CHO[Math.floor(n / 588)], window.HANGUL.JUNG[Math.floor((n % 588) / 28)]);
@@ -607,8 +656,6 @@
       });
       return out;
     }
-    if (world().mode === 'english') return [...q.word.toLowerCase()].filter((c) => c >= 'a' && c <= 'z');
-    return [];
   }
   function addDrop(x, y, kind, val) {
     const el = document.createElement('div');
@@ -702,6 +749,16 @@
 
   function renderHud(pulse) {
     const q = quest(), w = world(), p = P();
+    if (w.story) {
+      const { ch, step, i } = w.story;
+      $('#stars').textContent = save.stars;
+      $('#questIco').textContent = '📖';
+      $('#questText').textContent = step.goal;
+      const bag = save.bag[ch.id] || [];
+      $('#questProg').innerHTML = `<span class="bag">🎒 ${bag.join(' ') || '빈 가방'}</span><span>${i + 1}/${ch.steps.length}</span>`;
+      if (pulse) FX.shake($('#questCard'), 'pulse');
+      return;
+    }
     $('#stars').textContent = save.stars;
     $('#questIco').textContent = allDone() ? '🏆' : p.step === 2 ? q.item : q.icon;
     $('#questText').textContent = allDone() ? `${w.name} 완료!` : p.step === 2 ? `${q.npc}에게 ${q.item} 주기` : `${q.npc} 만나기`;
@@ -731,6 +788,8 @@
   }
   let hideTimer = 0;
   function speakerOf(who) {
+    if (who === 'narr') return { name: '이야기', face: '📖' };
+    if (who === 'hero') return { name: heroName(), face: 'hero' };
     if (MASCOTS[who]) return { name: MASCOTS[who].name, face: who };
     if (who && who.npc) return { name: who.npc, face: who.mascot || (A.npc[who.id] ? `img:${A.npc[who.id]}` : who.icon) };
     return { name: '', face: who };
@@ -765,11 +824,13 @@
     if (e.target.closest('button')) return;
     const box = d.id.replace('dlg-', ''), T = typers[box];
     if (T && T.finish) T.finish();
+    else if (box === 'cut') cutNext();
     else if (box === 'world' && !d.querySelector('.talk-btns button')) d.classList.add('off');
   }));
 
   function guide() {
     const w = world(), p = P(), q = quest();
+    if (w.story) return say(w.guide, withName(w.story.step.intro));
     if (allDone()) return say(hasBuddy() ? 'choco' : w.guide, `${w.name} 친구들이 모두 행복해졌어! 파란 포탈로 지도에 가서 다음 단계로 가 보자!`);
     if (p.step === 2) return say(w.guide, `<b>${q.item}</b> 준비 완료! ${q.npc}에게 가서 <b>▲</b>를 눌러 줘!`);
     if (p.q === 0) {
@@ -813,6 +874,17 @@
   function act(id) {
     if (id === 'toMap') { savePos(); persist(); S.sfx('portal'); return go('map'); }
     const w = world(), p = P();
+    if (w.story) {
+      const s = w.story.step, sp = s.spots.find((v) => v.id === id);
+      if (id === s.target) {
+        S.sfx(sp && sp.portal ? 'portal' : 'quest');
+        storyState.lastX = (G.hero.x / G.Wpx) * 100;
+        if (sp && !sp.portal) FX.burstAt(scene.querySelector(`[data-spot="${id}"] .ico`), { n: 10 });
+        return setTimeout(storyNext, 500);
+      }
+      if (sp && sp.line) return say({ npc: sp.label, icon: sp.icon, id }, withName(sp.line));
+      return;
+    }
     const i = w.quests.findIndex((v) => v.id === id);
     if (i < 0) return;
     const q = w.quests[i];
@@ -840,6 +912,7 @@
 
   // 할 일을 다 하면: 쓴 글자가 물건으로 변하고, 친구에게 가져다준다
   async function taskDone() {
+    if (task.story) return storyWriteDone();
     const { q, practice } = task;
     const w = WORLDS[task.world];
     save.words[q.word] = (save.words[q.word] || 0) + 1;
@@ -945,15 +1018,178 @@
       </div>`, { map: () => { closeModal(); go('map'); }, stay: () => { closeModal(); guide(); }, parent: openParent }, 'reward');
   }
 
+  // ── 이야기 모험: 장면을 차례로 진행 ──────────────────────────
+  const storyState = { ch: null, i: 0, lastX: null, cut: null };
+  function startStory(ch) {
+    let i = save.story[ch.id] || 0;
+    if (save.done[ch.id] || i >= ch.steps.length) { i = 0; save.bag[ch.id] = []; }
+    if (i === 0) save.bag[ch.id] = [];
+    Object.assign(storyState, { ch, i, lastX: null });
+    persist();
+    runStep();
+  }
+  function storyNext() {
+    storyState.i++;
+    save.story[storyState.ch.id] = storyState.i;
+    persist();
+    runStep();
+  }
+  function runStep() {
+    const { ch, i } = storyState, s = ch.steps[i];
+    if (!s) return finishStory(ch);
+    if (s.type === 'cut') return showCut(ch, s);
+    if (s.type === 'explore') {
+      const id = `${ch.id}-${i}`;
+      const w = WORLDS[id] || (WORLDS[id] = { id, theme: s.theme, name: s.name, guide: ch.guide, focus: s.goal, mode: 'story', idx: 1, step: ch.step, quests: [], modeObj: STORY_MODE });
+      w.story = { ch, step: s, i };
+      if (save.pos[id] == null) save.pos[id] = storyState.lastX != null ? storyState.lastX : 8;
+      save.world = id;
+      return go('world');
+    }
+    if (s.type === 'write') {
+      const wid = save.world && WORLDS[save.world] && WORLDS[save.world].story ? save.world : 'h1';
+      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc, icon: '✏️' }, story: true, back: 'world', world: wid };
+      return startWrite(s.line);
+    }
+    if (s.type === 'care') return showCare(ch, s);
+    if (s.type === 'end') return finishStory(ch);
+  }
+  async function storyWriteDone() {
+    const { q } = task, ch = storyState.ch;
+    save.words[q.word] = (save.words[q.word] || 0) + 1;
+    (save.bag[ch.id] = save.bag[ch.id] || []).push(q.item);
+    persist();
+    gainExp(20);
+    await morph(q);
+    openModal(`<div class="rays"></div><div class="big-em">${q.item}</div>
+      <h2>${q.word}${josa(q.word, '을', '를')} 얻었어요!</h2>
+      <p class="sub">가방에 쏙! 🎒 ${save.bag[ch.id].join(' ')}</p>
+      <div class="btns"><button class="big-btn go" data-act="ok">좋아! ▶</button></div>`, { ok: () => { closeModal(); storyNext(); } }, 'reward');
+  }
+  function finishStory(ch) {
+    const firstTime = !save.done[ch.id];
+    save.done[ch.id] = true; save.story[ch.id] = 0;
+    const stars = firstTime ? ch.reward.stars : 20;
+    save.stars += stars;
+    persist();
+    gainExp(firstTime ? 80 : 20);
+    S.sfx('fanfare'); confetti(60);
+    openModal(`<div class="ribbon gold">${ch.step}화 끝!</div><div class="rays gold"></div>
+      <div class="big-em trophy">${ch.reward.item}</div>
+      <h2>${withName(`{name}는 진짜 히어로야!`)}</h2>
+      <p class="sub">"${ch.name}" 이야기를 끝냈어요.<br>${ch.reward.label}${josa(ch.reward.label, '이', '가')} 생겼어요!</p>
+      <div class="reward-row"><div class="reward-star">⭐<b>+${stars}</b></div></div>
+      <div class="btns"><button class="big-btn go" data-act="map">다음 이야기 보러 가기 📖</button></div>`, { map: () => { closeModal(); save.mode = 'story'; go('map'); } }, 'reward');
+  }
+
+  // 그림 장면: 무대 + 대사. 대사를 누르면 다음 대사로.
+  const STAGES = {
+    'room-morning': () => roomStage('morning', `<span class="prop clock">⏰</span><span class="prop bear">🧸</span>${heroAt('hero-bed')}`),
+    'room-portal': () => roomStage('morning', `<span class="prop bear">🧸</span>${heroAt('hero-left')}<div class="big-portal"><span class="swirl"></span></div><span class="pal-float" data-pal="byeol"></span>`),
+    'room-night': () => roomStage('night', `<div class="bed"><div class="sleeper">${H.svg(save.hero)}</div><span class="sleep-buddy">🐰</span><div class="blanket"></div></div>
+      <span class="zzz">Z<i>z</i><i>z</i></span><div class="dream"><span>🐰</span><span>🎒</span><span>🩹</span><span>🌳</span></div>`),
+    'rabbit-hurt': (s) => forestStage(`${heroAt('hero-left')}<div class="actor rabbit hurt">${npcBig(s)}<i class="wound"></i><i class="tear">💧</i></div>`),
+    'rabbit-happy': (s) => forestStage(`${heroAt('hero-left')}<div class="actor rabbit happy">${npcBig(s)}<i class="band">🩹</i></div><span class="hearts">💕💛💕</span>`),
+    pharmacy: (s) => forestStage(`${heroAt('hero-left')}<div class="actor turtle">${npcBig(s)}</div><div class="shelf"><span>🧴</span><span>🩹</span><span>🌿</span><span>🍯</span></div>`),
+  };
+  const heroAt = (cls) => `<div class="stage-hero ${cls}">${H.svg(save.hero)}</div>`;
+  const npcBig = (s) => `<span class="npc-big">${s.npc ? s.npc.icon : ''}</span>`;
+  function roomStage(time, inner) {
+    return `<div class="room ${time}"><div class="wall"><div class="window"><i class="sky-thing"></i></div><div class="frame">🖼️</div></div><div class="floor"></div>
+      ${time === 'morning' ? '<div class="bed"><div class="blanket"></div></div>' : ''}${inner}</div>`;
+  }
+  function forestStage(inner) {
+    const art = window.Art.scene('forest', 1, {});
+    return `<div class="forest-stage scene forest"><div class="view">${art.back}<div class="track" style="width:100%"><div class="ground">${art.ground}</div></div>${art.front}</div>${inner}</div>`;
+  }
+  function showCut(ch, s) {
+    storyState.cut = { s, k: 0 };
+    go('cut');
+    $('#cutStage').innerHTML = (STAGES[s.scene] || STAGES['room-morning'])(s);
+    $('#cutStage').querySelectorAll('[data-pal]').forEach((el) => setAvatar(el, el.dataset.pal));
+    $('#cutTitle').textContent = `📖 ${ch.step}화 · ${ch.name}`;
+    cutLine();
+  }
+  function cutLine() {
+    const { s, k } = storyState.cut, [who, text] = s.lines[k];
+    const last = k === s.lines.length - 1;
+    const btns = last && s.choice ? [{ label: s.choice, cls: 'go', fn: () => storyNext() }] : [];
+    say(who === 'npc' ? s.npc : who, withName(text), btns, 'cut');
+  }
+  function cutNext() {
+    const c = storyState.cut;
+    if (!c || screen !== 'cut') return;
+    if (c.k < c.s.lines.length - 1) { c.k++; S.sfx('tap'); cutLine(); }
+    else if (!c.s.choice) { storyState.cut = null; storyNext(); }
+  }
+  $('#cutStage').addEventListener('click', () => { const T = typers.cut; if (T && T.finish) T.finish(); else cutNext(); });
+  $('#cutSkip').addEventListener('click', () => { hush(); storyState.cut = null; S.sfx('tap'); storyNext(); });
+
+  // 치료 미니게임: 도구를 상처에 끌어다 놓는다
+  let care = null;
+  function showCare(ch, s) {
+    care = { s, k: 0 };
+    go('care');
+    $('#careRabbit').innerHTML = `<span class="npc-big">${s.npc.icon}</span><i class="wound" id="careWound"></i>`;
+    $('#careTitle').textContent = `🩺 ${s.npc.npc} 치료하기`;
+    renderCareTools();
+    say(storyState.ch.guide, s.tools[0].hint, [], 'care');
+  }
+  function renderCareTools() {
+    const { s, k } = care;
+    $('#careTools').innerHTML = s.tools.map((t, i) => `<div class="care-tool ${i < k ? 'used' : i === k ? 'active' : 'wait'}" data-i="${i}"><span>${t.item}</span><b>${t.name}</b></div>`).join('');
+  }
+  (function () {
+    let drag = null;
+    $('#careTools').addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.care-tool.active');
+      if (!el || !care) return;
+      e.preventDefault();
+      const ghost = document.createElement('div');
+      ghost.className = 'care-ghost'; ghost.textContent = care.s.tools[care.k].item;
+      document.body.appendChild(ghost);
+      drag = { el, ghost, id: e.pointerId };
+      moveGhost(e);
+      el.classList.add('lift');
+      S.sfx('pop');
+    });
+    const moveGhost = (e) => { if (drag) drag.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`; };
+    window.addEventListener('pointermove', (e) => { if (drag && e.pointerId === drag.id) moveGhost(e); });
+    window.addEventListener('pointerup', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const w = $('#careWound').getBoundingClientRect();
+      const hit = Math.hypot(e.clientX - (w.left + w.width / 2), e.clientY - (w.top + w.height / 2)) < Math.max(70, w.width);
+      drag.ghost.remove(); drag.el.classList.remove('lift');
+      drag = null;
+      if (hit) careApply(); else { S.sfx('nope'); FX.floatAt($('#careWound'), '여기에 놓아 줘!', 'warn'); }
+    });
+  })();
+  function careApply() {
+    const { s, k } = care, t = s.tools[k], wound = $('#careWound');
+    S.sfx('sparkle');
+    FX.burstAt(wound, { n: 14, bits: k === 0 ? ['✨', '💧', '✨'] : ['💕', '✨', '⭐'] });
+    if (k === 0) wound.classList.add('treated');
+    else wound.insertAdjacentHTML('afterend', '<i class="band on">🩹</i>');
+    say(s.npc, t.done, [], 'care');
+    care.k++;
+    renderCareTools();
+    if (care.k < s.tools.length) setTimeout(() => say(storyState.ch.guide, s.tools[care.k].hint, [], 'care'), 1600);
+    else {
+      $('#careRabbit').classList.add('healed');
+      S.sfx('win'); confetti(30);
+      setTimeout(() => { $('#careRabbit').classList.remove('healed'); storyNext(); }, 2600);
+    }
+  }
+
   // ── 쓰기 (한글·영어 따라 쓰기) ─────────────────────────────
   const board = $('#board');
   const tracer = window.createTracer(board, $('#measurePath'));
   let task = null, wr = null;
 
-  function startWrite() {
+  function startWrite(line) {
     const { q } = task;
     const en = q.task === 'traceEn';
-    wr = { en, letters: [...q.word], li: 0 };
+    wr = { en, letters: [...q.word], li: 0, line };
     $('#writeBack').onclick = () => { hush(); go(task.back); };
     $('#writeItem').innerHTML = itemArt(q);
     $('#writeMeaning').textContent = en ? q.meaning : '';
@@ -980,6 +1216,8 @@
     if (wr.en) {
       say(g, first ? `<b>${task.q.word}</b> = ${task.q.meaning}! 한 글자씩 써 보자. 먼저 <b>${ch}</b>!` : `다음은 <b>${ch}</b>!`, [], 'write', false);
       speakEn(first ? `${task.q.word}. ${ch}` : ch);
+    } else if (first && wr.line) {
+      say(g, `${withName(wr.line)} 먼저 <b>${ch}</b>!`, [], 'write');
     } else {
       say(g, first ? `<b>${task.q.word}</b>${josa(task.q.word, '을', '를')} 써 보자! 먼저 <b>${ch}</b> — 얼굴을 따라 선을 그어 봐!` : `이번엔 <b>${ch}</b>! 숫자 순서대로 따라가 봐.`, [], 'write');
     }
@@ -1134,7 +1372,8 @@
   }
 
   function openBook(tab = save.mode) {
-    const tabs = MODES.map((m) => `<button class="tab ${m.id === tab ? 'on' : ''}" data-tab="${m.id}">${m.icon} ${m.name}</button>`).join('')
+    if (tab === 'story') tab = 'hangul';
+    const tabs = LEARN_MODES.map((m) => `<button class="tab ${m.id === tab ? 'on' : ''}" data-tab="${m.id}">${m.icon} ${m.name}</button>`).join('')
       + `<button class="tab ${tab === 'jamo' ? 'on' : ''}" data-tab="jamo">🔤 조각</button>`;
     let body;
     if (tab === 'jamo') {
@@ -1142,7 +1381,7 @@
       body = `<div class="book-page"><p class="sub">몬스터를 혼내 주면 떨어뜨리는 글자 조각이에요.</p>
         <div class="jamo-grid">${keys.map((k) => `<span>${k}<small>×${save.jamo[k]}</small></span>`).join('') || '<small>아직 없어요. 월드에서 몬스터를 ✨로 혼내 줘!</small>'}</div></div>`;
     } else {
-      const m = MODES.find((v) => v.id === tab);
+      const m = LEARN_MODES.find((v) => v.id === tab);
       body = `<div class="book-page">${m.worlds.map((w) => {
         const p = save.prog[w.id] || { q: 0, step: 0 };
         const got = (i) => i < p.q || (i === p.q && p.step === 2);
@@ -1153,8 +1392,8 @@
             : '<div class="sticker slot empty"><span>?</span></div>')).join('')}</div></div>`;
       }).join('')}</div>`;
     }
-    const total = MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + Math.min((save.prog[w.id] || { q: 0 }).q, w.quests.length), 0), 0);
-    const all = MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + w.quests.length, 0), 0);
+    const total = LEARN_MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + Math.min((save.prog[w.id] || { q: 0 }).q, w.quests.length), 0), 0);
+    const all = LEARN_MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + w.quests.length, 0), 0);
     openModal(`<h2>📒 스티커 도감 <small class="cnt">${total}/${all}</small></h2><div class="tabs">${tabs}</div>${body}
       <div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }, 'wide book');
     sheet.querySelector('.tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { S.sfx('tap'); openBook(t.dataset.tab); } });
@@ -1177,7 +1416,7 @@
     hush();
     const rows = MODES.map((m) => {
       const pr = modeProgress(m);
-      const words = m.worlds.flatMap((w) => w.quests.filter((q) => save.words[q.word]).map((q) => q.word));
+      const words = m.id === 'story' ? m.worlds.filter((w) => save.done[w.id]).map((w) => w.name) : m.worlds.flatMap((w) => w.quests.filter((q) => save.words[q.word]).map((q) => q.word));
       return `<dt>${m.icon} ${m.name} (${pr.done}/${pr.total} 단계)</dt><dd>${words.slice(-12).join(', ') || '아직 없어요'}</dd>`;
     }).join('');
     let sure = false;
@@ -1185,7 +1424,7 @@
       <h2>보호자 화면</h2>
       <dl class="list"><dt>주인공</dt><dd>${heroName()} · Lv.${save.lv} · ⭐ ${save.stars}</dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
-      <div class="soon"><b>🗝️ 구독하면 모든 모험이 열려요</b>${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — 결제는 준비 중이에요. 지금은 모드마다 첫 월드가 무료예요.</div>
+      <div class="soon"><b>🗝️ 구독하면 모든 모험이 열려요</b>${LEARN_MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — 결제는 준비 중이에요. 지금은 모드마다 첫 월드가 무료예요.</div>
       <div class="btns">
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 모든 월드 열기'}</button>
@@ -1214,6 +1453,6 @@
   refreshMusicBtn();
 
   // ── 시작 ──────────────────────────────────────────────────
-  window.__adv = { get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; } };
+  window.__adv = { startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; } };
   go('title');
 })();

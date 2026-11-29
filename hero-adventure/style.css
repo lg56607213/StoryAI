@@ -769,3 +769,94 @@ p { margin: 0; }
 .qz-npc .em-img { width: 1.2em; height: 1.2em; }
 .fx-fly .em-img { width: 1em; height: 1em; }
 .m-item .em-img { width: 1em; height: 1em; }
+
+/* ── 이야기 장면 ── */
+#cut, #care { padding: 0; gap: 0; background: #2a2550; }
+.cut-hud { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: 10px; right: 10px; z-index: 10; }
+.cut-hud .bar-title { flex: 0 1 auto; margin: 0 auto; font-size: clamp(16px, 3vw, 22px); background: rgba(30, 30, 60, .55); border-radius: 99px; padding: 4px 18px; }
+.cut-stage { position: relative; flex: 1; overflow: hidden; container-type: size; cursor: pointer; }
+.cut-dialog { position: absolute !important; left: 50% !important; top: auto !important; bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important; transform: translateX(-50%) !important; width: min(760px, calc(100% - 24px)) !important; }
+.cut-dialog.pop { animation: dlg-up .3s cubic-bezier(.3, 1.5, .5, 1) !important; }
+@keyframes dlg-up { from { transform: translate(-50%, 16px) scale(.95); opacity: 0; } }
+.cut-dialog .dlg-box { font-size: clamp(17px, 2.8vw, 23px); min-height: 72px; }
+.cut-dialog .avatar svg { width: 100%; height: 100%; display: block; }
+
+/* 방 */
+.room { position: absolute; inset: 0; }
+.room .wall { position: absolute; inset: 0 0 30% 0; background: linear-gradient(#ffe9d6, #ffd9c2); }
+.room .wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8cqh; background: #f3c4a6; }
+.room .floor { position: absolute; inset: 70% 0 0 0; background: repeating-linear-gradient(90deg, #d9a679 0 12%, #cf9a6c 12% 24%); }
+.room .window { position: absolute; left: 12%; top: 12%; width: 24cqh; height: 26cqh; border: 2cqh solid #fff; border-radius: 2cqh; background: linear-gradient(#7cc8f0, #cdeefb); overflow: hidden; box-shadow: 0 1cqh 0 rgba(0,0,0,.08); }
+.room .window::before, .room .window::after { content: ''; position: absolute; background: #fff; }
+.room .window::before { left: 50%; top: 0; bottom: 0; width: 1.2cqh; transform: translateX(-50%); }
+.room .window::after { top: 50%; left: 0; right: 0; height: 1.2cqh; transform: translateY(-50%); }
+.room .sky-thing { position: absolute; right: 12%; top: 12%; width: 7cqh; height: 7cqh; border-radius: 50%; background: radial-gradient(#fff7c2, #ffd54a); box-shadow: 0 0 20px #ffe27a; }
+.room .frame { position: absolute; right: 18%; top: 16%; font-size: 12cqh; }
+.room.night .wall { background: linear-gradient(#3b3f7a, #2a2d5c); }
+.room.night .wall::after { background: #24275a; }
+.room.night .floor { background: repeating-linear-gradient(90deg, #6a5470 0 12%, #5f4a66 12% 24%); }
+.room.night .window { background: linear-gradient(#0d1238, #28206a); }
+.room.night .sky-thing { background: radial-gradient(circle at 40% 35%, #fffbe6, #e8e0c0); box-shadow: 0 0 20px rgba(255, 250, 220, .6); }
+.room.night::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 25% 30%, transparent 20%, rgba(10, 10, 40, .35) 70%); pointer-events: none; }
+.room .bed { position: absolute; right: 8%; bottom: 14%; width: 46cqh; height: 20cqh; background: #fff; border-radius: 3cqh 3cqh 1cqh 1cqh; box-shadow: 0 2cqh 0 #c98d5e, inset 0 -3cqh 0 #e6dcef; }
+.room .bed::before { content: ''; position: absolute; right: -2cqh; bottom: -2cqh; width: 4cqh; height: 34cqh; background: #c98d5e; border-radius: 2cqh; }
+.room .blanket { position: absolute; left: 30%; right: 0; top: 30%; bottom: 0; background: linear-gradient(#8fb8ff, #6f9cf0); border-radius: 3cqh 1cqh 1cqh 3cqh; }
+.room .prop { position: absolute; font-size: 10cqh; }
+.room .clock { left: 44%; top: 30%; animation: ring .25s ease-in-out infinite alternate; }
+@keyframes ring { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.room .bear { left: 6%; bottom: 10%; font-size: 13cqh; }
+.stage-hero { position: absolute; width: 22cqh; filter: drop-shadow(0 1cqh 0 rgba(0,0,0,.12)); }
+.stage-hero svg { width: 100%; display: block; }
+.stage-hero.hero-bed { right: 30%; bottom: 20%; animation: stretch 2s ease-in-out infinite; transform-origin: bottom; }
+@keyframes stretch { 50% { transform: scale(1.05, 1.08); } }
+.stage-hero.hero-left { left: 16%; bottom: 10%; animation: float 2.4s ease-in-out infinite; }
+.big-portal { position: absolute; right: 12%; bottom: 12%; width: 30cqh; height: 52cqh; }
+.big-portal .swirl { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(ellipse, #fff 0 12%, rgba(120, 210, 255, .9) 30%, rgba(160, 120, 255, .6) 55%, transparent 70%); animation: portal 1.2s ease-in-out infinite alternate; }
+.big-portal .swirl::after { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,.6) 0 15deg, transparent 15deg 45deg); animation: spin 2s linear infinite; -webkit-mask: radial-gradient(ellipse, #000 40%, transparent 70%); mask: radial-gradient(ellipse, #000 40%, transparent 70%); }
+.pal-float { position: absolute; right: 36%; top: 18%; width: 16cqh; height: 16cqh; border-radius: 50%; border: 1cqh solid #fff; background-color: var(--paper); background-repeat: no-repeat; box-shadow: 0 0 30px #fff6a8; animation: float 2s ease-in-out infinite; }
+.room .sleeper { position: absolute; left: 4%; top: -40%; width: 16cqh; transform: rotate(-90deg); transform-origin: center; }
+.room .sleeper svg { width: 100%; display: block; }
+.room.night .bed .blanket { left: 26%; top: 18%; z-index: 2; }
+.sleep-buddy { position: absolute; right: 8%; top: -30%; font-size: 10cqh; z-index: 3; transform: rotate(-10deg); }
+.zzz { position: absolute; right: 30%; top: 28%; font-size: 8cqh; color: #fff; font-style: normal; animation: float 2s ease-in-out infinite; }
+.zzz i { font-style: normal; font-size: .7em; margin-left: .2em; opacity: .7; }
+.dream { position: absolute; left: 40%; top: 6%; display: flex; gap: 2cqh; padding: 3cqh 5cqh; background: rgba(255,255,255,.92); border-radius: 50%; font-size: 7cqh; animation: float 3s ease-in-out infinite; box-shadow: 0 0 30px rgba(255,255,255,.4); }
+.dream::after { content: ''; position: absolute; right: 10%; bottom: -5cqh; width: 4cqh; height: 4cqh; border-radius: 50%; background: rgba(255,255,255,.9); }
+
+/* 숲 장면 */
+.forest-stage { position: absolute !important; inset: 0; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.actor { position: absolute; right: 22%; bottom: 14%; }
+.npc-big { font-size: 34cqh; line-height: 1; display: block; filter: drop-shadow(0 1cqh 0 rgba(0,0,0,.15)); }
+.npc-big img { height: 1em; width: auto; }
+.actor.rabbit.hurt .npc-big { animation: shiver .4s ease-in-out infinite alternate; }
+@keyframes shiver { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(1cqh); } }
+.actor.rabbit.happy .npc-big { animation: hop .45s ease-out infinite alternate; }
+.wound { position: absolute; right: 26%; bottom: 6%; width: 7cqh; height: 4cqh; border-radius: 50%; background: radial-gradient(#ff4f6a, #d92f4a 60%, transparent 70%); box-shadow: 0 0 0 .6cqh rgba(255,255,255,.7); animation: pulse-pop 1s ease-in-out infinite; }
+.wound.treated { background: radial-gradient(#ffb3c0, #ff8fa3 60%, transparent 70%); animation: none; }
+.tear { position: absolute; left: 30%; top: 32%; font-style: normal; font-size: 6cqh; animation: fall-tear 1.4s ease-in infinite; }
+@keyframes fall-tear { from { transform: translateY(0); opacity: 1; } to { transform: translateY(8cqh); opacity: 0; } }
+.band { position: absolute; right: 22%; bottom: 0%; font-style: normal; font-size: 8cqh; transform: rotate(-20deg); }
+.hearts { position: absolute; right: 26%; top: 14%; font-size: 8cqh; animation: float 1.6s ease-in-out infinite; }
+.actor.turtle { right: 24%; }
+.shelf { position: absolute; right: 6%; bottom: 46%; display: flex; gap: 1cqh; padding: 1.5cqh 2cqh; background: #a8784e; border-radius: 1.5cqh; box-shadow: 0 1cqh 0 #7a4e33; font-size: 7cqh; }
+
+/* 치료하기 */
+#care { background: radial-gradient(circle at 50% 40%, #fff1f5, #ffd6e2 60%, #f7b6c8); }
+#care .hud { padding: 8px 10px 0; }
+#care .bar-title { color: #b03a64; text-shadow: none; }
+.care-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding-bottom: 120px; container-type: size; }
+.care-rabbit { position: relative; }
+.care-rabbit .npc-big { font-size: min(40cqh, 50vw); }
+.care-rabbit .wound { right: 24%; bottom: 6%; width: min(9cqh, 12vw); height: min(5cqh, 7vw); }
+.care-rabbit .band.on { right: 20%; bottom: 0%; font-size: min(10cqh, 13vw); animation: pop-in .4s cubic-bezier(.3, 1.6, .5, 1); }
+.care-rabbit.healed .npc-big { animation: hop .4s ease-out infinite alternate; }
+.care-tools { display: flex; gap: 18px; }
+.care-tool { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 18px; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #e7a3b8; touch-action: none; user-select: none; }
+.care-tool span { font-size: 54px; line-height: 1; }
+.care-tool b { font-weight: 400; font-size: 18px; }
+.care-tool.active { animation: card-glow 1.2s ease-in-out infinite; cursor: grab; }
+.care-tool.wait { opacity: .45; filter: grayscale(.6); }
+.care-tool.used { opacity: .3; }
+.care-tool.lift { opacity: .4; }
+.care-ghost { position: fixed; left: 0; top: 0; z-index: 60; font-size: 72px; pointer-events: none; filter: drop-shadow(0 8px 6px rgba(0,0,0,.25)); }
+#questProg .bag { font-size: 13px; margin-right: 6px; }
