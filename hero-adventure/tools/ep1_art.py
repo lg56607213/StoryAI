@@ -53,8 +53,8 @@ KEY_BG = {
 }
 SPRITE = ('Exactly one subject, full body completely inside the frame, centered, {bg}. No ground, no floor, no cast shadow, '
           'no glow or halo around the subject, no other objects, generous empty margin on every side.')
-HERO = ('the hero boy from the reference character sheet: the SAME little Korean boy, same round chubby face, same eyes and smile, '
-        'same short black hair with a straight fringe, same chibi proportions (about 2.5 heads tall), wearing the same hero outfit — '
+HERO = ('the hero boy from the reference character sheet: the SAME little Korean boy, same round chubby face, same gentle monolid eyes and smile, '
+        'same short black hair with a very short fringe high on the forehead, same chibi proportions (about 2.5 heads tall), wearing the same hero outfit — '
         'bright blue hero suit with a yellow star badge on the chest, short red cape, red boots')
 BYEOL = ('Byeol, the small chubby white baby unicorn from the reference image: white body, pastel rainbow mane and tail '
          '(pink, mint, lavender), short golden horn with a tiny glowing star on its tip, golden hooves, rosy cheeks')
@@ -81,9 +81,11 @@ def add(id, kind, prompt, refs=(), aspect='1:1', size='1K', model=None, key='gre
 # ── 주인공: 사진 → 캐릭터 시트 → 걷는 그림 ──
 add('hero_sheet', 'sheet',
     f'{STYLE} You are given a photo of a real young Korean child. Turn this child into the hero character of a kids adventure game. '
-    'It must look STRONGLY and recognizably like the SAME specific child: keep the exact face shape and chubby cheeks, the eyes, eyebrows, '
-    'nose, mouth and smile, the skin tone and the hairstyle (short black hair with a straight fringe). '
-    'Chibi proportions about 2.5 heads tall, but the face must stay this child, not a generic cute face. '
+    'It must look STRONGLY and recognizably like the SAME specific child, so that his parents recognize him at first glance: '
+    'keep his wide round face and full chubby cheeks, his real eye shape (gentle Korean monolid eyes, narrower and smaller than a usual chibi eye, '
+    'dark brown irises), his soft thin straight eyebrows, his small button nose, his open-mouth smile showing little front teeth, his fair skin tone, '
+    'and his hairstyle (short black baby hair with a very short, slightly uneven fringe that sits high on the forehead). '
+    'Chibi proportions about 2.5 heads tall, but the face must stay this child, not a generic cute face with huge round eyes. '
     'Outfit: a bright blue hero suit with a yellow star badge on the chest, a short red cape, red boots. '
     'Character reference sheet with exactly three full-body views of the same character standing side by side: '
     'front view, side view facing right, and back view. Plain white background. '
@@ -176,9 +178,10 @@ add('map_forest', 'map', MAP + 'The GROUND ONLY of a bright enchanted fairy-tale
 
 # ── 이야기 장면 ──
 CUT = (f'{STYLE} Full-screen story cutscene illustration for a kids adventure game, cinematic composition, rich detailed painted background, warm inviting light. '
-       'Keep the main characters in the upper two thirds of the picture; the bottom quarter is calm and uncluttered (a dialogue box will cover it). ')
-BOY = ('the same little Korean boy as in the reference character sheet (same round chubby face, same eyes, same short black hair with a straight fringe, same chibi proportions)')
-ROOM = "a cozy child's bedroom with a wooden floor, a star-pattern rug, a window with blue curtains, hero posters, a bookshelf and a teddy bear"
+       'Keep the main characters in the upper two thirds of the picture; the bottom quarter is calm and uncluttered (a dialogue box will cover it) but is still part of the same scene, never a blank band. '
+       'Absolutely no letters, words, numbers, sound-effect lettering or logos anywhere in the picture, and no characters, costumes or emblems from existing comics, films, cartoons or brands. ')
+BOY = ('the same little Korean boy as in the reference character sheet (same round chubby face, same gentle monolid eyes, same short black hair with a very short fringe, same chibi proportions)')
+ROOM = "a cozy child's bedroom with a wooden floor, a star-pattern rug, a window with blue curtains, three small framed wall pictures (a rainbow, a rocket and a shooting star - simple shapes only, no people and no writing), a bookshelf and a teddy bear"
 add('cut_wake1', 'cut', CUT + f'Morning in {ROOM}. {BOY}, wearing light-blue pajamas with yellow stars, is fast asleep in his bed under a blue star blanket, '
     'smiling in his sleep. Golden morning sunlight streams through the window. A round red alarm clock on the bedside table is ringing and bouncing with motion lines.',
     ['hero_sheet'], aspect='16:9', size='2K')

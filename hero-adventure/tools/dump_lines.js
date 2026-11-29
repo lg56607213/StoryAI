@@ -1,5 +1,6 @@
 /* 성우가 읽을 대사 목록(assets/voice/lines.json) 만들기.
-   실행: node tools/dump_lines.js 상우 지우     (이야기 속 {name} 에 넣을 이름들, 기본 '상우')
+   실행: node tools/dump_lines.js 상우 친구     (이야기 속 {name} 에 넣을 이름들, 기본 '상우' '친구')
+         '친구'는 녹음에 없는 이름일 때 대신 읽는 말(game.js 의 NAME_ALT)이라 늘 넣는다.
          node tools/dump_lines.js 상우 --all   (이야기 말고 한글·영어 놀이 대사까지)
    게임이 말하는 글과 한 글자라도 다르면 녹음을 못 찾으니, game.js 의 대사를 고치면 여기도 같이 고친다. */
 const fs = require('fs');
@@ -12,6 +13,7 @@ const args = process.argv.slice(2);
 const ALL = args.includes('--all');
 const names = args.filter((a) => !a.startsWith('--'));
 if (!names.length) names.push('상우');
+if (!names.includes('친구')) names.push('친구');
 const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };
 const withName = (t, n) => t.replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
   const c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;

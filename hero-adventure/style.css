@@ -853,6 +853,7 @@ p { margin: 0; }
 .care-rabbit.healed .npc-big { animation: hop .4s ease-out infinite alternate; }
 .care-tools { display: flex; gap: 18px; }
 .care-tool { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 18px; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #e7a3b8; touch-action: none; user-select: none; }
+.em-art { height: 1.2em; width: auto; vertical-align: -0.24em; pointer-events: none; -webkit-user-drag: none; }
 .care-tool span { font-size: 54px; line-height: 1; }
 .care-tool b { font-weight: 400; font-size: 18px; }
 .care-tool.active { animation: card-glow 1.2s ease-in-out infinite; cursor: grab; }

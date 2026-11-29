@@ -84,9 +84,10 @@
     return `<svg viewBox="8 2 84 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${head(cfg)}</svg>`;
   }
 
-  /** 따라 쓰기 판(100x100)에서 반지름 r 인 펜 머리. 원점이 머리 중심. */
-  function pen(cfg, r) {
+  /** 따라 쓰기 판(100x100)에서 반지름 r 인 펜 머리. 원점이 머리 중심. face 에 그림 주소를 주면 그 얼굴을 쓴다. */
+  function pen(cfg, r, face) {
     const k = r / 26;
+    if (face) return `<circle r="${r + 1.2}" fill="#fff"/><image href="${face}" x="${-r * 1.25}" y="${-r * 1.35}" width="${r * 2.5}" height="${r * 2.5}" preserveAspectRatio="xMidYMid meet"/>`;
     return `<circle r="${r + 1.2}" fill="#fff"/><g transform="translate(${-50 * k} ${-40 * k}) scale(${k})">${head(cfg)}</g>`;
   }
 

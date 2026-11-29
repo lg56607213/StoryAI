@@ -1,2 +1,318 @@
 /* ep1_art.py 가 만든 1화 그림 목록. 손대지 마세요. */
-window.EP1_ART = {};
+window.EP1_ART = {
+"hero_down_0": {
+"src": "assets/ep1/hero_down_0.webp",
+"w": 275,
+"h": 600
+},
+"hero_down_1": {
+"src": "assets/ep1/hero_down_1.webp",
+"w": 362,
+"h": 600
+},
+"hero_down_2": {
+"src": "assets/ep1/hero_down_2.webp",
+"w": 412,
+"h": 600
+},
+"hero_up_0": {
+"src": "assets/ep1/hero_up_0.webp",
+"w": 268,
+"h": 600
+},
+"hero_up_1": {
+"src": "assets/ep1/hero_up_1.webp",
+"w": 361,
+"h": 600
+},
+"hero_up_2": {
+"src": "assets/ep1/hero_up_2.webp",
+"w": 342,
+"h": 600
+},
+"hero_side_0": {
+"src": "assets/ep1/hero_side_0.webp",
+"w": 295,
+"h": 600
+},
+"hero_side_1": {
+"src": "assets/ep1/hero_side_1.webp",
+"w": 384,
+"h": 600
+},
+"hero_side_2": {
+"src": "assets/ep1/hero_side_2.webp",
+"w": 385,
+"h": 600
+},
+"hero_cheer": {
+"src": "assets/ep1/hero_cheer.webp",
+"w": 442,
+"h": 660
+},
+"hero_face": {
+"src": "assets/ep1/hero_face.webp",
+"w": 338,
+"h": 512
+},
+"npc_byeol": {
+"src": "assets/ep1/npc_byeol.webp",
+"w": 237,
+"h": 380
+},
+"npc_byeol_face": {
+"src": "assets/ep1/npc_byeol_face.webp",
+"w": 413,
+"h": 512
+},
+"npc_rabbit_hurt": {
+"src": "assets/ep1/npc_rabbit_hurt.webp",
+"w": 297,
+"h": 340
+},
+"npc_rabbit": {
+"src": "assets/ep1/npc_rabbit.webp",
+"w": 299,
+"h": 360
+},
+"npc_squirrel": {
+"src": "assets/ep1/npc_squirrel.webp",
+"w": 324,
+"h": 340
+},
+"npc_turtle": {
+"src": "assets/ep1/npc_turtle.webp",
+"w": 253,
+"h": 480
+},
+"npc_dog": {
+"src": "assets/ep1/npc_dog.webp",
+"w": 278,
+"h": 340
+},
+"npc_hen": {
+"src": "assets/ep1/npc_hen.webp",
+"w": 281,
+"h": 340
+},
+"npc_tiger": {
+"src": "assets/ep1/npc_tiger.webp",
+"w": 395,
+"h": 460
+},
+"npc_magpie": {
+"src": "assets/ep1/npc_magpie.webp",
+"w": 262,
+"h": 340
+},
+"npc_frog": {
+"src": "assets/ep1/npc_frog.webp",
+"w": 260,
+"h": 260
+},
+"prop_house_a": {
+"src": "assets/ep1/prop_house_a.webp",
+"w": 1080,
+"h": 1040
+},
+"prop_house_b": {
+"src": "assets/ep1/prop_house_b.webp",
+"w": 1329,
+"h": 1120
+},
+"prop_pharmacy": {
+"src": "assets/ep1/prop_pharmacy.webp",
+"w": 1291,
+"h": 1200
+},
+"prop_well": {
+"src": "assets/ep1/prop_well.webp",
+"w": 374,
+"h": 500
+},
+"prop_jars": {
+"src": "assets/ep1/prop_jars.webp",
+"w": 524,
+"h": 400
+},
+"prop_totem": {
+"src": "assets/ep1/prop_totem.webp",
+"w": 642,
+"h": 660
+},
+"prop_persimmon": {
+"src": "assets/ep1/prop_persimmon.webp",
+"w": 797,
+"h": 860
+},
+"prop_haystack": {
+"src": "assets/ep1/prop_haystack.webp",
+"w": 425,
+"h": 400
+},
+"prop_sign": {
+"src": "assets/ep1/prop_sign.webp",
+"w": 293,
+"h": 380
+},
+"prop_tree_a": {
+"src": "assets/ep1/prop_tree_a.webp",
+"w": 948,
+"h": 960
+},
+"prop_tree_b": {
+"src": "assets/ep1/prop_tree_b.webp",
+"w": 727,
+"h": 1040
+},
+"prop_tree_c": {
+"src": "assets/ep1/prop_tree_c.webp",
+"w": 787,
+"h": 920
+},
+"prop_bush": {
+"src": "assets/ep1/prop_bush.webp",
+"w": 437,
+"h": 380
+},
+"prop_bush_berry": {
+"src": "assets/ep1/prop_bush_berry.webp",
+"w": 372,
+"h": 340
+},
+"prop_rock": {
+"src": "assets/ep1/prop_rock.webp",
+"w": 394,
+"h": 340
+},
+"prop_stump": {
+"src": "assets/ep1/prop_stump.webp",
+"w": 455,
+"h": 320
+},
+"prop_mushroom": {
+"src": "assets/ep1/prop_mushroom.webp",
+"w": 374,
+"h": 400
+},
+"prop_log": {
+"src": "assets/ep1/prop_log.webp",
+"w": 413,
+"h": 300
+},
+"prop_flowers": {
+"src": "assets/ep1/prop_flowers.webp",
+"w": 293,
+"h": 220
+},
+"prop_chest": {
+"src": "assets/ep1/prop_chest.webp",
+"w": 313,
+"h": 300
+},
+"prop_chest_open": {
+"src": "assets/ep1/prop_chest_open.webp",
+"w": 325,
+"h": 340
+},
+"prop_portal": {
+"src": "assets/ep1/prop_portal.webp",
+"w": 620,
+"h": 840
+},
+"prop_star": {
+"src": "assets/ep1/prop_star.webp",
+"w": 195,
+"h": 192
+},
+"prop_toybox": {
+"src": "assets/ep1/prop_toybox.webp",
+"w": 343,
+"h": 380
+},
+"prop_item_bag": {
+"src": "assets/ep1/prop_item_bag.webp",
+"w": 443,
+"h": 400
+},
+"prop_item_medicine": {
+"src": "assets/ep1/prop_item_medicine.webp",
+"w": 335,
+"h": 400
+},
+"prop_item_bandage": {
+"src": "assets/ep1/prop_item_bandage.webp",
+"w": 515,
+"h": 400
+},
+"prop_butterfly": {
+"src": "assets/ep1/prop_butterfly.webp",
+"w": 205,
+"h": 140
+},
+"map_room": {
+"src": "assets/ep1/map_room.webp",
+"w": 2048,
+"h": 1374
+},
+"map_village": {
+"src": "assets/ep1/map_village.webp",
+"w": 2048,
+"h": 1374
+},
+"map_forest": {
+"src": "assets/ep1/map_forest.webp",
+"w": 2048,
+"h": 1374
+},
+"cut_wake1": {
+"src": "assets/ep1/cut_wake1.webp",
+"w": 1600,
+"h": 893
+},
+"cut_wake2": {
+"src": "assets/ep1/cut_wake2.webp",
+"w": 1600,
+"h": 893
+},
+"cut_dress": {
+"src": "assets/ep1/cut_dress.webp",
+"w": 1600,
+"h": 893
+},
+"cut_portal": {
+"src": "assets/ep1/cut_portal.webp",
+"w": 1600,
+"h": 893
+},
+"cut_jump": {
+"src": "assets/ep1/cut_jump.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_hurt": {
+"src": "assets/ep1/cut_rabbit_hurt.webp",
+"w": 1600,
+"h": 893
+},
+"cut_pharmacy": {
+"src": "assets/ep1/cut_pharmacy.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_happy": {
+"src": "assets/ep1/cut_rabbit_happy.webp",
+"w": 1600,
+"h": 893
+},
+"cut_night": {
+"src": "assets/ep1/cut_night.webp",
+"w": 1600,
+"h": 893
+},
+"title_bg": {
+"src": "assets/ep1/title_bg.webp",
+"w": 1600,
+"h": 893
+}
+};

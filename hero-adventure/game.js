@@ -36,6 +36,9 @@
   // 이야기 1화 그림(assets/ep1/index.js). 그림이 없는 것은 코드 그림·이모지로 대신한다.
   const EP = window.EP1_ART || {};
   const artSrc = (id) => (EP[id] ? EP[id].src : window.RPGArt.url(id));
+  // 이야기에 나오는 물건 그림말을 그린 그림으로 바꾼다 (그림이 없으면 그림말 그대로)
+  const EM_ART = { '🎒': 'prop_item_bag', '🧴': 'prop_item_medicine', '🩹': 'prop_item_bandage', '🐰': 'npc_rabbit' };
+  const em = (e) => (EP[EM_ART[e]] ? `<img class="em-art" src="${EP[EM_ART[e]].src}" alt="${e}" draggable="false">` : e);
   const RPG = window.RPG;
 
   // 이야기 모험(story.js)은 맨 앞 모드. 화마다 장면을 차례로 진행한다.
@@ -71,10 +74,20 @@
   const heroName = () => (save.hero && save.hero.name) || '히어로';
   // {name}가 / {name}는 / {name}야 / {name}를 → 받침에 맞게
   const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };
-  const withName = (t) => t.replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
-    const n = heroName(), c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;
+  const nameIn = (t, n) => t.replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
+    const c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;
     return n + (j ? (bat ? PAIRS[j] : j) : '');
   });
+  // 성우는 아이 이름을 다 녹음해 둘 수 없으니, 이름 자리에 '친구'를 넣어 읽은 녹음을 같이 둔다.
+  // 이름이 들어간 글마다 그 '친구' 글을 적어 두었다가, 이름 녹음이 없으면 speak 가 대신 찾아 쓴다.
+  const NAME_ALT = '친구';
+  const altLines = new Map();
+  const withName = (t) => {
+    const r = nameIn(t, heroName());
+    if (r !== t) altLines.set(r, nameIn(t, NAME_ALT));
+    return r;
+  };
+  const altLine = (html) => { for (const [real, alt] of altLines) if (html.includes(real)) return html.replace(real, alt); return ''; };
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
   const worldIcon = (w) => w.icon || WORLD_ICON[w.id] || THEME_ICON[w.theme] || '⭐';
   function unlockState(w) {
@@ -96,7 +109,7 @@
   let voiceAudio = null;
   function speak(html, lang = 'ko-KR') {
     if (save.muted) return;
-    const clip = VO[vkey(html)];
+    const clip = VO[vkey(html)] || VO[vkey(altLine(html))];
     if (clip) {
       try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
       if (voiceAudio) voiceAudio.pause();
@@ -357,7 +370,7 @@
     $('#mapPath').innerHTML = `<div class="path-line"></div>${nodes}`;
     const cur = $('#mapPath .node.cur') || $('#mapPath .node');
     if (cur) setTimeout(() => cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 80);
-    say(m.worlds[0].guide, save.mode === 'story' ? '{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!'.replace('{name}가', withName('{name}가'))
+    say(m.worlds[0].guide, save.mode === 'story' ? withName('{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!')
       : save.mode === 'english' ? 'STEP 1부터 차근차근! 낱말을 쓰다 보면 나중엔 영어로 문장을 말할 수 있어.'
       : save.mode === 'history' ? '옛날 옛적 이야기 속으로 떠나 볼까? 시대 순서대로 가 보자!'
         : save.mode === 'travel' ? '여권 준비됐지? 여러 나라 친구들을 만나러 가자!'
@@ -765,7 +778,7 @@
       $('#questIco').textContent = '📖';
       $('#questText').textContent = step.goal;
       const bag = save.bag[ch.id] || [];
-      $('#questProg').innerHTML = `<span class="bag">🎒 ${bag.join(' ') || '빈 가방'}</span><span>${i + 1}/${ch.steps.length}</span>`;
+      $('#questProg').innerHTML = `<span class="bag">${em('🎒')} ${bag.map(em).join(' ') || '빈 가방'}</span><span>${i + 1}/${ch.steps.length}</span>`;
       if (pulse) FX.shake($('#questCard'), 'pulse');
       return;
     }
@@ -1063,9 +1076,9 @@
     persist();
     gainExp(20);
     await morph(q);
-    openModal(`<div class="rays"></div><div class="big-em">${q.item}</div>
+    openModal(`<div class="rays"></div><div class="big-em">${em(q.item)}</div>
       <h2>${q.word}${josa(q.word, '을', '를')} 얻었어요!</h2>
-      <p class="sub">가방에 쏙! 🎒 ${save.bag[ch.id].join(' ')}</p>
+      <p class="sub">가방에 쏙! ${em('🎒')} ${save.bag[ch.id].map(em).join(' ')}</p>
       <div class="btns"><button class="big-btn go" data-act="ok">좋아! ▶</button></div>`, { ok: () => { closeModal(); hush(); storyNext(); } }, 'reward');
     speak(`${q.word}${josa(q.word, '을', '를')} 얻었어요! 가방에 쏙!`);
   }
@@ -1078,7 +1091,7 @@
     gainExp(firstTime ? 80 : 20);
     S.sfx('fanfare'); confetti(60);
     openModal(`<div class="ribbon gold">${ch.step}화 끝!</div><div class="rays gold"></div>
-      <div class="big-em trophy">${ch.reward.item}</div>
+      <div class="big-em trophy">${em(ch.reward.item)}</div>
       <h2>${withName(`{name}는 진짜 히어로야!`)}</h2>
       <p class="sub">"${ch.name}" 이야기를 끝냈어요.<br>${ch.reward.label}${josa(ch.reward.label, '이', '가')} 생겼어요!</p>
       <div class="reward-row"><div class="reward-star">⭐<b>+${stars}</b></div></div>
@@ -1114,7 +1127,7 @@
     $('#rpgIco').textContent = s.icon || '📖';
     $('#rpgGoal').textContent = s.goal || '';
     const bag = save.bag[ch.id] || [];
-    $('#rpgProg').innerHTML = `<span class="bag">🎒 ${bag.join(' ') || '빈 가방'}</span><span>${i + 1}/${ch.steps.length}</span>`;
+    $('#rpgProg').innerHTML = `<span class="bag">${em('🎒')} ${bag.map(em).join(' ') || '빈 가방'}</span><span>${i + 1}/${ch.steps.length}</span>`;
     if (pulse) FX.shake($('#rpgStarPill'), 'pulse');
   }
   const PLACE = { room: '방', village: '마을', forest: '숲속' };
@@ -1211,7 +1224,7 @@
   }
   function renderCareTools() {
     const { s, k } = care;
-    $('#careTools').innerHTML = s.tools.map((t, i) => `<div class="care-tool ${i < k ? 'used' : i === k ? 'active' : 'wait'}" data-i="${i}"><span>${t.item}</span><b>${t.name}</b></div>`).join('');
+    $('#careTools').innerHTML = s.tools.map((t, i) => `<div class="care-tool ${i < k ? 'used' : i === k ? 'active' : 'wait'}" data-i="${i}"><span>${em(t.item)}</span><b>${t.name}</b></div>`).join('');
   }
   (function () {
     let drag = null;
@@ -1220,7 +1233,7 @@
       if (!el || !care) return;
       e.preventDefault();
       const ghost = document.createElement('div');
-      ghost.className = 'care-ghost'; ghost.textContent = care.s.tools[care.k].item;
+      ghost.className = 'care-ghost'; ghost.innerHTML = em(care.s.tools[care.k].item);
       document.body.appendChild(ghost);
       drag = { el, ghost, id: e.pointerId };
       moveGhost(e);
@@ -1243,7 +1256,7 @@
     S.sfx('sparkle');
     FX.burstAt(wound, { n: 14, bits: k === 0 ? ['✨', '💧', '✨'] : ['💕', '✨', '⭐'] });
     if (k === 0) wound.classList.add('treated');
-    else wound.insertAdjacentHTML('afterend', '<i class="band on">🩹</i>');
+    else wound.insertAdjacentHTML('afterend', `<i class="band on">${em('🩹')}</i>`);
     say(s.npc, t.done, [], 'care');
     care.k++;
     renderCareTools();
@@ -1287,7 +1300,7 @@
     renderSlots();
     board.classList.remove('win');
     const strokes = wr.en ? window.LATIN.compose(ch) : window.HANGUL.compose(ch);
-    tracer.start(strokes, { color: '#e77fae', width: strokeWidth(ch), pen: H.pen(save.hero, 8), onStroke: () => S.sfx('stroke'), onDone: letterDone });
+    tracer.start(strokes, { color: '#e77fae', width: strokeWidth(ch), pen: H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src), onStroke: () => S.sfx('stroke'), onDone: letterDone });
     const g = WORLDS[task.world].guide;
     if (task.story && first && wr.line) {
       say(task.who || g, wr.letters.length > 1 ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');

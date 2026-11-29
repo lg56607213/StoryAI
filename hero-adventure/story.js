@@ -26,7 +26,7 @@
         ] },
         { type: 'cut', art: 'cut_dress', scene: 'room-ready', lines: [
           ['narr', '{name}는 멋진 히어로 옷으로 갈아입었어요.'],
-          ['hero', '짜잔! 히어로 {name}, 준비 끝!'],
+          ['hero', '짜잔! 히어로 변신, 준비 끝!'],
         ] },
         { type: 'explore', map: 'room', at: [300, 570], goal: '장난감 상자까지 걸어가기', icon: '🧸', target: 'toybox',
           intro: ['narr', '화면을 누르면 {name}가 걸어가요. 반짝이는 <b>장난감 상자</b>까지 가 볼까요?'] },
@@ -49,7 +49,7 @@
           ['byeol', '다친 다리에는 <b>약</b>을 바르고 <b>밴드</b>를 붙이면 돼. 먼저 물건을 담을 <b>가방</b>을 만들자!'],
         ] },
         { type: 'write', word: '가방', item: '🎒', npc: '별이', line: '글자를 써서 <b>가방</b>을 만들어 보자!' },
-        { type: 'explore', map: 'forest', at: [1860, 840], goal: '마을 약방 할머니 찾아가기', icon: '🐢', target: 'turtle', show: { rabbit: 'hurt' }, follow: ['byeol'],
+        { type: 'explore', map: 'forest', at: [1790, 700], goal: '마을 약방 할머니 찾아가기', icon: '🐢', target: 'turtle', show: { rabbit: 'hurt' }, follow: ['byeol'],
           intro: ['byeol', '가방이 생겼어! 마을 <b>약방</b>에 거북이 할머니가 계셔. 마을로 돌아가자!'] },
         { type: 'cut', art: 'cut_pharmacy', scene: 'pharmacy', npc: TURTLE, lines: [
           ['npc', '아이고, 토끼가 다쳤다고? 약이랑 밴드를 주마.'],
@@ -70,7 +70,7 @@
           ['hero', '좋아! 같이 가자!'],
           ['byeol', '마을에 있는 <b>포탈</b>로 가면 집이야!'],
         ] },
-        { type: 'explore', map: 'forest', at: [1840, 840], goal: '토끼와 함께 마을 포탈로 가기', icon: '🌀', target: 'village_portal', follow: ['byeol', 'rabbit'],
+        { type: 'explore', map: 'forest', at: [1770, 700], goal: '토끼와 함께 마을 포탈로 가기', icon: '🌀', target: 'village_portal', follow: ['byeol', 'rabbit'],
           talk: { turtle: '토끼를 잘 부탁한다!' },
           intro: ['byeol', '아기 토끼가 깡충깡충 따라와! 마을 왼쪽 끝 <b>포탈</b>까지 같이 가자.'] },
         { type: 'cut', art: 'cut_night', scene: 'room-night', npc: RABBIT, lines: [
