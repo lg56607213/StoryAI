@@ -174,7 +174,7 @@
     h.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   }
   function interact(e) {
-    S.path = null; S.goal = null;
+    S.path = null; S.goal = null; setAuto(false);
     faceTo(e.x, e.y);
     e.hop = 0.5;
     if (e.k === 'chest') {
@@ -224,6 +224,7 @@
       S.busy = false; S.fadeTo = 0;
       toast(S.map.name);
       if (hooks.mapChange) hooks.mapChange(S.map);
+      if (S.auto) auto();
     };
   }
   function place(x, y, palIds) {
@@ -249,10 +250,27 @@
     return null;
   }
 
+  /** 할 일 카드를 누르면 목표까지 알아서 걸어간다 (다른 지도면 길목을 지나 이어서 간다). 손으로 움직이면 멈춘다. */
+  function setAuto(v) { if (!!S.auto !== v) { S.auto = v; if (hooks.auto) hooks.auto(v); } }
+  function auto() {
+    if (!on || S.busy) return false;
+    const p = objPoint();
+    if (!p) return false;
+    const w = S.map.walk;
+    if (p.exit) { S.goal = null; S.path = findPath(Math.max(w[0] + 12, Math.min(w[2] - 12, p.exit.x + p.exit.w / 2)), p.y); }
+    else if (p.ent.k === 'portal') { S.goal = null; S.path = findPath(p.x, p.y + 6); }
+    else if (Math.hypot(S.hero.x - p.x, S.hero.y - p.y) < reachOf(p.ent)) { interact(p.ent); return true; }
+    else { S.goal = p.ent; S.path = findPath(p.x, p.y + 44); }
+    S.hero.stuck = 0;
+    setAuto(!!S.path);
+    return !!S.path;
+  }
+
   // ── 조작 ──
   function toWorld(px, py) { return [S.cam.x + px / scale, S.cam.y + py / scale]; }
   function tap(px, py) {
     if (S.busy) return;
+    setAuto(false);
     const [wx, wy] = toWorld(px, py);
     let hit = null;
     S.ents.forEach((e) => {
@@ -287,7 +305,7 @@
       const r = cv.getBoundingClientRect();
       p.x = e.clientX - r.left; p.y = e.clientY - r.top;
       const dx = p.x - p.sx, dy = p.y - p.sy, L = Math.hypot(dx, dy);
-      if (!p.drag && L > 18) { p.drag = true; S.path = null; S.goal = null; }
+      if (!p.drag && L > 18) { p.drag = true; S.path = null; S.goal = null; setAuto(false); }
       if (p.drag) { const k = Math.min(1, L / 56) / (L || 1); S.stick = L > 8 ? { x: dx * k, y: dy * k } : { x: 0, y: 0 }; }
     });
     const up = (e) => {
@@ -354,7 +372,7 @@
     if (!S.busy) {
       vx = (S.keys.r ? 1 : 0) - (S.keys.l ? 1 : 0); vy = (S.keys.d ? 1 : 0) - (S.keys.u ? 1 : 0);
       if (S.stick) { vx = S.stick.x; vy = S.stick.y; }
-      if (vx || vy) { S.path = null; S.goal = null; const L = Math.hypot(vx, vy); if (L > 1) { vx /= L; vy /= L; } }
+      if (vx || vy) { S.path = null; S.goal = null; setAuto(false); const L = Math.hypot(vx, vy); if (L > 1) { vx /= L; vy /= L; } }
       else if (S.path) {
         if (S.goal && Math.hypot(h.x - S.goal.x, h.y - S.goal.y) < reachOf(S.goal) * 0.8) interact(S.goal);
         else if (!S.path.length) { S.path = null; if (S.goal && Math.hypot(h.x - S.goal.x, h.y - S.goal.y) < reachOf(S.goal) + 40) interact(S.goal); S.goal = null; }
@@ -377,7 +395,7 @@
         S.foot -= dt; if (S.foot <= 0) { S.foot = 0.3; hooks.sfx('foot'); }
         const tl = S.trail[S.trail.length - 1];
         if (!tl || Math.hypot(tl[0] - h.x, tl[1] - h.y) > 10) { S.trail.push([h.x, h.y]); if (S.trail.length > 60) S.trail.shift(); }
-      } else if (S.path) { h.stuck += dt; if (h.stuck > 0.35) { S.path = null; S.goal = null; } }
+      } else if (S.path) { h.stuck += dt; if (h.stuck > 0.35) { S.path = null; S.goal = null; setAuto(false); } }
     }
     if (!h.moving && was) h.walk = 0;
     if (h.cheer > 0) h.cheer -= dt;
@@ -414,7 +432,7 @@
     if (!S.busy) {
       const portal = S.ents.find((e) => e.k === 'portal' && Math.hypot(h.x - e.x, h.y - e.y - 6) < 64);
       if (portal) {
-        if (S.obj && S.obj.target === portal.id) { S.busy = true; S.path = null; S.warp = { id: portal.id, x: portal.x, y: portal.y - 30, t: 0 }; hooks.sfx('portal'); burst(portal.x, portal.y - 120, 24); }
+        if (S.obj && S.obj.target === portal.id) { S.busy = true; S.path = null; setAuto(false); S.warp = { id: portal.id, x: portal.x, y: portal.y - 30, t: 0 }; hooks.sfx('portal'); burst(portal.x, portal.y - 120, 24); }
         else if (!portal.told || T - portal.told > 6) { portal.told = T; hooks.portalNotYet(); }
       }
       const ex = (map.exits || []).find((x) => h.x > x.x && h.x < x.x + x.w && h.y > x.y && h.y < x.y + x.h);
@@ -651,7 +669,7 @@
   /** 장면 열기. o = { map, x, y, objective:{target}, show:{}, follow:[], talk:{}, got:{} } */
   function enter(o) {
     S.show = o.show || {}; S.talk = o.talk || {}; S.obj = o.objective || null; S.got = o.got || {};
-    S.warp = null; S.after = null; S.keys = {}; S.stick = null; S.ptr = null;
+    S.warp = null; S.after = null; S.keys = {}; S.stick = null; S.ptr = null; setAuto(false);
     if (!img('hero_down_0') && hooks.heroSvg) {
       const svg = hooks.heroSvg().replace('<svg ', '<svg width="200" height="340" ');
       heroSvgImg = new Image(); heroSvgImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -671,5 +689,5 @@
   }
   const pos = () => (S.map ? { map: S.map.id, x: Math.round(S.hero.x), y: Math.round(S.hero.y) } : null);
 
-  window.RPG = { init, enter, active, pos, act, starsLeft, cheer: (t) => { S.hero.cheer = t || 1.2; }, burst: (n) => burst(S.hero.x, S.hero.y - 90, n || 20), _s: S, _tap: tap, _findPath: findPath, _view: () => ({ scale, W, H }) };
+  window.RPG = { init, enter, active, pos, act, auto, starsLeft, cheer: (t) => { S.hero.cheer = t || 1.2; }, burst: (n) => burst(S.hero.x, S.hero.y - 90, n || 20), _s: S, _tap: tap, _findPath: findPath, _view: () => ({ scale, W, H }) };
 })();

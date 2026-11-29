@@ -150,6 +150,21 @@
     const b = e.target.closest('[data-go]');
     if (b) { hush(); S.sfx('tap'); go(b.dataset.go); }
   });
+
+  // ── 전체 화면 · 가로 고정 ─────────────────────────────────
+  // 손가락으로 쓰는 기기에서는 화면을 누를 때 전체 화면으로 들어가 주소창을 없애고 가로로 고정한다.
+  // 아이폰 사파리는 둘 다 막혀 있어서, 세로로 들면 돌려 달라는 안내(#rotate)가 대신 뜬다.
+  const touchDevice = !!window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const lockLandscape = () => {
+    try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => { /* 못 하는 기기 */ }); } catch (e) { /* 무시 */ }
+  };
+  function goFull(e) {
+    if (!touchDevice || e.target.closest('label, input')) return; // 사진 고르기 창을 막지 않게
+    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req || document.fullscreenElement || document.webkitFullscreenElement) return lockLandscape();
+    try { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lockLandscape, () => { /* 못 하는 기기 */ }); else lockLandscape(); } catch (err) { /* 무시 */ }
+  }
+  document.addEventListener('click', goFull, true);
   document.addEventListener('pointerdown', () => S.unlock());
 
   function setAvatar(el, who) {
@@ -1131,8 +1146,13 @@
     if (pulse) FX.shake($('#rpgStarPill'), 'pulse');
   }
   const PLACE = { room: '방', village: '마을', forest: '숲속' };
+  // 할 일 카드를 누르면 거기까지 알아서 걸어간다
+  const autoGo = () => { hush(); S.sfx(RPG.auto() ? 'good' : 'tap'); };
+  $('#rpgQuest').addEventListener('click', autoGo);
+  $('#rpgQuest').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); autoGo(); } });
   RPG.init($('#rpgCanvas'), {
     sfx: (name) => S.sfx(name),
+    auto: (v) => $('#rpgQuest').classList.toggle('going', v),
     music: (name) => { rpgMusic = name; if (screen === 'rpg') S.music(name); },
     heroSvg: () => H.svg(save.hero),
     say: (who, html) => say(who, withName(html), [], 'rpg'),
