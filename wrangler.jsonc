@@ -1,0 +1,10 @@
+// Cloudflare 배포 설정 — 게임(hero-adventure 폴더)을 정적 사이트로 올린다.
+// Workers & Pages → "저장소 가져오기(Workers)"로 만들었을 때: 빌드 명령 비움, 배포 명령 `npx wrangler deploy`.
+{
+  "name": "hero-game",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./hero-adventure",
+    "not_found_handling": "single-page-application"
+  }
+}
