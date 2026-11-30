@@ -1556,13 +1556,13 @@ textarea.area {
 }
 .lp-device img { width: 100%; border-radius: 14px; aspect-ratio: 16 / 9; object-fit: cover; }
 
-/* 놀이 타일: 6칸, 크기를 달리해 리듬을 준다 */
+/* 놀이 타일: 6칸 격자, 크기를 달리해 리듬을 준다 */
 .lp-game-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
 .lp-game-tile {
   margin: 0; display: flex; flex-direction: column;
   background: var(--lp-card); border: 1px solid var(--lp-border); border-radius: 20px; overflow: hidden;
 }
-.lp-game-tile.hangul, .lp-game-tile.english { grid-column: span 3; }
+.lp-game-tile.hangul, .lp-game-tile.english, .lp-game-tile.math { grid-column: span 2; }
 .lp-game-tile.story { grid-column: span 4; }
 .lp-game-tile.pet { grid-column: span 2; }
 .lp-game-tile.hero, .lp-game-tile.world { grid-column: span 3; }
@@ -1605,7 +1605,7 @@ textarea.area {
   .lp-hero .lp-hero-title { font-size: 30px; }
   .lp-game-intro { margin: 16px 16px 0; padding: 20px; border-radius: 22px; }
   .lp-game-grid { grid-template-columns: 1fr; }
-  .lp-game-tile.hangul, .lp-game-tile.english, .lp-game-tile.story,
+  .lp-game-tile.hangul, .lp-game-tile.english, .lp-game-tile.math, .lp-game-tile.story,
   .lp-game-tile.pet, .lp-game-tile.hero, .lp-game-tile.world { grid-column: auto; }
   .lp-game-tile.story .lp-game-tile-img { min-height: 0; aspect-ratio: 16 / 9; }
   .lp-game-tile.pet .lp-game-tile-img { min-height: 0; aspect-ratio: 16 / 9; }

@@ -3,7 +3,7 @@ import { apiUrl, createReview, getReviews, loginUrl } from './api'
 import type { Me, Review } from './api'
 import LegalModal, { COMPANY, type LegalDoc } from './Legal'
 
-/** 한글·영어 게임(히어로 탐험대). 별도 Cloudflare Worker 로 운영. */
+/** 한글·영어·수학 게임(히어로 탐험대). 별도 Cloudflare Worker 로 운영. */
 const GAME_URL = 'https://game.todayhero.co.kr'
 
 /**
@@ -49,7 +49,7 @@ const HERO_FRIENDS = [
 ]
 
 /**
- * 상용 홈페이지(랜딩). 서비스 두 개를 소개한다: 1) 동화책 만들기, 2) 게임으로 배우는 한글·영어.
+ * 상용 홈페이지(랜딩). 서비스 두 개를 소개한다: 1) 동화책 만들기, 2) 게임으로 배우는 한글·영어·수학.
  * onStart: "아이책 만들기" CTA → 로그인/생성 흐름으로 이동. 게임은 GAME_URL 로 연결.
  */
 export default function Landing({
@@ -73,7 +73,7 @@ export default function Landing({
         <span className="lp-brand">TodayHero</span>
         <nav className="lp-nav-links">
           <a href="#book">동화책</a>
-          <a href="#game">한글·영어 게임</a>
+          <a href="#game">한글·영어·수학 게임</a>
         </nav>
         <span className="lp-nav-spacer" />
         {me?.authenticated ? (
@@ -95,7 +95,7 @@ export default function Landing({
       <section className="lp-hub">
         <div className="lp-hub-copy">
           <h1>우리 아이가 주인공이 되는 곳</h1>
-          <p className="lp-lead">사진 한 장으로 만드는 동화책, 놀면서 익히는 한글·영어 게임. 어느 쪽이든 주인공은 우리 아이예요.</p>
+          <p className="lp-lead">사진 한 장으로 만드는 동화책, 놀면서 익히는 한글·영어·수학 게임. 어느 쪽이든 주인공은 우리 아이예요.</p>
         </div>
         <div className="lp-hub-cards">
           <article className="lp-hub-card book">
@@ -113,13 +113,13 @@ export default function Landing({
             </div>
           </article>
           <article className="lp-hub-card game">
-            <a href="#game" className="lp-hub-img" aria-label="한글·영어 게임 소개 보기">
+            <a href="#game" className="lp-hub-img" aria-label="한글·영어·수학 게임 소개 보기">
               <img src="/game/story.webp" alt="게임 속 주인공이 단짝 유니콘과 함께 토끼를 구한 장면" />
             </a>
             <div className="lp-hub-body">
               <span className="lp-hub-num">2</span>
-              <h2>게임으로 배우는 한글·영어</h2>
-              <p>주인공이 되어 숲과 바다, 우주를 모험하며 한글과 영어 낱말을 손가락으로 따라 써요.</p>
+              <h2>게임으로 배우는 한글·영어·수학</h2>
+              <p>주인공이 되어 숲과 바다, 공룡 나라를 모험하며 이야기 속에서 낱말을 따라 쓰고 수를 세요.</p>
               <div className="lp-hub-actions">
                 <a className="btn primary" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기</a>
                 <a className="lp-more" href="#game">자세히 보기</a>
@@ -314,7 +314,7 @@ export default function Landing({
           <details><summary>사진은 안전하게 관리되나요?</summary><p>동화 제작 목적으로만 사용하며 안전하게 관리합니다. 개인정보처리방침을 따릅니다.</p></details>
           <details><summary>게임은 어떤 기기에서 하나요?</summary><p>태블릿이나 휴대폰 브라우저에서 화면을 가로로 놓고 해요. 앱을 따로 깔 필요가 없어요. 손가락으로 글자를 쓰는 놀이라 화면이 큰 태블릿을 추천해요.</p></details>
           <details><summary>글자를 전혀 모르는 아이도 할 수 있나요?</summary><p>네. 기초 공부에서 자음, 모음, 알파벳을 한 획씩 따라 쓰고, 가갸거겨와 쉬운 낱말, 받침 있는 낱말로 넘어가요. 다 쓰면 소리 내어 읽어 주고 별을 하나씩 받아요.</p></details>
-          <details><summary>게임은 무료인가요?</summary><p>기초 공부와 모험마다 첫 번째 세계, 아이 사진으로 만드는 캐릭터 1명은 무료예요. 모든 세계를 여는 이용권은 준비 중이에요.</p></details>
+          <details><summary>게임은 무료인가요?</summary><p>기초 공부와 모험마다 첫 번째 이야기, 아이 사진으로 만드는 캐릭터 1명은 무료예요. 모든 이야기를 여는 이용권은 준비 중이에요.</p></details>
           <details><summary>동화책 계정으로 게임도 할 수 있나요?</summary><p>지금은 게임 회원가입을 따로 해요. 게임 화면에서 아이디와 비밀번호로 가입하면 바로 시작할 수 있어요.</p></details>
         </div>
       </section>
@@ -351,12 +351,13 @@ export default function Landing({
 
 /** 게임에서 하는 놀이. 그림은 실제 게임 화면(public/game). */
 const GAME_TILES = [
-  { cls: 'hangul', img: '/game/write_h1.webp', title: '한글 따라 쓰기', text: '받침 없는 쉬운 글자부터 받침, 쌍자음까지. 그림을 보고 낱말을 한 글자씩 써요.' },
-  { cls: 'english', img: '/game/write_e1.webp', title: '영어 따라 쓰기', text: 'bag, fish 같은 낱말을 알파벳 하나씩 쓰고, 소리와 뜻을 함께 들어요.' },
-  { cls: 'story', img: '/game/story.webp', title: '이야기 모험', text: '1화 “토끼를 구해라!”: 단짝과 함께 다친 토끼를 구해요. 약, 밴드를 직접 써야 이야기가 이어져요.' },
+  { cls: 'hangul', img: '/game/write_h1.webp', title: '한글 따라 쓰기', text: '이야기에 필요한 낱말을 한 글자씩 따라 써요. 가방, 약, 밴드를 써야 다음 장면이 열려요.' },
+  { cls: 'english', img: '/game/write_en.webp', title: '영어 이야기', text: '호랑이의 생일 케이크를 만들며 egg, milk, cake 를 알파벳 하나씩 쓰고, 소리와 뜻을 함께 들어요.' },
+  { cls: 'math', img: '/game/math.webp', title: '수학 탐험', text: '다람쥐의 도토리로 덧셈, 아기 고래의 간식으로 뺄셈, 바나나 잔치로 곱셈, 별 사탕 나누기로 나눗셈. 하나씩 골라서 해요.' },
+  { cls: 'story', img: '/game/story.webp', title: '이야기 모험', text: '1화 “토끼를 구해라!”부터 5화까지. 단짝과 함께 다친 토끼를 구하고, 아기 용과 꼬마 문어, 하늘에서 떨어진 아기 별을 도와요.' },
   { cls: 'pet', img: '/game/pet.webp', title: '단짝 키우기', text: '알에서 깨운 단짝에게 이름을 지어 주고 4단계로 키워요. 키운 단짝은 모험에도 따라와요.' },
   { cls: 'hero', img: '/game/hero.webp', title: '아이를 닮은 주인공', text: '사진 한 장으로 우리 아이를 닮은 캐릭터를 그려 줘요.' },
-  { cls: 'world', img: '/game/world_h1.webp', title: '걷고 뛰는 모험 세계', text: '숲, 바닷속, 공룡 나라, 우주까지. 친구를 만나면 낱말 쓰기가 시작돼요.' },
+  { cls: 'world', img: '/game/world_sea.webp', title: '걷고 뛰는 모험 세계', text: '숲, 바닷속, 공룡 나라, 정글, 별이 뜬 언덕까지. 직접 걸어가 친구를 만나면 이야기가 이어져요.' },
 ]
 
 /** 타일로 보여 주지 않은 나머지 기능. */
@@ -367,15 +368,15 @@ const GAME_EXTRAS = [
   { title: '보호자 화면', text: '모험마다 얼마나 했는지, 아이가 쓴 낱말이 무엇인지 한눈에 봐요.' },
 ]
 
-/** 2번 서비스: 게임으로 배우는 한글·영어(히어로 탐험대). */
+/** 2번 서비스: 게임으로 배우는 한글·영어·수학(히어로 탐험대). */
 function GameSection() {
   return (
     <>
       <header className="lp-band game" id="game">
         <span className="lp-band-num">2</span>
         <div>
-          <h2>게임으로 배우는 한글·영어</h2>
-          <p>공부라고 느끼기 전에, 모험하다 보면 글자를 쓰고 있어요.</p>
+          <h2>게임으로 배우는 한글·영어·수학</h2>
+          <p>공부라고 느끼기 전에, 이야기를 따라가다 보면 글자를 쓰고 수를 세고 있어요.</p>
         </div>
       </header>
 
@@ -383,21 +384,22 @@ function GameSection() {
         <div className="lp-game-copy">
           <h3>히어로 탐험대</h3>
           <p>
-            아이가 주인공이 되어 여러 세계를 모험해요. 길에서 만난 친구가 낱말을 부탁하면 손가락으로 글자를
-            따라 써서 도와줘요. 모든 대사를 목소리로 들려줘서 글을 몰라도 혼자 놀 수 있어요. 글자가 처음인
-            아이는 기초 공부에서 ㄱ, ㅏ, A 같은 낱자부터 시작해요.
+            아이가 주인공이 되어 이야기 속을 모험해요. 길에서 만난 친구를 도우려면 손가락으로 낱말을 따라
+            쓰고, 도토리와 바나나를 세어 덧셈과 뺄셈을 해요. 모든 대사를 목소리로 들려줘서 글을 몰라도 혼자
+            놀 수 있어요. 글자가 처음인 아이는 기초 공부에서 ㄱ, ㅏ, A 같은 낱자부터 시작해요.
           </p>
           <ul className="lp-game-facts">
             <li><b>기초 공부</b><span>자음·모음·알파벳부터 받침 낱말까지 260가지</span></li>
-            <li><b>한글</b><span>9개 세계, 낱말 54개</span></li>
-            <li><b>영어</b><span>9개 세계, 낱말 54개</span></li>
+            <li><b>이야기 모험</b><span>1화부터 5화까지, 이야기 속 한글 낱말 쓰기</span></li>
+            <li><b>영어 이야기</b><span>3화, 이야기 속 영어 낱말 9개</span></li>
+            <li><b>수학 탐험</b><span>덧셈·뺄셈·곱셈·나눗셈을 하나씩 골라서</span></li>
             <li><b>역사</b><span>고조선부터 오늘까지 6개 시대</span></li>
             <li><b>세계 여행</b><span>5개 대륙과 우리나라 한 바퀴</span></li>
           </ul>
           <a className="btn primary lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
         </div>
         <figure className="lp-device">
-          <img src="/game/modes.webp" alt="게임의 모험 고르기 화면: 이야기 모험, 한글 탐험, 영어 탐험, 역사 탐험, 세계 여행, 단짝 키우기" />
+          <img src="/game/modes.webp" alt="게임의 모험 고르기 화면: 이야기 모험, 영어 이야기, 수학 탐험, 역사 탐험, 세계 여행, 단짝 키우기" />
         </figure>
       </section>
 
