@@ -377,6 +377,8 @@
   function openModal(html, handlers = {}, cls = '') {
     sheet.className = `sheet ${cls}`;
     sheet.innerHTML = html;
+    // 화면처럼 쓰는 큰 창은 왼쪽 위에 돌아가기 단추를 둔다. 닫기 단추와 같은 일을 한다.
+    if (handlers.close && cls.includes('has-back')) sheet.insertAdjacentHTML('afterbegin', '<button class="round-btn sheet-back" data-act="close" aria-label="돌아가기">←</button>');
     modal.hidden = false;
     sheet.scrollTop = 0;
     sheet.querySelectorAll('[data-act]').forEach((b) => {
@@ -611,7 +613,7 @@
         <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
         <p id="acErr" class="ac-err" hidden></p>
         <div class="btns"><button class="big-btn ghost small" data-act="out">로그아웃</button><button class="big-btn" data-act="close">닫기</button></div>`,
-      { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal }, 'account');
+      { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal }, 'account has-back');
       return;
     }
     const join = tab === 'join';
@@ -2056,7 +2058,7 @@
       <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}${SUITS.some((c) => c.id === save.suit && !drawn(c)) ? `<i class="suit-em">${SUIT_EM[save.suit] || '👕'}</i>` : ''}</div>
         <div class="star-pill big">⭐ <b>${save.stars}</b></div>
         <button class="big-btn small" data-act="close">다 입었어!</button></div>
-      <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet');
+      <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet has-back');
     const grid = sheet.querySelector('.suit-grid');
     grid.scrollTop = top;
     grid.addEventListener('click', (e) => {
@@ -2100,7 +2102,7 @@
     const total = LEARN_MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + Math.min((save.prog[w.id] || { q: 0 }).q, w.quests.length), 0), 0);
     const all = LEARN_MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + w.quests.length, 0), 0);
     openModal(`<h2>📒 스티커 도감 <small class="cnt">${total}/${all}</small></h2><div class="tabs">${tabs}</div>${body}
-      <div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }, 'wide book');
+      <div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }, 'wide book has-back');
     sheet.querySelector('.tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { S.sfx('tap'); openBook(t.dataset.tab); } });
     sheet.querySelector('.book-page').addEventListener('click', (e) => {
       const b = e.target.closest('[data-w]');
@@ -2159,7 +2161,7 @@
         go(roster.ids.length > 1 ? 'heroes' : 'title');
       },
       close: closeModal,
-    });
+    }, 'has-back');
     $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${save.stars}`;
   }
 

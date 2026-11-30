@@ -782,7 +782,7 @@
     api.openModal(`<h2>🎁 선물 가게</h2>
       <div class="gift-top"><span class="sub">모은 별로 ${esc(petName(p))}에게 선물을 사 줘요</span><div class="star-pill big">⭐ <b>${sv.stars}</b></div></div>
       <div class="hat-grid gift-grid">${cards}</div>
-      <div class="btns"><button class="big-btn" data-act="close">다 골랐어!</button></div>`, { close: () => { api.closeModal(); refresh(); } }, 'wide');
+      <div class="btns"><button class="big-btn" data-act="close">다 골랐어!</button></div>`, { close: () => { api.closeModal(); refresh(); } }, 'wide has-back');
     $('#sheet .gift-grid').addEventListener('click', (e) => {
       const b = e.target.closest('[data-gift]');
       if (!b) return;
