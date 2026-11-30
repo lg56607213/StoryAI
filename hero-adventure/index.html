@@ -112,8 +112,35 @@
         <button class="round-btn hold" data-hold="parent" aria-label="보호자 화면 (길게 누르기)">⚙️</button>
       </div>
     </header>
-    <h1 class="modes-title">어떤 모험을 떠날까?</h1>
-    <div id="modeCards" class="mode-cards"></div>
+    <div class="lobby">
+      <section id="lobbyRoom" class="lobby-room" aria-label="대기실">
+        <button id="lobbyHero" class="lobby-hero" aria-label="옷 갈아입기"></button>
+        <button id="lobbyPet" class="lobby-pet" aria-label="단짝 키우기"></button>
+      </section>
+      <div class="lobby-side">
+        <h1 class="modes-title">어떤 모험을 떠날까?</h1>
+        <div id="modeCards" class="mode-cards"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 단짝 키우기 -->
+  <main id="pet" class="screen">
+    <div id="petBg" class="pet-bg" aria-hidden="true"></div>
+    <header class="hud">
+      <button class="round-btn" data-go="modes" aria-label="돌아가기">←</button>
+      <div id="petChip" class="pet-chip" hidden><b id="petName"></b><small id="petStageName" class="lv-chip"></small><span class="pet-grow" aria-label="자라는 중"><i id="petGrow"></i></span></div>
+      <div class="hud-right">
+        <span class="star-pill"><i>⭐</i><b id="petStars">0</b></span>
+        <button class="round-btn btn-music" aria-label="음악">🎵</button>
+      </div>
+    </header>
+    <div class="pet-body">
+      <div id="petStage" class="pet-stage"></div>
+      <div id="petStats" class="pet-stats" hidden></div>
+      <p id="petSay" class="pet-say" hidden></p>
+    </div>
+    <div id="petBar" class="pet-bar"></div>
   </main>
 
   <!-- 단계 지도 -->
@@ -288,6 +315,7 @@
   <script src="maps.js"></script>
   <script src="rpg_art.js"></script>
   <script src="rpg.js"></script>
+  <script src="pet.js"></script>
   <script src="game.js"></script>
   <script>
     // 타이틀의 친구 얼굴

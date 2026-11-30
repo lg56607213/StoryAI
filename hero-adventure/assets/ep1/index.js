@@ -434,5 +434,185 @@ window.EP1_ART = {
 "src": "assets/ep1/cut_rabbit_happy_choco.webp",
 "w": 1600,
 "h": 893
+},
+"hero_suit_dino": {
+"src": "assets/ep1/hero_suit_dino.webp",
+"w": 361,
+"h": 660
+},
+"hero_suit_space": {
+"src": "assets/ep1/hero_suit_space.webp",
+"w": 353,
+"h": 660
+},
+"hero_suit_king": {
+"src": "assets/ep1/hero_suit_king.webp",
+"w": 390,
+"h": 660
+},
+"hero_suit_pirate": {
+"src": "assets/ep1/hero_suit_pirate.webp",
+"w": 446,
+"h": 660
+},
+"hero_suit_wizard": {
+"src": "assets/ep1/hero_suit_wizard.webp",
+"w": 461,
+"h": 660
+},
+"hero_suit_chef": {
+"src": "assets/ep1/hero_suit_chef.webp",
+"w": 364,
+"h": 660
+},
+"hero_suit_hanbok": {
+"src": "assets/ep1/hero_suit_hanbok.webp",
+"w": 285,
+"h": 660
+},
+"hero_suit_rabbit": {
+"src": "assets/ep1/hero_suit_rabbit.webp",
+"w": 293,
+"h": 660
+},
+"hero_suit_knight": {
+"src": "assets/ep1/hero_suit_knight.webp",
+"w": 329,
+"h": 660
+},
+"hero_suit_fire": {
+"src": "assets/ep1/hero_suit_fire.webp",
+"w": 376,
+"h": 660
+},
+"pet_byeol_egg": {
+"src": "assets/ep1/pet_byeol_egg.webp",
+"w": 336,
+"h": 420
+},
+"pet_byeol_3": {
+"src": "assets/ep1/pet_byeol_3.webp",
+"w": 337,
+"h": 500
+},
+"pet_byeol_1": {
+"src": "assets/ep1/pet_byeol_1.webp",
+"w": 276,
+"h": 380
+},
+"pet_byeol_2": {
+"src": "assets/ep1/pet_byeol_2.webp",
+"w": 274,
+"h": 440
+},
+"pet_byeol_4": {
+"src": "assets/ep1/pet_byeol_4.webp",
+"w": 463,
+"h": 620
+},
+"pet_buri_egg": {
+"src": "assets/ep1/pet_buri_egg.webp",
+"w": 326,
+"h": 420
+},
+"pet_buri_3": {
+"src": "assets/ep1/pet_buri_3.webp",
+"w": 351,
+"h": 500
+},
+"pet_buri_1": {
+"src": "assets/ep1/pet_buri_1.webp",
+"w": 269,
+"h": 380
+},
+"pet_buri_2": {
+"src": "assets/ep1/pet_buri_2.webp",
+"w": 297,
+"h": 440
+},
+"pet_buri_4": {
+"src": "assets/ep1/pet_buri_4.webp",
+"w": 674,
+"h": 620
+},
+"pet_kkamnyang_egg": {
+"src": "assets/ep1/pet_kkamnyang_egg.webp",
+"w": 325,
+"h": 420
+},
+"pet_kkamnyang_3": {
+"src": "assets/ep1/pet_kkamnyang_3.webp",
+"w": 449,
+"h": 500
+},
+"pet_kkamnyang_1": {
+"src": "assets/ep1/pet_kkamnyang_1.webp",
+"w": 335,
+"h": 380
+},
+"pet_kkamnyang_2": {
+"src": "assets/ep1/pet_kkamnyang_2.webp",
+"w": 301,
+"h": 440
+},
+"pet_kkamnyang_4": {
+"src": "assets/ep1/pet_kkamnyang_4.webp",
+"w": 752,
+"h": 620
+},
+"pet_pado_egg": {
+"src": "assets/ep1/pet_pado_egg.webp",
+"w": 331,
+"h": 420
+},
+"pet_pado_3": {
+"src": "assets/ep1/pet_pado_3.webp",
+"w": 351,
+"h": 500
+},
+"pet_pado_1": {
+"src": "assets/ep1/pet_pado_1.webp",
+"w": 489,
+"h": 380
+},
+"pet_pado_2": {
+"src": "assets/ep1/pet_pado_2.webp",
+"w": 309,
+"h": 440
+},
+"pet_pado_4": {
+"src": "assets/ep1/pet_pado_4.webp",
+"w": 564,
+"h": 620
+},
+"pet_choco_egg": {
+"src": "assets/ep1/pet_choco_egg.webp",
+"w": 315,
+"h": 420
+},
+"pet_choco_3": {
+"src": "assets/ep1/pet_choco_3.webp",
+"w": 398,
+"h": 500
+},
+"pet_choco_1": {
+"src": "assets/ep1/pet_choco_1.webp",
+"w": 317,
+"h": 380
+},
+"pet_choco_2": {
+"src": "assets/ep1/pet_choco_2.webp",
+"w": 315,
+"h": 440
+},
+"pet_choco_4": {
+"src": "assets/ep1/pet_choco_4.webp",
+"w": 467,
+"h": 620
+},
+"pet_room": {
+"src": "assets/ep1/pet_room.webp",
+"w": 1600,
+"h": 893
 }
 };

@@ -42,3 +42,7 @@ KIWOOMPAY_LINK.zip
 # 그림 원본·사용량 기록(게임에는 안 쓴다)
 hero-adventure/tools/_raw/
 __pycache__/
+
+# Cloudflare wrangler local state / secrets
+.wrangler/
+.dev.vars

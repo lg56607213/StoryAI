@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
-  const H = window.Hero, S = window.Sound, FX = window.FX, CONTENT = window.CONTENT;
+  const H = window.Hero, S = window.Sound, FX = window.FX, CONTENT = window.CONTENT, Pet = window.Pet;
   const KEY = 'hero-adventure-v1';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -37,6 +37,19 @@
   const npcArt = (q, cls) => (A.npc[q.id] ? imgTag(A.npc[q.id], cls) : q.icon);
   // 이야기 1화 그림(assets/ep1/index.js). 그림이 없는 것은 코드 그림·이모지로 대신한다.
   const EP = window.EP1_ART || {};
+  // 옷장: 주인공 그림을 통째로 갈아입힌다 (그림은 tools/ep1_art.py 의 hero_suit_<옷>)
+  const SUITS = [
+    { id: 'hero', name: '히어로', price: 0 }, { id: 'rabbit', name: '토끼 잠옷', price: 20 }, { id: 'dino', name: '공룡 옷', price: 30 },
+    { id: 'chef', name: '요리사', price: 40 }, { id: 'fire', name: '소방관', price: 50 }, { id: 'pirate', name: '해적 선장', price: 60 },
+    { id: 'hanbok', name: '한복', price: 70 }, { id: 'wizard', name: '마법사', price: 80 }, { id: 'space', name: '우주 비행사', price: 100 },
+    { id: 'knight', name: '기사', price: 120 }, { id: 'king', name: '임금님', price: 150 },
+  ].filter((c) => c.id === 'hero' || EP[`hero_suit_${c.id}`]);
+  const suitArt = (id) => EP[`hero_suit_${id}`] || EP.hero_down_0;
+  /** 주인공 그림(지금 입은 옷, 또는 suit). 그림이 없으면 예전 인형 그림. */
+  const heroPic = (s, suit) => {
+    const a = suitArt(suit || (s && s.suit) || 'hero');
+    return a ? imgTag(a.src, 'hero-art') : H.svg((s && s.hero) || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
+  };
   const artSrc = (id) => (EP[id] ? EP[id].src : window.RPGArt.url(id));
   // 이야기에 나오는 물건 그림말을 그린 그림으로 바꾼다 (그림이 없으면 그림말 그대로)
   const EM_ART = { '🎒': 'prop_item_bag', '🧴': 'prop_item_medicine', '🩹': 'prop_item_bandage', '🐰': 'npc_rabbit' };
@@ -52,11 +65,16 @@
   MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
 
   // ── 저장 ──────────────────────────────────────────────────
-  const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {} });
+  const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {}, pet: null });
   function normalize(s) {
     if (!Array.isArray(s.owned)) s.owned = [0];
     ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     if (!s.lv) { s.lv = 1; s.exp = 0; }
+    if (!Array.isArray(s.suits)) { // 예전 모자는 옷으로 바뀌었다 — 모자를 산 별은 돌려준다
+      s.stars = (s.stars || 0) + s.owned.reduce((n, i) => n + ((H.HATS[i] || {}).price || 0), 0);
+      s.suits = ['hero']; s.suit = 'hero';
+    }
+    if (!s.pet || typeof s.pet !== 'object' || !s.pet.st) s.pet = null;
     // 예전 체험판(숲 하나) 진행을 한글 1단계로 옮긴다
     if (s.q != null) {
       s.prog.h1 = { q: Math.min(s.q, 6), step: 0 };
@@ -190,7 +208,7 @@
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write' };
+  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', pet: 'write' };
   let rpgMusic = 'town', heroesFrom = 'title';
   function go(name) {
     if (name === 'heroes' && !roster.ids.length) name = 'title';
@@ -198,6 +216,7 @@
     if (name === 'map' && save.mode === 'story' && !save.pal) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다
     if (screen === 'write' && name !== 'write') tracer.stop();
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
+    if (screen === 'pet' && name !== 'pet') Pet.leave();
     screen = name;
     document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === name));
     RPG.active(name === 'rpg');
@@ -208,6 +227,7 @@
     if (name === 'modes') renderModes();
     if (name === 'pals') renderPals();
     if (name === 'map') renderMap();
+    if (name === 'pet') Pet.enter();
     if (name === 'world') { renderScene(); guide(); if (save.lvPending) setTimeout(levelUp, 600); }
   }
   document.addEventListener('click', (e) => {
@@ -327,13 +347,17 @@
     const list = heroList();
     $('#heroesBack').dataset.go = heroesFrom;
     $('#heroCards').innerHTML = list.map(({ id, s }) => `<button class="pal-card hero-card ${id === roster.cur ? 'on' : ''}" data-hero="${id}">
-        <span class="pal-pic">${H.svg(s.hero)}</span>
+        <span class="pal-pic">${heroPic(s)}${s.hero.photo ? '<img class="hero-photo" alt="" draggable="false">' : ''}</span>
         <b></b><small>Lv.${s.lv} · ⭐ ${s.stars}</small>
       </button>`).join('') + (list.length < MAX_HEROES ? `<button class="pal-card hero-card add" data-hero="new">
         <span class="pal-pic"><i class="hero-plus">＋</i></span>
         <b>새 캐릭터</b><small>사진으로 만들기</small>
       </button>` : '');
-    list.forEach(({ id, s }) => { $(`.hero-card[data-hero="${id}"] b`).textContent = s.hero.name || '이름 없음'; });
+    list.forEach(({ id, s }) => {
+      const card = $(`.hero-card[data-hero="${id}"]`), ph = card.querySelector('.hero-photo');
+      card.querySelector('b').textContent = s.hero.name || '이름 없음';
+      if (ph) ph.src = s.hero.photo;
+    });
     speak(HEROES_ASK);
   }
   $('#heroCards').addEventListener('click', (e) => {
@@ -456,7 +480,12 @@
     return { done: m.worlds.filter((w) => save.done[w.id]).length, total: m.worlds.length };
   }
   function renderModes() {
-    $('#modesHero').innerHTML = H.svg(save.hero);
+    const pet = Pet.info();
+    $('#modesHero').innerHTML = EP.hero_face ? imgTag(EP.hero_face.src, 'me-face') : H.svg(save.hero);
+    $('#lobbyHero').innerHTML = `${heroPic(save)}<span class="lobby-tag">👒 옷 갈아입기</span>`;
+    $('#lobbyPet').innerHTML = `${imgTag(pet.src, 'lobby-pet-img')}<span class="lobby-tag">${pet.none ? '🥚 알 고르기' : `${pet.name} · ${pet.stage}`}</span>${pet.alert ? '<i class="lobby-alert">!</i>' : ''}`;
+    $('#lobbyPet').style.setProperty('--tall', pet.tall);
+    $('#lobbyRoom').style.backgroundImage = EP.pet_room ? `url(${EP.pet_room.src})` : '';
     $('#modesName').textContent = heroName();
     $('#modesLv').textContent = `Lv.${save.lv}`;
     $('#modesStars').textContent = save.stars;
@@ -469,16 +498,25 @@
         <em>${m.unit} ${pr.done}/${pr.total}</em>
         <span class="mc-free">첫 월드 무료</span>
       </button>`;
-    }).join('');
+    }).join('') + `<button class="mode-card pet-card" data-mode="pet" style="--mc:#ff7fa8">
+        <span class="mc-icon">${imgTag(pet.src, 'mc-pet')}</span>
+        <b>단짝 키우기</b><small>알에서 깨워 돌봐 줘요</small>
+        <span class="mc-prog"><i style="width:${pet.grow * 100}%"></i></span>
+        <em>${pet.none ? '알을 골라요' : `${pet.name} · ${pet.stage}`}</em>
+        ${pet.alert ? '<span class="mc-alert">!</span>' : ''}
+      </button>`;
   }
   $('#modeCards').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
     if (!b) return;
     S.sfx('good');
+    if (b.dataset.mode === 'pet') { go('pet'); return; }
     save.mode = b.dataset.mode; persist();
     go('map');
   });
   $('#btnWardrobe').addEventListener('click', () => openWardrobe());
+  $('#lobbyHero').addEventListener('click', () => { S.sfx('tap'); openWardrobe(); });
+  $('#lobbyPet').addEventListener('click', () => { S.sfx('good'); go('pet'); });
   $('#btnBook2').addEventListener('click', () => openBook());
 
   // ── 단짝 친구 고르기 ───────────────────────────────────────
@@ -610,7 +648,7 @@
     });
     const bud = hasBuddy();
     if (bud) track += `<div class="buddy" id="buddyEl"><span class="shadow"></span><div class="flipper">${bud.buddy}</div></div>`;
-    track += `<div class="hero-el idle" id="heroEl"><span class="shadow"></span><div class="flipper">${H.svg(save.hero)}</div><span class="hero-name">${heroName()}</span></div>`;
+    track += `<div class="hero-el idle" id="heroEl"><span class="shadow"></span><div class="flipper">${heroPic(save)}</div><span class="hero-name">${heroName()}</span></div>`;
     scene.className = `scene ${name}`;
     scene.innerHTML = `<div class="view">${art.back}<div class="track" style="width:${WORLD_W * 100}%">${track}</div>${art.front}</div>
       <div class="minimap"><b>${worldIcon(w)} ${w.name}</b><div class="mm"></div></div>
@@ -1179,6 +1217,7 @@
       ${q.buddy ? `<p class="sub"><b>${q.npc}</b>${josa(q.npc, '이', '가')} 동료가 되어 함께 걸어요! ${q.buddy}</p>` : ''}
       <div class="btns"><button class="big-btn go" data-act="next">다음 모험 ▶</button></div>`,
     { next: () => { closeModal(); guide(); } }, 'reward');
+    Pet.grow(3);
     S.sfx('sparkle');
   }
   function worldComplete(w) {
@@ -1596,37 +1635,31 @@
 
   // ── 옷장·도감·보호자 ───────────────────────────────────────
   function openWardrobe() {
-    const h = save.hero || {};
-    const hats = H.HATS.map((hat, i) => {
-      const own = save.owned.includes(i), on = (h.hat || 0) === i;
-      const tag = on ? '<em class="on">입는 중</em>' : own ? '<em>입기</em>' : `<em class="price">⭐ ${hat.price}</em>`;
-      return `<button class="hat-card ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-hat="${i}"><span class="hat-pic">${H.svg(Object.assign({}, h, { hat: i }))}</span><b>${hat.name}</b>${tag}</button>`;
+    const cards = SUITS.map((c) => {
+      const own = save.suits.includes(c.id), on = save.suit === c.id;
+      const tag = on ? '<em class="on">입는 중</em>' : own ? '<em>입기</em>' : `<em class="price">⭐ ${c.price}</em>`;
+      return `<button class="hat-card suit-card ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-suit="${c.id}"><span class="suit-pic">${heroPic(save, c.id)}</span><b>${c.name}</b>${tag}</button>`;
     }).join('');
-    const outfits = H.OUTFITS.map((c, i) => `<button class="opt ${(h.outfit || 0) === i ? 'on' : ''}" data-outfit="${i}" style="--sw:${c}" aria-label="망토 ${i + 1}"></button>`).join('');
+    const keep = sheet.querySelector('.suit-grid'), top = keep ? keep.scrollTop : 0;
     openModal(`
-      <h2>👒 옷장</h2>
-      <div class="wardrobe"><div class="wr-preview" id="wrPreview">${H.svg(h)}</div>
-        <div class="wr-side"><div class="star-pill big">⭐ <b>${save.stars}</b></div><div class="opts">${outfits}</div></div></div>
-      <div class="hat-grid">${hats}</div>
-      <div class="btns"><button class="big-btn" data-act="close">다 입었어!</button></div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide');
-    sheet.querySelector('.hat-grid').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-hat]');
+      <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}</div>
+        <div class="star-pill big">⭐ <b>${save.stars}</b></div>
+        <button class="big-btn small" data-act="close">다 입었어!</button></div>
+      <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet');
+    const grid = sheet.querySelector('.suit-grid');
+    grid.scrollTop = top;
+    grid.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-suit]');
       if (!b) return;
-      const i = +b.dataset.hat, hat = H.HATS[i];
-      if (!save.owned.includes(i)) {
-        if (save.stars < hat.price) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, `별 ${hat.price - save.stars}개 더!`, 'warn'); return; }
-        save.stars -= hat.price; save.owned.push(i);
+      const c = SUITS.find((v) => v.id === b.dataset.suit);
+      if (!save.suits.includes(c.id)) {
+        if (save.stars < c.price) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, `별 ${c.price - save.stars}개 더!`, 'warn'); return; }
+        save.stars -= c.price; save.suits.push(c.id);
         S.sfx('buy'); FX.burstAt(b, { n: 14 });
       } else S.sfx('pop');
-      save.hero.hat = i; persist();
+      save.suit = c.id; persist();
       openWardrobe();
       FX.burstAt($('#wrPreview'), { n: 10, bits: ['✨', '⭐'] });
-    });
-    sheet.querySelector('.wr-side .opts').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-outfit]');
-      if (!b) return;
-      save.hero.outfit = +b.dataset.outfit; persist(); S.sfx('pop');
-      openWardrobe();
     });
   }
 
@@ -1722,6 +1755,7 @@
   refreshMusicBtn();
 
   // ── 시작 ──────────────────────────────────────────────────
-  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, pickHero, addHero, removeHero };
+  Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti });
+  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, pickHero, addHero, removeHero, Pet, SUITS };
   go('title');
 })();

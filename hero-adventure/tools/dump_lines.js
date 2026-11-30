@@ -38,6 +38,9 @@ const voiceOf = (who, s) => (who === 'npc' ? (s.npc && s.npc.voice) || 'npc' : w
 
 // 캐릭터를 고를 때
 add('누가 모험을 떠날까요? 내 얼굴을 눌러 보세요!', 'narr');
+// 단짝 키우기 (pet.js 의 SAY)
+require('../pet.js');
+Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));

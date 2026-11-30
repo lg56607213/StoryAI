@@ -245,6 +245,83 @@ for pid, (desc, pkey, pose, how) in PALS.items():
             'composition, camera angle, lighting and colors. No text.',
             [cut, f'npc_{pid}'], aspect='16:9', size='2K')
 
+# ── 옷장: 주인공이 갈아입는 옷 (hero_suit_<옷>). game.js 의 SUITS 와 이름을 맞춘다 ──
+KID = ('the boy from the reference character sheet: the SAME little Korean boy, same round chubby face, same gentle monolid eyes and smile, '
+       'same short black hair with a very short fringe high on the forehead, same chibi proportions (about 2.5 heads tall)')
+SUITS = {  # 옷: (입은 모습, 크로마키 색)
+    'dino': ('a cozy green dinosaur costume onesie: the hood is a cute dinosaur head with little white felt teeth sitting on top of his head, '
+             'soft yellow spikes down the back, a short dinosaur tail, a cream belly panel', 'magenta'),
+    'space': ('a white astronaut space suit with blue and orange trim, a small round backpack, big white boots and gloves, '
+              'and a clear glass bubble helmet with nothing covering his face', 'green'),
+    'king': ('a little king costume: a golden crown with red jewels, a long red royal robe with white fur trim over a golden tunic, '
+             'and a small golden scepter in one hand', 'green'),
+    'pirate': ('a pirate captain costume: a black pirate hat with gold trim and a red feather (no skull), a red-and-white striped shirt, a dark blue vest, '
+               'a wide brown belt with a golden buckle, brown boots, and a rolled treasure map in one hand (no eye patch, no weapon)', 'green'),
+    'wizard': ('a wizard costume: a tall purple pointed hat with yellow stars, a long purple robe with yellow stars and moons, '
+               'and a wooden magic wand with a glowing yellow star tip in one hand', 'green'),
+    'chef': ('a chef costume: a tall white chef hat, a white double-breasted chef jacket, a red neckerchief, a red checkered apron, '
+             'and a wooden spoon in one hand', 'green'),
+    'hanbok': ('a traditional Korean boys hanbok: a jade-colored jeogori jacket with rainbow-striped saekdong sleeves, a navy vest, '
+               'loose pale pink baji trousers, white socks with traditional shoes, and a black bokgeon cap with gold patterns', 'magenta'),
+    'rabbit': ('a fluffy white rabbit costume onesie pajama: the hood has two long upright rabbit ears with pink insides and sits on top of his head, '
+               'a pale pink belly panel, a round fluffy tail', 'green'),
+    'knight': ('a little knight costume: shiny silver armor with gold trim, a blue tabard with a yellow star, a silver helmet with a red plume and an open face, '
+               'and a round blue shield with a yellow star on one arm (no sword, no weapon)', 'green'),
+    'fire': ('a firefighter costume: a red firefighter helmet with a plain golden badge, a mustard-yellow firefighter jacket and trousers with silver reflective stripes, '
+             'black boots, and a red fire hose nozzle in one hand', 'green'),
+}
+for sid, (wear, skey) in SUITS.items():
+    add(f'hero_suit_{sid}', 'sprite',
+        f'{STYLE} Game character sprite of {KID}, now dressed up in a costume instead of the hero suit: {wear}. '
+        f'His whole face is clearly visible and unchanged. Front view, facing the camera, standing in a happy relaxed pose. {sprite(skey)}',
+        ['hero_sheet', 'hero_down_0'], h=330, key=skey)
+
+# ── 단짝 키우기: 알에서 깨어나 아기 → 유아 → 어린이 → 어른으로 자란다 (pet_<친구>_<egg|1|2|3|4>) ──
+PETS = {
+    'byeol': (BYEOL, 'green', 'a pearly white eggshell with soft pastel rainbow swirls (pink, mint, lavender) and a few tiny golden stars',
+              'only a tiny golden nub where the horn will grow, a short fluffy tuft of pastel mane',
+              'a tall graceful young unicorn with a long flowing pastel rainbow mane and tail, a long spiral golden horn with a glowing star on its tip, slender legs',
+              'sitting on its bottom', 'standing on its four hooves'),
+    'buri': (PALS['buri'][0], 'magenta', 'a mint-green eggshell with cream-colored round spots and a faint scale pattern',
+             'no horns yet, only two tiny bumps, very tiny wing buds',
+             'a strong handsome young dragon with large wide wings, two long curved horns, a row of back spikes and a long tail with a leaf-shaped tip',
+             'sitting on its bottom', 'standing on its hind legs'),
+    'kkamnyang': (PALS['kkamnyang'][0].replace(', holding a little twig staff', ''), 'green', 'a grey-brown speckled eggshell with a pattern of tiny feathers and two pale rings like round glasses',
+                  'a round ball of very fluffy pale down feathers, no staff',
+                  'a tall wise grown owl with long layered wing feathers, big feather tufts like eyebrows, a small scholar cap and a twig staff under one wing',
+                  'sitting like a fluffy ball', 'standing on its two feet'),
+    'pado': (PALS['pado'][0], 'green', 'a sky-blue eggshell with white wave patterns and a small shell mark',
+             'a very round tiny body with very short flippers',
+             'a sleek long graceful grown dolphin with a tall dorsal fin, long flippers and a strong tail, a small pearl necklace of sea shells',
+             'resting on its belly with its head up', 'balancing upright on its curled tail'),
+    'choco': (PALS['choco'][0], 'green', 'a warm brown eggshell with cream swirls and one bright yellow stripe around the middle',
+              'very short limbs, a short curly tail, a tiny yellow bib instead of the scarf',
+              'a tall lively grown monkey with long arms and legs, a long curly tail, the yellow scarf flying like a hero scarf',
+              'sitting on its bottom', 'standing on its two feet'),
+}
+PET_H = {'egg': 210, '1': 190, '2': 220, '3': 250, '4': 310}
+for pid, (desc, pkey, shell, baby, adult, sit, stand) in PETS.items():
+    pet = lambda what: f'{STYLE} Virtual pet game character sprite. {what} On the ground, never flying or floating. 3/4 front view facing slightly left. {sprite(pkey)}'
+    add(f'pet_{pid}_egg', 'sprite', f'{STYLE} Virtual pet game item sprite: one big magical egg standing upright, {shell}. '
+        f'The egg is whole and closed, smooth and shiny, with a tiny sparkle. It is the egg of the animal in the reference image, so its colors match that animal. No animal visible. {sprite(pkey)}',
+        [f'npc_{pid}'], h=PET_H['egg'], key=pkey)
+    add(f'pet_{pid}_3', 'sprite', pet(f'The CHILD stage of {desc}. It looks just like the reference image, {stand}, smiling brightly with one hand, paw, wing or flipper raised to say hello.'),
+        [f'npc_{pid}'], h=PET_H['3'], key=pkey)
+    add(f'pet_{pid}_1', 'sprite', pet(f'The NEWBORN BABY stage of {desc} - the same character as in the reference images but just hatched: very tiny, extra round and chubby, a huge head and a tiny body, '
+        f'{baby}, big shiny sleepy eyes, {sit}, with a small piece of its broken eggshell sitting on its head like a little hat.'),
+        [f'npc_{pid}', f'pet_{pid}_3'], h=PET_H['1'], key=pkey)
+    add(f'pet_{pid}_2', 'sprite', pet(f'The TODDLER stage of {desc} - the same character as in the reference images but younger and smaller: a chubby toddler with a big head, short limbs, '
+        f'a curious happy face, {stand} a little wobbly, no eggshell.'),
+        [f'npc_{pid}', f'pet_{pid}_3'], h=PET_H['2'], key=pkey)
+    add(f'pet_{pid}_4', 'sprite', pet(f'The GROWN-UP ADULT stage of {desc} - the same character as in the reference images, now fully grown: {adult}. '
+        f'Still cute, friendly and colorful in the same art style, with the same colors and markings, {stand} in a proud confident pose with a warm smile.'),
+        [f'npc_{pid}', f'pet_{pid}_3'], h=PET_H['4'], key=pkey)
+add('pet_room', 'cut', f'{STYLE} Background for a virtual pet game, a cozy nursery room for a baby magical animal, seen straight from the front like a stage. '
+    'Pastel cream and mint wallpaper with tiny stars, a big round window on the back wall showing blue sky and clouds, a garland of little flags, '
+    'a soft basket bed with a blanket on the far left, a low shelf with toys and picture books on the far right, a warm wooden floor filling the bottom third '
+    'with a big round fluffy rug in the middle. The middle of the room is wide open and empty. No characters, no animals, no people.',
+    aspect='16:9', size='2K')
+
 BY_ID = {p['id']: p for p in P}
 
 
