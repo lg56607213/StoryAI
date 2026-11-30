@@ -322,7 +322,7 @@ export default function Landing({
       {/* 최종 CTA */}
       <section className="lp-final">
         <h2>지금, 우리 아이를 주인공으로</h2>
-        <p className="muted">동화책 미리보기도, 게임의 첫 세계도 무료예요.</p>
+        <p className="muted">동화책 미리보기도, 게임의 모든 모험도 지금은 무료예요.</p>
         <div className="lp-final-cta">
           <button className="btn primary lp-cta" onClick={onStart}>아이책 만들기 →</button>
           <a className="btn ghost lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
@@ -356,6 +356,8 @@ const GAME_TILES = [
   { cls: 'math', img: '/game/math.webp', title: '수학 탐험', text: '다람쥐의 도토리로 덧셈, 아기 고래의 간식으로 뺄셈, 바나나 잔치로 곱셈, 별 사탕 나누기로 나눗셈. 하나씩 골라서 해요.' },
   { cls: 'story', img: '/game/story.webp', title: '이야기 모험', text: '1화 “토끼를 구해라!”부터 5화까지. 단짝과 함께 다친 토끼를 구하고, 아기 용과 꼬마 문어, 하늘에서 떨어진 아기 별을 도와요.' },
   { cls: 'pet', img: '/game/pet.webp', title: '단짝 키우기', text: '알에서 깨운 단짝에게 이름을 지어 주고 4단계로 키워요. 키운 단짝은 모험에도 따라와요.' },
+  { cls: 'history', img: '/game/history.webp', title: '역사 탐험', text: '포탈을 타고 고조선의 고인돌 마을로 가요. 족장님께 인사하고, 아픈 아이에게 약초로 약을 지어 줘요. 신라 첨성대, 고려청자, 세종대왕의 한글, 광복의 날까지 여섯 시대를 만나요.' },
+  { cls: 'travel', img: '/game/travel.webp', title: '세계 여행', text: '지도 위로 비행기가 대한민국에서 날아가요. 중국 만리장성과 만두, 일본 후지산과 초밥, 프랑스 에펠탑과 바게트까지. 여섯 나라의 볼거리와 먹거리를 한글로 써요.' },
   { cls: 'hero', img: '/game/hero.webp', title: '아이를 닮은 주인공', text: '사진 한 장으로 우리 아이를 닮은 캐릭터를 그려 줘요.' },
   { cls: 'world', img: '/game/world_sea.webp', title: '걷고 뛰는 모험 세계', text: '숲, 바닷속, 공룡 나라, 정글, 별이 뜬 언덕까지. 직접 걸어가 친구를 만나면 이야기가 이어져요.' },
 ]
@@ -393,8 +395,8 @@ function GameSection() {
             <li><b>이야기 모험</b><span>1화부터 5화까지, 이야기 속 한글 낱말 쓰기</span></li>
             <li><b>영어 이야기</b><span>3화, 이야기 속 영어 낱말 9개</span></li>
             <li><b>수학 탐험</b><span>덧셈·뺄셈·곱셈·나눗셈을 하나씩 골라서</span></li>
-            <li><b>역사</b><span>고조선부터 오늘까지 6개 시대</span></li>
-            <li><b>세계 여행</b><span>5개 대륙과 우리나라 한 바퀴</span></li>
+            <li><b>역사 탐험</b><span>포탈을 타고 고조선부터 광복까지 6개 시대 이야기</span></li>
+            <li><b>세계 여행</b><span>비행기를 타고 6개 나라의 볼거리와 먹거리</span></li>
           </ul>
           <a className="btn primary lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
         </div>
@@ -437,7 +439,7 @@ function GameSection() {
           <div><b>회원만 이용해요</b><p>가입한 아이만 들어올 수 있고, 아이 한 명의 캐릭터를 계속 키워요.</p></div>
           <div><b>사진은 남기지 않아요</b><p>캐릭터를 그리는 데만 쓰고 서버에 저장하지 않아요.</p></div>
           <div><b>보호자 화면은 따로</b><p>설정 단추를 길게 눌러야 열려서 아이가 실수로 바꾸지 않아요.</p></div>
-          <div><b>첫 세계는 무료</b><p>모험마다 첫 번째 세계와 사진 캐릭터 1명은 무료로 해 볼 수 있어요.</p></div>
+          <div><b>지금은 모두 무료</b><p>기초 공부와 모든 모험, 사진 캐릭터 1명까지 무료로 해 볼 수 있어요.</p></div>
         </div>
       </section>
     </>
