@@ -317,6 +317,22 @@
   "key": "cxjxxv"
  },
  {
+  "text": "하나씩 세어 볼까요? 모두 몇 개인지 세어 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "떠난 것은 빼고, 남은 것만 세어 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "묶음을 하나씩 차례로 세어 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "한 칸에 몇 개씩 들어 있는지 세어 봐요.",
+  "speaker": "narr"
+ },
+ {
   "text": "따르릉! 따르릉! 아침이 밝았어요.",
   "speaker": "narr"
  },
@@ -622,6 +638,11 @@
   "key": "1f365wy"
  },
  {
+  "text": "앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.",
+  "speaker": "byeol",
+  "key": "3neqo4"
+ },
+ {
   "text": "친구, 정말 멋졌어요! 토끼 친구가 생겼어요.",
   "speaker": "narr"
  },
@@ -629,6 +650,16 @@
   "text": "친구가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
   "speaker": "byeol",
   "key": "1e18r3f"
+ },
+ {
+  "text": "친구야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?",
+  "speaker": "byeol",
+  "key": "pbii73"
+ },
+ {
+  "text": "덧셈, 뺄셈, 곱셈, 나눗셈! 친구가 하고 싶은 것부터 골라 봐!",
+  "speaker": "byeol",
+  "key": "2z4i9o"
  },
  {
   "text": "짜잔! 친구야, 나야 나, 부리! 이건 옛날 세계로 가는 포탈이야.",
@@ -760,9 +791,24 @@
   "key": "1urgcmb"
  },
  {
+  "text": "앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.",
+  "speaker": "buri",
+  "key": "uvnos5"
+ },
+ {
   "text": "친구가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
   "speaker": "buri",
   "key": "elg7iy"
+ },
+ {
+  "text": "친구야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?",
+  "speaker": "buri",
+  "key": "1zixla"
+ },
+ {
+  "text": "덧셈, 뺄셈, 곱셈, 나눗셈! 친구가 하고 싶은 것부터 골라 봐!",
+  "speaker": "buri",
+  "key": "8c11p"
  },
  {
   "text": "짜잔! 친구야, 나야 나, 부기! 이건 옛날 세계로 가는 포탈이야.",
@@ -894,9 +940,24 @@
   "key": "1vv73x8"
  },
  {
+  "text": "앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.",
+  "speaker": "kkamnyang",
+  "key": "77eaei"
+ },
+ {
   "text": "친구가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
   "speaker": "kkamnyang",
   "key": "7lznt1"
+ },
+ {
+  "text": "친구야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?",
+  "speaker": "kkamnyang",
+  "key": "1d6oz01"
+ },
+ {
+  "text": "덧셈, 뺄셈, 곱셈, 나눗셈! 친구가 하고 싶은 것부터 골라 봐!",
+  "speaker": "kkamnyang",
+  "key": "td4636"
  },
  {
   "text": "짜잔! 친구야, 나야 나, 파도! 이건 옛날 세계로 가는 포탈이야.",
@@ -1028,9 +1089,24 @@
   "key": "7e8ho5"
  },
  {
+  "text": "앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.",
+  "speaker": "pado",
+  "key": "1umzgir"
+ },
+ {
   "text": "친구가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
   "speaker": "pado",
   "key": "17ks3ik"
+ },
+ {
+  "text": "친구야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?",
+  "speaker": "pado",
+  "key": "suw93s"
+ },
+ {
+  "text": "덧셈, 뺄셈, 곱셈, 나눗셈! 친구가 하고 싶은 것부터 골라 봐!",
+  "speaker": "pado",
+  "key": "s50u57"
  },
  {
   "text": "짜잔! 친구야, 나야 나, 초코! 이건 옛날 세계로 가는 포탈이야.",
@@ -1162,8 +1238,3059 @@
   "key": "1quv9s7"
  },
  {
+  "text": "앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.",
+  "speaker": "choco",
+  "key": "qox4up"
+ },
+ {
   "text": "친구가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
   "speaker": "choco",
   "key": "1uhc0qm"
+ },
+ {
+  "text": "친구야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?",
+  "speaker": "choco",
+  "key": "k8uelm"
+ },
+ {
+  "text": "덧셈, 뺄셈, 곱셈, 나눗셈! 친구가 하고 싶은 것부터 골라 봐!",
+  "speaker": "choco",
+  "key": "24pf6x"
+ },
+ {
+  "text": "다음 날 아침, 친구의 방에 포탈이 다시 반짝였어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 큰일이야! 공룡 골짜기에서 누가 덜덜 떨고 있대!",
+  "speaker": "byeol",
+  "key": "1jg39ug"
+ },
+ {
+  "text": "덜덜 떤다고? 얼른 가 보자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "슈우웅~! 포탈을 지나자 커다란 고사리가 가득한 공룡 골짜기가 나타났어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "여기가 공룡 골짜기야! 길을 따라 골짜기 끝 둥지까지 가 보자!",
+  "speaker": "byeol",
+  "key": "5jz3bk"
+ },
+ {
+  "text": "둥지 안에 커다란 알이 하나 있었어요. 알이 덜덜덜 떨고 있었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "으으… 추워… 너무 추워…",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "알이 추운가 봐! 따뜻하게 해 주자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "저기 세뿔 할아버지가 계셔. 어떻게 하면 되는지 여쭤보자!",
+  "speaker": "byeol",
+  "key": "ucmtt4"
+ },
+ {
+  "text": "길가에 계신 세뿔 할아버지를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "허허, 용의 알이 춥다고? 그럼 모닥불을 피워야지.",
+  "speaker": "dog"
+ },
+ {
+  "text": "장작을 쌓고, 돌을 탁탁 부딪치면 불이 붙는단다. 이름을 또박또박 써 보렴!",
+  "speaker": "dog"
+ },
+ {
+  "text": "장작을 써 보렴! 불을 피울 나무란다. 먼저 장!",
+  "speaker": "dog"
+ },
+ {
+  "text": "장! 멋져!",
+  "speaker": "byeol",
+  "key": "1ddeos2"
+ },
+ {
+  "text": "이번엔 작! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "1p6k095"
+ },
+ {
+  "text": "작! 대단해!",
+  "speaker": "byeol",
+  "key": "12idgq1"
+ },
+ {
+  "text": "장작을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "이번엔 돌! 탁탁 부딪칠 돌이란다.",
+  "speaker": "dog"
+ },
+ {
+  "text": "돌! 최고야!",
+  "speaker": "byeol",
+  "key": "10rlrhk"
+ },
+ {
+  "text": "돌을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "장작이랑 돌을 얻었어! 알이 있는 둥지로 돌아가자!",
+  "speaker": "byeol",
+  "key": "n8qc73"
+ },
+ {
+  "text": "어서 가서 불을 피워 주렴!",
+  "speaker": "dog"
+ },
+ {
+  "text": "둥지 옆에 모닥불을 피우자! 불을 써 봐!",
+  "speaker": "byeol",
+  "key": "16mt3a6"
+ },
+ {
+  "text": "불! 굉장해!",
+  "speaker": "byeol",
+  "key": "y9p3mc"
+ },
+ {
+  "text": "불을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "장작을 끌어다 돌 가운데에 쌓아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "장작을 차곡차곡 쌓았어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "이번엔 돌을 끌어다 탁탁 부딪쳐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "탁탁! 불꽃이 튀었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "마지막으로 불을 장작에 옮겨요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "활활! 모닥불이 타올랐어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "모닥불이 따뜻하게 타오르자, 알이 흔들흔들 움직였어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "쩍, 쩌억! 알에 금이 가기 시작했어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "뿌우! 따뜻해! 나를 깨워 줘서 고마워, 친구야!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "우와, 아기 용이다! 반가워!",
+  "speaker": "hero"
+ },
+ {
+  "text": "나도 친구네 집에 가 보고 싶어. 뿌우!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "좋아! 골짜기 입구에 있는 포탈로 같이 가자!",
+  "speaker": "byeol",
+  "key": "1g3hpm7"
+ },
+ {
+  "text": "아기 용이 뒤뚱뒤뚱 따라와요. 골짜기 입구 포탈까지 같이 가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "허허, 아기 용을 잘 부탁한다!",
+  "speaker": "dog"
+ },
+ {
+  "text": "여기가 친구네 집이구나! 따뜻하고 좋아. 뿌우!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "친구는 장작을 쌓고, 돌을 부딪쳐 불을 피웠던 일을 떠올렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "오늘도 참 멋진 하루였어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "덜덜덜… 추워…",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "허허, 골짜기 끝 둥지에는 용의 알이 있단다.",
+  "speaker": "dog"
+ },
+ {
+  "text": "끼룩끼룩! 나는 하늘을 나는 게 제일 좋아!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "냠냠… 높은 나무의 잎이 제일 맛있단다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "우와, 공룡 골짜기에 있는 별을 다 모았어! 대단해!",
+  "speaker": "byeol",
+  "key": "1z0plfc"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 아기 용 친구가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 큰일이야! 공룡 골짜기에서 누가 덜덜 떨고 있대!",
+  "speaker": "buri",
+  "key": "a3lpgp"
+ },
+ {
+  "text": "여기가 공룡 골짜기야! 길을 따라 골짜기 끝 둥지까지 가 보자!",
+  "speaker": "buri",
+  "key": "gpawld"
+ },
+ {
+  "text": "저기 세뿔 할아버지가 계셔. 어떻게 하면 되는지 여쭤보자!",
+  "speaker": "buri",
+  "key": "1uvkt7d"
+ },
+ {
+  "text": "장! 멋져!",
+  "speaker": "buri",
+  "key": "1eon7r7"
+ },
+ {
+  "text": "이번엔 작! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "2kddnc"
+ },
+ {
+  "text": "작! 대단해!",
+  "speaker": "buri",
+  "key": "5gxvaw"
+ },
+ {
+  "text": "돌! 최고야!",
+  "speaker": "buri",
+  "key": "1o86o55"
+ },
+ {
+  "text": "장작이랑 돌을 얻었어! 알이 있는 둥지로 돌아가자!",
+  "speaker": "buri",
+  "key": "1b5omfi"
+ },
+ {
+  "text": "둥지 옆에 모닥불을 피우자! 불을 써 봐!",
+  "speaker": "buri",
+  "key": "qexp3j"
+ },
+ {
+  "text": "불! 굉장해!",
+  "speaker": "buri",
+  "key": "1wy22kl"
+ },
+ {
+  "text": "좋아! 골짜기 입구에 있는 포탈로 같이 가자!",
+  "speaker": "buri",
+  "key": "q4jfcu"
+ },
+ {
+  "text": "우와, 공룡 골짜기에 있는 별을 다 모았어! 대단해!",
+  "speaker": "buri",
+  "key": "1bvpc15"
+ },
+ {
+  "text": "친구야, 큰일이야! 공룡 골짜기에서 누가 덜덜 떨고 있대!",
+  "speaker": "kkamnyang",
+  "key": "1f4bapi"
+ },
+ {
+  "text": "여기가 공룡 골짜기야! 길을 따라 골짜기 끝 둥지까지 가 보자!",
+  "speaker": "kkamnyang",
+  "key": "1iupe9q"
+ },
+ {
+  "text": "저기 세뿔 할아버지가 계셔. 어떻게 하면 되는지 여쭤보자!",
+  "speaker": "kkamnyang",
+  "key": "jh3sg6"
+ },
+ {
+  "text": "장! 멋져!",
+  "speaker": "kkamnyang",
+  "key": "11g2ows"
+ },
+ {
+  "text": "이번엔 작! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "z54hev"
+ },
+ {
+  "text": "작! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "1n36slj"
+ },
+ {
+  "text": "돌! 최고야!",
+  "speaker": "kkamnyang",
+  "key": "mc24m"
+ },
+ {
+  "text": "장작이랑 돌을 얻었어! 알이 있는 둥지로 돌아가자!",
+  "speaker": "kkamnyang",
+  "key": "2bjac1"
+ },
+ {
+  "text": "둥지 옆에 모닥불을 피우자! 불을 써 봐!",
+  "speaker": "kkamnyang",
+  "key": "1y6kvow"
+ },
+ {
+  "text": "불! 굉장해!",
+  "speaker": "kkamnyang",
+  "key": "18pljzu"
+ },
+ {
+  "text": "좋아! 골짜기 입구에 있는 포탈로 같이 가자!",
+  "speaker": "kkamnyang",
+  "key": "tr1dtt"
+ },
+ {
+  "text": "우와, 공룡 골짜기에 있는 별을 다 모았어! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "10tqno6"
+ },
+ {
+  "text": "친구야, 큰일이야! 공룡 골짜기에서 누가 덜덜 떨고 있대!",
+  "speaker": "pado",
+  "key": "94venz"
+ },
+ {
+  "text": "여기가 공룡 골짜기야! 길을 따라 골짜기 끝 둥지까지 가 보자!",
+  "speaker": "pado",
+  "key": "p7af4n"
+ },
+ {
+  "text": "저기 세뿔 할아버지가 계셔. 어떻게 하면 되는지 여쭤보자!",
+  "speaker": "pado",
+  "key": "190whov"
+ },
+ {
+  "text": "장! 멋져!",
+  "speaker": "pado",
+  "key": "5e1gph"
+ },
+ {
+  "text": "이번엔 작! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "1x4taku"
+ },
+ {
+  "text": "작! 대단해!",
+  "speaker": "pado",
+  "key": "9wyvqm"
+ },
+ {
+  "text": "돌! 최고야!",
+  "speaker": "pado",
+  "key": "i788fj"
+ },
+ {
+  "text": "장작이랑 돌을 얻었어! 알이 있는 둥지로 돌아가자!",
+  "speaker": "pado",
+  "key": "1lqbowo"
+ },
+ {
+  "text": "둥지 옆에 모닥불을 피우자! 불을 써 봐!",
+  "speaker": "pado",
+  "key": "b3ohnd"
+ },
+ {
+  "text": "불! 굉장해!",
+  "speaker": "pado",
+  "key": "ytd47n"
+ },
+ {
+  "text": "좋아! 골짜기 입구에 있는 포탈로 같이 가자!",
+  "speaker": "pado",
+  "key": "i55ca0"
+ },
+ {
+  "text": "우와, 공룡 골짜기에 있는 별을 다 모았어! 대단해!",
+  "speaker": "pado",
+  "key": "1he1tbz"
+ },
+ {
+  "text": "친구야, 큰일이야! 공룡 골짜기에서 누가 덜덜 떨고 있대!",
+  "speaker": "choco",
+  "key": "1qqbzil"
+ },
+ {
+  "text": "여기가 공룡 골짜기야! 길을 따라 골짜기 끝 둥지까지 가 보자!",
+  "speaker": "choco",
+  "key": "oyf89x"
+ },
+ {
+  "text": "저기 세뿔 할아버지가 계셔. 어떻게 하면 되는지 여쭤보자!",
+  "speaker": "choco",
+  "key": "bkkdh9"
+ },
+ {
+  "text": "장! 멋져!",
+  "speaker": "choco",
+  "key": "encckn"
+ },
+ {
+  "text": "이번엔 작! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "1st56gs"
+ },
+ {
+  "text": "작! 대단해!",
+  "speaker": "choco",
+  "key": "1w5stwc"
+ },
+ {
+  "text": "돌! 최고야!",
+  "speaker": "choco",
+  "key": "1dl5en1"
+ },
+ {
+  "text": "장작이랑 돌을 얻었어! 알이 있는 둥지로 돌아가자!",
+  "speaker": "choco",
+  "key": "8nsfl6"
+ },
+ {
+  "text": "둥지 옆에 모닥불을 피우자! 불을 써 봐!",
+  "speaker": "choco",
+  "key": "1g5erhn"
+ },
+ {
+  "text": "불! 굉장해!",
+  "speaker": "choco",
+  "key": "1wzgiox"
+ },
+ {
+  "text": "좋아! 골짜기 입구에 있는 포탈로 같이 가자!",
+  "speaker": "choco",
+  "key": "iloqai"
+ },
+ {
+  "text": "우와, 공룡 골짜기에 있는 별을 다 모았어! 대단해!",
+  "speaker": "choco",
+  "key": "100r765"
+ },
+ {
+  "text": "오늘은 포탈에서 뽀글뽀글 물방울 소리가 났어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 이번에는 바닷속이야! 누가 엉엉 울고 있대.",
+  "speaker": "byeol",
+  "key": "12hhyap"
+ },
+ {
+  "text": "바닷속이라고? 신난다! 어서 가자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "풍덩! 포탈을 지나자 알록달록한 산호가 가득한 바닷속이었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "신기하게도 물속에서 숨도 쉬고 말도 할 수 있었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우와, 바닷속이다! 모래 길을 따라가서 우는 친구를 찾아보자!",
+  "speaker": "byeol",
+  "key": "1u6ckz0"
+ },
+ {
+  "text": "훌쩍… 엄마 생일 선물로 진주를 드리고 싶은데…",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "진주는 조개 할머니한테 있어. 그런데 가는 길을 아기 고래가 막고 있어.",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "걱정 마! 우리가 같이 가 줄게!",
+  "speaker": "hero"
+ },
+ {
+  "text": "꼬마 문어가 따라와요. 길을 막고 있는 아기 고래에게 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "으앙… 배고파… 배가 너무 고파서 움직일 수가 없어…",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "배가 고프구나! 폭신폭신한 빵을 만들어 주자!",
+  "speaker": "byeol",
+  "key": "pvgx15"
+ },
+ {
+  "text": "글자를 써서 빵을 만들어 보자!",
+  "speaker": "byeol",
+  "key": "zluras"
+ },
+ {
+  "text": "빵! 멋져!",
+  "speaker": "byeol",
+  "key": "iqmsyq"
+ },
+ {
+  "text": "빵을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "냠냠! 정말 맛있어! 고마워!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "조개 할머니는 깊이 잠드셨어. 소라 뿔을 뿌우 불어야 깨어나셔!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "뿔을 써 봐! 뿌우 하고 부는 소라 뿔이야.",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "뿔! 굉장해!",
+  "speaker": "byeol",
+  "key": "1r3u6ko"
+ },
+ {
+  "text": "뿔을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "뿔을 얻었어! 길 끝에 계신 조개 할머니께 가자!",
+  "speaker": "byeol",
+  "key": "1g1zyty"
+ },
+ {
+  "text": "잘 다녀와! 뿌우~",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "조개 할머니는 입을 꼭 다물고 쿨쿨 자고 있었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "할머니, 할머니! 일어나 보세요!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "하지만 할머니는 꿈쩍도 하지 않았어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "할머니는 꽃을 아주 좋아하신대. 뿔로 깨우고 꽃을 선물하자!",
+  "speaker": "byeol",
+  "key": "165ojlw"
+ },
+ {
+  "text": "할머니께 드릴 꽃을 써 보자!",
+  "speaker": "byeol",
+  "key": "y8a2dq"
+ },
+ {
+  "text": "꽃! 대단해!",
+  "speaker": "byeol",
+  "key": "1ize3sr"
+ },
+ {
+  "text": "꽃을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "뿔을 할머니 앞으로 끌어다 뿌우 불어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "아이고, 깜짝이야! 누가 나를 깨웠누?",
+  "speaker": "turtle"
+ },
+ {
+  "text": "이번엔 꽃을 할머니께 드려요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어머나, 예쁜 꽃이구나! 고맙다, 얘들아.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "꽃을 받았으니 나도 선물을 주마. 반짝반짝 진주란다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "우와, 진주다! 엄마가 정말 좋아하실 거야. 고마워, 친구야!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "나도 친구네 집에 놀러 가고 싶어!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "꼬마 문어와 함께 길 처음에 있는 포탈로 돌아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "또 놀러 와! 뿌우~",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "진주를 잘 전해 주렴.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "여기가 친구네 집이구나! 물 밖도 재미있어!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "친구는 빵을 나누고, 뿔을 불고, 꽃을 선물했던 일을 떠올렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "훌쩍훌쩍… 진주가 있어야 하는데…",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "뿌우~ 바닷속은 정말 넓어!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "쿨쿨… 드르렁… 쿨쿨…",
+  "speaker": "turtle"
+ },
+ {
+  "text": "집게집게! 나는 옆으로만 걸어 다녀!",
+  "speaker": "dog"
+ },
+ {
+  "text": "안녕! 나는 해마야. 꼬리로 풀을 꼭 잡고 있어.",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "바다 동굴이에요. 안에서 뽀글뽀글 소리가 나요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "소라 껍데기예요. 귀를 대면 파도 소리가 들려요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우와, 바닷속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "byeol",
+  "key": "1jkqfae"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 꼬마 문어 친구가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 이번에는 바닷속이야! 누가 엉엉 울고 있대.",
+  "speaker": "buri",
+  "key": "15lijcg"
+ },
+ {
+  "text": "우와, 바닷속이다! 모래 길을 따라가서 우는 친구를 찾아보자!",
+  "speaker": "buri",
+  "key": "mxpd99"
+ },
+ {
+  "text": "배가 고프구나! 폭신폭신한 빵을 만들어 주자!",
+  "speaker": "buri",
+  "key": "1p6wxig"
+ },
+ {
+  "text": "글자를 써서 빵을 만들어 보자!",
+  "speaker": "buri",
+  "key": "gtrdd1"
+ },
+ {
+  "text": "빵! 멋져!",
+  "speaker": "buri",
+  "key": "vxokwj"
+ },
+ {
+  "text": "뿔! 굉장해!",
+  "speaker": "buri",
+  "key": "1g5swux"
+ },
+ {
+  "text": "뿔을 얻었어! 길 끝에 계신 조개 할머니께 가자!",
+  "speaker": "buri",
+  "key": "1kh8pon"
+ },
+ {
+  "text": "할머니는 꽃을 아주 좋아하신대. 뿔로 깨우고 꽃을 선물하자!",
+  "speaker": "buri",
+  "key": "15v2nkl"
+ },
+ {
+  "text": "할머니께 드릴 꽃을 써 보자!",
+  "speaker": "buri",
+  "key": "vo75mn"
+ },
+ {
+  "text": "꽃! 대단해!",
+  "speaker": "buri",
+  "key": "1co7bhm"
+ },
+ {
+  "text": "우와, 바닷속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "buri",
+  "key": "9vavtj"
+ },
+ {
+  "text": "친구야, 이번에는 바닷속이야! 누가 엉엉 울고 있대.",
+  "speaker": "kkamnyang",
+  "key": "1q3apqn"
+ },
+ {
+  "text": "우와, 바닷속이다! 모래 길을 따라가서 우는 친구를 찾아보자!",
+  "speaker": "kkamnyang",
+  "key": "1hlnbk2"
+ },
+ {
+  "text": "배가 고프구나! 폭신폭신한 빵을 만들어 주자!",
+  "speaker": "kkamnyang",
+  "key": "1pknzo7"
+ },
+ {
+  "text": "글자를 써서 빵을 만들어 보자!",
+  "speaker": "kkamnyang",
+  "key": "kx34t6"
+ },
+ {
+  "text": "빵! 멋져!",
+  "speaker": "kkamnyang",
+  "key": "11rjbkc"
+ },
+ {
+  "text": "뿔! 굉장해!",
+  "speaker": "kkamnyang",
+  "key": "1ffuxwm"
+ },
+ {
+  "text": "뿔을 얻었어! 길 끝에 계신 조개 할머니께 가자!",
+  "speaker": "kkamnyang",
+  "key": "syo0u0"
+ },
+ {
+  "text": "할머니는 꽃을 아주 좋아하신대. 뿔로 깨우고 꽃을 선물하자!",
+  "speaker": "kkamnyang",
+  "key": "m0ie0a"
+ },
+ {
+  "text": "할머니께 드릴 꽃을 써 보자!",
+  "speaker": "kkamnyang",
+  "key": "1f071i8"
+ },
+ {
+  "text": "꽃! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "b246fp"
+ },
+ {
+  "text": "우와, 바닷속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "1abl93c"
+ },
+ {
+  "text": "친구야, 이번에는 바닷속이야! 누가 엉엉 울고 있대.",
+  "speaker": "pado",
+  "key": "124bcyu"
+ },
+ {
+  "text": "우와, 바닷속이다! 모래 길을 따라가서 우는 친구를 찾아보자!",
+  "speaker": "pado",
+  "key": "13ebu2z"
+ },
+ {
+  "text": "배가 고프구나! 폭신폭신한 빵을 만들어 주자!",
+  "speaker": "pado",
+  "key": "j6yh8e"
+ },
+ {
+  "text": "글자를 써서 빵을 만들어 보자!",
+  "speaker": "pado",
+  "key": "1ilpkvn"
+ },
+ {
+  "text": "빵! 멋져!",
+  "speaker": "pado",
+  "key": "1jiy5xh"
+ },
+ {
+  "text": "뿔! 굉장해!",
+  "speaker": "pado",
+  "key": "1l7hmbz"
+ },
+ {
+  "text": "뿔을 얻었어! 길 끝에 계신 조개 할머니께 가자!",
+  "speaker": "pado",
+  "key": "ghjip"
+ },
+ {
+  "text": "할머니는 꽃을 아주 좋아하신대. 뿔로 깨우고 꽃을 선물하자!",
+  "speaker": "pado",
+  "key": "7lvo77"
+ },
+ {
+  "text": "할머니께 드릴 꽃을 써 보자!",
+  "speaker": "pado",
+  "key": "1p5aaqx"
+ },
+ {
+  "text": "꽃! 대단해!",
+  "speaker": "pado",
+  "key": "50g9z0"
+ },
+ {
+  "text": "우와, 바닷속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "pado",
+  "key": "1bfdu4h"
+ },
+ {
+  "text": "친구야, 이번에는 바닷속이야! 누가 엉엉 울고 있대.",
+  "speaker": "choco",
+  "key": "uw4vtg"
+ },
+ {
+  "text": "우와, 바닷속이다! 모래 길을 따라가서 우는 친구를 찾아보자!",
+  "speaker": "choco",
+  "key": "pt3am1"
+ },
+ {
+  "text": "배가 고프구나! 폭신폭신한 빵을 만들어 주자!",
+  "speaker": "choco",
+  "key": "voxsss"
+ },
+ {
+  "text": "글자를 써서 빵을 만들어 보자!",
+  "speaker": "choco",
+  "key": "m0nn9d"
+ },
+ {
+  "text": "빵! 멋져!",
+  "speaker": "choco",
+  "key": "i5fnnb"
+ },
+ {
+  "text": "뿔! 굉장해!",
+  "speaker": "choco",
+  "key": "1xhnblp"
+ },
+ {
+  "text": "뿔을 얻었어! 길 끝에 계신 조개 할머니께 가자!",
+  "speaker": "choco",
+  "key": "1etsc83"
+ },
+ {
+  "text": "할머니는 꽃을 아주 좋아하신대. 뿔로 깨우고 꽃을 선물하자!",
+  "speaker": "choco",
+  "key": "1mr4pip"
+ },
+ {
+  "text": "할머니께 드릴 꽃을 써 보자!",
+  "speaker": "choco",
+  "key": "cyuvx7"
+ },
+ {
+  "text": "꽃! 대단해!",
+  "speaker": "choco",
+  "key": "p4zuz2"
+ },
+ {
+  "text": "우와, 바닷속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "choco",
+  "key": "1ctsbcj"
+ },
+ {
+  "text": "오늘은 포탈에서 쿵쿵 북소리가 들려왔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 정글 마을 임금님이 엉엉 울고 계신대!",
+  "speaker": "byeol",
+  "key": "y3ykcg"
+ },
+ {
+  "text": "임금님이 운다고? 얼른 가 보자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "포탈을 지나자 커다란 나무와 덩굴이 가득한 정글이 나타났어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "여기는 정글이야! 길 끝에 계신 원숭이 임금님을 찾아가자!",
+  "speaker": "byeol",
+  "key": "f9k6c3"
+ },
+ {
+  "text": "으앙! 내 왕관! 왕관이 보물 상자에 갇혀 버렸어!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "상자를 열 열쇠도 잃어버렸단 말이야. 엉엉!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "울지 마세요, 임금님! 제가 찾아 드릴게요!",
+  "speaker": "hero"
+ },
+ {
+  "text": "앵무새는 정글 일을 뭐든지 알아. 앵무새한테 물어보자!",
+  "speaker": "byeol",
+  "key": "ukik52"
+ },
+ {
+  "text": "나무 그루터기에 앉은 앵무새를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "꽥꽥! 열쇠? 알지, 알지! 그런데 배가 고파서 생각이 안 나!",
+  "speaker": "hen"
+ },
+ {
+  "text": "빨간 사과 하나만 주면 알려 줄게. 꽥!",
+  "speaker": "hen"
+ },
+ {
+  "text": "사과를 써 봐! 아삭아삭 빨간 사과! 먼저 사!",
+  "speaker": "hen"
+ },
+ {
+  "text": "사! 굉장해!",
+  "speaker": "byeol",
+  "key": "1fzp8a8"
+ },
+ {
+  "text": "이번엔 과! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "j1cyw4"
+ },
+ {
+  "text": "과! 굉장해!",
+  "speaker": "byeol",
+  "key": "1bjexk0"
+ },
+ {
+  "text": "사과를 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "아삭아삭! 맛있다! 약속대로 알려 줄게.",
+  "speaker": "hen"
+ },
+ {
+  "text": "열쇠는 이름을 또박또박 쓰면 짠 하고 나타나. 꽥꽥!",
+  "speaker": "hen"
+ },
+ {
+  "text": "열쇠를 써 봐! 상자를 여는 황금 열쇠! 먼저 열!",
+  "speaker": "hen"
+ },
+ {
+  "text": "열! 참 잘했어!",
+  "speaker": "byeol",
+  "key": "imex64"
+ },
+ {
+  "text": "이번엔 쇠! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "1bpxhvc"
+ },
+ {
+  "text": "쇠! 참 잘했어!",
+  "speaker": "byeol",
+  "key": "16fd4e0"
+ },
+ {
+  "text": "열쇠를 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "열쇠를 얻었어! 아래쪽 풀밭에 있는 보물 상자로 가자!",
+  "speaker": "byeol",
+  "key": "ty1sji"
+ },
+ {
+  "text": "꽥! 보물 상자는 아래쪽 풀밭에 있어!",
+  "speaker": "hen"
+ },
+ {
+  "text": "열쇠를 끌어다 상자 자물쇠에 꽂아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "철컥! 상자가 활짝 열렸어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "상자 안에서 반짝반짝 빛이 났어요. 왕관이 잠들어 있었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "이름을 불러 줘야 왕관이 깨어난대. 왕관을 써 보자!",
+  "speaker": "byeol",
+  "key": "1ed6rer"
+ },
+ {
+  "text": "글자를 써서 왕관을 깨워 보자! 먼저 왕!",
+  "speaker": "byeol",
+  "key": "1lzur44"
+ },
+ {
+  "text": "왕! 멋져!",
+  "speaker": "byeol",
+  "key": "f7cuv6"
+ },
+ {
+  "text": "이번엔 관! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "1g83xi0"
+ },
+ {
+  "text": "관! 최고야!",
+  "speaker": "byeol",
+  "key": "vgshes"
+ },
+ {
+  "text": "왕관을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "왕관을 들고 원숭이 임금님께 돌아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "꽥꽥! 임금님이 기다리셔!",
+  "speaker": "hen"
+ },
+ {
+  "text": "왕관을 끌어다 임금님 머리에 씌워 드려요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우와! 내 왕관이다! 만세, 만세!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "고맙다, 친구! 너는 정글에서 가장 용감하구나!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "선물로 황금 바나나를 주마. 정글에 또 놀러 오너라!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "고맙습니다, 임금님!",
+  "speaker": "hero"
+ },
+ {
+  "text": "이제 길 처음에 있는 포탈로 돌아가자!",
+  "speaker": "byeol",
+  "key": "to2cy5"
+ },
+ {
+  "text": "황금 바나나를 들고 포탈로 돌아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "또 놀러 오너라! 우끼끼!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "꽥꽥! 잘 가, 잘 가!",
+  "speaker": "hen"
+ },
+ {
+  "text": "친구는 사과를 나누고, 열쇠로 상자를 열고, 왕관을 찾아 드렸던 일을 떠올렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우끼끼! 정글은 내가 지킨다!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "꽥꽥! 안녕, 안녕! 반가워, 반가워!",
+  "speaker": "hen"
+ },
+ {
+  "text": "뿌우! 더우면 코로 물을 뿌려 주마!",
+  "speaker": "dog"
+ },
+ {
+  "text": "하암… 천천히, 천천히 가도 괜찮단다…",
+  "speaker": "turtle"
+ },
+ {
+  "text": "원숭이 돌조각이에요. 싱긋 웃고 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "커다란 보물 상자예요. 자물쇠가 꼭 잠겨 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우와, 정글에 있는 별을 다 모았어! 대단해!",
+  "speaker": "byeol",
+  "key": "w3m8hp"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 황금 바나나가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 정글 마을 임금님이 엉엉 울고 계신대!",
+  "speaker": "buri",
+  "key": "102x835"
+ },
+ {
+  "text": "여기는 정글이야! 길 끝에 계신 원숭이 임금님을 찾아가자!",
+  "speaker": "buri",
+  "key": "31bvqa"
+ },
+ {
+  "text": "앵무새는 정글 일을 뭐든지 알아. 앵무새한테 물어보자!",
+  "speaker": "buri",
+  "key": "f0znt3"
+ },
+ {
+  "text": "사! 굉장해!",
+  "speaker": "buri",
+  "key": "1m8tkip"
+ },
+ {
+  "text": "이번엔 과! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "1tnojzp"
+ },
+ {
+  "text": "과! 굉장해!",
+  "speaker": "buri",
+  "key": "1lhfbw1"
+ },
+ {
+  "text": "열! 참 잘했어!",
+  "speaker": "buri",
+  "key": "q7t265"
+ },
+ {
+  "text": "이번엔 쇠! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "15xivjd"
+ },
+ {
+  "text": "쇠! 참 잘했어!",
+  "speaker": "buri",
+  "key": "if7y95"
+ },
+ {
+  "text": "열쇠를 얻었어! 아래쪽 풀밭에 있는 보물 상자로 가자!",
+  "speaker": "buri",
+  "key": "1jd1n4f"
+ },
+ {
+  "text": "이름을 불러 줘야 왕관이 깨어난대. 왕관을 써 보자!",
+  "speaker": "buri",
+  "key": "1u6mc2"
+ },
+ {
+  "text": "글자를 써서 왕관을 깨워 보자! 먼저 왕!",
+  "speaker": "buri",
+  "key": "31k53p"
+ },
+ {
+  "text": "왕! 멋져!",
+  "speaker": "buri",
+  "key": "5kgrqr"
+ },
+ {
+  "text": "이번엔 관! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "13fog21"
+ },
+ {
+  "text": "관! 최고야!",
+  "speaker": "buri",
+  "key": "ysqbqt"
+ },
+ {
+  "text": "이제 길 처음에 있는 포탈로 돌아가자!",
+  "speaker": "buri",
+  "key": "1np7esc"
+ },
+ {
+  "text": "우와, 정글에 있는 별을 다 모았어! 대단해!",
+  "speaker": "buri",
+  "key": "1ws05f0"
+ },
+ {
+  "text": "친구야, 정글 마을 임금님이 엉엉 울고 계신대!",
+  "speaker": "kkamnyang",
+  "key": "18ncd7y"
+ },
+ {
+  "text": "여기는 정글이야! 길 끝에 계신 원숭이 임금님을 찾아가자!",
+  "speaker": "kkamnyang",
+  "key": "dyjhj1"
+ },
+ {
+  "text": "앵무새는 정글 일을 뭐든지 알아. 앵무새한테 물어보자!",
+  "speaker": "kkamnyang",
+  "key": "10nm7x4"
+ },
+ {
+  "text": "사! 굉장해!",
+  "speaker": "kkamnyang",
+  "key": "1xox1i6"
+ },
+ {
+  "text": "이번엔 과! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "q7zjuy"
+ },
+ {
+  "text": "과! 굉장해!",
+  "speaker": "kkamnyang",
+  "key": "dy3r0u"
+ },
+ {
+  "text": "열! 참 잘했어!",
+  "speaker": "kkamnyang",
+  "key": "1wi6ypu"
+ },
+ {
+  "text": "이번엔 쇠! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "1inhnpy"
+ },
+ {
+  "text": "쇠! 참 잘했어!",
+  "speaker": "kkamnyang",
+  "key": "14q9mxi"
+ },
+ {
+  "text": "열쇠를 얻었어! 아래쪽 풀밭에 있는 보물 상자로 가자!",
+  "speaker": "kkamnyang",
+  "key": "e7for4"
+ },
+ {
+  "text": "이름을 불러 줘야 왕관이 깨어난대. 왕관을 써 보자!",
+  "speaker": "kkamnyang",
+  "key": "1x8r6p9"
+ },
+ {
+  "text": "글자를 써서 왕관을 깨워 보자! 먼저 왕!",
+  "speaker": "kkamnyang",
+  "key": "7n6rvu"
+ },
+ {
+  "text": "왕! 멋져!",
+  "speaker": "kkamnyang",
+  "key": "18hw9bg"
+ },
+ {
+  "text": "이번엔 관! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "bc9xh2"
+ },
+ {
+  "text": "관! 최고야!",
+  "speaker": "kkamnyang",
+  "key": "y8t79m"
+ },
+ {
+  "text": "이제 길 처음에 있는 포탈로 돌아가자!",
+  "speaker": "kkamnyang",
+  "key": "1i2w4tf"
+ },
+ {
+  "text": "우와, 정글에 있는 별을 다 모았어! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "zzgcb7"
+ },
+ {
+  "text": "친구야, 정글 마을 임금님이 엉엉 울고 계신대!",
+  "speaker": "pado",
+  "key": "1as1n8n"
+ },
+ {
+  "text": "여기는 정글이야! 길 끝에 계신 원숭이 임금님을 찾아가자!",
+  "speaker": "pado",
+  "key": "dhva5w"
+ },
+ {
+  "text": "앵무새는 정글 일을 뭐든지 알아. 앵무새한테 물어보자!",
+  "speaker": "pado",
+  "key": "1ctwln5"
+ },
+ {
+  "text": "사! 굉장해!",
+  "speaker": "pado",
+  "key": "g122wn"
+ },
+ {
+  "text": "이번엔 과! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "98uyzn"
+ },
+ {
+  "text": "과! 굉장해!",
+  "speaker": "pado",
+  "key": "1nn0fl3"
+ },
+ {
+  "text": "열! 참 잘했어!",
+  "speaker": "pado",
+  "key": "1c0ipwr"
+ },
+ {
+  "text": "이번엔 쇠! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "lgqgfz"
+ },
+ {
+  "text": "쇠! 참 잘했어!",
+  "speaker": "pado",
+  "key": "mf3cu7"
+ },
+ {
+  "text": "열쇠를 얻었어! 아래쪽 풀밭에 있는 보물 상자로 가자!",
+  "speaker": "pado",
+  "key": "17dml21"
+ },
+ {
+  "text": "이름을 불러 줘야 왕관이 깨어난대. 왕관을 써 보자!",
+  "speaker": "pado",
+  "key": "1gvnbes"
+ },
+ {
+  "text": "글자를 써서 왕관을 깨워 보자! 먼저 왕!",
+  "speaker": "pado",
+  "key": "1xtbumb"
+ },
+ {
+  "text": "왕! 멋져!",
+  "speaker": "pado",
+  "key": "ue8gmd"
+ },
+ {
+  "text": "이번엔 관! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "1sba0v3"
+ },
+ {
+  "text": "관! 최고야!",
+  "speaker": "pado",
+  "key": "1j0itb7"
+ },
+ {
+  "text": "이제 길 처음에 있는 포탈로 돌아가자!",
+  "speaker": "pado",
+  "key": "184kga"
+ },
+ {
+  "text": "우와, 정글에 있는 별을 다 모았어! 대단해!",
+  "speaker": "pado",
+  "key": "s9rqbe"
+ },
+ {
+  "text": "친구야, 정글 마을 임금님이 엉엉 울고 계신대!",
+  "speaker": "choco",
+  "key": "1sn6j9x"
+ },
+ {
+  "text": "여기는 정글이야! 길 끝에 계신 원숭이 임금님을 찾아가자!",
+  "speaker": "choco",
+  "key": "13qoo92"
+ },
+ {
+  "text": "앵무새는 정글 일을 뭐든지 알아. 앵무새한테 물어보자!",
+  "speaker": "choco",
+  "key": "vorxib"
+ },
+ {
+  "text": "사! 굉장해!",
+  "speaker": "choco",
+  "key": "1qyy5fp"
+ },
+ {
+  "text": "이번엔 과! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "klritt"
+ },
+ {
+  "text": "과! 굉장해!",
+  "speaker": "choco",
+  "key": "r3gpn9"
+ },
+ {
+  "text": "열! 참 잘했어!",
+  "speaker": "choco",
+  "key": "1fklj2x"
+ },
+ {
+  "text": "이번엔 쇠! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "1nqgmx9"
+ },
+ {
+  "text": "쇠! 참 잘했어!",
+  "speaker": "choco",
+  "key": "1xwp58t"
+ },
+ {
+  "text": "열쇠를 얻었어! 아래쪽 풀밭에 있는 보물 상자로 가자!",
+  "speaker": "choco",
+  "key": "5jfi5n"
+ },
+ {
+  "text": "이름을 불러 줘야 왕관이 깨어난대. 왕관을 써 보자!",
+  "speaker": "choco",
+  "key": "x6ebzq"
+ },
+ {
+  "text": "글자를 써서 왕관을 깨워 보자! 먼저 왕!",
+  "speaker": "choco",
+  "key": "q2cm41"
+ },
+ {
+  "text": "왕! 멋져!",
+  "speaker": "choco",
+  "key": "1d8qbx3"
+ },
+ {
+  "text": "이번엔 관! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "1spxxt9"
+ },
+ {
+  "text": "관! 최고야!",
+  "speaker": "choco",
+  "key": "d1dcwh"
+ },
+ {
+  "text": "이제 길 처음에 있는 포탈로 돌아가자!",
+  "speaker": "choco",
+  "key": "dtfupk"
+ },
+ {
+  "text": "우와, 정글에 있는 별을 다 모았어! 대단해!",
+  "speaker": "choco",
+  "key": "p63l6w"
+ },
+ {
+  "text": "깜깜한 밤, 포탈이 은은하게 반짝였어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 별빛 언덕에 아기 별이 떨어졌대!",
+  "speaker": "byeol",
+  "key": "zaglxv"
+ },
+ {
+  "text": "아기 별이? 어서 도와주러 가자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "포탈을 지나자 별이 가득한 밤하늘 아래, 별빛 언덕이 나타났어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "여기는 별빛 언덕이야! 빛나는 돌길을 따라 아기 별을 찾아보자!",
+  "speaker": "byeol",
+  "key": "ne23g7"
+ },
+ {
+  "text": "훌쩍훌쩍… 졸다가 하늘에서 뚝 떨어졌어.",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "엄마 별자리로 돌아가고 싶어… 하늘이 너무 높아.",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "걱정 마! 내가 하늘까지 데려다줄게!",
+  "speaker": "hero"
+ },
+ {
+  "text": "달토끼는 하늘 가는 길을 알아. 달토끼를 찾아가자!",
+  "speaker": "byeol",
+  "key": "9i41ft"
+ },
+ {
+  "text": "아기 별이 동동 따라와요. 길가에 있는 달토끼를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "하늘로 가려면 먼저 구름까지 올라가야 한단다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "긴 사다리가 있으면 되지. 이름을 또박또박 써 보렴!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "사다리를 써 보렴! 구름까지 닿는 긴 사다리란다. 먼저 사!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "이번엔 다! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "wtymd8"
+ },
+ {
+  "text": "다! 굉장해!",
+  "speaker": "byeol",
+  "key": "xsdr3s"
+ },
+ {
+  "text": "이번엔 리! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "1kyf88k"
+ },
+ {
+  "text": "리! 참 잘했어!",
+  "speaker": "byeol",
+  "key": "nrfnzo"
+ },
+ {
+  "text": "사다리를 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "사다리가 생겼어! 언덕 꼭대기에 선 사다리로 가자!",
+  "speaker": "byeol",
+  "key": "h9jm1p"
+ },
+ {
+  "text": "사다리는 언덕 꼭대기에 세워 두었단다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "영차, 영차! 사다리를 타고 폭신폭신한 구름 위에 올라왔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "와, 엄마 별자리가 보여! 그런데 저기까지는 길이 없어…",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "구름과 하늘을 잇는 무지개 다리를 놓자!",
+  "speaker": "byeol",
+  "key": "10o5tzt"
+ },
+ {
+  "text": "글자를 써서 무지개 다리를 놓아 보자! 먼저 무!",
+  "speaker": "byeol",
+  "key": "zz9u6z"
+ },
+ {
+  "text": "무! 최고야!",
+  "speaker": "byeol",
+  "key": "w9krww"
+ },
+ {
+  "text": "이번엔 지! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "sqnml4"
+ },
+ {
+  "text": "지! 참 잘했어!",
+  "speaker": "byeol",
+  "key": "hy5hy0"
+ },
+ {
+  "text": "이번엔 개! 숫자 순서대로 따라가 봐.",
+  "speaker": "byeol",
+  "key": "gg8vus"
+ },
+ {
+  "text": "개! 최고야!",
+  "speaker": "byeol",
+  "key": "1r5zwag"
+ },
+ {
+  "text": "무지개를 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "짜잔! 일곱 빛깔 무지개 다리가 하늘까지 쭉 이어졌어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "무지개를 건너자 엄마 별자리가 바로 눈앞에 있었어요. 그런데 자리 하나가 비어 있었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "저기가 아기 별의 자리야! 별을 써서 빛을 채워 주자!",
+  "speaker": "byeol",
+  "key": "1m1l84z"
+ },
+ {
+  "text": "글자를 써서 별빛을 채워 보자!",
+  "speaker": "byeol",
+  "key": "vekwa2"
+ },
+ {
+  "text": "별! 참 잘했어!",
+  "speaker": "byeol",
+  "key": "d8amfw"
+ },
+ {
+  "text": "별을 얻었어요! 가방에 쏙!",
+  "speaker": "narr"
+ },
+ {
+  "text": "별을 끌어다 별자리의 빈자리에 놓아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "반짝! 별자리가 다시 환하게 빛났어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "엄마 곁으로 돌아왔어! 고마워, 친구야!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "밤마다 친구네 창문을 반짝반짝 비춰 줄게!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "잘 가, 아기 별아! 또 만나자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "친구는 무지개 미끄럼틀을 타고 언덕으로 슈우웅 내려왔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "아기 별이 집에 돌아갔어! 우리도 포탈로 돌아가자!",
+  "speaker": "byeol",
+  "key": "1rn0qmp"
+ },
+ {
+  "text": "참 잘했구나. 고맙다!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "창밖에서 아기 별이 반짝반짝 인사했어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구는 사다리를 오르고, 무지개를 건너고, 별을 돌려준 일을 떠올렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "반짝… 반짝… 훌쩍…",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "나는 달에서 떡방아를 찧다가 잠깐 내려왔단다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "메에~ 나는 폭신폭신 구름 양이야.",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "쉿! 반딧불이들이 코 자고 있어.",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "망원경이에요. 별이 아주 크게 보여요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "구름까지 닿는 긴 사다리예요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우와, 별빛 언덕에 있는 별을 다 모았어! 대단해!",
+  "speaker": "byeol",
+  "key": "aho196"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 아기 별 친구가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 별빛 언덕에 아기 별이 떨어졌대!",
+  "speaker": "buri",
+  "key": "1gj2m4i"
+ },
+ {
+  "text": "여기는 별빛 언덕이야! 빛나는 돌길을 따라 아기 별을 찾아보자!",
+  "speaker": "buri",
+  "key": "wfn84m"
+ },
+ {
+  "text": "달토끼는 하늘 가는 길을 알아. 달토끼를 찾아가자!",
+  "speaker": "buri",
+  "key": "48zv7c"
+ },
+ {
+  "text": "이번엔 다! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "9s55pp"
+ },
+ {
+  "text": "다! 굉장해!",
+  "speaker": "buri",
+  "key": "17ktfqh"
+ },
+ {
+  "text": "이번엔 리! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "1qybp45"
+ },
+ {
+  "text": "리! 참 잘했어!",
+  "speaker": "buri",
+  "key": "mo8orp"
+ },
+ {
+  "text": "사다리가 생겼어! 언덕 꼭대기에 선 사다리로 가자!",
+  "speaker": "buri",
+  "key": "1jcay4"
+ },
+ {
+  "text": "구름과 하늘을 잇는 무지개 다리를 놓자!",
+  "speaker": "buri",
+  "key": "ntjoa0"
+ },
+ {
+  "text": "글자를 써서 무지개 다리를 놓아 보자! 먼저 무!",
+  "speaker": "buri",
+  "key": "f22lu2"
+ },
+ {
+  "text": "무! 최고야!",
+  "speaker": "buri",
+  "key": "bur9j5"
+ },
+ {
+  "text": "이번엔 지! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "3wqnt5"
+ },
+ {
+  "text": "지! 참 잘했어!",
+  "speaker": "buri",
+  "key": "1mvf3ux"
+ },
+ {
+  "text": "이번엔 개! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "14u4x91"
+ },
+ {
+  "text": "개! 최고야!",
+  "speaker": "buri",
+  "key": "1u12u3t"
+ },
+ {
+  "text": "저기가 아기 별의 자리야! 별을 써서 빛을 채워 주자!",
+  "speaker": "buri",
+  "key": "1wq57eq"
+ },
+ {
+  "text": "글자를 써서 별빛을 채워 보자!",
+  "speaker": "buri",
+  "key": "wqwbi3"
+ },
+ {
+  "text": "별! 참 잘했어!",
+  "speaker": "buri",
+  "key": "nxyxql"
+ },
+ {
+  "text": "아기 별이 집에 돌아갔어! 우리도 포탈로 돌아가자!",
+  "speaker": "buri",
+  "key": "14239gg"
+ },
+ {
+  "text": "우와, 별빛 언덕에 있는 별을 다 모았어! 대단해!",
+  "speaker": "buri",
+  "key": "1w7cmcr"
+ },
+ {
+  "text": "친구야, 별빛 언덕에 아기 별이 떨어졌대!",
+  "speaker": "kkamnyang",
+  "key": "l2l73x"
+ },
+ {
+  "text": "여기는 별빛 언덕이야! 빛나는 돌길을 따라 아기 별을 찾아보자!",
+  "speaker": "kkamnyang",
+  "key": "ehl36h"
+ },
+ {
+  "text": "달토끼는 하늘 가는 길을 알아. 달토끼를 찾아가자!",
+  "speaker": "kkamnyang",
+  "key": "xbakiv"
+ },
+ {
+  "text": "이번엔 다! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "666kpe"
+ },
+ {
+  "text": "다! 굉장해!",
+  "speaker": "kkamnyang",
+  "key": "5dwyhi"
+ },
+ {
+  "text": "이번엔 리! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "1watod6"
+ },
+ {
+  "text": "리! 참 잘했어!",
+  "speaker": "kkamnyang",
+  "key": "1mpyxlm"
+ },
+ {
+  "text": "사다리가 생겼어! 언덕 꼭대기에 선 사다리로 가자!",
+  "speaker": "kkamnyang",
+  "key": "dyybar"
+ },
+ {
+  "text": "구름과 하늘을 잇는 무지개 다리를 놓자!",
+  "speaker": "kkamnyang",
+  "key": "1shc6ev"
+ },
+ {
+  "text": "글자를 써서 무지개 다리를 놓아 보자! 먼저 무!",
+  "speaker": "kkamnyang",
+  "key": "1cv2d2t"
+ },
+ {
+  "text": "무! 최고야!",
+  "speaker": "kkamnyang",
+  "key": "dkbsam"
+ },
+ {
+  "text": "이번엔 지! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "ecruuu"
+ },
+ {
+  "text": "지! 참 잘했어!",
+  "speaker": "kkamnyang",
+  "key": "15y4uk6"
+ },
+ {
+  "text": "이번엔 개! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "5npr56"
+ },
+ {
+  "text": "개! 최고야!",
+  "speaker": "kkamnyang",
+  "key": "1lziuxi"
+ },
+ {
+  "text": "저기가 아기 별의 자리야! 별을 써서 빛을 채워 주자!",
+  "speaker": "kkamnyang",
+  "key": "1hrot7h"
+ },
+ {
+  "text": "글자를 써서 별빛을 채워 보자!",
+  "speaker": "kkamnyang",
+  "key": "gqq610"
+ },
+ {
+  "text": "별! 참 잘했어!",
+  "speaker": "kkamnyang",
+  "key": "1eo5036"
+ },
+ {
+  "text": "아기 별이 집에 돌아갔어! 우리도 포탈로 돌아가자!",
+  "speaker": "kkamnyang",
+  "key": "a54dz3"
+ },
+ {
+  "text": "우와, 별빛 언덕에 있는 별을 다 모았어! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "bhwpro"
+ },
+ {
+  "text": "친구야, 별빛 언덕에 아기 별이 떨어졌대!",
+  "speaker": "pado",
+  "key": "9uumj8"
+ },
+ {
+  "text": "여기는 별빛 언덕이야! 빛나는 돌길을 따라 아기 별을 찾아보자!",
+  "speaker": "pado",
+  "key": "1dpgcq8"
+ },
+ {
+  "text": "달토끼는 하늘 가는 길을 알아. 달토끼를 찾아가자!",
+  "speaker": "pado",
+  "key": "prrqem"
+ },
+ {
+  "text": "이번엔 다! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "1khw5vf"
+ },
+ {
+  "text": "다! 굉장해!",
+  "speaker": "pado",
+  "key": "1tsbke7"
+ },
+ {
+  "text": "이번엔 리! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "4zqu0j"
+ },
+ {
+  "text": "리! 참 잘했어!",
+  "speaker": "pado",
+  "key": "nb8vsj"
+ },
+ {
+  "text": "사다리가 생겼어! 언덕 꼭대기에 선 사다리로 가자!",
+  "speaker": "pado",
+  "key": "unz6wq"
+ },
+ {
+  "text": "구름과 하늘을 잇는 무지개 다리를 놓자!",
+  "speaker": "pado",
+  "key": "lyx6ri"
+ },
+ {
+  "text": "글자를 써서 무지개 다리를 놓아 보자! 먼저 무!",
+  "speaker": "pado",
+  "key": "1p91rq4"
+ },
+ {
+  "text": "무! 최고야!",
+  "speaker": "pado",
+  "key": "okawbb"
+ },
+ {
+  "text": "이번엔 지! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "1jxhi1r"
+ },
+ {
+  "text": "지! 참 잘했어!",
+  "speaker": "pado",
+  "key": "n49djz"
+ },
+ {
+  "text": "이번엔 개! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "be26rn"
+ },
+ {
+  "text": "개! 최고야!",
+  "speaker": "pado",
+  "key": "bd7rb3"
+ },
+ {
+  "text": "저기가 아기 별의 자리야! 별을 써서 빛을 채워 주자!",
+  "speaker": "pado",
+  "key": "nq7uz8"
+ },
+ {
+  "text": "글자를 써서 별빛을 채워 보자!",
+  "speaker": "pado",
+  "key": "qzf8dp"
+ },
+ {
+  "text": "별! 참 잘했어!",
+  "speaker": "pado",
+  "key": "1f9ltqz"
+ },
+ {
+  "text": "아기 별이 집에 돌아갔어! 우리도 포탈로 돌아가자!",
+  "speaker": "pado",
+  "key": "q06whi"
+ },
+ {
+  "text": "우와, 별빛 언덕에 있는 별을 다 모았어! 대단해!",
+  "speaker": "pado",
+  "key": "1xzyl19"
+ },
+ {
+  "text": "친구야, 별빛 언덕에 아기 별이 떨어졌대!",
+  "speaker": "choco",
+  "key": "4ds2xy"
+ },
+ {
+  "text": "여기는 별빛 언덕이야! 빛나는 돌길을 따라 아기 별을 찾아보자!",
+  "speaker": "choco",
+  "key": "1g7q3cy"
+ },
+ {
+  "text": "달토끼는 하늘 가는 길을 알아. 달토끼를 찾아가자!",
+  "speaker": "choco",
+  "key": "11bic4c"
+ },
+ {
+  "text": "이번엔 다! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "ci3fgp"
+ },
+ {
+  "text": "다! 굉장해!",
+  "speaker": "choco",
+  "key": "1n1s631"
+ },
+ {
+  "text": "이번엔 리! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "zdtsqp"
+ },
+ {
+  "text": "리! 참 잘했어!",
+  "speaker": "choco",
+  "key": "qjkoap"
+ },
+ {
+  "text": "사다리가 생겼어! 언덕 꼭대기에 선 사다리로 가자!",
+  "speaker": "choco",
+  "key": "159hidk"
+ },
+ {
+  "text": "구름과 하늘을 잇는 무지개 다리를 놓자!",
+  "speaker": "choco",
+  "key": "cwckgc"
+ },
+ {
+  "text": "글자를 써서 무지개 다리를 놓아 보자! 먼저 무!",
+  "speaker": "choco",
+  "key": "562dm6"
+ },
+ {
+  "text": "무! 최고야!",
+  "speaker": "choco",
+  "key": "1sr1pwl"
+ },
+ {
+  "text": "이번엔 지! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "1nakqb1"
+ },
+ {
+  "text": "지! 참 잘했어!",
+  "speaker": "choco",
+  "key": "1f3ylyl"
+ },
+ {
+  "text": "이번엔 개! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "vad0tt"
+ },
+ {
+  "text": "개! 최고야!",
+  "speaker": "choco",
+  "key": "15053m5"
+ },
+ {
+  "text": "저기가 아기 별의 자리야! 별을 써서 빛을 채워 주자!",
+  "speaker": "choco",
+  "key": "1lc9w2u"
+ },
+ {
+  "text": "글자를 써서 별빛을 채워 보자!",
+  "speaker": "choco",
+  "key": "56tcwv"
+ },
+ {
+  "text": "별! 참 잘했어!",
+  "speaker": "choco",
+  "key": "1qi7auh"
+ },
+ {
+  "text": "아기 별이 집에 돌아갔어! 우리도 포탈로 돌아가자!",
+  "speaker": "choco",
+  "key": "l5dssk"
+ },
+ {
+  "text": "우와, 별빛 언덕에 있는 별을 다 모았어! 대단해!",
+  "speaker": "choco",
+  "key": "l8ma8f"
+ },
+ {
+  "text": "오늘은 포탈에서 신기한 노래가 들려왔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 오늘 옛날 세계는 영어 마을이 됐대! 영어로 이름을 써야 물건이 나타난대.",
+  "speaker": "byeol",
+  "key": "nnfo94"
+ },
+ {
+  "text": "영어 마을? 재미있겠다! 가 보자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "오늘은 아기 호랑이의 생일이야! 케이크를 만들자. 먼저 꼬꼬닭을 찾아가자!",
+  "speaker": "byeol",
+  "key": "jyxxpp"
+ },
+ {
+  "text": "꼬꼬댁! 케이크를 만든다고? 그럼 달걀이 있어야지!",
+  "speaker": "hen"
+ },
+ {
+  "text": "달걀은 영어로 egg! 써 보면 달걀이 톡 나온단다.",
+  "speaker": "hen"
+ },
+ {
+  "text": "egg를 써 보렴! 달걀이란다.",
+  "speaker": "hen"
+ },
+ {
+  "text": "달걀을 얻었어요! 이번에는 거북이 할머니를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어서 오렴. 케이크에는 고소한 우유도 들어간단다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "우유는 영어로 milk! 한번 써 보렴.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "milk를 써 보렴! 우유란다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "달걀이랑 우유가 다 모였어! 이제 케이크를 만들자. 케이크는 영어로 cake!",
+  "speaker": "byeol",
+  "key": "beki9i"
+ },
+ {
+  "text": "cake를 써서 케이크를 만들어 보자!",
+  "speaker": "byeol",
+  "key": "zlts9p"
+ },
+ {
+  "text": "짜잔, 케이크 완성! 숲속에 있는 아기 호랑이에게 가져가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "호랑이가 아주 좋아하겠구나!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "생일 축하해, 호랑이야! 케이크야!",
+  "speaker": "hero"
+ },
+ {
+  "text": "어흥! 내 생일 케이크라고? 정말 고마워!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "케이크는 cake! 달걀은 egg! 우유는 milk! 나도 다 외웠어!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "모두 함께 케이크를 나누어 먹었어요. 정말 달콤한 하루였어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 케이크 배지가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 오늘 옛날 세계는 영어 마을이 됐대! 영어로 이름을 써야 물건이 나타난대.",
+  "speaker": "buri",
+  "key": "d1fq2h"
+ },
+ {
+  "text": "오늘은 아기 호랑이의 생일이야! 케이크를 만들자. 먼저 꼬꼬닭을 찾아가자!",
+  "speaker": "buri",
+  "key": "mt62rg"
+ },
+ {
+  "text": "달걀이랑 우유가 다 모였어! 이제 케이크를 만들자. 케이크는 영어로 cake!",
+  "speaker": "buri",
+  "key": "ddg6ef"
+ },
+ {
+  "text": "cake를 써서 케이크를 만들어 보자!",
+  "speaker": "buri",
+  "key": "12yt1ak"
+ },
+ {
+  "text": "친구야, 오늘 옛날 세계는 영어 마을이 됐대! 영어로 이름을 써야 물건이 나타난대.",
+  "speaker": "kkamnyang",
+  "key": "1lrg8h2"
+ },
+ {
+  "text": "오늘은 아기 호랑이의 생일이야! 케이크를 만들자. 먼저 꼬꼬닭을 찾아가자!",
+  "speaker": "kkamnyang",
+  "key": "19vhfwj"
+ },
+ {
+  "text": "달걀이랑 우유가 다 모였어! 이제 케이크를 만들자. 케이크는 영어로 cake!",
+  "speaker": "kkamnyang",
+  "key": "1kws4t4"
+ },
+ {
+  "text": "cake를 써서 케이크를 만들어 보자!",
+  "speaker": "kkamnyang",
+  "key": "1e4cncj"
+ },
+ {
+  "text": "친구야, 오늘 옛날 세계는 영어 마을이 됐대! 영어로 이름을 써야 물건이 나타난대.",
+  "speaker": "pado",
+  "key": "1hy3wxb"
+ },
+ {
+  "text": "오늘은 아기 호랑이의 생일이야! 케이크를 만들자. 먼저 꼬꼬닭을 찾아가자!",
+  "speaker": "pado",
+  "key": "r4cgru"
+ },
+ {
+  "text": "달걀이랑 우유가 다 모였어! 이제 케이크를 만들자. 케이크는 영어로 cake!",
+  "speaker": "pado",
+  "key": "13995kh"
+ },
+ {
+  "text": "cake를 써서 케이크를 만들어 보자!",
+  "speaker": "pado",
+  "key": "dojja2"
+ },
+ {
+  "text": "친구야, 오늘 옛날 세계는 영어 마을이 됐대! 영어로 이름을 써야 물건이 나타난대.",
+  "speaker": "choco",
+  "key": "130wfj1"
+ },
+ {
+  "text": "오늘은 아기 호랑이의 생일이야! 케이크를 만들자. 먼저 꼬꼬닭을 찾아가자!",
+  "speaker": "choco",
+  "key": "by3sbc"
+ },
+ {
+  "text": "달걀이랑 우유가 다 모였어! 이제 케이크를 만들자. 케이크는 영어로 cake!",
+  "speaker": "choco",
+  "key": "x1z7k3"
+ },
+ {
+  "text": "cake를 써서 케이크를 만들어 보자!",
+  "speaker": "choco",
+  "key": "6wgbu0"
+ },
+ {
+  "text": "친구야, 영어 바다에 보물이 숨어 있대! 같이 찾으러 가자!",
+  "speaker": "byeol",
+  "key": "rui0cq"
+ },
+ {
+  "text": "보물찾기? 신난다!",
+  "speaker": "hero"
+ },
+ {
+  "text": "여기는 영어 바다야! 보물 지도를 가진 해마를 먼저 찾아가자!",
+  "speaker": "byeol",
+  "key": "c112pj"
+ },
+ {
+  "text": "안녕! 보물을 찾는다고? 그럼 지도가 있어야지!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "지도는 영어로 map! 써 보면 지도가 짠 하고 펼쳐져.",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "map을 써 봐! 지도야.",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "지도를 얻었어요! 지도에 그려진 꽃게를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "집게집게! 보물 상자는 잠겨 있어. 열쇠가 있어야 해!",
+  "speaker": "dog"
+ },
+ {
+  "text": "열쇠는 영어로 key! 한번 써 봐.",
+  "speaker": "dog"
+ },
+ {
+  "text": "key를 써 봐! 열쇠야.",
+  "speaker": "dog"
+ },
+ {
+  "text": "열쇠를 얻었어요! 지도에 표시된 바다 동굴로 가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "동굴 안에 보물 상자가 있었어요. 열쇠를 꽂자, 철컥! 상자가 열렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우와, 반짝반짝 별이야! 별은 영어로 star! 써서 꺼내 보자!",
+  "speaker": "byeol",
+  "key": "1aoh8gk"
+ },
+ {
+  "text": "star를 써서 별을 꺼내 보자!",
+  "speaker": "byeol",
+  "key": "1cp0lrp"
+ },
+ {
+  "text": "상자에서 나온 별이 동굴을 환하게 비추었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "지도는 map! 열쇠는 key! 별은 star!",
+  "speaker": "hero"
+ },
+ {
+  "text": "친구는 반짝이는 별을 꼭 안고 집으로 돌아왔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 바다 별 배지가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 영어 바다에 보물이 숨어 있대! 같이 찾으러 가자!",
+  "speaker": "buri",
+  "key": "1t33w7v"
+ },
+ {
+  "text": "여기는 영어 바다야! 보물 지도를 가진 해마를 먼저 찾아가자!",
+  "speaker": "buri",
+  "key": "1e1utxi"
+ },
+ {
+  "text": "우와, 반짝반짝 별이야! 별은 영어로 star! 써서 꺼내 보자!",
+  "speaker": "buri",
+  "key": "xt9cth"
+ },
+ {
+  "text": "star를 써서 별을 꺼내 보자!",
+  "speaker": "buri",
+  "key": "ngwq84"
+ },
+ {
+  "text": "친구야, 영어 바다에 보물이 숨어 있대! 같이 찾으러 가자!",
+  "speaker": "kkamnyang",
+  "key": "18kwhgk"
+ },
+ {
+  "text": "여기는 영어 바다야! 보물 지도를 가진 해마를 먼저 찾아가자!",
+  "speaker": "kkamnyang",
+  "key": "1xy1gpl"
+ },
+ {
+  "text": "우와, 반짝반짝 별이야! 별은 영어로 star! 써서 꺼내 보자!",
+  "speaker": "kkamnyang",
+  "key": "romku2"
+ },
+ {
+  "text": "star를 써서 별을 꺼내 보자!",
+  "speaker": "kkamnyang",
+  "key": "1gzg2aj"
+ },
+ {
+  "text": "친구야, 영어 바다에 보물이 숨어 있대! 같이 찾으러 가자!",
+  "speaker": "pado",
+  "key": "csnnt9"
+ },
+ {
+  "text": "여기는 영어 바다야! 보물 지도를 가진 해마를 먼저 찾아가자!",
+  "speaker": "pado",
+  "key": "zx4kls"
+ },
+ {
+  "text": "우와, 반짝반짝 별이야! 별은 영어로 star! 써서 꺼내 보자!",
+  "speaker": "pado",
+  "key": "mlgagj"
+ },
+ {
+  "text": "star를 써서 별을 꺼내 보자!",
+  "speaker": "pado",
+  "key": "1rec976"
+ },
+ {
+  "text": "친구야, 영어 바다에 보물이 숨어 있대! 같이 찾으러 가자!",
+  "speaker": "choco",
+  "key": "1oc4jsv"
+ },
+ {
+  "text": "여기는 영어 바다야! 보물 지도를 가진 해마를 먼저 찾아가자!",
+  "speaker": "choco",
+  "key": "6cr3z6"
+ },
+ {
+  "text": "우와, 반짝반짝 별이야! 별은 영어로 star! 써서 꺼내 보자!",
+  "speaker": "choco",
+  "key": "1b3mhdt"
+ },
+ {
+  "text": "star를 써서 별을 꺼내 보자!",
+  "speaker": "choco",
+  "key": "ohcnxc"
+ },
+ {
+  "text": "오늘은 포탈에서 끼룩끼룩 소리가 들려왔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 영어 골짜기의 아기 익룡한테 소원이 있대! 들어 보러 가자!",
+  "speaker": "byeol",
+  "key": "iiqcit"
+ },
+ {
+  "text": "소원? 궁금해! 어서 가자!",
+  "speaker": "hero"
+ },
+ {
+  "text": "여기는 영어 골짜기야! 바위 위에 있는 아기 익룡을 찾아가자!",
+  "speaker": "byeol",
+  "key": "1mix3sn"
+ },
+ {
+  "text": "끼룩… 나는 무지개를 한 번도 못 봤어. 무지개가 보고 싶어!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "무지개? 내가 보여 줄게!",
+  "speaker": "hero"
+ },
+ {
+  "text": "세뿔 할아버지는 무지개가 언제 뜨는지 아신대!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "허허, 무지개는 비가 온 뒤에 해가 뜨면 나타난단다.",
+  "speaker": "dog"
+ },
+ {
+  "text": "먼저 비! 비는 영어로 rain이란다.",
+  "speaker": "dog"
+ },
+ {
+  "text": "rain을 써 보렴! 비란다.",
+  "speaker": "dog"
+ },
+ {
+  "text": "후두둑! 골짜기에 시원한 비가 내렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "이번엔 해! 해는 영어로 sun이란다.",
+  "speaker": "dog"
+ },
+ {
+  "text": "sun을 써 보렴! 해란다.",
+  "speaker": "dog"
+ },
+ {
+  "text": "구름 사이로 해가 방긋 나왔어요! 아기 익룡에게 돌아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "이제 무지개를 불러 보렴!",
+  "speaker": "dog"
+ },
+ {
+  "text": "비가 오고 해가 떴어! 이제 무지개를 부르자. 무지개는 영어로 rainbow!",
+  "speaker": "byeol",
+  "key": "1q38c8t"
+ },
+ {
+  "text": "rainbow를 써서 무지개를 불러 보자!",
+  "speaker": "byeol",
+  "key": "u08qbb"
+ },
+ {
+  "text": "일곱 빛깔 무지개가 하늘에 활짝 걸렸어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "우와, 무지개다! rainbow! 정말 예뻐!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "아기 익룡은 무지개 위를 훨훨 날았어요. 정말 멋진 하루였어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 무지개 배지가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 영어 골짜기의 아기 익룡한테 소원이 있대! 들어 보러 가자!",
+  "speaker": "buri",
+  "key": "cz7rro"
+ },
+ {
+  "text": "여기는 영어 골짜기야! 바위 위에 있는 아기 익룡을 찾아가자!",
+  "speaker": "buri",
+  "key": "1kawsp2"
+ },
+ {
+  "text": "비가 오고 해가 떴어! 이제 무지개를 부르자. 무지개는 영어로 rainbow!",
+  "speaker": "buri",
+  "key": "7e3o18"
+ },
+ {
+  "text": "rainbow를 써서 무지개를 불러 보자!",
+  "speaker": "buri",
+  "key": "17x944m"
+ },
+ {
+  "text": "친구야, 영어 골짜기의 아기 익룡한테 소원이 있대! 들어 보러 가자!",
+  "speaker": "kkamnyang",
+  "key": "1spj7uz"
+ },
+ {
+  "text": "여기는 영어 골짜기야! 바위 위에 있는 아기 익룡을 찾아가자!",
+  "speaker": "kkamnyang",
+  "key": "1q4l2s9"
+ },
+ {
+  "text": "비가 오고 해가 떴어! 이제 무지개를 부르자. 무지개는 영어로 rainbow!",
+  "speaker": "kkamnyang",
+  "key": "1hxxgcz"
+ },
+ {
+  "text": "rainbow를 써서 무지개를 불러 보자!",
+  "speaker": "kkamnyang",
+  "key": "12irrdl"
+ },
+ {
+  "text": "친구야, 영어 골짜기의 아기 익룡한테 소원이 있대! 들어 보러 가자!",
+  "speaker": "pado",
+  "key": "n59ds2"
+ },
+ {
+  "text": "여기는 영어 골짜기야! 바위 위에 있는 아기 익룡을 찾아가자!",
+  "speaker": "pado",
+  "key": "daqu8g"
+ },
+ {
+  "text": "비가 오고 해가 떴어! 이제 무지개를 부르자. 무지개는 영어로 rainbow!",
+  "speaker": "pado",
+  "key": "19y5f22"
+ },
+ {
+  "text": "rainbow를 써서 무지개를 불러 보자!",
+  "speaker": "pado",
+  "key": "p20tyo"
+ },
+ {
+  "text": "친구야, 영어 골짜기의 아기 익룡한테 소원이 있대! 들어 보러 가자!",
+  "speaker": "choco",
+  "key": "x0m67k"
+ },
+ {
+  "text": "여기는 영어 골짜기야! 바위 위에 있는 아기 익룡을 찾아가자!",
+  "speaker": "choco",
+  "key": "1712eua"
+ },
+ {
+  "text": "비가 오고 해가 떴어! 이제 무지개를 부르자. 무지개는 영어로 rainbow!",
+  "speaker": "choco",
+  "key": "17as8js"
+ },
+ {
+  "text": "rainbow를 써서 무지개를 불러 보자!",
+  "speaker": "choco",
+  "key": "5nboxu"
+ },
+ {
+  "text": "쌀쌀한 바람이 부는 날, 숲속 친구들이 겨울 준비를 하느라 바빴어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 숲속 친구들이 물건을 세다가 헷갈린대. 우리가 도와주자!",
+  "speaker": "byeol",
+  "key": "ohzp4v"
+ },
+ {
+  "text": "좋아! 내가 같이 세어 줄게!",
+  "speaker": "hero"
+ },
+ {
+  "text": "먼저 도토리를 모으는 다람쥐를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "도토리를 모으는데, 몇 개인지 자꾸 잊어버려! 같이 세어 줄래?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "도토리 두 개를 주웠어. 한 개를 더 주우면 모두 몇 개일까?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "맞아, 세 개야! 고마워!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "도토리 세 개가 있는데 두 개를 더 찾았어. 모두 몇 개일까?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "다섯 개! 벌써 이만큼 모았어!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "이번에는 버섯을 따고 있는 아기 호랑이에게 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "도토리 다섯 개! 잊지 않을게!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "어흥! 나는 버섯을 땄어. 그런데 모두 몇 개인지 모르겠어.",
+  "speaker": "tiger"
+ },
+ {
+  "text": "버섯 네 개를 땄어. 세 개를 더 따면 모두 몇 개일까?",
+  "speaker": "tiger"
+ },
+ {
+  "text": "어흥! 일곱 개구나!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "이번엔 다섯 개에 두 개를 더했어. 모두 몇 개일까?",
+  "speaker": "tiger"
+ },
+ {
+  "text": "또 일곱 개네! 신기하다!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "마지막으로 당근을 뽑고 있는 아기 토끼에게 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "깡충! 당근을 잔뜩 뽑았어. 같이 세어 줘!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "당근 네 개랑 네 개! 모두 몇 개일까?",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "여덟 개! 많다, 많아!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "마지막이야! 당근 여섯 개에 네 개를 더하면 모두 몇 개일까?",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "열 개! 다 세었어!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "덕분에 숲속 친구들은 겨울 준비를 모두 마쳤어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구는 덧셈 박사야! 고마워!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 덧셈 배지가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구야, 숲속 친구들이 물건을 세다가 헷갈린대. 우리가 도와주자!",
+  "speaker": "buri",
+  "key": "1r3zz9q"
+ },
+ {
+  "text": "친구야, 숲속 친구들이 물건을 세다가 헷갈린대. 우리가 도와주자!",
+  "speaker": "kkamnyang",
+  "key": "1jkd8gh"
+ },
+ {
+  "text": "친구야, 숲속 친구들이 물건을 세다가 헷갈린대. 우리가 도와주자!",
+  "speaker": "pado",
+  "key": "1dpw4ns"
+ },
+ {
+  "text": "친구야, 숲속 친구들이 물건을 세다가 헷갈린대. 우리가 도와주자!",
+  "speaker": "choco",
+  "key": "17fqxka"
+ },
+ {
+  "text": "바닷속 친구들이 간식을 먹고 있었어요. 그런데 먹고 나면 몇 개가 남는지 몰라 고개를 갸웃거렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "먹고 남은 걸 세는 건 뺄셈이야! 친구야, 우리가 알려 주자!",
+  "speaker": "byeol",
+  "key": "1u0o8zt"
+ },
+ {
+  "text": "먼저 빵을 먹고 있는 아기 고래를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "뿌우! 빵이 정말 맛있어. 그런데 먹고 나면 몇 개가 남을까?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "빵 세 개가 있었는데 한 개를 먹었어. 몇 개가 남았을까?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "두 개 남았구나! 뿌우!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "빵 다섯 개 중에서 두 개를 친구에게 줬어. 몇 개가 남았을까?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "세 개! 아직 많이 남았네!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "이번에는 조개껍데기를 모으는 꽃게에게 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "집게집게! 조개껍데기를 모았는데, 파도가 자꾸 가져가!",
+  "speaker": "dog"
+ },
+ {
+  "text": "조개껍데기 여섯 개 중에서 세 개가 파도에 떠내려갔어. 몇 개가 남았을까?",
+  "speaker": "dog"
+ },
+ {
+  "text": "세 개가 남았네! 집게집게!",
+  "speaker": "dog"
+ },
+ {
+  "text": "일곱 개를 다시 모았는데 네 개를 친구에게 줬어. 몇 개가 남았을까?",
+  "speaker": "dog"
+ },
+ {
+  "text": "또 세 개! 고마워!",
+  "speaker": "dog"
+ },
+ {
+  "text": "마지막으로 조개 할머니께 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어서 오렴. 내 진주를 친구들에게 나누어 주고 있단다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "진주 여덟 개 중에서 다섯 개를 선물했단다. 몇 개가 남았을까?",
+  "speaker": "turtle"
+ },
+ {
+  "text": "세 개가 남았구나. 잘했다!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "마지막이란다. 진주 열 개 중에서 네 개를 선물하면 몇 개가 남을까?",
+  "speaker": "turtle"
+ },
+ {
+  "text": "여섯 개! 참 똑똑하구나!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "바닷속 친구들은 이제 남은 간식을 척척 셀 수 있게 되었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구는 뺄셈 박사로구나! 고맙다!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 뺄셈 배지가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "먹고 남은 걸 세는 건 뺄셈이야! 친구야, 우리가 알려 주자!",
+  "speaker": "buri",
+  "key": "19791a0"
+ },
+ {
+  "text": "먹고 남은 걸 세는 건 뺄셈이야! 친구야, 우리가 알려 주자!",
+  "speaker": "kkamnyang",
+  "key": "k4ek4n"
+ },
+ {
+  "text": "먹고 남은 걸 세는 건 뺄셈이야! 친구야, 우리가 알려 주자!",
+  "speaker": "pado",
+  "key": "l1uwvi"
+ },
+ {
+  "text": "먹고 남은 걸 세는 건 뺄셈이야! 친구야, 우리가 알려 주자!",
+  "speaker": "choco",
+  "key": "10bpgrg"
+ },
+ {
+  "text": "오늘은 정글 마을 잔칫날이에요. 모두 잔치 준비를 하느라 바빴어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "똑같은 묶음을 여러 번 더하는 건 곱셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "byeol",
+  "key": "4232c3"
+ },
+ {
+  "text": "먼저 꽃을 꽂고 있는 앵무새를 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "꽥꽥! 꽃병마다 꽃을 똑같이 꽂았어. 모두 몇 송이일까?",
+  "speaker": "hen"
+ },
+ {
+  "text": "꽃병 두 개에 꽃을 두 송이씩 꽂았어. 꽃은 모두 몇 송이일까?",
+  "speaker": "hen"
+ },
+ {
+  "text": "네 송이! 꽥꽥!",
+  "speaker": "hen"
+ },
+ {
+  "text": "이번엔 꽃병 세 개에 두 송이씩! 모두 몇 송이일까?",
+  "speaker": "hen"
+ },
+ {
+  "text": "여섯 송이! 예쁘다, 예쁘다!",
+  "speaker": "hen"
+ },
+ {
+  "text": "이번에는 사과를 나르는 코끼리 아저씨에게 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "뿌우! 접시마다 사과를 똑같이 담았단다. 모두 몇 개인지 세어 주겠니?",
+  "speaker": "dog"
+ },
+ {
+  "text": "접시 세 개에 사과를 세 개씩 담았단다. 사과는 모두 몇 개일까?",
+  "speaker": "dog"
+ },
+ {
+  "text": "아홉 개! 잘 세었구나!",
+  "speaker": "dog"
+ },
+ {
+  "text": "큰 접시 두 개에는 다섯 개씩 담았지. 모두 몇 개일까?",
+  "speaker": "dog"
+ },
+ {
+  "text": "열 개! 뿌우, 고맙다!",
+  "speaker": "dog"
+ },
+ {
+  "text": "마지막으로 원숭이 임금님께 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "우끼끼! 잔치에는 바나나가 빠질 수 없지! 바구니마다 똑같이 담았다!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "바구니 네 개에 바나나를 두 개씩 담았다. 바나나는 모두 몇 개일까?",
+  "speaker": "tiger"
+ },
+ {
+  "text": "여덟 개! 우끼끼!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "마지막이다! 바구니 세 개에 네 개씩 담으면 모두 몇 개일까?",
+  "speaker": "tiger"
+ },
+ {
+  "text": "열두 개! 잔치 준비 끝이다!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "맛있는 냄새가 솔솔, 정글 마을 잔치가 시작되었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구는 곱셈 박사로구나! 많이 먹고 가거라!",
+  "speaker": "tiger"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 곱셈 배지가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "똑같은 묶음을 여러 번 더하는 건 곱셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "buri",
+  "key": "lmhptu"
+ },
+ {
+  "text": "똑같은 묶음을 여러 번 더하는 건 곱셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "kkamnyang",
+  "key": "nac1x9"
+ },
+ {
+  "text": "똑같은 묶음을 여러 번 더하는 건 곱셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "pado",
+  "key": "11f3vro"
+ },
+ {
+  "text": "똑같은 묶음을 여러 번 더하는 건 곱셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "choco",
+  "key": "goxz3a"
+ },
+ {
+  "text": "별빛 언덕에 별 사탕이 소복소복 내린 밤이었어요. 친구들은 사탕을 똑같이 나누고 싶었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "똑같이 나누는 건 나눗셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "byeol",
+  "key": "1a1x82n"
+ },
+ {
+  "text": "먼저 구름 양을 찾아가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "메에~ 별 사탕을 주웠어. 동생이랑 똑같이 나누어 먹고 싶어!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "사탕 네 개를 두 명이 똑같이 나누면, 한 명이 몇 개씩일까?",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "두 개씩! 메에~ 고마워!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "이번엔 여섯 개야! 두 명이 똑같이 나누면 몇 개씩일까?",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "세 개씩! 똑같아서 좋아!",
+  "speaker": "rabbit"
+ },
+ {
+  "text": "이번에는 밤을 줍고 있는 고슴도치에게 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "쉿! 밤을 주웠는데, 친구 셋이서 싸우지 않게 똑같이 나누고 싶어.",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "밤 여섯 개를 세 명이 똑같이 나누면, 한 명이 몇 개씩일까?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "두 개씩! 이제 안 싸우겠다!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "아홉 개를 더 주웠어! 세 명이 똑같이 나누면 몇 개씩일까?",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "세 개씩! 고마워!",
+  "speaker": "squirrel"
+ },
+ {
+  "text": "마지막으로 떡을 만드는 달토끼에게 가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어서 오렴. 방금 찧은 떡을 접시에 똑같이 나누어 담으려고 한단다.",
+  "speaker": "turtle"
+ },
+ {
+  "text": "떡 여덟 개를 접시 네 개에 똑같이 나누면, 한 접시에 몇 개씩일까?",
+  "speaker": "turtle"
+ },
+ {
+  "text": "두 개씩이구나. 잘했다!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "마지막이란다. 떡 열 개를 접시 두 개에 똑같이 나누면 몇 개씩일까?",
+  "speaker": "turtle"
+ },
+ {
+  "text": "다섯 개씩! 참 똑똑하구나!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "모두 똑같이 나누어 먹으니, 별 사탕이 더 달콤했어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "친구는 나눗셈 박사로구나! 고맙다!",
+  "speaker": "turtle"
+ },
+ {
+  "text": "친구, 정말 멋졌어요! 나눗셈 배지가 생겼어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "똑같이 나누는 건 나눗셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "buri",
+  "key": "46cavi"
+ },
+ {
+  "text": "똑같이 나누는 건 나눗셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "kkamnyang",
+  "key": "13k4r3l"
+ },
+ {
+  "text": "똑같이 나누는 건 나눗셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "pado",
+  "key": "xdf6ag"
+ },
+ {
+  "text": "똑같이 나누는 건 나눗셈이야! 친구야, 우리가 도와주자!",
+  "speaker": "choco",
+  "key": "1y3xcyy"
  }
 ]

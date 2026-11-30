@@ -35,7 +35,7 @@
   // 그림(assets/index.js)이 있으면 그림을, 없으면 이모지·코드 그림을 쓴다
   const A = Object.assign({ bg: {}, mob: {}, misc: {}, npc: {}, item: {} }, window.ASSETS || {});
   const imgTag = (src, cls = 'em-img') => `<img class="${cls}" src="${src}" alt="" draggable="false">`;
-  const itemArt = (q, cls) => (A.item[q.id] ? imgTag(A.item[q.id], cls) : q.item);
+  const itemArt = (q, cls) => (A.item[q.id] ? imgTag(A.item[q.id], cls) : em(q.item));
   const npcArt = (q, cls) => (A.npc[q.id] ? imgTag(A.npc[q.id], cls) : q.icon);
   // 이야기 1화 그림(assets/ep1/index.js). 그림이 없는 것은 코드 그림·이모지로 대신한다.
   const EP = window.EP1_ART || {};
@@ -62,17 +62,22 @@
   };
   const artSrc = (id) => (EP[id] ? EP[id].src : window.RPGArt.url(id));
   // 이야기에 나오는 물건 그림말을 그린 그림으로 바꾼다 (그림이 없으면 그림말 그대로)
-  const EM_ART = { '🎒': 'prop_item_bag', '🧴': 'prop_item_medicine', '🩹': 'prop_item_bandage', '🐰': 'npc_rabbit' };
+  const EM_ART = Object.assign({ '🎒': 'prop_item_bag', '🧴': 'prop_item_medicine', '🩹': 'prop_item_bandage', '🐰': 'npc_rabbit' }, window.STORY_EM);
   const em = (e) => (EP[EM_ART[e]] ? `<img class="em-art" src="${EP[EM_ART[e]].src}" alt="${e}" draggable="false">` : e);
   const RPG = window.RPG;
 
-  // 이야기 모험(story.js)은 맨 앞 모드. 화마다 장면을 차례로 진행한다.
-  const STORY_MODE = { id: 'story', name: '이야기 모험', icon: '📖', color: '#ff8a3a', unit: '화', desc: '주인공이 되어 동화 속으로!', worlds: window.STORY || [] };
-  STORY_MODE.worlds.forEach((c) => { c.mode = 'story'; c.quests = []; });
-  const MODES = [STORY_MODE].concat(CONTENT.modes);
-  const LEARN_MODES = CONTENT.modes;
+  // 이야기로 하는 모드(story.js)가 앞에 온다. 화(장)마다 장면을 차례로 진행한다.
+  const TALES = [
+    { id: 'story', name: '이야기 모험', icon: '📖', color: '#ff8a3a', unit: '화', desc: '주인공이 되어 동화 속으로!', worlds: window.STORY || [] },
+    { id: 'storyen', name: '영어 이야기', icon: '🔤', color: '#3f9fdc', unit: '화', desc: '이야기 속에서 영어 낱말을!', worlds: window.STORY_EN || [] },
+    { id: 'math', name: '수학 탐험', icon: '🔢', color: '#8a6cf0', unit: '장', desc: '덧셈·뺄셈·곱셈·나눗셈', anyOrder: true, worlds: window.STORY_MATH || [] }, // 넷 중 하고 싶은 것부터 고른다
+  ];
+  TALES.forEach((m) => m.worlds.forEach((c) => { c.mode = m.id; c.tale = true; c.quests = []; }));
+  const HIDDEN = ['hangul', 'english']; // 이야기 모드와 겹쳐서 대기실에서 뺀 모드 (모아 둔 스티커는 도감에 남는다)
+  const LEARN_MODES = CONTENT.modes.filter((m) => !HIDDEN.includes(m.id));
+  const MODES = TALES.concat(LEARN_MODES);
   const WORLDS = {};
-  MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
+  TALES.concat(CONTENT.modes).forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
 
   // ── 저장 ──────────────────────────────────────────────────
   const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, study: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {}, pet: null, art: {}, t: 0 });
@@ -91,7 +96,8 @@
       if (s.q >= 6) s.done.h1 = true;
       delete s.q; delete s.step; delete s.scene; delete s.gifts;
     }
-    if (!WORLDS[s.world] || WORLDS[s.world].mode === 'story') s.world = 'h1';
+    if (!WORLDS[s.world] || WORLDS[s.world].tale) s.world = 'h1';
+    if (!MODES.some((m) => m.id === s.mode)) s.mode = 'story';
     return s;
   }
   // 아이마다 캐릭터(주인공)를 따로 만들 수 있다. PKEY 에는 캐릭터 목록과 기기 설정을,
@@ -246,7 +252,7 @@
     if (w.free || save.unlockAll) return 'open';
     if (!save.premium && !(AC.user && AC.user.premium)) return 'premium';
     const prev = w.modeObj.worlds[w.idx - 1];
-    return !prev || save.done[prev.id] ? 'open' : 'locked';
+    return !prev || w.modeObj.anyOrder || save.done[prev.id] ? 'open' : 'locked';
   }
 
   // ── 말하기 (한국어·영어·여행지 말) ─────────────────────────
@@ -286,8 +292,9 @@
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', pet: 'write', study: 'town', swrite: 'write' };
+  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', math: 'write', pet: 'write', study: 'town', swrite: 'write' };
   let rpgMusic = 'town', heroesFrom = 'title';
+  const taleMode = (id = save.mode) => TALES.some((m) => m.id === id);
   // 로그인 대답(계정의 캐릭터)은 놀이를 끊지 않는 화면에서만 반영한다. 놀이 중에 오면 pendingMe 에 두었다가 나올 때 반영한다.
   const SAFE = ['', 'title', 'heroes', 'setup', 'modes'];
   let pendingMe = null;
@@ -296,7 +303,7 @@
     if (name === 'modes' && !save.hero) name = 'title';
     if (name === 'heroes' && !roster.ids.length) name = 'title';
     if (name === 'heroes' && screen !== 'setup' && screen !== 'heroes') heroesFrom = screen === 'modes' ? 'modes' : 'title';
-    if (name === 'map' && save.mode === 'story' && (!save.pal || (myPet() && !save.petAsked))) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다 (키우는 단짝이 생기면 한 번 더 묻는다)
+    if (name === 'map' && taleMode() && (!save.pal || (myPet() && !save.petAsked))) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다 (키우는 단짝이 생기면 한 번 더 묻는다)
     if (screen === 'write' && name !== 'write') tracer.stop();
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
     if (screen === 'pet' && name !== 'pet') Pet.leave();
@@ -853,7 +860,7 @@
         <b>${m.name}</b><small>${m.desc}</small>
         <span class="mc-prog"><i style="width:${(pr.done / pr.total) * 100}%"></i></span>
         <em>${m.unit} ${pr.done}/${pr.total}</em>
-        <span class="mc-free">첫 월드 무료</span>
+        <span class="mc-free">${m.worlds[0].tale ? '첫 이야기 무료' : '첫 월드 무료'}</span>
       </button>`;
     }).join('') + `<button class="mode-card pet-card" data-mode="pet" style="--mc:#ff7fa8">
         <span class="mc-icon">${imgTag(pet.src, 'mc-pet')}</span>
@@ -929,8 +936,9 @@
     const m = MODES.find((v) => v.id === save.mode) || MODES[0];
     $('#mapTitle').textContent = `${m.icon} ${m.name}`;
     $('#mapStars').textContent = save.stars;
-    $('#mapPal').hidden = save.mode !== 'story';
-    if (save.mode === 'story') setAvatar($('#mapPal .avatar'), speakerOf('pal').face);
+    const tale = taleMode(m.id);
+    $('#mapPal').hidden = !tale;
+    if (tale) setAvatar($('#mapPal .avatar'), speakerOf('pal').face);
     const curId = (m.worlds.find((w) => unlockState(w) === 'open' && !save.done[w.id]) || {}).id;
     const nodes = m.worlds.map((w, i) => {
       const st = unlockState(w), done = !!save.done[w.id], p = save.prog[w.id] || { q: 0 };
@@ -938,28 +946,28 @@
       const badge = done ? '<i class="nb done">✓</i>' : st === 'premium' ? '<i class="nb crown">👑</i>' : st === 'locked' ? '<i class="nb lock">🔒</i>' : '';
       return `<button class="node ${st} ${done ? 'done' : ''} ${cur ? 'cur' : ''} ${i % 2 ? 'low' : 'high'}" data-world="${w.id}" style="--mc:${m.color}">
         <span class="n-ico">${worldIcon(w)}${badge}</span>
-        <span class="n-step">${m.unit} ${w.step}</span>
+        <span class="n-step">${w.tag || `${m.unit} ${w.step}`}</span>
         <b class="n-name">${w.name}</b>
         <small class="n-focus">${w.focus}</small>
-        <span class="n-dots">${w.mode === 'story' ? (w.soon ? '<small>곧 공개</small>' : w.steps.map((s, k) => `<i class="${k < (save.story[w.id] || 0) || save.done[w.id] ? 'ok' : ''}"></i>`).join(''))
+        <span class="n-dots">${w.tale ? w.steps.map((s, k) => `<i class="${k < (save.story[w.id] || 0) || save.done[w.id] ? 'ok' : ''}"></i>`).join('')
           : w.quests.map((q, k) => `<i class="${k < p.q ? 'ok' : ''}"></i>`).join('')}</span>
       </button>`;
     }).join('');
     $('#mapPath').innerHTML = `<div class="path-line"></div>${nodes}`;
     const cur = $('#mapPath .node.cur') || $('#mapPath .node');
     if (cur) setTimeout(() => cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 80);
-    say(save.mode === 'story' ? 'pal' : m.worlds[0].guide, save.mode === 'story' ? withName('{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!')
-      : save.mode === 'english' ? 'STEP 1부터 차근차근! 낱말을 쓰다 보면 나중엔 영어로 문장을 말할 수 있어.'
-      : save.mode === 'history' ? '옛날 옛적 이야기 속으로 떠나 볼까? 시대 순서대로 가 보자!'
-        : save.mode === 'travel' ? '여권 준비됐지? 여러 나라 친구들을 만나러 가자!'
-          : '1단계부터 차근차근! 단계가 올라갈수록 받침과 쌍자음이 나와.', [], 'map');
+    say(tale ? 'pal' : m.worlds[0].guide, m.id === 'story' ? withName('{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!')
+      : m.id === 'storyen' ? withName('{name}야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?')
+        : m.id === 'math' ? withName('덧셈, 뺄셈, 곱셈, 나눗셈! {name}가 하고 싶은 것부터 골라 봐!')
+          : m.id === 'history' ? '옛날 옛적 이야기 속으로 떠나 볼까? 시대 순서대로 가 보자!'
+            : '여권 준비됐지? 여러 나라 친구들을 만나러 가자!', [], 'map');
   }
   $('#mapPath').addEventListener('click', (e) => {
     const b = e.target.closest('[data-world]');
     if (!b) return;
     const w = WORLDS[b.dataset.world], st = unlockState(w);
-    if (w.mode === 'story') {
-      if (w.soon) { S.sfx('nope'); return say('pal', '이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.', [], 'map'); }
+    if (w.tale) {
+      if (st === 'locked') { S.sfx('nope'); FX.shake(b); return say('pal', '앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.', [], 'map'); }
       if (st !== 'open') { S.sfx('nope'); return openModal(`<div class="big-em">👑</div><h2>${w.name}</h2><p class="sub">구독하면 열리는 이야기예요.</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }); }
       S.sfx('portal');
       return startStory(w);
@@ -1656,24 +1664,26 @@
     if (s.type === 'cut') return showCut(ch, s);
     if (s.type === 'explore') return showRpg(ch, s);
     if (s.type === 'write') {
-      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc === 'pal' ? palName() : s.npc, icon: '✏️' }, story: true, back: 'map', world: ch.id, who: s.who };
+      task = { q: { id: `${ch.id}-w${i}`, task: s.en ? 'traceEn' : 'trace', word: s.word, meaning: s.ko, item: s.item, npc: s.npc === 'pal' ? palName() : s.npc, icon: '✏️' }, story: true, back: 'map', world: ch.id, who: s.who };
       return startWrite(s.line);
     }
     if (s.type === 'care') return showCare(ch, s);
+    if (s.type === 'use') return showUse(ch, s);
+    if (s.type === 'math') return showMath(ch, s);
     if (s.type === 'end') return finishStory(ch);
   }
   async function storyWriteDone() {
-    const { q } = task, ch = storyState.ch;
+    const { q } = task, ch = storyState.ch, en = q.task === 'traceEn';
     save.words[q.word] = (save.words[q.word] || 0) + 1;
     (save.bag[ch.id] = save.bag[ch.id] || []).push(q.item);
     persist();
     gainExp(20);
     await morph(q);
     openModal(`<div class="rays"></div><div class="big-em">${em(q.item)}</div>
-      <h2>${q.word}${josa(q.word, '을', '를')} 얻었어요!</h2>
+      <h2>${en ? `${q.word} = ${q.meaning}` : `${q.word}${josa(q.word, '을', '를')} 얻었어요!`}</h2>
       <p class="sub">가방에 쏙! ${em('🎒')} ${save.bag[ch.id].map(em).join(' ')}</p>
       <div class="btns"><button class="big-btn go" data-act="ok">좋아! ▶</button></div>`, { ok: () => { closeModal(); hush(); storyNext(); } }, 'reward');
-    speak(`${q.word}${josa(q.word, '을', '를')} 얻었어요! 가방에 쏙!`);
+    if (en) speakEn(q.word); else speak(`${q.word}${josa(q.word, '을', '를')} 얻었어요! 가방에 쏙!`);
   }
   function finishStory(ch) {
     const firstTime = !save.done[ch.id];
@@ -1683,13 +1693,13 @@
     persist();
     gainExp(firstTime ? 80 : 20);
     S.sfx('fanfare'); confetti(60);
-    openModal(`<div class="ribbon gold">${ch.step}화 끝!</div><div class="rays gold"></div>
+    openModal(`<div class="ribbon gold">${ch.tag || `${ch.step}화`} 끝!</div><div class="rays gold"></div>
       <div class="big-em trophy">${em(ch.reward.item)}</div>
       <h2>${withName('{name}, 정말 멋졌어요!')}</h2>
       <p class="sub">"${ch.name}" 이야기를 끝냈어요.<br>${ch.reward.label}${josa(ch.reward.label, '이', '가')} 생겼어요!</p>
       <div class="reward-row"><div class="reward-star">⭐<b>+${stars}</b></div></div>
-      <div class="btns"><button class="big-btn go" data-act="map">다음 이야기 보러 가기 📖</button></div>`, { map: () => { closeModal(); hush(); save.mode = 'story'; go('map'); } }, 'reward');
-    speak(withName('{name}, 정말 멋졌어요! 토끼 친구가 생겼어요.'));
+      <div class="btns"><button class="big-btn go" data-act="map">다음 이야기 보러 가기 📖</button></div>`, { map: () => { closeModal(); hush(); save.mode = ch.mode; go('map'); } }, 'reward');
+    speak(withName(`{name}, 정말 멋졌어요! ${ch.reward.label}${josa(ch.reward.label, '이', '가')} 생겼어요.`));
   }
 
   // ── 이야기 속 지도 걷기 (rpg.js) ─────────────────────────────
@@ -1723,7 +1733,7 @@
     $('#rpgProg').innerHTML = `<span class="bag">${em('🎒')} ${bag.map(em).join(' ') || '빈 가방'}</span><span>${i + 1}/${ch.steps.length}</span>`;
     if (pulse) FX.shake($('#rpgStarPill'), 'pulse');
   }
-  const PLACE = { room: '방', village: '마을', forest: '숲속' };
+  const PLACE = { room: '방', village: '마을', forest: '숲속', dino: '공룡 골짜기', sea: '바닷속', jungle: '정글', night: '별빛 언덕' };
   // 할 일 카드를 누르면 거기까지 알아서 걸어간다
   const autoGo = () => { hush(); S.sfx(RPG.auto() ? 'good' : 'tap'); };
   $('#rpgQuest').addEventListener('click', autoGo);
@@ -1783,9 +1793,20 @@
     const art = window.Art.scene('forest', 1, {});
     return `<div class="forest-stage scene forest"><div class="view">${art.back}<div class="track" style="width:100%"><div class="ground">${art.ground}</div></div>${art.front}</div>${inner}</div>`;
   }
+  // 배경 그림 위에 세우는 인물 (story.js 의 actors). 주인공은 지금 입은 옷, 단짝은 고른 단짝 그림을 그대로 쓴다.
+  const actorSrc = (who) => {
+    if (who === 'hero') { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }
+    if (who === 'pal') { const p = petPal(); return (p && petLook(p)) || artSrc(`npc_${pal()}`); }
+    return artSrc(who);
+  };
+  const actorTag = ([who, x, y, h, fx]) => {
+    const src = actorSrc(who);
+    return src ? `<img class="cut-actor ${fx || (who === 'pal' ? 'float' : '')}" src="${src}" alt="" draggable="false" style="left:${x}%;bottom:${100 - y}%;height:${h}%">` : '';
+  };
+  const taleTitle = (ch) => `${ch.modeObj.icon} ${ch.tag || `${ch.step}화`} · ${ch.name}`;
   function showCut(ch, s) {
     const id = s.art ? cutId(s.art, pal()) : ''; // 단짝이 나오는 그림은 단짝마다 따로 있다
-    $('#cutTitle').textContent = `📖 ${ch.step}화 · ${ch.name}`;
+    $('#cutTitle').textContent = taleTitle(ch);
     // 내 캐릭터의 이 그림을 아직 그리는 중이면 잠깐 기다린다 (기다리기 싫으면 기본 그림으로 본다)
     if (id && !EP[id] && !storyState.noWait && artPending(id)) {
       storyState.cut = { s, k: 0, wait: id };
@@ -1798,8 +1819,9 @@
     }
     storyState.cut = { s, k: 0 };
     go('cut');
-    const art = EP[id] || EP[s.art] || STOCK[id] || STOCK[s.art];
-    $('#cutStage').innerHTML = art ? `<div class="cut-art" style="background-image:url('${art.src}')"><img src="${art.src}" alt="" draggable="false"></div>` : (STAGES[s.scene] || STAGES['room-morning'])(s);
+    const art = EP[id] || EP[s.art] || STOCK[id] || STOCK[s.art], bg = s.bg && artSrc(s.bg);
+    $('#cutStage').innerHTML = bg ? `<div class="cut-art cut-set" style="background-image:url('${bg}')"><div class="cut-frame"><img class="cut-bg" src="${bg}" alt="" draggable="false">${(s.actors || []).map(actorTag).join('')}</div></div>`
+      : art ? `<div class="cut-art" style="background-image:url('${art.src}')"><img src="${art.src}" alt="" draggable="false"></div>` : (STAGES[s.scene] || STAGES['room-morning'])(s);
     $('#cutStage').querySelectorAll('[data-pal]').forEach((el) => setAvatar(el, el.dataset.pal));
     cutLine();
   }
@@ -1833,11 +1855,38 @@
   function showCare(ch, s) {
     care = { s, k: 0 };
     go('care');
+    $('#care').classList.remove('use'); $('#care').style.backgroundImage = '';
     const art = artSrc(`${s.npc.art}_hurt`) || artSrc(s.npc.art);
     $('#careRabbit').innerHTML = `${art ? imgTag(art, 'npc-big care-art') : `<span class="npc-big">${s.npc.icon}</span>`}<i class="wound" id="careWound"></i>`;
     $('#careTitle').textContent = `🩺 ${s.npc.npc} 치료하기`;
     renderCareTools();
     say('pal', s.tools[0].hint, [], 'care');
+  }
+  /** 물건 쓰기: 모은 물건을 차례로 끌어다 놓는다 (치료하기 화면을 같이 쓴다). 물건을 놓을 때마다 그림이 to 로 바뀐다. */
+  function showUse(ch, s) {
+    care = { s, k: 0, use: true };
+    go('care');
+    $('#care').classList.add('use');
+    $('#care').style.backgroundImage = `linear-gradient(rgba(24, 20, 56, .3), rgba(24, 20, 56, .3)), url('${artSrc(s.bg)}')`;
+    $('#careRabbit').innerHTML = `${imgTag(artSrc(s.art), 'npc-big care-art')}<i class="wound use-spot" id="careWound"></i>`;
+    $('#careTitle').textContent = s.title;
+    renderCareTools();
+    say('narr', s.tools[0].hint, [], 'care');
+  }
+  function useApply() {
+    const { s, k } = care, t = s.tools[k], spot = $('#careWound'), here = care;
+    FX.burstAt(spot, { n: 14, bits: ['✨', '⭐', '✨'] });
+    const im = $('#careRabbit img'), to = t.to && artSrc(t.to);
+    if (im && to) { im.src = to; FX.shake(im, 'pulse'); }
+    say(s.who || 'narr', withName(t.done), [], 'care');
+    const next = ++care.k;
+    renderCareTools();
+    if (next < s.tools.length) setTimeout(() => { if (care === here && care.k === next && screen === 'care') say('narr', s.tools[next].hint, [], 'care'); }, 2600);
+    else {
+      spot.hidden = true;
+      S.sfx('win'); confetti(30);
+      setTimeout(() => { if (care === here && screen === 'care') storyNext(); }, 3000);
+    }
   }
   function renderCareTools() {
     const { s, k } = care;
@@ -1871,13 +1920,14 @@
   function careApply() {
     const { s, k } = care, t = s.tools[k], wound = $('#careWound');
     S.sfx('sparkle');
+    if (care.use) return useApply();
     FX.burstAt(wound, { n: 14, bits: k === 0 ? ['✨', '💧', '✨'] : ['💕', '✨', '⭐'] });
     if (k === 0) wound.classList.add('treated');
     else wound.insertAdjacentHTML('afterend', `<i class="band on">${em('🩹')}</i>`);
     say(s.npc, t.done, [], 'care');
-    care.k++;
+    const here = care, next = ++care.k;
     renderCareTools();
-    if (care.k < s.tools.length) setTimeout(() => say('pal', s.tools[care.k].hint, [], 'care'), 1600);
+    if (next < s.tools.length) setTimeout(() => { if (care === here && care.k === next && screen === 'care') say('pal', s.tools[next].hint, [], 'care'); }, 1600);
     else {
       $('#careRabbit').classList.add('healed');
       const im = $('#careRabbit img'), well = artSrc(s.npc.art);
@@ -1886,6 +1936,56 @@
       setTimeout(() => { $('#careRabbit').classList.remove('healed'); storyNext(); }, 2600);
     }
   }
+
+  // ── 수학 탐험: 이야기 속 셈 문제. 물건 그림을 세어 보고 답을 고른다 ──
+  const MATH_HINT = { '+': '하나씩 세어 볼까요? 모두 몇 개인지 세어 봐요.', '-': '떠난 것은 빼고, 남은 것만 세어 봐요.', '×': '묶음을 하나씩 차례로 세어 봐요.', '÷': '한 칸에 몇 개씩 들어 있는지 세어 봐요.' };
+  const mathAnswer = (s) => (s.op === '+' ? s.a + s.b : s.op === '-' ? s.a - s.b : s.op === '×' ? s.a * s.b : s.a / s.b);
+  let mathQ = null;
+  function showMath(ch, s) {
+    const ans = mathAnswer(s);
+    mathQ = { s, ans, done: false };
+    go('math');
+    $('#math').style.backgroundImage = `linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, .28)), url('${artSrc(ch.bg)}')`;
+    $('#mathTitle').textContent = taleTitle(ch);
+    mathBoard();
+    $('#mathEq').innerHTML = `<b>${s.a}</b><i>${s.op === '-' ? '−' : s.op}</i><b>${s.b}</b><i>=</i><b id="mathAns" class="ans">?</b>`;
+    const wrong = shuffle([ans - 2, ans - 1, ans + 1, ans + 2].filter((n) => n > 0)).slice(0, 2);
+    $('#mathChoices').innerHTML = [ans].concat(wrong).sort((a, b) => a - b).map((n) => `<button class="math-choice" data-n="${n}">${n}</button>`).join('');
+    say(s.who, withName(s.ask), [], 'math');
+  }
+  /** 물건을 상자에 담아 보여 준다: 더하기는 두 상자, 빼기는 떠난 것에 ✕, 곱하기·나누기는 묶음(칸)마다 한 상자. 화면에 맞는 가장 큰 크기로. */
+  function mathBoard() {
+    const { s, ans } = mathQ, el = $('#mathBoard'), r = el.getBoundingClientRect();
+    const boxes = s.op === '+' ? [s.a, s.b] : s.op === '-' ? [s.a] : Array(s.b).fill(s.op === '×' ? s.a : ans);
+    const big = Math.max(...boxes), gap = s.op === '+' ? 1.5 : 0.4;
+    let best = { f: 0, cols: 1 };
+    for (let cols = 1; cols <= Math.min(big, 5); cols++) {
+      const w = boxes.reduce((t, n) => t + Math.min(cols, n) * 1.3 + 0.9, 0) + (boxes.length - 1) * gap;
+      const f = Math.min(r.width / w, r.height / (Math.ceil(big / cols) * 1.3 + 0.9));
+      if (f > best.f) best = { f, cols };
+    }
+    const it = em(s.item);
+    const box = (n, gone = 0) => `<div class="math-box" style="--c:${Math.min(best.cols, n)}">${Array.from({ length: n }, (_, k) => `<span class="${k >= n - gone ? 'gone' : ''}" style="--k:${k}"><i>${it}</i></span>`).join('')}</div>`;
+    el.style.fontSize = `${Math.max(18, Math.min(best.f, 92))}px`;
+    el.innerHTML = s.op === '+' ? `${box(s.a)}<b class="math-sign">+</b>${box(s.b)}` : s.op === '-' ? box(s.a, s.b) : boxes.map((n) => box(n)).join('');
+  }
+  window.addEventListener('resize', () => { if (screen === 'math' && mathQ) mathBoard(); });
+  $('#mathChoices').addEventListener('click', (e) => {
+    const b = e.target.closest('.math-choice');
+    if (!b || !mathQ || mathQ.done || b.disabled) return;
+    const { s, ans } = mathQ;
+    if (+b.dataset.n !== ans) {
+      b.disabled = true; b.classList.add('no');
+      S.sfx('nope'); FX.shake(b);
+      return say('narr', MATH_HINT[s.op], [], 'math');
+    }
+    mathQ.done = true;
+    b.classList.add('yes');
+    $('#mathAns').textContent = ans; $('#mathAns').classList.add('got');
+    S.sfx('win'); confetti(24); FX.burstAt(b, { n: 12 });
+    gainExp(10);
+    say(s.who, withName(s.done), [{ label: '좋아! ▶', cls: 'go', fn: () => { hush(); storyNext(); } }], 'math');
+  });
 
   // ── 쓰기 (한글·영어 따라 쓰기) ─────────────────────────────
   const board = $('#board');
@@ -1920,7 +2020,7 @@
     tracer.start(strokes, { color: '#e77fae', width: strokeWidth(ch), pen: H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src), onStroke: () => S.sfx('stroke'), onDone: letterDone });
     const g = task.story ? 'pal' : WORLDS[task.world].guide;
     if (task.story && first && wr.line) {
-      say(task.who || g, wr.letters.length > 1 && !task.pet ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');
+      say(task.who || g, wr.letters.length > 1 && !task.pet && !wr.en ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');
     } else if (wr.en) {
       say(g, first ? `<b>${task.q.word}</b> = ${task.q.meaning}! 한 글자씩 써 보자. 먼저 <b>${ch}</b>!` : `다음은 <b>${ch}</b>!`, [], 'write', false);
       speakEn(first ? `${task.q.word}. ${ch}` : ch);
@@ -2098,8 +2198,10 @@
   }
 
   function openBook(tab = save.mode) {
-    if (tab === 'story') tab = 'hangul';
-    const tabs = LEARN_MODES.map((m) => `<button class="tab ${m.id === tab ? 'on' : ''}" data-tab="${m.id}">${m.icon} ${m.name}</button>`).join('')
+    // 대기실에서 뺀 모드는 모아 둔 스티커가 있을 때만 보여 준다
+    const books = CONTENT.modes.filter((m) => !HIDDEN.includes(m.id) || m.worlds.some((w) => (save.prog[w.id] || {}).q));
+    if (tab !== 'jamo' && !books.some((m) => m.id === tab)) tab = books[0].id;
+    const tabs = books.map((m) => `<button class="tab ${m.id === tab ? 'on' : ''}" data-tab="${m.id}">${m.icon} ${m.name}</button>`).join('')
       + `<button class="tab ${tab === 'jamo' ? 'on' : ''}" data-tab="jamo">🔤 조각</button>`;
     let body;
     if (tab === 'jamo') {
@@ -2107,7 +2209,7 @@
       body = `<div class="book-page"><p class="sub">몬스터를 혼내 주면 떨어뜨리는 글자 조각이에요.</p>
         <div class="jamo-grid">${keys.map((k) => `<span>${k}<small>×${save.jamo[k]}</small></span>`).join('') || '<small>아직 없어요. 월드에서 몬스터를 ✨로 혼내 줘!</small>'}</div></div>`;
     } else {
-      const m = LEARN_MODES.find((v) => v.id === tab);
+      const m = books.find((v) => v.id === tab);
       body = `<div class="book-page">${m.worlds.map((w) => {
         const p = save.prog[w.id] || { q: 0, step: 0 };
         const got = (i) => i < p.q || (i === p.q && p.step === 2);
@@ -2118,8 +2220,8 @@
             : '<div class="sticker slot empty"><span>?</span></div>')).join('')}</div></div>`;
       }).join('')}</div>`;
     }
-    const total = LEARN_MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + Math.min((save.prog[w.id] || { q: 0 }).q, w.quests.length), 0), 0);
-    const all = LEARN_MODES.reduce((s, m) => s + m.worlds.reduce((t, w) => t + w.quests.length, 0), 0);
+    const total = books.reduce((s, m) => s + m.worlds.reduce((t, w) => t + Math.min((save.prog[w.id] || { q: 0 }).q, w.quests.length), 0), 0);
+    const all = books.reduce((s, m) => s + m.worlds.reduce((t, w) => t + w.quests.length, 0), 0);
     openModal(`<h2>📒 스티커 도감 <small class="cnt">${total}/${all}</small></h2><div class="tabs">${tabs}</div>${body}
       <div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }, 'wide book has-back');
     sheet.querySelector('.tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { S.sfx('tap'); openBook(t.dataset.tab); } });
@@ -2142,7 +2244,7 @@
     hush();
     const rows = MODES.map((m) => {
       const pr = modeProgress(m);
-      const words = m.id === 'story' ? m.worlds.filter((w) => save.done[w.id]).map((w) => w.name) : m.worlds.flatMap((w) => w.quests.filter((q) => save.words[q.word]).map((q) => q.word));
+      const words = m.worlds[0].tale ? m.worlds.filter((w) => save.done[w.id]).map((w) => w.name) : m.worlds.flatMap((w) => w.quests.filter((q) => save.words[q.word]).map((q) => q.word));
       return `<dt>${m.icon} ${m.name} (${pr.done}/${pr.total} 단계)</dt><dd>${words.slice(-12).join(', ') || '아직 없어요'}</dd>`;
     }).join('');
     let sure = false, sureDel = false;
@@ -2150,7 +2252,7 @@
       <h2>보호자 화면</h2>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
-      <div class="soon"><b>🗝️ 구독하면 모든 모험이 열려요</b>${LEARN_MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — 결제는 준비 중이에요. 지금은 모드마다 첫 월드가 무료예요.</div>
+      <div class="soon"><b>🗝️ 구독하면 모든 모험이 열려요</b>${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — 결제는 준비 중이에요. 지금은 모드마다 첫 번째가 무료예요.</div>
       <div class="btns">
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 모든 월드 열기'}</button>
@@ -2194,7 +2296,7 @@
   // ── 시작 ──────────────────────────────────────────────────
   Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite });
   Study.init({ save: () => save, persist, hush, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
+  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
   applyArt();
   if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면

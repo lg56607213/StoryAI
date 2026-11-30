@@ -314,6 +314,25 @@
     </div>
   </main>
 
+  <main id="math" class="screen">
+    <header class="hud">
+      <button class="round-btn" data-go="map" aria-label="지도로">←</button>
+      <div id="mathTitle" class="bar-title"></div>
+      <span></span>
+    </header>
+    <div class="math-body">
+      <div id="mathBoard" class="math-board"></div>
+      <div class="math-side">
+        <div id="mathEq" class="math-eq"></div>
+        <div id="mathChoices" class="math-choices"></div>
+      </div>
+    </div>
+    <div id="dlg-math" class="dialog cut-dialog">
+      <span class="avatar"></span>
+      <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
+    </div>
+  </main>
+
   <div id="modal" class="modal" hidden><div id="sheet" class="sheet"></div></div>
   <button id="btnFull" class="full-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>전체 화면</button>
   <div id="morph" class="morph" hidden></div>
@@ -333,6 +352,7 @@
   <script src="trace.js"></script>
   <script src="hero.js"></script>
   <script src="assets/ep1/index.js"></script>
+  <script src="assets/story/index.js"></script>
   <script src="maps.js"></script>
   <script src="rpg_art.js"></script>
   <script src="rpg.js"></script>

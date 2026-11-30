@@ -60,8 +60,8 @@
     for (let gy = 0; gy < S.gh; gy++) for (let gx = 0; gx < S.gw; gx++) S.grid[gy * S.gw + gx] = blocked(gx * CELL + CELL / 2, gy * CELL + CELL / 2) ? 1 : 0;
     // 나비·빛 알갱이
     const R = M.rng(map.w + map.h + id.length);
-    S.flies = id === 'room' ? [] : Array.from({ length: 6 }, () => ({ hx: 200 + R() * (map.w - 400), hy: 320 + R() * (map.h - 640), p: R() * 6, c: R() < 0.5 ? '#ff9ac0' : '#ffe066' }));
-    S.motes = id === 'forest' ? Array.from({ length: 26 }, () => ({ x: R() * map.w, y: R() * map.h, p: R() * 6 })) : [];
+    S.flies = id === 'room' || map.noFlies ? [] : Array.from({ length: 6 }, () => ({ hx: 200 + R() * (map.w - 400), hy: 320 + R() * (map.h - 640), p: R() * 6, c: R() < 0.5 ? '#ff9ac0' : '#ffe066' }));
+    S.motes = id === 'forest' || map.motes ? Array.from({ length: map.motes || 26 }, () => ({ x: R() * map.w, y: R() * map.h, p: R() * 6 })) : [];
     S.parts = []; S.path = null; S.goal = null; S.near = null; S.tap = null;
     fit();
     if (hooks.music) hooks.music(map.music);
@@ -135,6 +135,7 @@
         const ni = ny * gw + nx;
         if (S.grid[ni] || closed[ni]) continue;
         if (dx && dy && (S.grid[cy * gw + nx] || S.grid[ny * gw + cx])) continue;
+        if (!clearLine(cx * CELL + CELL / 2, cy * CELL + CELL / 2, nx * CELL + CELL / 2, ny * CELL + CELL / 2)) continue; // 칸 사이에 낀 나무·돌
         const ng = g[cur] + (dx && dy ? 1.414 : 1);
         if (ng < g[ni]) { g[ni] = ng; f[ni] = ng + heur(ni); from[ni] = cur; open.push(ni); }
       }
@@ -351,8 +352,8 @@
     const h = S.hero;
     if (blocked(h.x, h.y)) { h.x += dx; h.y += dy; return true; } // 끼었으면 일단 빠져나오게
     if (!blocked(h.x + dx, h.y + dy)) { h.x += dx; h.y += dy; return true; }
-    if (dx && !blocked(h.x + dx, h.y)) { h.x += dx; return true; }
-    if (dy && !blocked(h.x, h.y + dy)) { h.y += dy; return true; }
+    if (Math.abs(dx) > 0.01 && !blocked(h.x + dx, h.y)) { h.x += dx; return true; }
+    if (Math.abs(dy) > 0.01 && !blocked(h.x, h.y + dy)) { h.y += dy; return true; }
     return false;
   }
   function update(dt) {
@@ -413,7 +414,7 @@
     // 돌아다니는 친구
     S.ents.forEach((e) => {
       if (e.hop > 0) e.hop -= dt;
-      if (!e.wander || e.hop > 0) return;
+      if (!e.wander || e.hop > 0 || (S.obj && S.obj.target === e.id)) return; // 찾아가야 할 친구는 제자리에서 기다린다
       e.wt -= dt;
       if (e.wt <= 0) {
         if (e.tx == null) { const a = Math.random() * 6.283, r = Math.random() * e.wander; e.tx = e.ox + Math.cos(a) * r; e.ty = e.oy + Math.sin(a) * r * 0.6; if (blocked(e.tx, e.ty)) e.tx = null; e.wt = 0; if (e.tx == null) e.wt = 0.5; }
@@ -529,7 +530,8 @@
     if (name) label(name, h.x, h.y + 22); // 발밑 이름표
   }
   // 단짝 친구: 날아다니는 친구는 둥실 떠서, 걷는 친구는 통통 뛰며 따라온다. right 는 그림이 오른쪽을 보는 친구.
-  const PAL = { byeol: { fly: 1, emoji: '🦄' }, buri: { fly: 1, right: 1, emoji: '🐲' }, kkamnyang: { fly: 1, emoji: '🦉' }, pado: { fly: 1, right: 1, emoji: '🐬' }, choco: { h: 106, emoji: '🐵' } };
+  const PAL = { byeol: { fly: 1, emoji: '🦄' }, buri: { fly: 1, right: 1, emoji: '🐲' }, kkamnyang: { fly: 1, emoji: '🦉' }, pado: { fly: 1, right: 1, emoji: '🐬' }, choco: { h: 106, emoji: '🐵' },
+    babydragon: { h: 104, emoji: '🐲' }, octo: { fly: 1, h: 92, emoji: '🐙' }, star: { fly: 1, h: 84, emoji: '🌟' } }; // 이야기에서 따라오는 친구
   const PET_H = [0, 74, 90, 106, 132]; // 키우는 단짝의 키 (아기·유아·어린이·어른)
   function drawPal(p) {
     const k = PAL[p.id] || {};
@@ -596,7 +598,7 @@
       c.fillStyle = f.c; c.strokeStyle = '#5b3a24'; c.lineWidth = 2;
       [-1, 1].forEach((s) => { c.beginPath(); c.ellipse(x + s * 9 * fl, y, 10 * fl + 2, 13, s * 0.3, 0, 7); c.fill(); c.stroke(); });
     });
-    S.motes.forEach((m) => { const x = m.x + Math.sin(T * 0.4 + m.p) * 60, y = m.y + Math.cos(T * 0.3 + m.p) * 40; if (inView(x, y, 20)) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = `rgba(255,250,190,${0.35 + Math.sin(T * 2 + m.p) * 0.25})`; c.fill(); } });
+    S.motes.forEach((m) => { const x = m.x + Math.sin(T * 0.4 + m.p) * 60, y = m.y + Math.cos(T * 0.3 + m.p) * 40; if (inView(x, y, 20)) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = `rgba(${map.mote || '255,250,190'},${0.35 + Math.sin(T * 2 + m.p) * 0.25})`; c.fill(); } });
     // 머리 위 표시
     if (S.near && !S.busy) {
       const e = S.near, y = e.y - e.h - (e.k === 'npc' ? 58 : 30) - Math.abs(Math.sin(T * 5)) * 10;

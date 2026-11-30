@@ -24,10 +24,11 @@ const nameIn = (t, n, tag) => t.replace(new RegExp(`\\{${tag}\\}(가|는|야|를
 });
 const withName = (t, n, p, palName) => nameIn(nameIn(t, palName || PALS[p].name, 'pal'), n, 'name');
 const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
-// game.js 의 vkey, PRAISE, PLACE 와 같아야 한다
+// game.js 의 vkey, PRAISE, PLACE, MATH_HINT 와 같아야 한다
 const vkey = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
 const PRAISE = ['참 잘했어!', '멋져!', '최고야!', '와, 반듯해!', '굉장해!', '대단해!'];
-const PLACE = { room: '방', village: '마을', forest: '숲속' };
+const PLACE = { room: '방', village: '마을', forest: '숲속', dino: '공룡 골짜기', sea: '바닷속', jungle: '정글', night: '별빛 언덕' };
+const MATH_HINT = ['하나씩 세어 볼까요? 모두 몇 개인지 세어 봐요.', '떠난 것은 빼고, 남은 것만 세어 봐요.', '묶음을 하나씩 차례로 세어 봐요.', '한 칸에 몇 개씩 들어 있는지 세어 봐요.'];
 
 const out = new Map();
 const clean = (text) => text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -50,7 +51,9 @@ Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => a
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));
 
-window.STORY.forEach((ch) => {
+// 이야기 모험 · 영어 이야기 · 수학 탐험
+MATH_HINT.forEach((t) => add(t, 'narr'));
+[...window.STORY, ...(window.STORY_EN || []), ...(window.STORY_MATH || [])].forEach((ch) => {
   if (!(ch.steps || []).length) return;
   Object.keys(PALS).forEach((p) => {
     const line = (text, who) => (who === 'pal' ? addPal(text, p) : add(text, who));
@@ -65,10 +68,15 @@ window.STORY.forEach((ch) => {
         maps.add(s.map);
         Object.entries(s.talk || {}).forEach(([id, text]) => add(withName(text, n, p), (entOf(id) || {}).voice || 'npc'));
       }
-      (s.tools || []).forEach((t) => { addPal(t.hint, p); add(t.done, voiceOf('npc', s)); });
+      (s.tools || []).forEach((t) => {
+        if (s.type === 'use') { add(t.hint, 'narr'); line(withName(t.done, n, p), s.who ? voiceOf(s.who, s) : 'narr'); } // 물건 쓰기
+        else { addPal(t.hint, p); add(t.done, voiceOf('npc', s)); }
+      });
+      if (s.type === 'math') { line(withName(s.ask, n, p), voiceOf(s.who, s)); line(withName(s.done, n, p), voiceOf(s.who, s)); }
       if (s.type === 'write') {
         const letters = [...s.word];
-        if (s.line) line(letters.length > 1 ? `${withName(s.line, n, p)} 먼저 ${letters[0]}!` : withName(s.line, n, p), voiceOf(s.who, s));
+        if (s.line) line(letters.length > 1 && !s.en ? `${withName(s.line, n, p)} 먼저 ${letters[0]}!` : withName(s.line, n, p), voiceOf(s.who, s));
+        if (s.en) return; // 영어 글자와 낱말은 기기 목소리로 읽는다 (game.js 의 speakEn)
         letters.forEach((c, i) => {
           if (i) addPal(`이번엔 ${c}! 숫자 순서대로 따라가 봐.`, p);
           addPal(`${c}! ${PRAISE[c.charCodeAt(0) % PRAISE.length]}`, p);
@@ -84,9 +92,12 @@ window.STORY.forEach((ch) => {
     });
     addPal('아직은 집에 갈 수 없어. 친구를 먼저 도와주자!', p);
     addPal('이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.', p);
+    addPal('앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.', p);
     names.forEach((n) => {
-      add(withName('{name}, 정말 멋졌어요! 토끼 친구가 생겼어요.', n, p), 'narr');
+      add(withName(`{name}, 정말 멋졌어요! ${ch.reward.label}${josa(ch.reward.label, '이', '가')} 생겼어요.`, n, p), 'narr');
       addPal(withName('{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!', n, p), p);
+      addPal(withName('{name}야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?', n, p), p);
+      addPal(withName('덧셈, 뺄셈, 곱셈, 나눗셈! {name}가 하고 싶은 것부터 골라 봐!', n, p), p);
     });
   });
 });

@@ -1,15 +1,21 @@
-/* 이야기 모험 — 화(chapter)마다 장면(step)을 차례로 이어 간다. AI 가 쓴 이야기도 이 모양으로 넣으면 된다.
+/* 이야기 모험 · 영어 이야기 · 수학 탐험 — 화(chapter)마다 장면(step)을 차례로 이어 간다. AI 가 쓴 이야기도 이 모양으로 넣으면 된다.
    step 종류
      cut     : 그림 장면 + 대사. art 는 assets/ep1 의 그림 이름, scene 은 그림이 없을 때 쓰는 game.js 의 STAGES 이름.
                lines 는 [말하는 이, 대사]. {name} 은 주인공 이름, {pal} 은 아이가 고른 단짝 이름.
                그림에 단짝이 나오면 단짝마다 '<art>_<단짝>' 그림을 따로 둔다 (없으면 art 그대로).
+               2화부터는 아이 얼굴을 새로 그리지 않는다: bg(주인공이 없는 배경, assets/story) 위에 actors 를 세운다.
+               actors 는 [누구, 가로 %, 발 높이 %, 키 %, 움직임]. 누구 = hero · pal · 그림 이름, 움직임 = shiver · hop · float.
      explore : 지도(maps.js)를 상하좌우로 걸어 다니며 target 을 찾아가면 다음으로.
                map·at 은 시작하는 지도와 자리, show 는 이 장면에만 나타나는 것, follow 는 따라오는 친구,
                talk 는 이 장면에서 친구가 하는 말, intro 는 [말하는 이, 첫 안내].
      write   : 낱말을 따라 써서 물건을 얻는다 (가방·약·밴드…). who 는 첫 안내를 말하는 이(없으면 단짝).
+               en: true 면 영어 낱말(word)을 쓰고 ko 가 그 뜻이다.
      care    : 치료 미니게임. tools 를 차례로 상처에 끌어다 놓는다.
+     use     : 얻은 물건을 차례로 끌어다 쓴다 (불 피우기·상자 열기…). art 는 가운데 놓이는 그림, tool 의 to 는 쓰고 난 뒤의 그림.
+               안내(hint)는 해설이, 대답(done)은 who(없으면 해설)가 말한다.
+     math    : 셈 문제. op 는 + - × ÷. × 는 a 개씩 b 묶음, ÷ 는 a 개를 b 칸에 똑같이 나눈다. ask 는 문제, done 은 맞혔을 때 하는 말.
      end     : 마무리 보상.
-   말하는 이: narr(해설), hero(주인공), pal(아이가 고른 단짝), 그 밖에는 step 의 npc.
+   말하는 이: narr(해설), hero(주인공), pal(아이가 고른 단짝), { npc, art, voice } 꼴의 친구, 그 밖에는 step 의 npc.
    목소리: 화면 글에는 아이 이름이 나오지만 녹음은 이름 자리를 '친구'로 읽는다 (이름마다 다시 녹음하지 않으려고).
            그래서 {name} 이 든 글에는 '친구'라는 말을 되도록 따로 쓰지 않는다. 단짝의 말은 단짝 다섯마다 따로 녹음한다. */
 (function () {
@@ -23,6 +29,34 @@
   };
   const RABBIT = { npc: '아기 토끼', icon: '🐇', art: 'npc_rabbit', voice: 'rabbit' };
   const TURTLE = { npc: '거북이 할머니', icon: '🐢', art: 'npc_turtle', voice: 'turtle' };
+  const HEN = { npc: '꼬꼬닭', icon: '🐔', art: 'npc_hen', voice: 'hen' };
+  const TIGER = { npc: '아기 호랑이', icon: '🐯', art: 'npc_tiger', voice: 'tiger' };
+  const SQ = { npc: '다람쥐', icon: '🐿️', art: 'npc_squirrel', voice: 'squirrel' };
+  const EGG = { npc: '알 속 아기', icon: '🥚', art: 'npc_egg_cold', voice: 'rabbit' };
+  const BABY = { npc: '아기 용', icon: '🐲', art: 'npc_babydragon', voice: 'squirrel' };
+  const TRICERA = { npc: '세뿔 할아버지', icon: '🦕', art: 'npc_tricera', voice: 'dog' };
+  const PTERA = { npc: '아기 익룡', icon: '🦅', art: 'npc_ptera', voice: 'squirrel' };
+  const OCTO = { npc: '꼬마 문어', icon: '🐙', art: 'npc_octo', voice: 'rabbit' };
+  const WHALE = { npc: '아기 고래', icon: '🐳', art: 'npc_whale', voice: 'squirrel' };
+  const CLAM = { npc: '조개 할머니', icon: '🦪', art: 'npc_clam_open', voice: 'turtle' };
+  const CRAB = { npc: '꽃게', icon: '🦀', art: 'npc_crab', voice: 'dog' };
+  const SEAHORSE = { npc: '해마', icon: '🐠', art: 'npc_seahorse', voice: 'squirrel' };
+  const KING = { npc: '원숭이 임금님', icon: '🐵', art: 'npc_mking', voice: 'tiger' };
+  const PARROT = { npc: '앵무새', icon: '🦜', art: 'npc_parrot', voice: 'hen' };
+  const ELE = { npc: '코끼리 아저씨', icon: '🐘', art: 'npc_elephant', voice: 'dog' };
+  const STAR = { npc: '아기 별', icon: '🌟', art: 'npc_star', voice: 'rabbit' };
+  const MOON = { npc: '달토끼', icon: '🐇', art: 'npc_moonrabbit', voice: 'turtle' };
+  const SHEEP = { npc: '구름 양', icon: '🐑', art: 'npc_cloudsheep', voice: 'rabbit' };
+  const HOG = { npc: '고슴도치', icon: '🦔', art: 'npc_hedgehog', voice: 'squirrel' };
+  // 글 속 그림 글자(이모지) 대신 보여 줄 그림 (assets/story)
+  window.STORY_EM = { '🪵': 'item_wood', '🪨': 'item_stone', '🔥': 'item_fire', '🍞': 'item_bread', '📯': 'item_horn', '🌸': 'item_flower', '🍎': 'item_apple',
+    '🗝️': 'item_key', '👑': 'item_crown', '🪜': 'item_ladder', '🌈': 'item_rainbow', '🌟': 'item_stars' };
+  // 그림 장면에 세우는 인물: [누구, 가로 %, 발 높이 %, 키 %, 움직임]
+  const ME = ['hero', 30, 77, 42], PAL = ['pal', 13, 60, 22];
+  const ROOM = [['hero', 44, 82, 46], ['pal', 62, 56, 22]]; // 방: 포탈이 오른쪽에 있다
+  const guest = (art, h = 30) => ROOM.concat([[art, 24, 82, h]]);
+  const A = (art, h = 40, x = 68, y = 77, fx) => [art, x, y, h, fx];
+  const HOME = '포탈을 지나자, 어느새 {name}의 방이었어요.', GOOD_DAY = '오늘도 참 멋진 하루였어요.';
   window.STORY = [
     {
       id: 's1', step: 1, name: '토끼를 구해라!', focus: '가방 · 약 · 밴드 쓰기', theme: 'forest', guide: 'byeol', free: true, icon: '🐰',
@@ -94,7 +128,521 @@
         { type: 'end' },
       ],
     },
-    { id: 's2', step: 2, name: '아기 용의 알', focus: '받침 낱말 · 불 피우기', theme: 'dino', guide: 'buri', icon: '🥚', soon: true, steps: [] },
-    { id: 's3', step: 3, name: '바닷속 진주 찾기', focus: '쌍자음 낱말', theme: 'sea', guide: 'pado', icon: '🦪', soon: true, steps: [] },
+    {
+      id: 's2', step: 2, name: '아기 용의 알', focus: '장작 · 돌 · 불 쓰기', theme: 'dino', guide: 'buri', icon: '🥚',
+      reward: { item: '🐲', label: '아기 용 친구', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', '다음 날 아침, {name}의 방에 포탈이 다시 반짝였어요.'],
+          ['pal', '{name}야, 큰일이야! 공룡 골짜기에서 누가 덜덜 떨고 있대!'],
+          ['hero', '덜덜 떤다고? 얼른 가 보자!'],
+        ] },
+        { type: 'cut', bg: 'bg_dino_valley', actors: [ME, PAL], lines: [
+          ['narr', '슈우웅~! 포탈을 지나자 커다란 고사리가 가득한 공룡 골짜기가 나타났어요.'],
+        ] },
+        { type: 'explore', map: 'dino', goal: '골짜기 끝 둥지 찾아가기', icon: '🥚', target: 'egg', show: { egg: 'cold' }, follow: ['pal'],
+          intro: ['pal', '여기가 공룡 골짜기야! 길을 따라 골짜기 끝 <b>둥지</b>까지 가 보자!'] },
+        { type: 'cut', bg: 'bg_dino_nest', actors: [ME, PAL, A('npc_egg_cold', 34, 68, 76, 'shiver')], lines: [
+          ['narr', '둥지 안에 커다란 알이 하나 있었어요. 알이 덜덜덜 떨고 있었어요.'],
+          [EGG, '으으… 추워… 너무 추워…'],
+          ['hero', '알이 추운가 봐! 따뜻하게 해 주자!'],
+          ['pal', '저기 세뿔 할아버지가 계셔. 어떻게 하면 되는지 여쭤보자!'],
+        ] },
+        { type: 'explore', map: 'dino', goal: '세뿔 할아버지 찾아가기', icon: '🦕', target: 'tricera', show: { egg: 'cold' }, follow: ['pal'],
+          intro: ['narr', '길가에 계신 <b>세뿔 할아버지</b>를 찾아가요.'] },
+        { type: 'cut', bg: 'bg_dino_valley', actors: [ME, A('npc_tricera', 46, 68, 79)], lines: [
+          [TRICERA, '허허, 용의 알이 춥다고? 그럼 모닥불을 피워야지.'],
+          [TRICERA, '장작을 쌓고, 돌을 탁탁 부딪치면 불이 붙는단다. 이름을 또박또박 써 보렴!'],
+        ] },
+        { type: 'write', word: '장작', item: '🪵', npc: '세뿔 할아버지', who: TRICERA, line: '<b>장작</b>을 써 보렴! 불을 피울 나무란다.' },
+        { type: 'write', word: '돌', item: '🪨', npc: '세뿔 할아버지', who: TRICERA, line: '이번엔 <b>돌</b>! 탁탁 부딪칠 돌이란다.' },
+        { type: 'explore', map: 'dino', goal: '알이 있는 둥지로 돌아가기', icon: '🥚', target: 'egg', show: { egg: 'cold' }, follow: ['pal'],
+          talk: { tricera: '어서 가서 불을 피워 주렴!' },
+          intro: ['pal', '장작이랑 돌을 얻었어! 알이 있는 둥지로 돌아가자!'] },
+        { type: 'write', word: '불', item: '🔥', npc: 'pal', line: '둥지 옆에 모닥불을 피우자! <b>불</b>을 써 봐!' },
+        { type: 'use', title: '🔥 모닥불 피우기', bg: 'bg_dino_nest', art: 'prop_fire_0', tools: [
+          { item: '🪵', name: '장작', hint: '<b>장작</b>을 끌어다 돌 가운데에 쌓아요.', done: '장작을 차곡차곡 쌓았어요!', to: 'prop_fire_1' },
+          { item: '🪨', name: '돌', hint: '이번엔 <b>돌</b>을 끌어다 탁탁 부딪쳐요.', done: '탁탁! 불꽃이 튀었어요!' },
+          { item: '🔥', name: '불', hint: '마지막으로 <b>불</b>을 장작에 옮겨요.', done: '활활! 모닥불이 타올랐어요!', to: 'prop_fire_2' },
+        ] },
+        { type: 'cut', bg: 'bg_dino_nest', actors: [ME, A('prop_fire_2', 28, 50, 80), A('npc_egg', 34, 70, 76, 'hop')], lines: [
+          ['narr', '모닥불이 따뜻하게 타오르자, 알이 흔들흔들 움직였어요.'],
+          ['narr', '쩍, 쩌억! 알에 금이 가기 시작했어요.'],
+        ] },
+        { type: 'cut', bg: 'bg_dino_nest', actors: [ME, PAL, A('prop_fire_2', 28, 50, 80), A('npc_babydragon', 32, 70, 77, 'hop')], lines: [
+          [BABY, '뿌우! 따뜻해! 나를 깨워 줘서 고마워, {name}야!'],
+          ['hero', '우와, 아기 용이다! 반가워!'],
+          [BABY, '나도 {name}네 집에 가 보고 싶어. 뿌우!'],
+          ['pal', '좋아! 골짜기 입구에 있는 <b>포탈</b>로 같이 가자!'],
+        ] },
+        { type: 'explore', map: 'dino', goal: '아기 용과 함께 포탈로 가기', icon: '🌀', target: 'dino_portal', show: { fire: true }, follow: ['pal', 'babydragon'],
+          talk: { tricera: '허허, 아기 용을 잘 부탁한다!' },
+          intro: ['narr', '아기 용이 뒤뚱뒤뚱 따라와요. 골짜기 입구 <b>포탈</b>까지 같이 가요.'] },
+        { type: 'cut', bg: 'bg_room_portal', actors: guest('npc_babydragon'), lines: [
+          ['narr', HOME],
+          [BABY, '여기가 {name}네 집이구나! 따뜻하고 좋아. 뿌우!'],
+          ['narr', '{name}는 장작을 쌓고, 돌을 부딪쳐 불을 피웠던 일을 떠올렸어요.'],
+          ['narr', GOOD_DAY],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 's3', step: 3, name: '바닷속 진주 찾기', focus: '빵 · 뿔 · 꽃 쓰기', theme: 'sea', guide: 'pado', icon: '🦪',
+      reward: { item: '🐙', label: '꼬마 문어 친구', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', '오늘은 포탈에서 뽀글뽀글 물방울 소리가 났어요.'],
+          ['pal', '{name}야, 이번에는 바닷속이야! 누가 엉엉 울고 있대.'],
+          ['hero', '바닷속이라고? 신난다! 어서 가자!'],
+        ] },
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, PAL], lines: [
+          ['narr', '풍덩! 포탈을 지나자 알록달록한 산호가 가득한 바닷속이었어요.'],
+          ['narr', '신기하게도 물속에서 숨도 쉬고 말도 할 수 있었어요.'],
+        ] },
+        { type: 'explore', map: 'sea', goal: '우는 친구 찾기', icon: '👂', target: 'octo', show: { octo: 'sad', whale: 'hungry', clam: true }, follow: ['pal'],
+          intro: ['pal', '우와, 바닷속이다! 모래 길을 따라가서 <b>우는 친구</b>를 찾아보자!'] },
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, PAL, A('npc_octo_sad', 30)], lines: [
+          [OCTO, '훌쩍… 엄마 생일 선물로 진주를 드리고 싶은데…'],
+          [OCTO, '진주는 조개 할머니한테 있어. 그런데 가는 길을 아기 고래가 막고 있어.'],
+          ['hero', '걱정 마! 우리가 같이 가 줄게!'],
+        ] },
+        { type: 'explore', map: 'sea', goal: '길을 막은 아기 고래에게 가기', icon: '🐳', target: 'whale', show: { whale: 'hungry', clam: true }, follow: ['pal', 'octo'],
+          intro: ['narr', '꼬마 문어가 따라와요. 길을 막고 있는 <b>아기 고래</b>에게 가 봐요.'] },
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, PAL, A('npc_whale_hungry', 44, 70, 79)], lines: [
+          [WHALE, '으앙… 배고파… 배가 너무 고파서 움직일 수가 없어…'],
+          ['pal', '배가 고프구나! 폭신폭신한 <b>빵</b>을 만들어 주자!'],
+        ] },
+        { type: 'write', word: '빵', item: '🍞', npc: 'pal', line: '글자를 써서 <b>빵</b>을 만들어 보자!' },
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, A('npc_whale', 44, 70, 79, 'hop')], lines: [
+          [WHALE, '냠냠! 정말 맛있어! 고마워!'],
+          [WHALE, '조개 할머니는 깊이 잠드셨어. 소라 <b>뿔</b>을 뿌우 불어야 깨어나셔!'],
+        ] },
+        { type: 'write', word: '뿔', item: '📯', npc: '아기 고래', who: WHALE, line: '<b>뿔</b>을 써 봐! 뿌우 하고 부는 소라 뿔이야.' },
+        { type: 'explore', map: 'sea', goal: '조개 할머니 찾아가기', icon: '🦪', target: 'clam', show: { whale: true, clam: true }, follow: ['pal', 'octo'],
+          talk: { whale: '잘 다녀와! 뿌우~' },
+          intro: ['pal', '뿔을 얻었어! 길 끝에 계신 <b>조개 할머니</b>께 가자!'] },
+        { type: 'cut', bg: 'bg_sea_cave', actors: [['hero', 16, 80, 40], ['npc_octo', 31, 78, 22], ['pal', 86, 52, 20], A('npc_clam', 36, 52, 70)], lines: [
+          ['narr', '조개 할머니는 입을 꼭 다물고 쿨쿨 자고 있었어요.'],
+          [OCTO, '할머니, 할머니! 일어나 보세요!'],
+          ['narr', '하지만 할머니는 꿈쩍도 하지 않았어요.'],
+          ['pal', '할머니는 꽃을 아주 좋아하신대. 뿔로 깨우고 <b>꽃</b>을 선물하자!'],
+        ] },
+        { type: 'write', word: '꽃', item: '🌸', npc: 'pal', line: '할머니께 드릴 <b>꽃</b>을 써 보자!' },
+        { type: 'use', title: '🐚 조개 할머니 깨우기', bg: 'bg_sea_cave', art: 'npc_clam', who: CLAM, tools: [
+          { item: '📯', name: '뿔', hint: '<b>뿔</b>을 할머니 앞으로 끌어다 뿌우 불어요.', done: '아이고, 깜짝이야! 누가 나를 깨웠누?', to: 'npc_clam_open' },
+          { item: '🌸', name: '꽃', hint: '이번엔 <b>꽃</b>을 할머니께 드려요.', done: '어머나, 예쁜 꽃이구나! 고맙다, 얘들아.' },
+        ] },
+        { type: 'cut', bg: 'bg_sea_cave', actors: [['hero', 16, 80, 40], ['npc_octo', 31, 78, 22, 'hop'], ['pal', 86, 52, 20], A('npc_clam_open', 36, 52, 70)], lines: [
+          [CLAM, '꽃을 받았으니 나도 선물을 주마. 반짝반짝 진주란다.'],
+          [OCTO, '우와, 진주다! 엄마가 정말 좋아하실 거야. 고마워, {name}야!'],
+          [OCTO, '나도 {name}네 집에 놀러 가고 싶어!'],
+          ['hero', '좋아! 같이 가자!'],
+        ] },
+        { type: 'explore', map: 'sea', goal: '꼬마 문어와 함께 포탈로 가기', icon: '🌀', target: 'sea_portal', show: { whale: true, clam: 'open' }, follow: ['pal', 'octo'],
+          talk: { whale: '또 놀러 와! 뿌우~', clam: '진주를 잘 전해 주렴.' },
+          intro: ['narr', '꼬마 문어와 함께 길 처음에 있는 <b>포탈</b>로 돌아가요.'] },
+        { type: 'cut', bg: 'bg_room_portal', actors: guest('npc_octo', 26), lines: [
+          ['narr', HOME],
+          [OCTO, '여기가 {name}네 집이구나! 물 밖도 재미있어!'],
+          ['narr', '{name}는 빵을 나누고, 뿔을 불고, 꽃을 선물했던 일을 떠올렸어요.'],
+          ['narr', GOOD_DAY],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 's4', step: 4, name: '원숭이 임금님의 왕관', focus: '사과 · 열쇠 · 왕관 쓰기', theme: 'jungle', guide: 'choco', icon: '👑',
+      reward: { item: '🍌', label: '황금 바나나', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', '오늘은 포탈에서 쿵쿵 북소리가 들려왔어요.'],
+          ['pal', '{name}야, 정글 마을 임금님이 엉엉 울고 계신대!'],
+          ['hero', '임금님이 운다고? 얼른 가 보자!'],
+        ] },
+        { type: 'cut', bg: 'bg_jungle_village', actors: [ME, PAL], lines: [
+          ['narr', '포탈을 지나자 커다란 나무와 덩굴이 가득한 정글이 나타났어요.'],
+        ] },
+        { type: 'explore', map: 'jungle', goal: '원숭이 임금님 찾아가기', icon: '🐵', target: 'mking', show: { mking: 'sad' }, follow: ['pal'],
+          intro: ['pal', '여기는 정글이야! 길 끝에 계신 <b>원숭이 임금님</b>을 찾아가자!'] },
+        { type: 'cut', bg: 'bg_jungle_village', actors: [ME, PAL, A('npc_mking_sad', 44, 70, 79)], lines: [
+          [KING, '으앙! 내 왕관! 왕관이 보물 상자에 갇혀 버렸어!'],
+          [KING, '상자를 열 열쇠도 잃어버렸단 말이야. 엉엉!'],
+          ['hero', '울지 마세요, 임금님! 제가 찾아 드릴게요!'],
+          ['pal', '앵무새는 정글 일을 뭐든지 알아. <b>앵무새</b>한테 물어보자!'],
+        ] },
+        { type: 'explore', map: 'jungle', goal: '앵무새 찾아가기', icon: '🦜', target: 'parrot', show: { mking: 'sad', bigchest: true }, follow: ['pal'],
+          intro: ['narr', '나무 그루터기에 앉은 <b>앵무새</b>를 찾아가요.'] },
+        { type: 'cut', bg: 'bg_jungle_fall', actors: [ME, A('npc_parrot', 34, 70, 78)], lines: [
+          [PARROT, '꽥꽥! 열쇠? 알지, 알지! 그런데 배가 고파서 생각이 안 나!'],
+          [PARROT, '빨간 <b>사과</b> 하나만 주면 알려 줄게. 꽥!'],
+        ] },
+        { type: 'write', word: '사과', item: '🍎', npc: '앵무새', who: PARROT, line: '<b>사과</b>를 써 봐! 아삭아삭 빨간 사과!' },
+        { type: 'cut', bg: 'bg_jungle_fall', actors: [ME, A('npc_parrot', 34, 70, 78, 'hop')], lines: [
+          [PARROT, '아삭아삭! 맛있다! 약속대로 알려 줄게.'],
+          [PARROT, '열쇠는 이름을 또박또박 쓰면 짠 하고 나타나. 꽥꽥!'],
+        ] },
+        { type: 'write', word: '열쇠', item: '🗝️', npc: '앵무새', who: PARROT, line: '<b>열쇠</b>를 써 봐! 상자를 여는 황금 열쇠!' },
+        { type: 'explore', map: 'jungle', goal: '보물 상자 찾아가기', icon: '🗝️', target: 'bigchest', show: { mking: 'sad', bigchest: true }, follow: ['pal'],
+          talk: { parrot: '꽥! 보물 상자는 아래쪽 풀밭에 있어!' },
+          intro: ['pal', '열쇠를 얻었어! 아래쪽 풀밭에 있는 <b>보물 상자</b>로 가자!'] },
+        { type: 'use', title: '🗝️ 보물 상자 열기', bg: 'bg_jungle_fall', art: 'prop_bigchest', tools: [
+          { item: '🗝️', name: '열쇠', hint: '<b>열쇠</b>를 끌어다 상자 자물쇠에 꽂아요.', done: '철컥! 상자가 활짝 열렸어요!', to: 'prop_bigchest_open' },
+        ] },
+        { type: 'cut', bg: 'bg_jungle_fall', actors: [ME, PAL, A('prop_bigchest_open', 36, 68, 80)], lines: [
+          ['narr', '상자 안에서 반짝반짝 빛이 났어요. 왕관이 잠들어 있었어요.'],
+          ['pal', '이름을 불러 줘야 왕관이 깨어난대. <b>왕관</b>을 써 보자!'],
+        ] },
+        { type: 'write', word: '왕관', item: '👑', npc: 'pal', line: '글자를 써서 <b>왕관</b>을 깨워 보자!' },
+        { type: 'explore', map: 'jungle', goal: '임금님께 왕관 가져다드리기', icon: '👑', target: 'mking', show: { mking: 'sad', bigchest_open: true }, follow: ['pal'],
+          talk: { parrot: '꽥꽥! 임금님이 기다리셔!' },
+          intro: ['narr', '왕관을 들고 <b>원숭이 임금님</b>께 돌아가요.'] },
+        { type: 'use', title: '👑 왕관 씌워 드리기', bg: 'bg_jungle_village', art: 'npc_mking_sad', who: KING, tools: [
+          { item: '👑', name: '왕관', hint: '<b>왕관</b>을 끌어다 임금님 머리에 씌워 드려요.', done: '우와! 내 왕관이다! 만세, 만세!', to: 'npc_mking' },
+        ] },
+        { type: 'cut', bg: 'bg_jungle_village', actors: [ME, PAL, A('npc_mking', 44, 70, 79, 'hop')], lines: [
+          [KING, '고맙다, {name}! 너는 정글에서 가장 용감하구나!'],
+          [KING, '선물로 황금 바나나를 주마. 정글에 또 놀러 오너라!'],
+          ['hero', '고맙습니다, 임금님!'],
+          ['pal', '이제 길 처음에 있는 <b>포탈</b>로 돌아가자!'],
+        ] },
+        { type: 'explore', map: 'jungle', goal: '포탈로 돌아가기', icon: '🌀', target: 'jungle_portal', show: { mking: true, bigchest_open: true }, follow: ['pal'],
+          talk: { mking: '또 놀러 오너라! 우끼끼!', parrot: '꽥꽥! 잘 가, 잘 가!' },
+          intro: ['narr', '황금 바나나를 들고 <b>포탈</b>로 돌아가요.'] },
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', HOME],
+          ['narr', '{name}는 사과를 나누고, 열쇠로 상자를 열고, 왕관을 찾아 드렸던 일을 떠올렸어요.'],
+          ['narr', GOOD_DAY],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 's5', step: 5, name: '별을 잃어버린 밤', focus: '사다리 · 무지개 · 별 쓰기', theme: 'night', guide: 'byeol', icon: '⭐',
+      reward: { item: '🌟', label: '아기 별 친구', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', '깜깜한 밤, 포탈이 은은하게 반짝였어요.'],
+          ['pal', '{name}야, 별빛 언덕에 아기 별이 떨어졌대!'],
+          ['hero', '아기 별이? 어서 도와주러 가자!'],
+        ] },
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, PAL], lines: [
+          ['narr', '포탈을 지나자 별이 가득한 밤하늘 아래, 별빛 언덕이 나타났어요.'],
+        ] },
+        { type: 'explore', map: 'night', goal: '떨어진 아기 별 찾기', icon: '🌟', target: 'star', show: { star: 'sad' }, follow: ['pal'],
+          intro: ['pal', '여기는 별빛 언덕이야! 빛나는 돌길을 따라 <b>아기 별</b>을 찾아보자!'] },
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, PAL, A('npc_star_sad', 26, 68, 74)], lines: [
+          [STAR, '훌쩍훌쩍… 졸다가 하늘에서 뚝 떨어졌어.'],
+          [STAR, '엄마 별자리로 돌아가고 싶어… 하늘이 너무 높아.'],
+          ['hero', '걱정 마! 내가 하늘까지 데려다줄게!'],
+          ['pal', '달토끼는 하늘 가는 길을 알아. <b>달토끼</b>를 찾아가자!'],
+        ] },
+        { type: 'explore', map: 'night', goal: '달토끼 찾아가기', icon: '🐇', target: 'moonrabbit', follow: ['pal', 'star'],
+          intro: ['narr', '아기 별이 동동 따라와요. 길가에 있는 <b>달토끼</b>를 찾아가요.'] },
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, A('npc_star', 22, 14, 62, 'float'), A('npc_moonrabbit', 42, 70, 78)], lines: [
+          [MOON, '하늘로 가려면 먼저 구름까지 올라가야 한단다.'],
+          [MOON, '긴 <b>사다리</b>가 있으면 되지. 이름을 또박또박 써 보렴!'],
+        ] },
+        { type: 'write', word: '사다리', item: '🪜', npc: '달토끼', who: MOON, line: '<b>사다리</b>를 써 보렴! 구름까지 닿는 긴 사다리란다.' },
+        { type: 'explore', map: 'night', goal: '언덕 꼭대기 사다리로 가기', icon: '🪜', target: 'ladder', show: { ladder: true }, follow: ['pal', 'star'],
+          talk: { moonrabbit: '사다리는 언덕 꼭대기에 세워 두었단다.' },
+          intro: ['pal', '사다리가 생겼어! 언덕 꼭대기에 선 <b>사다리</b>로 가자!'] },
+        { type: 'cut', bg: 'bg_night_cloud', actors: [ME, PAL, A('npc_star_sad', 26, 66, 72)], lines: [
+          ['narr', '영차, 영차! 사다리를 타고 폭신폭신한 구름 위에 올라왔어요.'],
+          [STAR, '와, 엄마 별자리가 보여! 그런데 저기까지는 길이 없어…'],
+          ['pal', '구름과 하늘을 잇는 <b>무지개</b> 다리를 놓자!'],
+        ] },
+        { type: 'write', word: '무지개', item: '🌈', npc: 'pal', line: '글자를 써서 <b>무지개</b> 다리를 놓아 보자!' },
+        { type: 'cut', bg: 'bg_night_stars', actors: [ME, PAL, A('npc_star', 26, 50, 72, 'float'), A('prop_constel_0', 46, 74, 50)], lines: [
+          ['narr', '짜잔! 일곱 빛깔 무지개 다리가 하늘까지 쭉 이어졌어요.'],
+          ['narr', '무지개를 건너자 엄마 별자리가 바로 눈앞에 있었어요. 그런데 자리 하나가 비어 있었어요.'],
+          ['pal', '저기가 아기 별의 자리야! <b>별</b>을 써서 빛을 채워 주자!'],
+        ] },
+        { type: 'write', word: '별', item: '🌟', npc: 'pal', line: '글자를 써서 <b>별</b>빛을 채워 보자!' },
+        { type: 'use', title: '⭐ 별자리 완성하기', bg: 'bg_night_stars', art: 'prop_constel_0', tools: [
+          { item: '🌟', name: '별', hint: '<b>별</b>을 끌어다 별자리의 빈자리에 놓아요.', done: '반짝! 별자리가 다시 환하게 빛났어요!', to: 'prop_constel_1' },
+        ] },
+        { type: 'cut', bg: 'bg_night_stars', actors: [ME, PAL, A('prop_constel_1', 46, 74, 50), A('npc_star', 26, 52, 70, 'hop')], lines: [
+          [STAR, '엄마 곁으로 돌아왔어! 고마워, {name}야!'],
+          [STAR, '밤마다 {name}네 창문을 반짝반짝 비춰 줄게!'],
+          ['hero', '잘 가, 아기 별아! 또 만나자!'],
+          ['narr', '{name}는 무지개 미끄럼틀을 타고 언덕으로 슈우웅 내려왔어요.'],
+        ] },
+        { type: 'explore', map: 'night', at: [1800, 640], goal: '포탈로 돌아가기', icon: '🌀', target: 'night_portal', show: { ladder: true }, follow: ['pal'],
+          talk: { moonrabbit: '참 잘했구나. 고맙다!' },
+          intro: ['pal', '아기 별이 집에 돌아갔어! 우리도 <b>포탈</b>로 돌아가자!'] },
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', HOME],
+          ['narr', '창밖에서 아기 별이 반짝반짝 인사했어요.'],
+          ['narr', '{name}는 사다리를 오르고, 무지개를 건너고, 별을 돌려준 일을 떠올렸어요.'],
+          ['narr', '{name}는 미소를 지으며 스르르 잠이 들었어요. 쿨쿨…'],
+        ] },
+        { type: 'end' },
+      ],
+    },
+  ];
+
+  // ── 영어 이야기: 해설은 우리말, 따라 쓰는 낱말은 영어 ──────────────
+  const enWrite = (word, ko, item, who, line) => ({ type: 'write', en: true, word, ko, item, npc: who ? who.npc : 'pal', who, line });
+  window.STORY_EN = [
+    {
+      id: 'en1', step: 1, name: '호랑이의 생일 케이크', focus: 'egg · milk · cake', theme: 'forest', guide: 'byeol', free: true, icon: '🎂',
+      reward: { item: '🎂', label: '케이크 배지', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', '오늘은 포탈에서 신기한 노래가 들려왔어요.'],
+          ['pal', '{name}야, 오늘 옛날 세계는 영어 마을이 됐대! 영어로 이름을 써야 물건이 나타난대.'],
+          ['hero', '영어 마을? 재미있겠다! 가 보자!'],
+        ] },
+        { type: 'explore', map: 'village', at: [330, 830], goal: '꼬꼬닭 찾아가기', icon: '🐔', target: 'hen', follow: ['pal'],
+          intro: ['pal', '오늘은 아기 호랑이의 생일이야! 케이크를 만들자. 먼저 <b>꼬꼬닭</b>을 찾아가자!'] },
+        { type: 'cut', bg: 'bg_village', actors: [ME, PAL, A('npc_hen', 30)], lines: [
+          [HEN, '꼬꼬댁! 케이크를 만든다고? 그럼 달걀이 있어야지!'],
+          [HEN, '달걀은 영어로 <b>egg</b>! 써 보면 달걀이 톡 나온단다.'],
+        ] },
+        enWrite('egg', '달걀', '🥚', HEN, '<b>egg</b>를 써 보렴! 달걀이란다.'),
+        { type: 'explore', map: 'village', goal: '거북이 할머니 찾아가기', icon: '🐢', target: 'turtle', follow: ['pal'],
+          intro: ['narr', '달걀을 얻었어요! 이번에는 <b>거북이 할머니</b>를 찾아가요.'] },
+        { type: 'cut', bg: 'bg_village', actors: [ME, A('npc_turtle', 42)], lines: [
+          [TURTLE, '어서 오렴. 케이크에는 고소한 우유도 들어간단다.'],
+          [TURTLE, '우유는 영어로 <b>milk</b>! 한번 써 보렴.'],
+        ] },
+        enWrite('milk', '우유', '🥛', TURTLE, '<b>milk</b>를 써 보렴! 우유란다.'),
+        { type: 'cut', bg: 'bg_village', actors: [ME, PAL, A('npc_turtle', 42)], lines: [
+          ['pal', '달걀이랑 우유가 다 모였어! 이제 케이크를 만들자. 케이크는 영어로 <b>cake</b>!'],
+        ] },
+        enWrite('cake', '케이크', '🎂', null, '<b>cake</b>를 써서 케이크를 만들어 보자!'),
+        { type: 'explore', map: 'village', goal: '숲속 아기 호랑이에게 가기', icon: '🐯', target: 'tiger', follow: ['pal'],
+          talk: { turtle: '호랑이가 아주 좋아하겠구나!' },
+          intro: ['narr', '짜잔, 케이크 완성! 숲속에 있는 <b>아기 호랑이</b>에게 가져가요.'] },
+        { type: 'cut', bg: 'bg_forest', actors: [ME, PAL, A('npc_tiger', 36, 68, 78, 'hop')], lines: [
+          ['hero', '생일 축하해, 호랑이야! 케이크야!'],
+          [TIGER, '어흥! 내 생일 케이크라고? 정말 고마워!'],
+          [TIGER, '케이크는 cake! 달걀은 egg! 우유는 milk! 나도 다 외웠어!'],
+          ['narr', '모두 함께 케이크를 나누어 먹었어요. 정말 달콤한 하루였어요.'],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'en2', step: 2, name: '바닷속 보물찾기', focus: 'map · key · star', theme: 'sea', guide: 'pado', icon: '🗺️',
+      reward: { item: '🌟', label: '바다 별 배지', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', '오늘은 포탈에서 뽀글뽀글 물방울 소리가 났어요.'],
+          ['pal', '{name}야, 영어 바다에 보물이 숨어 있대! 같이 찾으러 가자!'],
+          ['hero', '보물찾기? 신난다!'],
+        ] },
+        { type: 'explore', map: 'sea', goal: '해마 찾아가기', icon: '🐠', target: 'seahorse', show: { whale: true, clam: 'open' }, follow: ['pal'],
+          intro: ['pal', '여기는 영어 바다야! 보물 지도를 가진 <b>해마</b>를 먼저 찾아가자!'] },
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, PAL, A('npc_seahorse', 30)], lines: [
+          [SEAHORSE, '안녕! 보물을 찾는다고? 그럼 지도가 있어야지!'],
+          [SEAHORSE, '지도는 영어로 <b>map</b>! 써 보면 지도가 짠 하고 펼쳐져.'],
+        ] },
+        enWrite('map', '지도', '🗺️', SEAHORSE, '<b>map</b>을 써 봐! 지도야.'),
+        { type: 'explore', map: 'sea', goal: '꽃게 찾아가기', icon: '🦀', target: 'crab', show: { whale: true, clam: 'open' }, follow: ['pal'],
+          intro: ['narr', '지도를 얻었어요! 지도에 그려진 <b>꽃게</b>를 찾아가요.'] },
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, A('npc_crab', 22)], lines: [
+          [CRAB, '집게집게! 보물 상자는 잠겨 있어. 열쇠가 있어야 해!'],
+          [CRAB, '열쇠는 영어로 <b>key</b>! 한번 써 봐.'],
+        ] },
+        enWrite('key', '열쇠', '🗝️', CRAB, '<b>key</b>를 써 봐! 열쇠야.'),
+        { type: 'explore', map: 'sea', goal: '바다 동굴로 가기', icon: '🗝️', target: 'seacave', show: { whale: true, clam: 'open' }, follow: ['pal'],
+          intro: ['narr', '열쇠를 얻었어요! 지도에 표시된 <b>바다 동굴</b>로 가요.'] },
+        { type: 'cut', bg: 'bg_sea_cave', actors: [['hero', 18, 80, 40], ['pal', 86, 52, 20], A('prop_bigchest_open', 30, 51, 70)], lines: [
+          ['narr', '동굴 안에 보물 상자가 있었어요. 열쇠를 꽂자, 철컥! 상자가 열렸어요.'],
+          ['pal', '우와, 반짝반짝 별이야! 별은 영어로 <b>star</b>! 써서 꺼내 보자!'],
+        ] },
+        enWrite('star', '별', '🌟', null, '<b>star</b>를 써서 별을 꺼내 보자!'),
+        { type: 'cut', bg: 'bg_sea_cave', actors: [['hero', 18, 80, 40], ['pal', 86, 52, 20], A('prop_bigchest_open', 30, 51, 70), A('item_stars', 18, 51, 40, 'float')], lines: [
+          ['narr', '상자에서 나온 별이 동굴을 환하게 비추었어요.'],
+          ['hero', '지도는 map! 열쇠는 key! 별은 star!'],
+          ['narr', '{name}는 반짝이는 별을 꼭 안고 집으로 돌아왔어요.'],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'en3', step: 3, name: '아기 익룡과 무지개', focus: 'rain · sun · rainbow', theme: 'dino', guide: 'buri', icon: '🌈',
+      reward: { item: '🌈', label: '무지개 배지', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [
+          ['narr', '오늘은 포탈에서 끼룩끼룩 소리가 들려왔어요.'],
+          ['pal', '{name}야, 영어 골짜기의 아기 익룡한테 소원이 있대! 들어 보러 가자!'],
+          ['hero', '소원? 궁금해! 어서 가자!'],
+        ] },
+        { type: 'explore', map: 'dino', goal: '아기 익룡 찾아가기', icon: '🦅', target: 'ptera', follow: ['pal'],
+          intro: ['pal', '여기는 영어 골짜기야! 바위 위에 있는 <b>아기 익룡</b>을 찾아가자!'] },
+        { type: 'cut', bg: 'bg_dino_valley', actors: [ME, PAL, A('npc_ptera', 30)], lines: [
+          [PTERA, '끼룩… 나는 무지개를 한 번도 못 봤어. 무지개가 보고 싶어!'],
+          ['hero', '무지개? 내가 보여 줄게!'],
+          [PTERA, '세뿔 할아버지는 무지개가 언제 뜨는지 아신대!'],
+        ] },
+        { type: 'explore', map: 'dino', goal: '세뿔 할아버지 찾아가기', icon: '🦕', target: 'tricera', follow: ['pal'],
+          intro: ['narr', '길가에 계신 <b>세뿔 할아버지</b>를 찾아가요.'] },
+        { type: 'cut', bg: 'bg_dino_valley', actors: [ME, A('npc_tricera', 46, 68, 79)], lines: [
+          [TRICERA, '허허, 무지개는 비가 온 뒤에 해가 뜨면 나타난단다.'],
+          [TRICERA, '먼저 비! 비는 영어로 <b>rain</b>이란다.'],
+        ] },
+        enWrite('rain', '비', '🌧️', TRICERA, '<b>rain</b>을 써 보렴! 비란다.'),
+        { type: 'cut', bg: 'bg_dino_valley', actors: [ME, A('npc_tricera', 46, 68, 79)], lines: [
+          ['narr', '후두둑! 골짜기에 시원한 비가 내렸어요.'],
+          [TRICERA, '이번엔 해! 해는 영어로 <b>sun</b>이란다.'],
+        ] },
+        enWrite('sun', '해', '☀️', TRICERA, '<b>sun</b>을 써 보렴! 해란다.'),
+        { type: 'explore', map: 'dino', goal: '아기 익룡에게 돌아가기', icon: '🦅', target: 'ptera', follow: ['pal'],
+          talk: { tricera: '이제 무지개를 불러 보렴!' },
+          intro: ['narr', '구름 사이로 해가 방긋 나왔어요! <b>아기 익룡</b>에게 돌아가요.'] },
+        { type: 'cut', bg: 'bg_dino_valley', actors: [ME, PAL, A('npc_ptera', 30)], lines: [
+          ['pal', '비가 오고 해가 떴어! 이제 무지개를 부르자. 무지개는 영어로 <b>rainbow</b>!'],
+        ] },
+        enWrite('rainbow', '무지개', '🌈', null, '<b>rainbow</b>를 써서 무지개를 불러 보자!'),
+        { type: 'cut', bg: 'bg_dino_valley', actors: [A('item_rainbow', 34, 52, 40), ME, PAL, A('npc_ptera', 30, 68, 77, 'hop')], lines: [
+          ['narr', '일곱 빛깔 무지개가 하늘에 활짝 걸렸어요!'],
+          [PTERA, '우와, 무지개다! rainbow! 정말 예뻐!'],
+          ['narr', '아기 익룡은 무지개 위를 훨훨 날았어요. 정말 멋진 하루였어요.'],
+        ] },
+        { type: 'end' },
+      ],
+    },
+  ];
+
+  // ── 수학 탐험: 장마다 셈 하나 (덧셈·뺄셈·곱셈·나눗셈). 아무 장이나 골라서 할 수 있다 ──
+  const math = (op, a, b, item, who, ask, done) => ({ type: 'math', op, a, b, item, who, ask, done });
+  const walk = (map, target, icon, goal, intro, more) => Object.assign({ type: 'explore', map, target, icon, goal, follow: ['pal'], intro: ['narr', intro] }, more);
+  window.STORY_MATH = [
+    {
+      id: 'm1', step: 1, tag: '덧셈', name: '다람쥐의 겨울 준비', focus: '더해서 10까지', theme: 'forest', guide: 'kkamnyang', free: true, icon: '➕', bg: 'bg_forest',
+      reward: { item: '➕', label: '덧셈 배지', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_forest', actors: [ME, PAL], lines: [
+          ['narr', '쌀쌀한 바람이 부는 날, 숲속 친구들이 겨울 준비를 하느라 바빴어요.'],
+          ['pal', '{name}야, 숲속 친구들이 물건을 세다가 헷갈린대. 우리가 도와주자!'],
+          ['hero', '좋아! 내가 같이 세어 줄게!'],
+        ] },
+        walk('forest', 'squirrel', '🐿️', '다람쥐 찾아가기', '먼저 도토리를 모으는 <b>다람쥐</b>를 찾아가요.', { at: [330, 800], show: { rabbit: true } }),
+        { type: 'cut', bg: 'bg_forest', actors: [ME, A('npc_squirrel', 26)], lines: [
+          [SQ, '도토리를 모으는데, 몇 개인지 자꾸 잊어버려! 같이 세어 줄래?'],
+        ] },
+        math('+', 2, 1, '🌰', SQ, '도토리 두 개를 주웠어. 한 개를 더 주우면 모두 몇 개일까?', '맞아, 세 개야! 고마워!'),
+        math('+', 3, 2, '🌰', SQ, '도토리 세 개가 있는데 두 개를 더 찾았어. 모두 몇 개일까?', '다섯 개! 벌써 이만큼 모았어!'),
+        walk('forest', 'tiger', '🐯', '아기 호랑이 찾아가기', '이번에는 버섯을 따고 있는 <b>아기 호랑이</b>에게 가 봐요.', { show: { rabbit: true }, talk: { squirrel: '도토리 다섯 개! 잊지 않을게!' } }),
+        { type: 'cut', bg: 'bg_forest', actors: [ME, A('npc_tiger', 36)], lines: [
+          [TIGER, '어흥! 나는 버섯을 땄어. 그런데 모두 몇 개인지 모르겠어.'],
+        ] },
+        math('+', 4, 3, '🍄', TIGER, '버섯 네 개를 땄어. 세 개를 더 따면 모두 몇 개일까?', '어흥! 일곱 개구나!'),
+        math('+', 5, 2, '🍄', TIGER, '이번엔 다섯 개에 두 개를 더했어. 모두 몇 개일까?', '또 일곱 개네! 신기하다!'),
+        walk('forest', 'rabbit', '🐇', '아기 토끼 찾아가기', '마지막으로 당근을 뽑고 있는 <b>아기 토끼</b>에게 가 봐요.', { show: { rabbit: true } }),
+        { type: 'cut', bg: 'bg_forest', actors: [ME, A('npc_rabbit', 30)], lines: [
+          [RABBIT, '깡충! 당근을 잔뜩 뽑았어. 같이 세어 줘!'],
+        ] },
+        math('+', 4, 4, '🥕', RABBIT, '당근 네 개랑 네 개! 모두 몇 개일까?', '여덟 개! 많다, 많아!'),
+        math('+', 6, 4, '🥕', RABBIT, '마지막이야! 당근 여섯 개에 네 개를 더하면 모두 몇 개일까?', '열 개! 다 세었어!'),
+        { type: 'cut', bg: 'bg_forest', actors: [ME, PAL, A('npc_rabbit', 30, 68, 77, 'hop')], lines: [
+          ['narr', '덕분에 숲속 친구들은 겨울 준비를 모두 마쳤어요.'],
+          [RABBIT, '{name}는 덧셈 박사야! 고마워!'],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'm2', step: 2, tag: '뺄셈', name: '아기 고래의 간식', focus: '10까지에서 빼기', theme: 'sea', guide: 'pado', icon: '➖', bg: 'bg_sea_reef',
+      reward: { item: '➖', label: '뺄셈 배지', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, PAL], lines: [
+          ['narr', '바닷속 친구들이 간식을 먹고 있었어요. 그런데 먹고 나면 몇 개가 남는지 몰라 고개를 갸웃거렸어요.'],
+          ['pal', '먹고 남은 걸 세는 건 뺄셈이야! {name}야, 우리가 알려 주자!'],
+        ] },
+        walk('sea', 'whale', '🐳', '아기 고래 찾아가기', '먼저 빵을 먹고 있는 <b>아기 고래</b>를 찾아가요.', { show: { whale: true, clam: 'open' } }),
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, A('npc_whale', 44, 70, 79)], lines: [
+          [WHALE, '뿌우! 빵이 정말 맛있어. 그런데 먹고 나면 몇 개가 남을까?'],
+        ] },
+        math('-', 3, 1, '🍞', WHALE, '빵 세 개가 있었는데 한 개를 먹었어. 몇 개가 남았을까?', '두 개 남았구나! 뿌우!'),
+        math('-', 5, 2, '🍞', WHALE, '빵 다섯 개 중에서 두 개를 친구에게 줬어. 몇 개가 남았을까?', '세 개! 아직 많이 남았네!'),
+        walk('sea', 'crab', '🦀', '꽃게 찾아가기', '이번에는 조개껍데기를 모으는 <b>꽃게</b>에게 가 봐요.', { show: { whale: true, clam: 'open' } }),
+        { type: 'cut', bg: 'bg_sea_reef', actors: [ME, A('npc_crab', 22)], lines: [
+          [CRAB, '집게집게! 조개껍데기를 모았는데, 파도가 자꾸 가져가!'],
+        ] },
+        math('-', 6, 3, '🐚', CRAB, '조개껍데기 여섯 개 중에서 세 개가 파도에 떠내려갔어. 몇 개가 남았을까?', '세 개가 남았네! 집게집게!'),
+        math('-', 7, 4, '🐚', CRAB, '일곱 개를 다시 모았는데 네 개를 친구에게 줬어. 몇 개가 남았을까?', '또 세 개! 고마워!'),
+        walk('sea', 'clam', '🦪', '조개 할머니 찾아가기', '마지막으로 <b>조개 할머니</b>께 가 봐요.', { show: { whale: true, clam: 'open' } }),
+        { type: 'cut', bg: 'bg_sea_cave', actors: [['hero', 18, 80, 40], A('npc_clam_open', 36, 52, 70)], lines: [
+          [CLAM, '어서 오렴. 내 진주를 친구들에게 나누어 주고 있단다.'],
+        ] },
+        math('-', 8, 5, '⚪', CLAM, '진주 여덟 개 중에서 다섯 개를 선물했단다. 몇 개가 남았을까?', '세 개가 남았구나. 잘했다!'),
+        math('-', 10, 4, '⚪', CLAM, '마지막이란다. 진주 열 개 중에서 네 개를 선물하면 몇 개가 남을까?', '여섯 개! 참 똑똑하구나!'),
+        { type: 'cut', bg: 'bg_sea_cave', actors: [['hero', 18, 80, 40], ['pal', 86, 52, 20], A('npc_clam_open', 36, 52, 70)], lines: [
+          ['narr', '바닷속 친구들은 이제 남은 간식을 척척 셀 수 있게 되었어요.'],
+          [CLAM, '{name}는 뺄셈 박사로구나! 고맙다!'],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'm3', step: 3, tag: '곱셈', name: '임금님의 바나나 잔치', focus: '똑같은 묶음 세기', theme: 'jungle', guide: 'choco', icon: '✖️', bg: 'bg_jungle_village',
+      reward: { item: '✖️', label: '곱셈 배지', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_jungle_village', actors: [ME, PAL], lines: [
+          ['narr', '오늘은 정글 마을 잔칫날이에요. 모두 잔치 준비를 하느라 바빴어요.'],
+          ['pal', '똑같은 묶음을 여러 번 더하는 건 곱셈이야! {name}야, 우리가 도와주자!'],
+        ] },
+        walk('jungle', 'parrot', '🦜', '앵무새 찾아가기', '먼저 꽃을 꽂고 있는 <b>앵무새</b>를 찾아가요.', { show: { mking: true } }),
+        { type: 'cut', bg: 'bg_jungle_fall', actors: [ME, A('npc_parrot', 34, 70, 78)], lines: [
+          [PARROT, '꽥꽥! 꽃병마다 꽃을 똑같이 꽂았어. 모두 몇 송이일까?'],
+        ] },
+        math('×', 2, 2, '🌸', PARROT, '꽃병 두 개에 꽃을 두 송이씩 꽂았어. 꽃은 모두 몇 송이일까?', '네 송이! 꽥꽥!'),
+        math('×', 2, 3, '🌸', PARROT, '이번엔 꽃병 세 개에 두 송이씩! 모두 몇 송이일까?', '여섯 송이! 예쁘다, 예쁘다!'),
+        walk('jungle', 'elephant', '🐘', '코끼리 아저씨 찾아가기', '이번에는 사과를 나르는 <b>코끼리 아저씨</b>에게 가 봐요.', { show: { mking: true } }),
+        { type: 'cut', bg: 'bg_jungle_village', actors: [ME, A('npc_elephant', 50, 70, 80)], lines: [
+          [ELE, '뿌우! 접시마다 사과를 똑같이 담았단다. 모두 몇 개인지 세어 주겠니?'],
+        ] },
+        math('×', 3, 3, '🍎', ELE, '접시 세 개에 사과를 세 개씩 담았단다. 사과는 모두 몇 개일까?', '아홉 개! 잘 세었구나!'),
+        math('×', 5, 2, '🍎', ELE, '큰 접시 두 개에는 다섯 개씩 담았지. 모두 몇 개일까?', '열 개! 뿌우, 고맙다!'),
+        walk('jungle', 'mking', '🐵', '원숭이 임금님 찾아가기', '마지막으로 <b>원숭이 임금님</b>께 가 봐요.', { show: { mking: true } }),
+        { type: 'cut', bg: 'bg_jungle_village', actors: [ME, A('npc_mking', 44, 70, 79)], lines: [
+          [KING, '우끼끼! 잔치에는 바나나가 빠질 수 없지! 바구니마다 똑같이 담았다!'],
+        ] },
+        math('×', 2, 4, '🍌', KING, '바구니 네 개에 바나나를 두 개씩 담았다. 바나나는 모두 몇 개일까?', '여덟 개! 우끼끼!'),
+        math('×', 4, 3, '🍌', KING, '마지막이다! 바구니 세 개에 네 개씩 담으면 모두 몇 개일까?', '열두 개! 잔치 준비 끝이다!'),
+        { type: 'cut', bg: 'bg_jungle_village', actors: [ME, PAL, A('npc_mking', 44, 70, 79, 'hop')], lines: [
+          ['narr', '맛있는 냄새가 솔솔, 정글 마을 잔치가 시작되었어요.'],
+          [KING, '{name}는 곱셈 박사로구나! 많이 먹고 가거라!'],
+        ] },
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'm4', step: 4, tag: '나눗셈', name: '별 사탕 나누기', focus: '똑같이 나누기', theme: 'night', guide: 'byeol', icon: '➗', bg: 'bg_night_hill',
+      reward: { item: '➗', label: '나눗셈 배지', stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, PAL], lines: [
+          ['narr', '별빛 언덕에 별 사탕이 소복소복 내린 밤이었어요. 친구들은 사탕을 똑같이 나누고 싶었어요.'],
+          ['pal', '똑같이 나누는 건 나눗셈이야! {name}야, 우리가 도와주자!'],
+        ] },
+        walk('night', 'cloudsheep', '🐑', '구름 양 찾아가기', '먼저 <b>구름 양</b>을 찾아가요.'),
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, A('npc_cloudsheep', 32)], lines: [
+          [SHEEP, '메에~ 별 사탕을 주웠어. 동생이랑 똑같이 나누어 먹고 싶어!'],
+        ] },
+        math('÷', 4, 2, '🍬', SHEEP, '사탕 네 개를 두 명이 똑같이 나누면, 한 명이 몇 개씩일까?', '두 개씩! 메에~ 고마워!'),
+        math('÷', 6, 2, '🍬', SHEEP, '이번엔 여섯 개야! 두 명이 똑같이 나누면 몇 개씩일까?', '세 개씩! 똑같아서 좋아!'),
+        walk('night', 'hedgehog', '🦔', '고슴도치 찾아가기', '이번에는 밤을 줍고 있는 <b>고슴도치</b>에게 가 봐요.'),
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, A('npc_hedgehog', 24)], lines: [
+          [HOG, '쉿! 밤을 주웠는데, 친구 셋이서 싸우지 않게 똑같이 나누고 싶어.'],
+        ] },
+        math('÷', 6, 3, '🌰', HOG, '밤 여섯 개를 세 명이 똑같이 나누면, 한 명이 몇 개씩일까?', '두 개씩! 이제 안 싸우겠다!'),
+        math('÷', 9, 3, '🌰', HOG, '아홉 개를 더 주웠어! 세 명이 똑같이 나누면 몇 개씩일까?', '세 개씩! 고마워!'),
+        walk('night', 'moonrabbit', '🐇', '달토끼 찾아가기', '마지막으로 떡을 만드는 <b>달토끼</b>에게 가 봐요.'),
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, A('npc_moonrabbit', 42, 70, 78)], lines: [
+          [MOON, '어서 오렴. 방금 찧은 떡을 접시에 똑같이 나누어 담으려고 한단다.'],
+        ] },
+        math('÷', 8, 4, '🍡', MOON, '떡 여덟 개를 접시 네 개에 똑같이 나누면, 한 접시에 몇 개씩일까?', '두 개씩이구나. 잘했다!'),
+        math('÷', 10, 2, '🍡', MOON, '마지막이란다. 떡 열 개를 접시 두 개에 똑같이 나누면 몇 개씩일까?', '다섯 개씩! 참 똑똑하구나!'),
+        { type: 'cut', bg: 'bg_night_hill', actors: [ME, PAL, A('npc_moonrabbit', 42, 70, 78)], lines: [
+          ['narr', '모두 똑같이 나누어 먹으니, 별 사탕이 더 달콤했어요.'],
+          [MOON, '{name}는 나눗셈 박사로구나! 고맙다!'],
+        ] },
+        { type: 'end' },
+      ],
+    },
   ];
 })();
