@@ -47,6 +47,7 @@
       </div>
       <p id="titleProg" class="title-prog"></p>
     </div>
+    <button id="btnAccount" class="account-chip" hidden></button>
   </main>
 
   <!-- 주인공 만들기 -->
@@ -55,37 +56,24 @@
     <h1 class="setup-title">주인공을 만들어요</h1>
     <div class="setup-body">
       <div class="setup-preview">
-        <div class="stage"><div id="previewHero" class="preview-hero"></div></div>
+        <div class="stage"><div id="previewHero" class="preview-hero"></div><span id="previewTag" class="stage-tag"></span></div>
         <input id="heroName" class="name-input" type="text" maxlength="8" placeholder="이름을 써요" autocomplete="off" aria-label="주인공 이름">
-        <button id="btnRandom" class="big-btn ghost small">🎲 아무거나</button>
       </div>
       <div class="setup-panel card">
-        <div class="mode-tabs" role="tablist">
-          <button class="mode-tab" data-mode="photo" role="tab">📷 내 사진으로 (추천)</button>
-          <button class="mode-tab" data-mode="make" role="tab">🎨 직접 꾸미기</button>
-        </div>
-
-        <div id="panelMake" class="panel">
-          <div class="opt-row"><span class="opt-label">얼굴</span><div class="opts" data-key="skin"></div></div>
-          <div class="opt-row"><span class="opt-label">머리</span><div class="opts" data-key="hair"></div></div>
-          <div class="opt-row"><span class="opt-label">머리색</span><div class="opts" data-key="hairColor"></div></div>
-        </div>
-
-        <div id="panelPhoto" class="panel" hidden>
-          <p class="photo-help">아이 사진을 넣으면 <b>아이 얼굴이 주인공</b>이 되어 모험을 떠나요.<br><small>사진은 이 기기에만 저장되고 다른 곳으로 보내지 않아요.</small></p>
-          <div id="cropWrap" class="crop-wrap" hidden>
-            <div id="crop" class="crop"><img id="cropImg" alt=""></div>
-            <p class="crop-tip">얼굴이 동그라미 안에 오게 손가락으로 옮겨 주세요</p>
-            <input id="cropZoom" class="zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="사진 크기">
-            <button id="cropOk" class="big-btn small">이 얼굴로 하기</button>
-          </div>
+        <p class="photo-help">📷 아이 사진을 넣으면, 사진을 보고 <br><b>아이를 꼭 닮은 주인공</b>을 그려 줘요.</p>
+        <div id="photoRow" class="photo-row">
+          <span id="photoThumb" class="photo-thumb" hidden></span>
           <label class="big-btn ghost file-btn">
             <span id="fileLabel">🖼️ 사진 고르기</span>
             <input id="photoFile" type="file" accept="image/*" hidden>
           </label>
         </div>
-
-        <div class="opt-row"><span class="opt-label">망토</span><div class="opts" data-key="outfit"></div></div>
+        <p id="photoTip" class="photo-tip">얼굴이 크게, 정면으로 나온 밝은 사진이 좋아요. 아이 혼자 나온 사진을 골라 주세요.</p>
+        <div id="joinBox" class="join-box" hidden>
+          <span id="joinText"></span>
+          <button id="btnJoin" class="big-btn small">👤 회원가입 · 로그인</button>
+        </div>
+        <p id="photoNote" class="photo-note">사진은 그림을 그릴 때만 Google 의 그림 AI(Gemini)로 보내고 서버에 저장하지 않아요. 다 그린 그림만 내 계정에 보관해요.</p>
       </div>
     </div>
     <button id="btnStart" class="big-btn go start-btn">모험 시작 ▶</button>
@@ -116,6 +104,7 @@
       <section id="lobbyRoom" class="lobby-room" aria-label="대기실">
         <button id="lobbyHero" class="lobby-hero" aria-label="옷 갈아입기"></button>
         <button id="lobbyPet" class="lobby-pet" aria-label="단짝 키우기"></button>
+        <button id="lobbyNote" class="lobby-note" hidden></button>
       </section>
       <div class="lobby-side">
         <h1 class="modes-title">어떤 모험을 떠날까?</h1>
@@ -316,6 +305,7 @@
   <script src="rpg_art.js"></script>
   <script src="rpg.js"></script>
   <script src="pet.js"></script>
+  <script src="account.js"></script>
   <script src="game.js"></script>
   <script>
     // 타이틀의 친구 얼굴

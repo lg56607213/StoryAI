@@ -1,10 +1,28 @@
-// Cloudflare 배포 설정 — 게임(hero-adventure 폴더)을 정적 사이트로 올린다.
-// Workers & Pages → "저장소 가져오기(Workers)"로 만들었을 때: 빌드 명령 비움, 배포 명령 `npx wrangler deploy`.
+// Cloudflare 배포 설정 — 게임(hero-adventure 폴더)은 정적 파일로, /api/* 는 game-api/worker.js 로 나간다.
+// Workers & Pages → "저장소 가져오기(Workers)"로 만든 Worker `storyai`: 빌드 명령 비움, 배포 명령 `npx wrangler deploy`.
+// 비밀 값은 여기 적지 않는다:  npx wrangler secret put GEMINI_API_KEY
 {
-  "name": "hero-game",
+  "name": "storyai",
+  "main": "game-api/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./hero-adventure",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // 계정·캐릭터·그린 그림 (표는 game-api/schema.sql)
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hero-game", "database_id": "37d1e96a-17f6-48f4-b84a-f52052aa5a02" }
+  ],
+  // Gemini 를 못 쓰는 지역으로 요청이 떨어질 때 거쳐 가는 중계소
+  "durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "Relay" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Relay"] }],
+  "vars": {
+    "DAY_USER": "40",      // 계정 하나가 하루에 그릴 수 있는 그림 수
+    "TOTAL_USER": "120",   // 계정 하나가 모두 그릴 수 있는 그림 수
+    "DAY_GLOBAL": "200",   // 서비스 전체가 하루에 그리는 그림 수 (비용 상한: 1장에 약 $0.13)
+    "SIGNUP_IP_DAY": "5",  // 같은 곳에서 하루에 만들 수 있는 계정 수
+    "RELAY_MODE": "auto"   // auto: 막혔을 때만 중계 / always: 늘 중계
   }
 }

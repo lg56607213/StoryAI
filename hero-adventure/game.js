@@ -37,6 +37,14 @@
   const npcArt = (q, cls) => (A.npc[q.id] ? imgTag(A.npc[q.id], cls) : q.icon);
   // 이야기 1화 그림(assets/ep1/index.js). 그림이 없는 것은 코드 그림·이모지로 대신한다.
   const EP = window.EP1_ART || {};
+  // 계정(account.js). 사진으로 그린 내 캐릭터 그림(save.art)은 계정에 보관되어 로그인했을 때만 볼 수 있다.
+  // STOCK 은 게임에 든 기본 그림 그대로이고, EP 의 주인공·이야기 그림은 지금 캐릭터의 것으로 바뀐다(applyArt).
+  const AC = window.Account || { state: 'none', ready: Promise.resolve() };
+  const STOCK = Object.assign({}, EP);
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const hasArt = (s) => !!(s && s.art && s.art.hero_down_0);
+  const custom = (s) => hasArt(s) && (AC.state === 'in' || AC.state === 'wait');
+  const artOf = (s) => (custom(s) ? s.art : STOCK);
   // 옷장: 주인공 그림을 통째로 갈아입힌다 (그림은 tools/ep1_art.py 의 hero_suit_<옷>)
   const SUITS = [
     { id: 'hero', name: '히어로', price: 0 }, { id: 'rabbit', name: '토끼 잠옷', price: 20 }, { id: 'dino', name: '공룡 옷', price: 30 },
@@ -44,10 +52,10 @@
     { id: 'hanbok', name: '한복', price: 70 }, { id: 'wizard', name: '마법사', price: 80 }, { id: 'space', name: '우주 비행사', price: 100 },
     { id: 'knight', name: '기사', price: 120 }, { id: 'king', name: '임금님', price: 150 },
   ].filter((c) => c.id === 'hero' || EP[`hero_suit_${c.id}`]);
-  const suitArt = (id) => EP[`hero_suit_${id}`] || EP.hero_down_0;
+  const suitArt = (id, s) => { const a = artOf(s); return (id !== 'hero' && a[`hero_suit_${id}`]) || a.hero_down_0; };
   /** 주인공 그림(지금 입은 옷, 또는 suit). 그림이 없으면 예전 인형 그림. */
   const heroPic = (s, suit) => {
-    const a = suitArt(suit || (s && s.suit) || 'hero');
+    const a = suitArt(suit || (s && s.suit) || 'hero', s);
     return a ? imgTag(a.src, 'hero-art') : H.svg((s && s.hero) || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
   };
   const artSrc = (id) => (EP[id] ? EP[id].src : window.RPGArt.url(id));
@@ -65,10 +73,10 @@
   MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
 
   // ── 저장 ──────────────────────────────────────────────────
-  const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {}, pet: null });
+  const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {}, pet: null, art: {}, t: 0 });
   function normalize(s) {
     if (!Array.isArray(s.owned)) s.owned = [0];
-    ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
+    ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg', 'art'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     if (!s.lv) { s.lv = 1; s.exp = 0; }
     if (!Array.isArray(s.suits)) { // 예전 모자는 옷으로 바뀌었다 — 모자를 산 별은 돌려준다
       s.stars = (s.stars || 0) + s.owned.reduce((n, i) => n + ((H.HATS[i] || {}).price || 0), 0);
@@ -85,13 +93,16 @@
     return s;
   }
   // 아이마다 캐릭터(주인공)를 따로 만들 수 있다. PKEY 에는 캐릭터 목록과 기기 설정을,
-  // `${KEY}:${id}` 에는 그 캐릭터의 이름·사진·진행·별·단짝을 둔다.
+  // `${KEY}:${id}` 에는 그 캐릭터의 이름·진행·별·단짝·내 그림 주소를 둔다.
+  // 로그인하면 캐릭터를 계정에도 올린다: uid 는 이 기기에 로그인한 아이디, synced 는 계정에 있는 캐릭터,
+  // dirty 는 아직 못 올린 캐릭터, gone 은 계정에서도 지워야 할 캐릭터.
   const PKEY = 'hero-adventure-profiles', MAX_HEROES = 5;
   const SHARED = ['muted', 'music', 'premium', 'unlockAll']; // 캐릭터가 아니라 기기에 하나만 두는 설정
   const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   let roster = readJson(PKEY);
   if (!roster || !Array.isArray(roster.ids)) roster = { cur: '', ids: [] };
   if (!roster.shared || typeof roster.shared !== 'object') roster.shared = {};
+  ['synced', 'dirty', 'gone'].forEach((k) => { if (!Array.isArray(roster[k])) roster[k] = []; });
   const readHero = (id) => normalize(Object.assign(fresh(), readJson(`${KEY}:${id}`), roster.shared));
   const blank = (hero) => normalize(Object.assign(fresh(), roster.shared, { hero: hero || null }));
   roster.ids = roster.ids.filter((id) => (readJson(`${KEY}:${id}`) || {}).hero);
@@ -109,32 +120,89 @@
       localStorage.setItem(PKEY, JSON.stringify(roster));
     } catch (e) { try { localStorage.setItem(KEY, JSON.stringify(legacy)); } catch (e2) { /* 무시 */ } }
   }
+  const heroKey = (id) => `${KEY}:${id}`;
+  const without = (list, id) => list.filter((v) => v !== id);
+  const touch = (id) => { if (!roster.dirty.includes(id)) roster.dirty.push(id); };
+  const saveRoster = () => { try { localStorage.setItem(PKEY, JSON.stringify(roster)); } catch (e) { /* 무시 */ } };
   const persist = () => {
     SHARED.forEach((k) => { roster.shared[k] = save[k]; });
     try {
-      if (roster.cur) localStorage.setItem(`${KEY}:${roster.cur}`, JSON.stringify(save));
-      localStorage.setItem(PKEY, JSON.stringify(roster));
+      if (roster.cur && JSON.stringify(save) !== localStorage.getItem(heroKey(roster.cur))) {
+        save.t = Date.now(); // 바뀐 때 — 계정의 것과 어느 쪽이 새것인지 가린다
+        localStorage.setItem(heroKey(roster.cur), JSON.stringify(save));
+        touch(roster.cur); syncSoon();
+      }
     } catch (e) { /* 무시 */ }
+    saveRoster();
   };
   const heroList = () => roster.ids.map((id) => ({ id, s: id === roster.cur ? save : readHero(id) }));
+  /** 지금 캐릭터의 그림을 EP 에 얹는다. 내 그림이 없는 것은 비워 둔다(이야기 그림은 showCut 이 기본 그림을 찾아 쓴다). */
+  function applyArt() {
+    const a = artOf(save), mine = (k) => /^(hero|cut)_/.test(k);
+    Object.keys(EP).forEach((k) => { if (mine(k)) delete EP[k]; });
+    Object.keys(a).forEach((k) => { if (mine(k)) EP[k] = a[k]; });
+  }
+  const loadSave = () => { save = roster.cur ? readHero(roster.cur) : blank(); altLines.clear(); applyArt(); };
   function pickHero(id) {
     persist();
-    if (id !== roster.cur) { roster.cur = id; save = readHero(id); altLines.clear(); }
+    if (id !== roster.cur) { roster.cur = id; loadSave(); }
     persist();
+    pumpArt();
   }
   function addHero(hero) {
     persist();
     const id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     roster.ids.push(id); roster.cur = id;
-    save = blank(hero); altLines.clear();
+    save = blank(hero); altLines.clear(); applyArt();
     persist();
+  }
+  function dropLocal(id) {
+    roster.ids = without(roster.ids, id); roster.dirty = without(roster.dirty, id);
+    try { localStorage.removeItem(heroKey(id)); } catch (e) { /* 무시 */ }
   }
   function removeHero(id) {
-    roster.ids = roster.ids.filter((v) => v !== id);
-    try { localStorage.removeItem(`${KEY}:${id}`); } catch (e) { /* 무시 */ }
-    if (roster.cur === id) { roster.cur = roster.ids[0] || ''; save = roster.cur ? readHero(roster.cur) : blank(); altLines.clear(); }
+    dropLocal(id);
+    if (roster.synced.includes(id)) { roster.synced = without(roster.synced, id); roster.gone.push(id); syncSoon(1000); }
+    if (roster.cur === id) { roster.cur = roster.ids[0] || ''; loadSave(); }
     persist();
   }
+
+  // ── 계정에 올리기 ─────────────────────────────────────────
+  // 바뀐 캐릭터를 조금 모았다가(30초) 올린다. 화면을 닫을 때와 그림을 그리기 전에는 바로 올린다.
+  let syncTimer = 0, syncAt = 0, syncing = null;
+  function syncSoon(ms = 30000) {
+    if (AC.state !== 'in') return;
+    const at = Date.now() + ms;
+    if (syncTimer && syncAt <= at) return;
+    clearTimeout(syncTimer); syncAt = at;
+    syncTimer = setTimeout(() => { syncTimer = 0; syncNow(); }, ms);
+  }
+  async function syncRun(keepalive) {
+    for (const id of roster.gone.slice()) {
+      if (AC.state !== 'in') return;
+      try { await AC.delHero(id); } catch (e) { if (e.code === 'net' || e.status >= 500 || e.status === 401) continue; }
+      roster.gone = without(roster.gone, id);
+    }
+    for (const id of roster.dirty.slice()) {
+      if (AC.state !== 'in') return;
+      const s = id === roster.cur ? save : readJson(heroKey(id));
+      roster.dirty = without(roster.dirty, id);
+      if (!roster.ids.includes(id) || !s || !s.hero) continue;
+      try { await AC.putHero(id, s, keepalive); if (!roster.synced.includes(id)) roster.synced.push(id); }
+      catch (e) { if (!['full', 'big', 'bad'].includes(e.code)) touch(id); } // 자리가 없으면(full) 이 기기에만 둔다
+    }
+  }
+  function syncNow(keepalive) {
+    clearTimeout(syncTimer); syncTimer = 0;
+    if (AC.state !== 'in') return Promise.resolve();
+    const run = (syncing || Promise.resolve()).then(() => syncRun(keepalive)).catch(() => { /* 다음에 다시 */ }).then(() => {
+      saveRoster();
+      if (syncing === run) { syncing = null; if (roster.dirty.length || roster.gone.length) syncSoon(60000); }
+    });
+    syncing = run;
+    return run;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (roster.dirty.length || roster.gone.length)) syncNow(true); });
   S.setMuted(save.muted); S.setMusic(save.music !== false);
 
   const world = () => WORLDS[save.world];
@@ -210,7 +278,12 @@
   let screen = '';
   const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', pet: 'write' };
   let rpgMusic = 'town', heroesFrom = 'title';
+  // 로그인 대답(계정의 캐릭터)은 놀이를 끊지 않는 화면에서만 반영한다. 놀이 중에 오면 pendingMe 에 두었다가 나올 때 반영한다.
+  const SAFE = ['', 'title', 'heroes', 'setup', 'modes'];
+  let pendingMe = null;
   function go(name) {
+    if (pendingMe && SAFE.includes(name)) adopt(pendingMe, true);
+    if (name === 'modes' && !save.hero) name = 'title';
     if (name === 'heroes' && !roster.ids.length) name = 'title';
     if (name === 'heroes' && screen !== 'setup' && screen !== 'heroes') heroesFrom = screen === 'modes' ? 'modes' : 'title';
     if (name === 'map' && save.mode === 'story' && !save.pal) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다
@@ -320,15 +393,21 @@
     const doneN = Object.keys(save.done).length;
     $('#titleProg').textContent = n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
       : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${save.stars} · 끝낸 월드 ${doneN}` : '';
+    const chip = $('#btnAccount');
+    chip.hidden = AC.state !== 'in' && AC.state !== 'out';
+    chip.textContent = AC.state === 'in' ? `👤 ${AC.user.login}` : '👤 로그인 · 회원가입';
   }
+  $('#btnAccount').addEventListener('click', () => { S.unlock(); S.sfx('tap'); openAccount(); });
   // 이어서 놀기: 캐릭터가 여럿이면 누가 놀지 얼굴을 눌러 고른다. 처음부터 놀기: 새 캐릭터를 만든다(있던 캐릭터는 그대로).
-  $('#btnPlay').addEventListener('click', () => {
+  $('#btnPlay').addEventListener('click', async () => {
     S.unlock(); S.sfx('good');
+    await AC.ready; // 계정에 둔 캐릭터를 받은 다음에
+    if (screen !== 'title') return;
     if (!roster.ids.length) openSetup(true, 'title');
     else if (roster.ids.length > 1) go('heroes');
     else enterHero(roster.ids[0], 'title');
   });
-  $('#btnNew').addEventListener('click', () => { S.unlock(); S.sfx('good'); makeHero('title'); });
+  $('#btnNew').addEventListener('click', async () => { S.unlock(); S.sfx('good'); await AC.ready; if (screen === 'title') makeHero('title'); });
 
   // ── 캐릭터 고르기 ─────────────────────────────────────────
   const HEROES_ASK = '누가 모험을 떠날까요? 내 얼굴을 눌러 보세요!';
@@ -343,11 +422,11 @@
       <p class="sub">보호자 화면(⚙️ 길게 누르기)에서 안 쓰는 캐릭터를 지우면 새로 만들 수 있어요.</p>
       <div class="btns"><button class="big-btn" data-act="ok">알겠어요</button></div>`, { ok: closeModal });
   }
-  function renderHeroes() {
+  function renderHeroes(quiet) {
     const list = heroList();
     $('#heroesBack').dataset.go = heroesFrom;
     $('#heroCards').innerHTML = list.map(({ id, s }) => `<button class="pal-card hero-card ${id === roster.cur ? 'on' : ''}" data-hero="${id}">
-        <span class="pal-pic">${heroPic(s)}${s.hero.photo ? '<img class="hero-photo" alt="" draggable="false">' : ''}</span>
+        <span class="pal-pic">${heroPic(s)}${s.hero.photo && !custom(s) ? '<img class="hero-photo" alt="" draggable="false">' : ''}</span>
         <b></b><small>Lv.${s.lv} · ⭐ ${s.stars}</small>
       </button>`).join('') + (list.length < MAX_HEROES ? `<button class="pal-card hero-card add" data-hero="new">
         <span class="pal-pic"><i class="hero-plus">＋</i></span>
@@ -358,7 +437,7 @@
       card.querySelector('b').textContent = s.hero.name || '이름 없음';
       if (ph) ph.src = s.hero.photo;
     });
-    speak(HEROES_ASK);
+    if (!quiet) speak(HEROES_ASK);
   }
   $('#heroCards').addEventListener('click', (e) => {
     const b = e.target.closest('[data-hero]');
@@ -368,112 +447,304 @@
     S.sfx('win'); enterHero(b.dataset.hero, 'heroes');
   });
 
-  // ── 주인공 만들기 (아이 사진 → 주인공 얼굴) ─────────────────
-  let draft = null, newHero = false, setupFrom = 'title';
+  // ── 주인공 만들기 (이름 + 아이 사진 → 사진을 닮은 주인공 그림) ──
+  let draft = null, newHero = false, setupFrom = 'title', photoFile = null, photoUrl = '';
   // isNew 면 새 캐릭터를 만들고(있던 캐릭터는 그대로), 아니면 지금 캐릭터를 고친다. from 은 ← 로 돌아갈 화면.
-  function openSetup(isNew, from) { newHero = isNew; setupFrom = from; go('setup'); }
-  const crop = { img: $('#cropImg'), s: 1, ox: 0, oy: 0, ready: false };
-
+  function openSetup(isNew, from) { newHero = isNew; setupFrom = from; setPhoto(null); go('setup'); }
+  function setPhoto(file) {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoFile = file || null; photoUrl = file ? URL.createObjectURL(file) : '';
+  }
   function renderSetup() {
-    draft = Object.assign({ mode: 'photo', name: '', skin: 0, hair: 0, hairColor: 0, outfit: 0, hat: 0, photo: null }, newHero ? {} : save.hero || {});
-    $('.setup-title').textContent = newHero && roster.ids.length ? '새 주인공을 만들어요' : '주인공을 만들어요';
+    if (!save.hero) newHero = true;
+    draft = Object.assign({ mode: 'make', name: '', skin: 0, hair: 2, hairColor: 0, outfit: 0, hat: 0, photo: null }, newHero ? {} : save.hero);
+    $('.setup-title').textContent = !newHero ? '주인공을 고쳐요' : roster.ids.length ? '새 주인공을 만들어요' : '주인공을 만들어요';
     $('#setupBack').hidden = !roster.ids.length;
     $('#setupBack').dataset.go = setupFrom;
     $('#heroName').value = draft.name || '';
-    $('#heroName').classList.toggle('need', !newHero && !!save.hero && !draft.name); // 이름 없이 만든 주인공은 이름부터
-    $('#cropWrap').hidden = true;
-    const base = { mode: 'make', skin: 0, hair: 0, hairColor: 0 };
-    const build = (key, list, inner) => {
-      $(`.opts[data-key="${key}"]`).innerHTML = list.map((v, i) =>
-        `<button class="opt" data-v="${i}" ${inner ? '' : `style="--sw:${v}"`} aria-label="${key} ${i + 1}">${inner ? inner(i) : ''}</button>`).join('');
-    };
-    build('skin', H.SKINS);
-    build('hair', H.HAIRS, (i) => H.headSvg(Object.assign({}, base, { hair: i, skin: draft.skin, hairColor: draft.hairColor })));
-    build('hairColor', H.HAIR_COLORS);
-    build('outfit', H.OUTFITS);
+    $('#heroName').classList.toggle('need', !newHero && !draft.name); // 이름 없이 만든 주인공은 이름부터
     refreshSetup();
   }
   function refreshSetup() {
-    $('#previewHero').innerHTML = H.svg(draft);
-    document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('on', b.dataset.mode === draft.mode));
-    $('#panelMake').hidden = draft.mode !== 'make';
-    $('#panelPhoto').hidden = draft.mode !== 'photo';
-    document.querySelectorAll('#setup .opts').forEach((row) => {
-      row.querySelectorAll('.opt').forEach((b) => b.classList.toggle('on', +b.dataset.v === draft[row.dataset.key]));
-    });
-    $('#fileLabel').textContent = draft.photo ? '🖼️ 다른 사진 고르기' : '🖼️ 사진 고르기';
-    $('#btnStart').disabled = draft.mode === 'photo' && !draft.photo;
-  }
-  $('#setup').addEventListener('click', (e) => {
-    const tab = e.target.closest('.mode-tab');
-    if (tab) { draft.mode = tab.dataset.mode; S.sfx('tap'); refreshSetup(); return; }
-    const opt = e.target.closest('.opt');
-    if (opt) {
-      const key = opt.parentElement.dataset.key;
-      draft[key] = +opt.dataset.v;
-      S.sfx('pop');
-      if (key === 'skin' || key === 'hairColor') renderSetupHair(draft);
-      refreshSetup();
-      const p = $('#previewHero'); p.classList.remove('boing'); void p.offsetWidth; p.classList.add('boing');
-    }
-  });
-  $('#btnRandom').addEventListener('click', () => {
-    Object.assign(draft, { mode: 'make', skin: Math.floor(Math.random() * H.SKINS.length), hair: Math.floor(Math.random() * H.HAIRS.length),
-      hairColor: Math.floor(Math.random() * H.HAIR_COLORS.length), outfit: Math.floor(Math.random() * H.OUTFITS.length) });
-    S.sfx('sparkle'); renderSetupHair(draft); refreshSetup();
-    FX.burstAt($('#previewHero'), { n: 12 });
-  });
-  function renderSetupHair(d) {
-    $('.opts[data-key="hair"]').querySelectorAll('.opt').forEach((b, i) => { b.innerHTML = H.headSvg({ mode: 'make', hair: i, skin: d.skin, hairColor: d.hairColor }); });
-  }
-  function cropApply() {
-    const B = $('#crop').clientWidth;
-    const iw = crop.img.naturalWidth, ih = crop.img.naturalHeight;
-    const k = (B / Math.min(iw, ih)) * crop.s;
-    const w = iw * k, h = ih * k;
-    crop.ox = clamp(crop.ox, -(w - B) / 2, (w - B) / 2);
-    crop.oy = clamp(crop.oy, -(h - B) / 2, (h - B) / 2);
-    Object.assign(crop, { B, w, h, l: (B - w) / 2 + crop.ox, t: (B - h) / 2 + crop.oy });
-    crop.img.style.width = `${w}px`; crop.img.style.height = `${h}px`;
-    crop.img.style.transform = `translate(${crop.l}px, ${crop.t}px)`;
+    if (!save.hero) newHero = true;
+    const mine = !newHero && custom(save), inAcc = AC.state === 'in', server = AC.state !== 'none' && AC.state !== 'off';
+    $('#previewHero').innerHTML = heroPic(newHero ? null : save, 'hero');
+    $('#previewTag').textContent = mine ? '내 캐릭터' : '기본 주인공';
+    ['.photo-help', '#photoRow', '#photoTip', '#photoNote', '#btnJoin'].forEach((q) => { $(`#setup ${q}`).hidden = !server; });
+    $('#photoThumb').hidden = !photoUrl;
+    $('#photoThumb').style.backgroundImage = photoUrl ? `url(${photoUrl})` : '';
+    $('#fileLabel').textContent = photoFile ? '🖼️ 다른 사진 고르기' : mine ? '🖼️ 새 사진 고르기' : '🖼️ 사진 고르기';
+    $('#joinBox').hidden = inAcc;
+    $('#joinText').textContent = !server ? '지금은 서버와 연결되지 않아서 기본 주인공으로 놀 수 있어요.'
+      : !newHero && hasArt(save) ? '로그인하면 내 캐릭터 그림이 돌아와요.' : '사진으로 내 캐릭터를 그리려면 회원가입이 필요해요. (무료)';
+    $('#btnStart').textContent = photoFile ? (!inAcc ? '👤 회원가입하고 내 캐릭터 그리기 ▶' : mine ? '🎨 새 사진으로 다시 그리기 ▶' : '🎨 내 캐릭터 그리기 ▶')
+      : newHero ? (server ? '기본 주인공으로 시작 ▶' : '모험 시작 ▶') : '저장 ▶';
   }
   $('#photoFile').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    crop.img.onload = () => { crop.s = 1; crop.ox = 0; crop.oy = 0; crop.ready = true; $('#cropZoom').value = 1; $('#cropWrap').hidden = false; cropApply(); };
-    crop.img.src = URL.createObjectURL(file);
+    setPhoto(file); S.sfx('good'); refreshSetup();
+    FX.burstAt($('#photoThumb'), { n: 8 });
   });
-  $('#cropZoom').addEventListener('input', (e) => { crop.s = +e.target.value; if (crop.ready) cropApply(); });
-  (function () {
-    const box = $('#crop');
-    let pid = null, lx = 0, ly = 0;
-    box.addEventListener('pointerdown', (e) => { pid = e.pointerId; lx = e.clientX; ly = e.clientY; try { box.setPointerCapture(pid); } catch (err) { /* 무시 */ } });
-    box.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== pid || !crop.ready) return;
-      crop.ox += e.clientX - lx; crop.oy += e.clientY - ly; lx = e.clientX; ly = e.clientY; cropApply();
-    });
-    ['pointerup', 'pointercancel'].forEach((t) => box.addEventListener(t, () => { pid = null; }));
-  })();
-  $('#cropOk').addEventListener('click', () => {
-    if (!crop.ready) return;
-    const N = 240, f = N / crop.B;
-    const cv = document.createElement('canvas');
-    cv.width = N; cv.height = N;
-    cv.getContext('2d').drawImage(crop.img, crop.l * f, crop.t * f, crop.w * f, crop.h * f);
-    draft.photo = cv.toDataURL('image/jpeg', 0.85);
-    $('#cropWrap').hidden = true;
-    S.sfx('good'); refreshSetup();
-  });
+  $('#btnJoin').addEventListener('click', () => { S.sfx('tap'); openAccount(); });
   $('#heroName').addEventListener('input', (e) => e.target.classList.remove('need'));
-  $('#btnStart').addEventListener('click', () => {
+  $('#btnStart').addEventListener('click', () => startSetup());
+  function startSetup() {
+    if (screen !== 'setup') return;
     draft.name = $('#heroName').value.trim();
     // 이름은 화면 글과 이름표에 쓰이니 꼭 적는다
     if (!draft.name) { const el = $('#heroName'); S.sfx('nope'); el.classList.add('need'); FX.shake(el); el.focus(); return; }
-    if (newHero || !roster.cur) addHero(draft); else { save.hero = draft; altLines.clear(); persist(); }
+    if (photoFile && AC.state !== 'in') { S.sfx('tap'); openAccount(startSetup); return; } // 사진으로 그리려면 계정이 있어야 한다
+    if (newHero && roster.ids.length >= MAX_HEROES) { makeHero(setupFrom); return; }
+    if (newHero) addHero(draft); else { save.hero = draft; altLines.clear(); persist(); }
     newHero = false;
-    S.sfx('win'); go('modes');
+    S.sfx('win');
+    if (photoFile) paintHero(photoFile); else go('modes');
+  }
+
+  // ── 계정 (회원가입 · 로그인) ───────────────────────────────
+  function redraw() {
+    if (screen === 'title') renderTitle();
+    else if (screen === 'heroes') { if (roster.ids.length) renderHeroes(true); else go('title'); }
+    else if (screen === 'modes') { if (save.hero) renderModes(); else go('title'); }
+    else if (screen === 'setup') refreshSetup();
+  }
+  function onMe(me) { if (SAFE.includes(screen)) adopt(me); else pendingMe = me; }
+  /** 로그인 상태를 받았다. 계정의 캐릭터와 이 기기의 캐릭터를 맞춘다(새것이 이긴다). */
+  function adopt(me, quiet) {
+    pendingMe = null; artStop = '';
+    if (me && me.user) {
+      persist();
+      const uid = me.user.login, server = {};
+      (me.heroes || []).forEach((h) => { if (h && h.data && h.data.hero) server[h.id] = h.data; });
+      if (roster.uid && roster.uid !== uid) { roster.synced.forEach(dropLocal); roster.gone = []; } // 이 기기에 남은 다른 계정의 캐릭터
+      else roster.synced.filter((id) => !server[id]).forEach(dropLocal); // 다른 기기에서 지운 캐릭터
+      roster.uid = uid;
+      Object.keys(server).forEach((id) => {
+        if (roster.gone.includes(id)) return;
+        const local = readJson(heroKey(id)), data = server[id];
+        if (local && local.hero && (local.t || 0) >= (data.t || 0)) { if ((local.t || 0) > (data.t || 0)) touch(id); return; }
+        if (local && local.hero && local.hero.photo) data.hero.photo = local.hero.photo;
+        try { localStorage.setItem(heroKey(id), JSON.stringify(data)); } catch (e) { return; }
+        if (!roster.ids.includes(id)) roster.ids.push(id);
+        roster.dirty = without(roster.dirty, id);
+      });
+      roster.synced = Object.keys(server).filter((id) => roster.ids.includes(id));
+      roster.ids.forEach((id) => { if (!server[id]) touch(id); }); // 손님으로 만든 캐릭터는 계정으로 옮긴다
+      roster.ids.sort(); // 만든 차례 (id 는 만든 때로 시작한다)
+      if (!roster.ids.includes(roster.cur)) { // 마지막에 놀던 캐릭터부터
+        const t = (id) => (readJson(heroKey(id)) || {}).t || 0;
+        roster.cur = roster.ids.slice().sort((a, b) => t(b) - t(a))[0] || '';
+      }
+      loadSave(); saveRoster();
+      syncSoon(1500);
+    } else applyArt();
+    if (!quiet) redraw();
+    pumpArt();
+  }
+  async function logout() {
+    persist();
+    await syncNow();
+    if (AC.state === 'in' && roster.dirty.some((id) => roster.ids.includes(id))) { // 못 올린 모험이 있으면 지우지 않는다
+      const el = $('#acErr');
+      if (el) { el.hidden = false; el.textContent = '아직 저장하지 못한 모험이 있어요. 인터넷 연결을 확인하고 다시 해 주세요.'; }
+      return;
+    }
+    await AC.logout();
+    roster.synced.forEach(dropLocal);
+    Object.assign(roster, { uid: '', synced: [], dirty: [], gone: [] });
+    if (!roster.ids.includes(roster.cur)) roster.cur = roster.ids[0] || '';
+    loadSave(); saveRoster();
+    closeModal(); go('title');
+  }
+  /** 계정 창. after 는 로그인·가입을 마친 뒤에 이어서 할 일. */
+  function openAccount(after, tab = 'join', keepId = '') {
+    if (AC.state === 'in') {
+      const q = AC.quota || {};
+      openModal(`<div class="big-em">👤</div><h2>${esc(AC.user.login)}</h2>
+        <p class="sub">캐릭터와 모험이 이 계정에 저장돼요.<br>다른 기기에서도 로그인하면 이어서 놀 수 있어요.</p>
+        <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
+        <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
+        <p id="acErr" class="ac-err" hidden></p>
+        <div class="btns"><button class="big-btn ghost small" data-act="out">로그아웃</button><button class="big-btn" data-act="close">닫기</button></div>`,
+      { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal }, 'account');
+      return;
+    }
+    const join = tab === 'join';
+    openModal(`<div class="tabs"><button class="tab ${join ? 'on' : ''}" data-act="join">회원가입</button><button class="tab ${join ? '' : 'on'}" data-act="login">로그인</button></div>
+      <form id="acForm" class="ac-form" novalidate>
+        <div class="ac-fields">
+          <label>아이디<input id="acId" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문 소문자·숫자 4~20자"></label>
+          <label>비밀번호<input id="acPw" type="password" maxlength="64" autocomplete="${join ? 'new-password' : 'current-password'}" placeholder="6자 이상"></label>
+          ${join ? '<label>비밀번호 확인<input id="acPw2" type="password" maxlength="64" autocomplete="new-password" placeholder="한 번 더"></label>' : ''}
+        </div>
+        ${join ? `<label class="ac-agree"><input id="acAgree" type="checkbox"><span>저는 아이의 보호자이며, 캐릭터를 그리기 위해 <b>아이 사진을 Google 의 그림 AI(Gemini)로 보내는 것</b>에 동의해요. 사진은 서버에 저장하지 않고, 다 그린 그림만 계정에 보관해요.</span></label>` : ''}
+        <p id="acErr" class="ac-err" hidden></p>
+        <div class="btns"><button type="button" class="big-btn ghost small" data-act="close">닫기</button><button type="submit" id="acGo" class="big-btn go">${join ? '회원가입' : '로그인'}</button></div>
+        <p class="ac-note">${join ? '이메일을 받지 않아서 비밀번호를 잊으면 찾을 수 없어요. 꼭 적어 두세요.' : '아이디가 없으면 위의 회원가입을 눌러 주세요.'}</p>
+      </form>`, {
+      join: () => openAccount(after, 'join', $('#acId').value), login: () => openAccount(after, 'login', $('#acId').value), close: closeModal,
+    }, 'account');
+    $('#acId').value = keepId;
+    let sending = false;
+    const err = (t) => { const el = $('#acErr'); el.hidden = false; el.textContent = t; S.sfx('nope'); FX.shake(el); };
+    $('#acForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      const id = $('#acId').value.trim().toLowerCase(), pw = $('#acPw').value, btn = $('#acGo');
+      if (!/^[a-z0-9_]{4,20}$/.test(id)) return err('아이디는 영문 소문자·숫자로 4~20자예요.');
+      if (pw.length < 6) return err('비밀번호는 6자 이상으로 해 주세요.');
+      if (join && pw !== $('#acPw2').value) return err('비밀번호 확인이 달라요. 다시 적어 주세요.');
+      if (join && !$('#acAgree').checked) return err('보호자 동의에 표시해 주세요.');
+      sending = true; btn.disabled = true; btn.textContent = '잠시만요…';
+      try { await (join ? AC.signup(id, pw, true) : AC.login(id, pw)); }
+      catch (e2) {
+        sending = false;
+        if (!$('#acGo')) return;
+        btn.disabled = false; btn.textContent = join ? '회원가입' : '로그인';
+        return err(e2.code ? e2.message : '이 브라우저에서는 할 수 없어요. 다른 브라우저로 해 주세요.');
+      }
+      closeModal(); S.sfx('win');
+      if (after) after();
+    });
+  }
+
+  // ── 내 캐릭터 그림 그리기 ──────────────────────────────────
+  // 사진으로 기준 그림(앞·옆·뒤)을 먼저 그리고(paintHero), 걷는 모습·옷·이야기 그림은 놀이 뒤에서 차례로 그린다(pumpArt).
+  const PAL_CUTS = ['cut_portal', 'cut_jump', 'cut_rabbit_hurt', 'cut_pharmacy', 'cut_rabbit_happy']; // 단짝이 함께 나오는 그림
+  const cutId = (c, p) => (PAL_CUTS.includes(c) && p !== 'byeol' ? `${c}_${p}` : c);
+  const SUIT_EM = { rabbit: '🐰', dino: '🦖', chef: '👨‍🍳', fire: '🚒', pirate: '🏴‍☠️', hanbok: '🎎', wizard: '🧙', space: '🚀', knight: '🛡️', king: '👑' };
+  const artBusy = new Set(), artFails = {}, artEpoch = {};
+  let artStop = ''; // 더 그릴 수 없는 까닭 (오늘 몫을 다 썼을 때 등)
+  /** 이 캐릭터가 아직 못 받은 그림들, 그릴 차례대로 */
+  function artJobs(s) {
+    const p = MASCOTS[s.pal] ? s.pal : 'byeol', jobs = [];
+    const add = (key, kind, more) => { if (!s.art[key]) jobs.push(Object.assign({ key, kind, ids: [key] }, more)); };
+    const walk = (d) => add(`hero_${d}_1`, `walk_${d}`, { ids: [`hero_${d}_1`, `hero_${d}_2`] });
+    const palCut = (c, more) => { if (s.pal) add(cutId(c, p), c, Object.assign({ pal: p }, more)); }; // 단짝을 고른 뒤에 그린다
+    (s.suits || []).forEach((id) => { if (id !== 'hero' && STOCK[`hero_suit_${id}`]) add(`hero_suit_${id}`, 'suit', { suit: id }); });
+    add('cut_wake1', 'cut_wake1');
+    add('cut_wake2', 'cut_wake2', { need: 'cut_wake1' });
+    add('cut_dress', 'cut_dress', { need: 'cut_wake1' });
+    palCut('cut_portal', { need: 'cut_wake1' });
+    palCut('cut_jump');
+    walk('down'); walk('side');
+    ['cut_rabbit_hurt', 'cut_pharmacy', 'cut_rabbit_happy'].forEach((c) => palCut(c));
+    add('cut_night', 'cut_night', { need: 'cut_wake1' });
+    walk('up');
+    add('hero_cheer', 'cheer');
+    return jobs;
+  }
+  const artFail = (id, key) => artFails[`${id}/${key}`] || 0;
+  /** 아직 그릴 수 있는 남은 그림 (세 번 틀린 그림은 그만둔다) */
+  const artTodo = () => (AC.state === 'in' && custom(save)
+    ? artJobs(save).filter((j) => artFail(roster.cur, j.key) < 3 && (!j.need || save.art[j.need] || artFail(roster.cur, j.need) < 3)) : []);
+  const artPending = (key) => !artStop && artTodo().some((j) => j.key === key);
+  function pumpArt() {
+    const id = roster.cur;
+    if (AC.state !== 'in' || artStop || !custom(save) || !roster.synced.includes(id)) return;
+    const want = screen === 'cut' && storyState.cut && storyState.cut.wait; // 이야기가 기다리는 그림 먼저
+    const jobs = artTodo().filter((j) => !artBusy.has(`${id}/${j.key}`) && (!j.need || save.art[j.need]));
+    if (want) jobs.sort((a, b) => (b.key === want) - (a.key === want));
+    jobs.slice(0, Math.max(0, 3 - artBusy.size)).forEach((j) => runArt(id, j));
+  }
+  async function runArt(id, j) {
+    const k = `${id}/${j.key}`, ep = artEpoch[id] || 0;
+    let again = 0;
+    artBusy.add(k);
+    try {
+      const art = await AC.gen(id, j.kind, { art: save.art, stock: (x) => STOCK[x] && STOCK[x].src, pal: j.pal, suit: j.suit, ids: j.ids });
+      if ((artEpoch[id] || 0) === ep) gotArt(id, art);
+    } catch (e) {
+      if (e.status === 401) { applyArt(); redraw(); } // 로그인이 풀렸다
+      else if (e.code === 'off' || (e.status === 429 && e.code !== 'slow')) artStop = e.message || '지금은 그림을 그릴 수 없어요.';
+      else if (e.code === 'slow' || e.code === 'net') { artFails[k] = artFail(id, j.key) + 0.34; again = 15000; }
+      else artFails[k] = artFail(id, j.key) + 1;
+    }
+    artBusy.delete(k);
+    if (again) setTimeout(pumpArt, again); else pumpArt();
+    artShow();
+  }
+  /** 새 그림을 받았다 → 그 캐릭터의 저장에 넣고 보이는 화면을 고친다 */
+  function gotArt(id, art) {
+    if (id === roster.cur) {
+      Object.assign(save.art, art); persist(); applyArt();
+      if (screen === 'modes') renderModes();
+      if (!modal.hidden && sheet.classList.contains('closet')) openWardrobe();
+    } else if (roster.ids.includes(id)) {
+      const s = readJson(heroKey(id));
+      if (s && s.hero) {
+        s.art = Object.assign(s.art || {}, art); s.t = Date.now();
+        try { localStorage.setItem(heroKey(id), JSON.stringify(s)); } catch (e) { /* 무시 */ }
+        touch(id);
+      }
+    }
+    syncSoon(3000);
+  }
+  function artShow() {
+    if (screen === 'modes') artNote();
+    const c = storyState.cut;
+    if (screen === 'cut' && c && c.wait && (EP[c.wait] || !artPending(c.wait))) showCut(storyState.ch, c.s);
+  }
+  /** 대기실 안내: 그림 그리는 중 / 사진으로 내 모습 만들기 */
+  function artNote() {
+    const el = $('#lobbyNote');
+    let text = '', act = '';
+    if (AC.state === 'in' && custom(save)) {
+      const n = artTodo().length;
+      text = !n ? '' : artStop ? `🎨 ${artStop}` : `🎨 이야기 그림을 그리는 중… ${n}장 남았어요`;
+    } else if (AC.state === 'out' && hasArt(save)) { text = '👤 로그인하면 내 캐릭터가 돌아와요'; act = 'login'; }
+    else if ((AC.state === 'in' || AC.state === 'out') && !hasArt(save)) { text = '📷 사진으로 내 모습 만들기'; act = 'photo'; }
+    el.hidden = !text; el.textContent = text; el.dataset.act = act;
+    el.classList.toggle('cta', !!act);
+  }
+  $('#lobbyNote').addEventListener('click', (e) => {
+    const act = e.currentTarget.dataset.act;
+    if (!act) return;
+    S.sfx('tap');
+    if (act === 'photo') openSetup(false, 'modes'); else openAccount(null, 'login');
   });
+  /** 사진을 보고 지금 캐릭터의 기준 그림을 그린다. 그리는 동안은 창을 닫을 수 없다. */
+  async function paintHero(file) {
+    const id = roster.cur, name = heroName(), redo = hasArt(save);
+    openModal(`<div class="paint-anim"><span>🎨</span><i>✨</i></div><h2>${esc(name)}${josa(name, '을', '를')} 그리고 있어요</h2>
+      <p class="sub">사진을 보고 꼭 닮은 주인공을 그려요.<br>1분쯤 걸려요. 화면을 끄지 말고 기다려 주세요.</p>
+      <div class="paint-bar"><i></i></div>`, {}, 'paint');
+    try {
+      await syncNow(); // 캐릭터가 계정에 있어야 그림을 올릴 수 있다
+      if (!roster.synced.includes(id)) throw new Error('캐릭터를 계정에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
+      const before = !redo ? null : async () => { // 다시 그리면 옛 그림은 모두 버린다
+        artEpoch[id] = (artEpoch[id] || 0) + 1;
+        Object.keys(artFails).forEach((k) => { if (k.startsWith(`${id}/`)) delete artFails[k]; });
+        await AC.clearArt(id);
+        if (id === roster.cur) { save.art = {}; persist(); }
+      };
+      let art = null;
+      for (let n = 0; !art; n++) {
+        try { art = await AC.gen(id, 'sheet', { photo: file, before }); }
+        catch (e) { if (n || !['split', 'blank', 'draw', 'slow'].includes(e.code)) throw e; } // 한 번은 다시 그려 본다
+      }
+      gotArt(id, art);
+      setPhoto(null);
+      go('modes');
+      S.sfx('win'); confetti(40);
+      openModal(`<h2>짜잔! ${esc(name)} 완성!</h2><div class="paint-done">${heroPic(save, 'hero')}</div>
+        <p class="sub">걷는 모습과 이야기 그림도 이어서 그릴게요.<br>그리는 동안 먼저 놀아도 돼요!</p>
+        <div class="btns"><button class="big-btn go" data-act="ok">모험 시작 ▶</button></div>`, { ok: closeModal }, 'paint');
+      syncNow(); pumpArt();
+    } catch (e) {
+      S.sfx('nope');
+      openModal(`<div class="big-em">😢</div><h2>그림을 그리지 못했어요</h2><p class="sub">${esc(e.message || '잠시 뒤에 다시 해 주세요.')}</p>
+        <div class="btns"><button class="big-btn go" data-act="again">다시 해 보기</button>
+          <button class="big-btn ghost small" data-act="photo">다른 사진 고르기</button>
+          <button class="big-btn ghost small" data-act="skip">${hasArt(save) ? '지금 모습으로 놀기' : '기본 주인공으로 놀기'}</button></div>`, {
+        again: () => paintHero(file),
+        photo: () => { closeModal(); openSetup(false, 'modes'); },
+        skip: () => { closeModal(); setPhoto(null); go('modes'); },
+      }, 'paint');
+    }
+  }
 
   // ── 모드 고르기 ───────────────────────────────────────────
   function modeProgress(m) {
@@ -486,6 +757,7 @@
     $('#lobbyPet').innerHTML = `${imgTag(pet.src, 'lobby-pet-img')}<span class="lobby-tag">${pet.none ? '🥚 알 고르기' : `${pet.name} · ${pet.stage}`}</span>${pet.alert ? '<i class="lobby-alert">!</i>' : ''}`;
     $('#lobbyPet').style.setProperty('--tall', pet.tall);
     $('#lobbyRoom').style.backgroundImage = EP.pet_room ? `url(${EP.pet_room.src})` : '';
+    artNote();
     $('#modesName').textContent = heroName();
     $('#modesLv').textContent = `Lv.${save.lv}`;
     $('#modesStars').textContent = save.stars;
@@ -539,7 +811,7 @@
     const id = b.dataset.pal, m = MASCOTS[id];
     S.sfx('good');
     $('#palCards').querySelectorAll('.pal-card').forEach((el) => el.classList.toggle('on', el === b));
-    say(id, m.intro, [{ label: `${m.name}${josa(m.name, '이랑', '랑')} 갈래! ▶`, cls: 'go', fn: () => { hush(); save.pal = id; persist(); S.sfx('win'); go('map'); } }], 'pals');
+    say(id, m.intro, [{ label: `${m.name}${josa(m.name, '이랑', '랑')} 갈래! ▶`, cls: 'go', fn: () => { hush(); save.pal = id; persist(); pumpArt(); S.sfx('win'); go('map'); } }], 'pals');
   });
   $('#mapPal').addEventListener('click', () => { hush(); S.sfx('tap'); go('pals'); });
 
@@ -1246,7 +1518,7 @@
     let i = save.story[ch.id] || 0;
     if (save.done[ch.id] || i >= ch.steps.length) { i = 0; save.bag[ch.id] = []; }
     if (i === 0) { save.bag[ch.id] = []; save.rpg[ch.id] = { got: {}, pos: null }; }
-    Object.assign(storyState, { ch, i, lastX: null });
+    Object.assign(storyState, { ch, i, lastX: null, noWait: false });
     persist();
     runStep();
   }
@@ -1387,12 +1659,23 @@
     return `<div class="forest-stage scene forest"><div class="view">${art.back}<div class="track" style="width:100%"><div class="ground">${art.ground}</div></div>${art.front}</div>${inner}</div>`;
   }
   function showCut(ch, s) {
+    const id = s.art ? cutId(s.art, pal()) : ''; // 단짝이 나오는 그림은 단짝마다 따로 있다
+    $('#cutTitle').textContent = `📖 ${ch.step}화 · ${ch.name}`;
+    // 내 캐릭터의 이 그림을 아직 그리는 중이면 잠깐 기다린다 (기다리기 싫으면 기본 그림으로 본다)
+    if (id && !EP[id] && !storyState.noWait && artPending(id)) {
+      storyState.cut = { s, k: 0, wait: id };
+      go('cut'); hush();
+      $('#dlg-cut').classList.add('off');
+      $('#cutStage').innerHTML = `<div class="cut-wait"><div class="paint-anim"><span>🎨</span><i>✨</i></div><b>${esc(heroName())}의 이야기 그림을 그리고 있어요</b>
+        <small>조금만 기다려 줘요! 다 그리면 바로 시작해요.</small><button id="cutStock" class="big-btn ghost small">기다리지 않고 기본 그림으로 보기</button></div>`;
+      pumpArt();
+      return;
+    }
     storyState.cut = { s, k: 0 };
     go('cut');
-    const art = EP[`${s.art}_${pal()}`] || EP[s.art]; // 단짝이 나오는 그림은 단짝마다 따로 있다
+    const art = EP[id] || EP[s.art] || STOCK[id] || STOCK[s.art];
     $('#cutStage').innerHTML = art ? `<div class="cut-art" style="background-image:url('${art.src}')"><img src="${art.src}" alt="" draggable="false"></div>` : (STAGES[s.scene] || STAGES['room-morning'])(s);
     $('#cutStage').querySelectorAll('[data-pal]').forEach((el) => setAvatar(el, el.dataset.pal));
-    $('#cutTitle').textContent = `📖 ${ch.step}화 · ${ch.name}`;
     cutLine();
   }
   function cutLine() {
@@ -1403,14 +1686,18 @@
   }
   function cutNext() {
     const c = storyState.cut;
-    if (!c || screen !== 'cut') return;
+    if (!c || c.wait || screen !== 'cut') return;
     if (c.k < c.s.lines.length - 1) { c.k++; S.sfx('tap'); cutLine(); }
     else if (!c.s.choice) { storyState.cut = null; storyNext(); }
   }
-  $('#cutStage').addEventListener('click', () => { const T = typers.cut; if (T && T.finish) T.finish(); else cutNext(); });
+  $('#cutStage').addEventListener('click', (e) => {
+    const c = storyState.cut;
+    if (c && c.wait) { if (e.target.closest('#cutStock')) { S.sfx('tap'); storyState.noWait = true; showCut(storyState.ch, c.s); } return; }
+    const T = typers.cut; if (T && T.finish) T.finish(); else cutNext();
+  });
   $('#cutSkip').addEventListener('click', () => { hush(); storyState.cut = null; S.sfx('tap'); storyNext(); });
   window.addEventListener('keydown', (e) => {
-    if (screen !== 'cut' || (e.key !== ' ' && e.key !== 'Enter') || e.repeat || !modal.hidden) return;
+    if (screen !== 'cut' || (e.key !== ' ' && e.key !== 'Enter') || e.repeat || !modal.hidden || (storyState.cut && storyState.cut.wait)) return;
     e.preventDefault();
     const T = typers.cut;
     if (T && T.finish) T.finish(); else cutNext();
@@ -1635,14 +1922,17 @@
 
   // ── 옷장·도감·보호자 ───────────────────────────────────────
   function openWardrobe() {
+    // 내 캐릭터는 옷을 사면 그 옷을 입은 내 모습을 새로 그린다. 그리기 전에는 옷 그림말을 붙여 보여 준다.
+    const mine = custom(save), drawn = (c) => !mine || c.id === 'hero' || !!save.art[`hero_suit_${c.id}`];
     const cards = SUITS.map((c) => {
       const own = save.suits.includes(c.id), on = save.suit === c.id;
-      const tag = on ? '<em class="on">입는 중</em>' : own ? '<em>입기</em>' : `<em class="price">⭐ ${c.price}</em>`;
-      return `<button class="hat-card suit-card ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-suit="${c.id}"><span class="suit-pic">${heroPic(save, c.id)}</span><b>${c.name}</b>${tag}</button>`;
+      const tag = own && !drawn(c) && artPending(`hero_suit_${c.id}`) ? `<em class="${on ? 'on' : ''}">🎨 그리는 중</em>`
+        : on ? '<em class="on">입는 중</em>' : own ? '<em>입기</em>' : `<em class="price">⭐ ${c.price}</em>`;
+      return `<button class="hat-card suit-card ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-suit="${c.id}"><span class="suit-pic">${heroPic(save, c.id)}${drawn(c) ? '' : `<i class="suit-em">${SUIT_EM[c.id] || '👕'}</i>`}</span><b>${c.name}</b>${tag}</button>`;
     }).join('');
     const keep = sheet.querySelector('.suit-grid'), top = keep ? keep.scrollTop : 0;
     openModal(`
-      <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}</div>
+      <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}${SUITS.some((c) => c.id === save.suit && !drawn(c)) ? `<i class="suit-em">${SUIT_EM[save.suit] || '👕'}</i>` : ''}</div>
         <div class="star-pill big">⭐ <b>${save.stars}</b></div>
         <button class="big-btn small" data-act="close">다 입었어!</button></div>
       <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet');
@@ -1654,10 +1944,12 @@
       const c = SUITS.find((v) => v.id === b.dataset.suit);
       if (!save.suits.includes(c.id)) {
         if (save.stars < c.price) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, `별 ${c.price - save.stars}개 더!`, 'warn'); return; }
+        const q = AC.quota; // 새 옷을 그릴 몫이 남아 있어야 살 수 있다
+        if (mine && (artStop || (q && q.total >= q.totalMax))) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, '지금은 새 옷을 그릴 수 없어요', 'warn'); return; }
         save.stars -= c.price; save.suits.push(c.id);
         S.sfx('buy'); FX.burstAt(b, { n: 14 });
       } else S.sfx('pop');
-      save.suit = c.id; persist();
+      save.suit = c.id; persist(); pumpArt();
       openWardrobe();
       FX.burstAt($('#wrPreview'), { n: 10, bits: ['✨', '⭐'] });
     });
@@ -1722,6 +2014,7 @@
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 모든 월드 열기'}</button>
         <button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기 · 새로 만들기</button>
         <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름·사진 바꾸기)</button>
+        ${AC.state === 'in' || AC.state === 'out' ? `<button class="big-btn ghost small" data-act="account">👤 ${AC.state === 'in' ? `계정 (${esc(AC.user.login)})` : '로그인 · 회원가입'}</button>` : ''}
         <button class="big-btn ghost small" data-act="reset">이 캐릭터 모험 처음부터 다시</button>
         <button class="big-btn ghost small" data-act="del">이 캐릭터 지우기</button>
         <button class="big-btn" data-act="close">닫기</button>
@@ -1730,9 +2023,10 @@
       unlock: () => { save.unlockAll = !save.unlockAll; persist(); closeModal(); if (screen === 'map') renderMap(); if (screen === 'modes') renderModes(); },
       heroes: () => { closeModal(); go('heroes'); },
       hero: () => { closeModal(); openSetup(false, 'modes'); },
+      account: () => { closeModal(); openAccount(); },
       reset: (e) => {
         if (!sure) { sure = true; e.currentTarget.textContent = '정말 지울까요? 한 번 더 누르기'; return; }
-        save = blank(Object.assign({}, save.hero, { hat: 0 })); persist();
+        save = Object.assign(blank(Object.assign({}, save.hero, { hat: 0 })), { art: save.art }); persist(); // 그린 그림은 남긴다
         closeModal(); go('modes');
       },
       // 캐릭터를 통째로 지운다. 화면을 먼저 빠져나와 하던 놀이를 정리한 뒤에 지운다.
@@ -1756,6 +2050,9 @@
 
   // ── 시작 ──────────────────────────────────────────────────
   Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti });
-  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, pickHero, addHero, removeHero, Pet, SUITS };
+  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, SUITS };
+  AC.onMe = onMe;
+  applyArt();
+  if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면
   go('title');
 })();

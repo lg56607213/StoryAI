@@ -17,7 +17,7 @@
     const a = ART[id];
     if (!a) return null;
     let im = imgs[id];
-    if (!im) { im = imgs[id] = new Image(); im.src = a.src; }
+    if (!im || im._src !== a.src) { im = imgs[id] = new Image(); im._src = a.src; im.src = a.src; } // 캐릭터를 바꾸면 그림 주소가 달라진다
     return im.complete && im.naturalWidth ? im : null;
   }
   const grounds = {};

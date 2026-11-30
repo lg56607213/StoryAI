@@ -1,0 +1,372 @@
+/* 히어로 탐험대 API — game.todayhero.co.kr/api/*
+   회원가입·로그인, 캐릭터 저장 올리기, 아이 사진으로 주인공 그림 그리기(Gemini).
+   게임 파일(hero-adventure/)은 정적으로 나가고, /api/* 만 이 Worker 를 거친다 (wrangler.jsonc).
+
+   - 비밀번호: 브라우저가 PBKDF2 로 늘인 값을 보내고, 여기서는 소금을 쳐 SHA-256 으로 한 번 더 감싸 둔다.
+   - 사진: 그림을 그릴 때 Gemini 로 넘기기만 하고 어디에도 저장하지 않는다. 저장하는 것은 다 그린 그림뿐.
+   - 그림 주문(/api/art)은 정해진 종류만 받는다. 글(프롬프트)은 모두 이 파일에 있고 밖에서 못 바꾼다.
+   - 돈이 드는 일이라 계정마다 하루·전체 장수, 서비스 전체 하루 장수를 막아 둔다 (wrangler.jsonc 의 vars). */
+
+const DAY = 86400000;
+const SESSION_DAYS = 400;
+const MAX_HEROES = 5;
+const MAX_SAVE = 300 * 1024, MAX_ART = 900 * 1024, MAX_REQ = 4 * 1024 * 1024, MAX_ART_ROWS = 90;
+const HERO_ID = /^p[a-z0-9]{1,24}$/;
+const ART_ID = /^(sheet|hero_[a-z0-9_]{1,24}|cut_[a-z0-9_]{1,30})$/;
+const MIME = ['image/webp', 'image/png', 'image/jpeg'];
+
+const json = (data, status = 200, headers = {}) => new Response(typeof data === 'string' ? data : JSON.stringify(data), {
+  status, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, headers),
+});
+const fail = (status, error, message) => json({ error, message }, status);
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const sha = async (text) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+const rand = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const dayKey = (t = Date.now()) => new Date(t + 9 * 3600000).toISOString().slice(0, 10); // 한국 날짜
+const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : d; };
+
+// ── 세기 ──
+async function bump(env, k, ttl) {
+  const row = await env.DB.prepare('INSERT INTO counters (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n')
+    .bind(k, Date.now() + ttl).first();
+  return row ? row.n : 1;
+}
+async function count(env, keys) {
+  const { results } = await env.DB.prepare(`SELECT k, n FROM counters WHERE k IN (${keys.map(() => '?').join(',')})`).bind(...keys).all();
+  const m = {};
+  results.forEach((r) => { m[r.k] = r.n; });
+  return keys.map((k) => m[k] || 0);
+}
+
+// ── 로그인 ──
+const cookieOf = (req) => { const m = /(?:^|;\s*)hs=([0-9a-f]{64})/.exec(req.headers.get('cookie') || ''); return m ? m[1] : ''; };
+const setCookie = (token, age) => `hs=${token}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
+async function whoami(req, env) {
+  const token = cookieOf(req);
+  if (!token) return null;
+  const row = await env.DB.prepare('SELECT u.id, u.login, u.gen_total, s.created FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1')
+    .bind(await sha(token)).first();
+  if (!row || Date.now() - row.created > SESSION_DAYS * DAY) return null;
+  return row;
+}
+async function openSession(env, userId) {
+  const token = rand(32);
+  await env.DB.prepare('INSERT INTO sessions (token, user_id, created) VALUES (?1, ?2, ?3)').bind(await sha(token), userId, Date.now()).run();
+  return setCookie(token, SESSION_DAYS * 86400);
+}
+const limits = (env) => ({ day: num(env.DAY_USER, 40), total: num(env.TOTAL_USER, 120), all: num(env.DAY_GLOBAL, 200) });
+async function quota(env, user) {
+  const L = limits(env), d = dayKey();
+  const [mine, all] = await count(env, [`g:${user.id}:${d}`, `g:all:${d}`]);
+  return { day: mine, dayMax: L.day, total: user.gen_total, totalMax: L.total, busy: all >= L.all };
+}
+/** 로그인한 사람의 계정·캐릭터·그림 한도 */
+async function me(env, user, headers) {
+  if (!user) return json({ user: null }, 200, headers);
+  const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
+  const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
+  return json(`{"user":{"login":${JSON.stringify(user.login)}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+}
+
+const LOGIN = /^[a-z0-9_]{4,20}$/, HASH = /^[0-9a-f]{64}$/;
+async function signup(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const login = String(b.login || '').toLowerCase();
+  if (!LOGIN.test(login)) return fail(400, 'login', '아이디는 영문 소문자·숫자 4~20자로 적어 주세요.');
+  if (!HASH.test(b.hash || '')) return fail(400, 'password', '비밀번호를 다시 적어 주세요.');
+  if (b.agree !== true) return fail(400, 'agree', '보호자 동의가 필요해요.');
+  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  if (await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return fail(429, 'many', '오늘은 더 가입할 수 없어요. 내일 다시 해 주세요.');
+  const salt = rand(16);
+  let row;
+  try {
+    row = await env.DB.prepare('INSERT INTO users (login, salt, hash, created) VALUES (?1, ?2, ?3, ?4) RETURNING id, login, gen_total')
+      .bind(login, salt, await sha(`${salt}:${b.hash}`), Date.now()).first();
+  } catch (e) {
+    return fail(409, 'taken', '이미 있는 아이디예요. 다른 아이디를 적어 주세요.');
+  }
+  await env.DB.prepare('DELETE FROM counters WHERE exp < ?1').bind(Date.now()).run();
+  return me(env, row, { 'set-cookie': await openSession(env, row.id) });
+}
+async function login(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const id = String(b.login || '').toLowerCase();
+  if (!LOGIN.test(id) || !HASH.test(b.hash || '')) return fail(401, 'wrong', '아이디나 비밀번호가 맞지 않아요.');
+  const k = `lf:${id}:${Math.floor(Date.now() / 900000)}`;
+  if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
+  const row = await env.DB.prepare('SELECT id, login, salt, hash, gen_total FROM users WHERE login = ?1').bind(id).first();
+  if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
+    await bump(env, k, 3600000);
+    return fail(401, 'wrong', '아이디나 비밀번호가 맞지 않아요.');
+  }
+  return me(env, row, { 'set-cookie': await openSession(env, row.id) });
+}
+async function logout(req, env) {
+  const token = cookieOf(req);
+  if (token) await env.DB.prepare('DELETE FROM sessions WHERE token = ?1').bind(await sha(token)).run();
+  return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
+}
+
+// ── 캐릭터 저장 ──
+async function putHero(req, env, user, id) {
+  const text = await req.text();
+  if (text.length > MAX_SAVE) return fail(413, 'big', '저장이 너무 커요.');
+  let data;
+  try { data = JSON.parse(text); } catch (e) { data = null; }
+  if (!data || typeof data !== 'object' || !data.hero || typeof data.hero !== 'object') return fail(400, 'bad', '저장을 읽을 수 없어요.');
+  delete data.hero.photo; // 사진은 서버에 두지 않는다
+  const has = await env.DB.prepare('SELECT COUNT(*) AS n, SUM(id = ?2) AS mine FROM heroes WHERE user_id = ?1').bind(user.id, id).first();
+  if (!has.mine && has.n >= MAX_HEROES) return fail(409, 'full', `캐릭터는 ${MAX_HEROES}명까지 만들 수 있어요.`);
+  const t = Math.min(num(data.t, Date.now()), Date.now() + 60000);
+  await env.DB.prepare('INSERT INTO heroes (user_id, id, data, updated) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(user_id, id) DO UPDATE SET data = ?3, updated = ?4 WHERE updated <= ?4')
+    .bind(user.id, id, JSON.stringify(data), t).run();
+  return json({ ok: true, t });
+}
+async function delHero(env, user, id) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM heroes WHERE user_id = ?1 AND id = ?2').bind(user.id, id),
+    env.DB.prepare('DELETE FROM art WHERE user_id = ?1 AND hero = ?2').bind(user.id, id),
+  ]);
+  return json({ ok: true });
+}
+
+// ── 그린 그림 보관 ──
+async function putArt(req, env, user, hero, id) {
+  const mime = (req.headers.get('content-type') || '').split(';')[0];
+  if (!MIME.includes(mime)) return fail(415, 'type', '그림 파일이 아니에요.');
+  const body = await req.arrayBuffer();
+  if (!body.byteLength || body.byteLength > MAX_ART) return fail(413, 'big', '그림이 너무 커요.');
+  // 내 캐릭터의 그림만, 정해진 장수까지만 둔다
+  const has = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM heroes WHERE user_id = ?1 AND id = ?2) AS hero, (SELECT COUNT(*) FROM art WHERE user_id = ?1 AND hero = ?2 AND id != ?3) AS n')
+    .bind(user.id, hero, id).first();
+  if (!has.hero) return fail(404, 'none', '없는 캐릭터예요.');
+  if (has.n >= MAX_ART_ROWS) return fail(409, 'full', '그림을 더 둘 수 없어요.');
+  const t = Date.now();
+  await env.DB.prepare('INSERT INTO art (user_id, hero, id, mime, body, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(user_id, hero, id) DO UPDATE SET mime = ?4, body = ?5, updated = ?6')
+    .bind(user.id, hero, id, mime, body, t).run();
+  return json({ ok: true, v: t.toString(36) });
+}
+async function getArt(env, user, hero, id) {
+  const row = await env.DB.prepare('SELECT mime, body FROM art WHERE user_id = ?1 AND hero = ?2 AND id = ?3').bind(user.id, hero, id).first();
+  if (!row) return fail(404, 'none', '그림이 없어요.');
+  const body = row.body instanceof ArrayBuffer || ArrayBuffer.isView(row.body) ? row.body : new Uint8Array(row.body);
+  return new Response(body, { headers: { 'content-type': row.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
+}
+/** 사진으로 다시 그릴 때: 그 캐릭터의 예전 그림을 모두 지운다 */
+async function clearArt(env, user, hero) {
+  await env.DB.prepare('DELETE FROM art WHERE user_id = ?1 AND hero = ?2').bind(user.id, hero).run();
+  return json({ ok: true });
+}
+
+// ── 그림 주문서 (tools/ep1_art.py 의 글을 아이 누구에게나 맞게 고친 것) ──
+const PRO = 'gemini-3-pro-image';
+const STYLE = 'Polished 2D casual online MMORPG game art, the look of a top-tier cute Korean side-scrolling online RPG: '
+  + 'adorable chibi characters with big heads and big sparkling eyes, clean confident dark-brown outlines, '
+  + 'vivid saturated colors, smooth cel shading with soft gradients and crisp highlights, professional game-studio finish. '
+  + 'No text, no letters, no numbers, no watermark, no logo, no UI.';
+const KEY_BG = {
+  green: 'on a perfectly flat, uniform, pure chroma-key green (#00FF00) background',
+  magenta: 'on a perfectly flat, uniform, pure chroma-key magenta (#FF00FF) background',
+};
+const sprite = (bg = 'green') => `Exactly one subject, full body completely inside the frame, centered, ${KEY_BG[bg]}. No ground, no floor, no cast shadow, `
+  + 'no glow or halo around the subject, no other objects, generous empty margin on every side.';
+const ROW = (n, bg = 'green') => `The ${n} figures are the same size, stand in one row with their feet on the same line, and are clearly separated from each other by wide empty gaps - `
+  + `they never touch or overlap. The whole picture is ${KEY_BG[bg]}. No ground, no floor, no cast shadows, no glow or halo, no labels, no frames, no other objects. `
+  + 'Each figure has exactly two arms, two legs and five fingers per hand.';
+const KID = 'the child hero from the character reference sheet (the FIRST reference image): the SAME child, with exactly the same face, eyes, eyebrows, nose, smile, '
+  + 'skin tone, hairstyle, hair length and hair color, and the same chibi proportions (about 2.5 heads tall)';
+const OUTFIT = 'a bright blue hero suit with a yellow star badge on the chest, a short red cape, red boots';
+const HERO = `${KID}, wearing the same hero outfit - ${OUTFIT}`;
+const PJS = `${KID}, wearing light-blue pajamas with yellow stars`;
+const CUT = `${STYLE} Full-screen story cutscene illustration for a kids adventure game, cinematic composition, rich detailed painted background, warm inviting light. `
+  + 'Keep the main characters in the upper two thirds of the picture; the bottom quarter is calm and uncluttered (a dialogue box will cover it) but is still part of the same scene, never a blank band. '
+  + 'Absolutely no letters, words, numbers, sound-effect lettering or logos anywhere in the picture, and no characters, costumes or emblems from existing comics, films, cartoons or brands. ';
+const ROOM = "a cozy child's bedroom with a wooden floor, a star-pattern rug, a window with blue curtains, three small framed wall pictures (a rainbow, a rocket and a shooting star - simple shapes only, no people and no writing), a bookshelf and a teddy bear";
+const FOREST = 'a bright enchanted fairy-tale forest with big round trees, giant red mushrooms, flowers and sunbeams';
+// 단짝 친구: 생김새, 포탈에서 나오는 모습, 곁에 있는 모습, 기뻐하는 모습
+const PALS = {
+  byeol: ['Byeol, the small chubby white baby unicorn: white body, pastel rainbow mane and tail (pink, mint, lavender), short golden horn with a tiny glowing star on its tip, golden hooves, rosy cheeks',
+    'floats out of the portal', 'floats close by', 'cheers in the air above them'],
+  buri: ['Buri, the small round baby dragon: mint-green scales, a cream-colored belly, tiny stubby wings, two small friendly horns, big round eyes, rosy cheeks',
+    'flutters out of the portal with its tiny wings flapping', 'hovers close by with its tiny wings flapping', 'cheers in the air above them'],
+  kkamnyang: ['Boogi, the small fluffy baby owl: grey-brown feathers, large round eyes with light ring markings that look like round glasses, a tiny tuft of feathers on its head, a small beak (it is an owl bird, never a cat)',
+    'flies out of the portal with its little wings spread', 'flutters close by', 'cheers in the air above them'],
+  pado: ['Pado, the small cheerful baby dolphin: light sky-blue skin, a pale cream belly, a small shell-shaped marking on its side, an always-smiling mouth',
+    'swims out of the portal through the air as if the air were water', 'swims through the air close by, with a few sparkling water droplets around it', 'spins happily in the air above them'],
+  choco: ['Choco, the small playful baby monkey: soft brown fur, a cream face and belly, a bright yellow knitted scarf around its neck, a long curly tail',
+    'hops out of the portal on its own two feet', 'stands close by on its own two feet (never flying)', 'jumps for joy right beside them'],
+};
+const SUITS = { // 옷: [입은 모습, 크로마키 색] — hero-adventure/game.js 의 SUITS 와 이름을 맞춘다
+  dino: ['a cozy green dinosaur costume onesie: the hood is a cute dinosaur head with little white felt teeth sitting on top of the head, soft yellow spikes down the back, a short dinosaur tail, a cream belly panel', 'magenta'],
+  space: ['a white astronaut space suit with blue and orange trim, a small round backpack, big white boots and gloves, and a clear glass bubble helmet with nothing covering the face', 'green'],
+  king: ['a little royal costume: a golden crown with red jewels, a long red royal robe with white fur trim over a golden tunic, and a small golden scepter in one hand', 'green'],
+  pirate: ['a pirate captain costume: a black pirate hat with gold trim and a red feather (no skull), a red-and-white striped shirt, a dark blue vest, a wide brown belt with a golden buckle, brown boots, and a rolled treasure map in one hand (no eye patch, no weapon)', 'green'],
+  wizard: ['a wizard costume: a tall purple pointed hat with yellow stars, a long purple robe with yellow stars and moons, and a wooden magic wand with a glowing yellow star tip in one hand', 'green'],
+  chef: ['a chef costume: a tall white chef hat, a white double-breasted chef jacket, a red neckerchief, a red checkered apron, and a wooden spoon in one hand', 'green'],
+  hanbok: ['a traditional Korean children\'s hanbok in the style (boy\'s or girl\'s) that suits this child: a sunny yellow jeogori jacket with saekdong sleeves striped in red, yellow, blue and white, a deep navy-blue bottom (baji trousers or a long chima skirt), white socks with traditional shoes', 'magenta'],
+  rabbit: ['a fluffy white rabbit costume onesie pajama: the hood has two long upright rabbit ears with pink insides and sits on top of the head, a pale pink belly panel, a round fluffy tail', 'green'],
+  knight: ['a little knight costume: shiny silver armor with gold trim, a blue tabard with a yellow star, a silver helmet with a red plume and an open face, and a round blue shield with a yellow star on one arm (no sword, no weapon)', 'green'],
+  fire: ['a firefighter costume: a red firefighter helmet with a plain golden badge, a mustard-yellow firefighter jacket and trousers with silver reflective stripes, black boots, and a red fire hose nozzle in one hand', 'green'],
+};
+const VIEWS = { down: 'front view, facing the camera', up: 'back view, seen from behind, facing away from the camera', side: 'side view, facing right' };
+const refs = (...names) => ` The reference images are, in order: ${names.map((n, i) => `(${i + 1}) ${n}`).join(', ')}.`;
+const SHEET_REF = 'the character reference sheet of the child hero';
+
+/** 그림 종류 → 글·크기·필요한 참조 그림 수. 모르는 종류면 null */
+function order(kind, b) {
+  const pal = PALS[b.pal] ? b.pal : 'byeol', [palIs, palOut, palBy, palCheer] = PALS[pal];
+  const PAL = `${palIs} (the animal friend in the reference image)`;
+  const walk = /^walk_(down|up|side)$/.exec(kind);
+  if (kind === 'sheet') {
+    return { n: 1, aspect: '16:9', size: '2K', prompt: `${STYLE} You are given a photo of a real young child. Turn this child into the hero character of a kids adventure game. `
+      + 'It must look STRONGLY and recognizably like the SAME specific child, so that the parents recognize their child at first glance: keep the child\'s real face shape and cheeks, '
+      + 'real eye shape and eye color, eyebrows, nose, mouth and smile, skin tone, and the real hairstyle, hair length and hair color exactly as in the photo '
+      + '(glasses only if the child wears them in the photo). Do not change how old the child looks or whether the child looks like a girl or a boy. '
+      + 'If several people are in the photo, draw only the child who is most prominent. '
+      + 'Chibi proportions about 2.5 heads tall, but the face must stay this child, not a generic cute face with huge round eyes. '
+      + `Outfit: ${OUTFIT}. `
+      + 'Character reference sheet with exactly three full-body drawings of the same character standing still in a relaxed happy idle pose with the arms at the sides, from left to right: '
+      + `front view facing the camera, side view facing right, and back view seen from behind. ${ROW('three')}` };
+  }
+  if (walk) {
+    const v = VIEWS[walk[1]];
+    return { n: 2, aspect: '3:2', size: '1K', prompt: `${STYLE} Game character sprite sheet of ${HERO}. Exactly two full-body drawings of the same character, both in the same ${v}, `
+      + 'walking. LEFT drawing: mid-stride walking pose with the LEFT leg stepping forward and lifted, the right arm swinging forward, cape fluttering. '
+      + 'RIGHT drawing: mid-stride walking pose with the RIGHT leg stepping forward and lifted, the left arm swinging forward, cape fluttering. '
+      + `Same size and same look as the standing drawing in the second reference image. ${ROW('two')}${refs(SHEET_REF, 'the same character standing still in this view')}` };
+  }
+  if (kind === 'cheer') {
+    return { n: 2, aspect: '1:1', size: '1K', prompt: `${STYLE} Game character sprite of ${HERO}. Front view, jumping for joy with both arms raised high, huge happy open-mouth smile. `
+      + `${sprite()}${refs(SHEET_REF, 'the same character standing still')}` };
+  }
+  if (kind === 'suit') {
+    const s = SUITS[b.suit];
+    if (!s) return null;
+    return { n: 2, aspect: '1:1', size: '1K', prompt: `${STYLE} Game character sprite of ${KID}, now dressed up in a costume instead of the hero suit: ${s[0]}. `
+      + `The whole face is clearly visible and unchanged. Front view, facing the camera, standing in a happy relaxed pose. ${sprite(s[1])}${refs(SHEET_REF, 'the same character standing still in the hero suit')}` };
+  }
+  const cut = {
+    cut_wake1: [1, `Morning in ${ROOM}. ${PJS}, is fast asleep in bed under a blue star blanket, smiling while sleeping. Golden morning sunlight streams through the window. `
+      + 'A round red alarm clock on the bedside table is ringing and bouncing with motion lines.', [SHEET_REF]],
+    cut_wake2: [2, `Morning in ${ROOM} - the same room as in the second reference image. ${PJS}, sits up in bed and stretches both arms high above the head with a big happy yawn, eyes closed, hair a little messy. `
+      + 'Bright sunlight, little birds outside the window.', [SHEET_REF, 'an earlier illustration of the same bedroom']],
+    cut_dress: [2, `In ${ROOM} - the same room as in the second reference image. ${HERO}, stands proudly with hands on hips in a heroic pose, cape fluttering, big confident grin, sparkles all around. `
+      + 'The pajamas lie folded on the bed behind.', [SHEET_REF, 'an earlier illustration of the same bedroom']],
+    cut_portal: [3, `In ${ROOM} - the same room as in the third reference image. A big magical portal - a swirling oval vortex of glowing blue and purple light with sparkles - has opened in the corner of the room on the right. `
+      + `${PAL} ${palOut}, waving happily. On the left, ${HERO}, looks at it with wide amazed eyes and an open mouth, lit by the blue glow.`, [SHEET_REF, 'the animal friend', 'an earlier illustration of the same bedroom']],
+    cut_jump: [2, `${HERO}, and ${PAL} leap together into a huge swirling blue and purple magic portal, seen from behind and slightly to the side, cape flying, `
+      + 'streaks of light and stars rushing past, the bedroom fading away behind them. Exciting, joyful, full of motion.', [SHEET_REF, 'the animal friend']],
+    cut_rabbit_hurt: [3, `In ${FOREST}. Behind a parted green bush, a tiny baby rabbit with cream-white fur (the rabbit in the second reference image) sits crying with big teary eyes, holding its hurt hind leg with a small red scrape. `
+      + `${HERO}, kneels beside it with a worried, caring face, reaching out gently. ${PAL} ${palBy}, looking concerned.`, [SHEET_REF, 'the hurt baby rabbit', 'the animal friend']],
+    cut_pharmacy: [3, 'In front of a traditional Korean herbal medicine shop in a fairy-tale old Korean village: wooden shelves of medicine jars, bundles of dried herbs. '
+      + 'A kind old grandmother turtle with round glasses and a hanbok apron (the turtle in the second reference image) smiles warmly and holds out a small wooden medicine box. '
+      + `${HERO}, stands in front of her, looking up eagerly, wearing a small red backpack. ${PAL} ${palBy}.`, [SHEET_REF, 'the grandmother turtle', 'the animal friend']],
+    cut_rabbit_happy: [3, `In ${FOREST}. The tiny baby rabbit with cream-white fur (the rabbit in the second reference image), now with a small beige bandage on its hind leg, jumps joyfully into the arms of ${HERO}, `
+      + `who laughs with delight. ${PAL} ${palCheer}. Hearts, sparkles and flower petals in the air.`, [SHEET_REF, 'the baby rabbit', 'the animal friend']],
+    cut_night: [3, `Night in ${ROOM} - the same room as in the third reference image, lit by soft blue moonlight and a warm star night-light, a crescent moon and stars in the window. `
+      + `${PJS}, sleeps peacefully in bed with a gentle smile, hugging the tiny cream-white baby rabbit (the rabbit in the second reference image) which is also asleep. `
+      + 'Above them floats a soft dream bubble showing a red backpack, a jar of ointment and a bandage.', [SHEET_REF, 'the baby rabbit', 'an earlier illustration of the same bedroom']],
+  }[kind];
+  if (!cut) return null;
+  return { n: cut[0], aspect: '16:9', size: '1K', prompt: CUT + cut[1] + refs(...cut[2]) };
+}
+
+const gemini = (env, model, body) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  method: 'POST', headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' }, body,
+});
+/** Gemini 를 못 쓰는 지역(홍콩 등)의 서버로 떨어졌을 때는 미국 서부의 중계소를 거친다 */
+const relay = (env, model, body) => env.RELAY.get(env.RELAY.idFromName('wnam'), { locationHint: 'wnam' })
+  .fetch(`https://relay/?model=${model}`, { method: 'POST', body });
+export class Relay {
+  constructor(state, env) { this.env = env; }
+  async fetch(req) { return gemini(this.env, new URL(req.url).searchParams.get('model') || PRO, await req.text()); }
+}
+
+async function draw(req, env, ctx, user) {
+  if (!env.GEMINI_API_KEY) return fail(503, 'off', '그림 그리기가 아직 준비되지 않았어요.');
+  if (num(req.headers.get('content-length'), 0) > MAX_REQ) return fail(413, 'big', '사진이 너무 커요.');
+  const b = await req.json().catch(() => null);
+  if (!b || !HERO_ID.test(b.hero || '')) return fail(400, 'bad', '주문을 읽을 수 없어요.');
+  const o = order(String(b.kind || ''), b);
+  if (!o) return fail(400, 'kind', '그릴 수 없는 그림이에요.');
+  const imgs = Array.isArray(b.images) ? b.images : [];
+  if (imgs.length !== o.n || imgs.some((im) => !im || !MIME.includes(im.mime) || typeof im.data !== 'string' || im.data.length < 200 || im.data.length > 1400000)) {
+    return fail(400, 'images', '참조 그림이 맞지 않아요.');
+  }
+  const L = limits(env), d = dayKey(), kUser = `g:${user.id}:${d}`, kAll = `g:all:${d}`;
+  const [mine, all] = await count(env, [kUser, kAll]);
+  if (user.gen_total >= L.total) return fail(429, 'total', `이 계정으로 그릴 수 있는 그림(${L.total}장)을 모두 썼어요.`);
+  if (mine >= L.day) return fail(429, 'day', `오늘 그릴 수 있는 그림(${L.day}장)을 모두 그렸어요. 내일 이어서 그려요.`);
+  if (all >= L.all) return fail(429, 'busy', '오늘은 그림 요청이 너무 많아요. 내일 다시 해 주세요.');
+  // 먼저 세고 그린다 (한꺼번에 여러 장을 주문해 한도를 넘기지 못하게). 못 그리면 되돌린다.
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO counters (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(kUser, Date.now() + 2 * DAY),
+    env.DB.prepare('INSERT INTO counters (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(kAll, Date.now() + 2 * DAY),
+    env.DB.prepare('UPDATE users SET gen_total = gen_total + 1 WHERE id = ?1').bind(user.id),
+  ]);
+  const refund = () => env.DB.batch([
+    env.DB.prepare('UPDATE counters SET n = n - 1 WHERE k IN (?1, ?2) AND n > 0').bind(kUser, kAll),
+    env.DB.prepare('UPDATE users SET gen_total = gen_total - 1 WHERE id = ?1 AND gen_total > 0').bind(user.id),
+  ]);
+  const body = JSON.stringify({
+    contents: [{ parts: imgs.map((im) => ({ inlineData: { mimeType: im.mime, data: im.data } })).concat({ text: o.prompt }) }],
+    generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: o.aspect, imageSize: o.size } },
+  });
+  const model = env.IMAGE_MODEL || PRO;
+  let r, via = 'direct';
+  try {
+    r = env.RELAY_MODE === 'always' ? null : await gemini(env, model, body);
+    if (r && !r.ok && r.status !== 429) {
+      const text = await r.text();
+      if (/location is not supported/i.test(text)) r = null;
+      else r = new Response(text, { status: r.status });
+    }
+    if (!r) { via = 'relay'; r = await relay(env, model, body); }
+  } catch (e) {
+    ctx.waitUntil(refund());
+    return fail(502, 'net', '그림 그리는 곳과 연결이 안 돼요. 잠시 뒤에 다시 해 주세요.');
+  }
+  if (!r.ok) {
+    ctx.waitUntil(refund());
+    const text = (await r.text()).slice(0, 300);
+    console.log('gemini', r.status, via, text);
+    return r.status === 429 ? fail(429, 'slow', '지금 그림 주문이 밀려 있어요. 잠시 뒤에 다시 그려요.') : fail(502, 'draw', '그림을 그리지 못했어요. 다시 해 주세요.');
+  }
+  // 그림(큰 JSON)은 뜯어 보지 않고 그대로 흘려보낸다. 배경 지우기·줄이기는 브라우저가 한다.
+  return new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-via': via } });
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url), path = url.pathname.replace(/\/+$/, ''), m = req.method;
+    if (!path.startsWith('/api')) return env.ASSETS.fetch(req);
+    try {
+      if (m !== 'GET') { // 다른 사이트가 몰래 보내는 요청을 막는다
+        const origin = req.headers.get('origin');
+        if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
+      }
+      if (path === '/api/signup' && m === 'POST') return await signup(req, env);
+      if (path === '/api/login' && m === 'POST') return await login(req, env);
+      if (path === '/api/logout' && m === 'POST') return await logout(req, env);
+      const user = await whoami(req, env);
+      if (path === '/api/me' && m === 'GET') return await me(env, user);
+      if (!user) return fail(401, 'login', '로그인이 필요해요.');
+      if (path === '/api/art' && m === 'POST') return await draw(req, env, ctx, user);
+      const p = path.split('/'); // ['', 'api', 'hero'|'art', hero, art id]
+      if (!HERO_ID.test(p[3] || '')) return fail(404, 'none', '없는 주소예요.');
+      if (p[2] === 'hero' && p.length === 4) {
+        if (m === 'PUT') return await putHero(req, env, user, p[3]);
+        if (m === 'DELETE') return await delHero(env, user, p[3]);
+      }
+      if (p[2] === 'art' && p.length === 4 && m === 'DELETE') return await clearArt(env, user, p[3]);
+      if (p[2] === 'art' && p.length === 5 && ART_ID.test(p[4])) {
+        if (m === 'PUT') return await putArt(req, env, user, p[3], p[4]);
+        if (m === 'GET') return await getArt(env, user, p[3], p[4]);
+      }
+      return fail(404, 'none', '없는 주소예요.');
+    } catch (e) {
+      console.log('error', path, String(e && e.stack || e));
+      return fail(500, 'server', '잠시 문제가 생겼어요. 다시 해 주세요.');
+    }
+  },
+};
