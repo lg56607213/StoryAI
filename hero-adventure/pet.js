@@ -1,5 +1,6 @@
 /* 단짝 키우기 — 알에서 깨어난 단짝을 먹이고, 놀아 주고, 씻기고, 재우며 키운다.
-   유아 → 어린이 → 청소년 → 성인으로 한 주쯤에 걸쳐 자라고, 성인이 되면 하루 뒤 주인공에게 인사하고 무리로 독립해 떠난다.
+   유아 → 어린이 → 청소년 → 성인으로 한 주에 한 단계씩(밥을 넉넉히 먹어야) 자라 3주~한 달 만에 성인이 되고,
+   성인이 되면 사흘 뒤 주인공에게 인사하고 무리로 독립해 떠난다.
    떠난 뒤에는 새 알을 골라 다시 키운다(떠난 단짝은 save.petGone 에 남고, 사 준 선물 save.petGifts 는 방에 그대로 있다).
    가끔 일이 생긴다(모기, 다침, 응가, 오래 안 오면 삐짐).
    다치면 글자(약·밴드)를 써서 낫게 해 주고, 단짝이 놀다가 별을 주워 오기도 한다.
@@ -12,10 +13,11 @@
   'use strict';
   const HOUR = 3600000, DAY = 24 * HOUR;
   const STAGES = ['알', '유아', '어린이', '청소년', '성인'];
-  // 자라려면 돌봄 점수와 지난 날이 둘 다 차야 한다 — 잘 돌봐도 성인까지 엿새, 그 하루 뒤에 독립(태어난 지 한 주쯤)
-  const GROW_AT = [0, 0, 30, 80, 150]; // 이 단계가 되는 돌봄 점수
-  const GROW_DAY = [0, 0, 2, 4, 6]; // 태어난 지 이만큼(날) 지나야 이 단계가 된다
-  const LEAVE_DAY = 1; // 성인이 되고 이만큼(날) 지나면 독립한다
+  // 한 단계에 한 주: 그 단계가 된 지 GROW_DAY 일이 지나고 그동안 밥을 MEALS 번 먹어야 다음 단계로 자란다 (잘 먹이면 성인까지 3주).
+  // 밥이 모자라도 GROW_LATE 일이 지나면 자란다 (늦어도 한 달).
+  const GROW_DAY = 7, GROW_LATE = 10;
+  const MEALS = [0, 12, 16, 20]; // 이 단계에서 먹어야 하는 밥 (유아·어린이·청소년)
+  const LEAVE_DAY = 3; // 성인이 되고 이만큼(날) 지나면 독립한다
   const GONE_MAX = 30; // 독립한 단짝을 이만큼까지 기억한다
   const TALL = [0.56, 0.5, 0.62, 0.76, 0.92]; // 방 높이에 견준 키
   const CRACKS = 12; // 알을 두드려야 하는 횟수
@@ -108,14 +110,14 @@
     const EP = api.EP, a = EP[`pet_${kind}_${stage || 'egg'}`] || EP[`npc_${kind}`];
     return a ? a.src : (api.MASCOTS[kind] || {}).img || '';
   };
-  const stageBy = (p, now = Date.now()) => { let s = 1; for (let i = 2; i <= 4; i++) if (p.care >= GROW_AT[i] && now - p.born >= GROW_DAY[i] * DAY) s = i; return s; };
-  /** 다음 단계까지 얼마나 왔는지(0~1). 돌봄 점수와 지난 날 가운데 덜 찬 쪽을 따른다. 성인은 독립하는 날까지 */
+  const stageDays = (p, now = Date.now()) => (now - (p.stageAt || p.born)) / DAY; // 이 단계가 된 지 며칠
+  const mealsLeft = (p) => Math.max(0, MEALS[p.stage] - (p.meals || 0)); // 자라려면 더 먹어야 하는 밥
+  const canGrow = (p, now = Date.now()) => p.stage >= 1 && p.stage < 4 && (stageDays(p, now) >= GROW_LATE || (stageDays(p, now) >= GROW_DAY && !mealsLeft(p)));
+  /** 다음 단계까지 얼마나 왔는지(0~1). 지난 날과 먹은 밥 가운데 덜 찬 쪽을 따른다. 성인은 독립하는 날까지 */
   const growRate = (p, now = Date.now()) => {
-    const n = p.stage + 1;
-    if (n > 4) return clamp((now - (p.adultAt || now)) / (LEAVE_DAY * DAY), 0, 1);
-    const byCare = (p.care - GROW_AT[p.stage]) / (GROW_AT[n] - GROW_AT[p.stage]);
-    const byDay = (now - p.born - GROW_DAY[p.stage] * DAY) / ((GROW_DAY[n] - GROW_DAY[p.stage]) * DAY);
-    return clamp(Math.min(byCare, byDay), 0, 1);
+    if (p.stage >= 4) return clamp((now - (p.adultAt || now)) / (LEAVE_DAY * DAY), 0, 1);
+    if (canGrow(p, now)) return 1;
+    return clamp(Math.min(stageDays(p, now) / GROW_DAY, (p.meals || 0) / MEALS[p.stage]), 0, 1);
   };
   const dayOf = (p, now = Date.now()) => Math.floor((now - p.born) / DAY) + 1; // 태어난 지 며칠째
   const leaving = (p, now = Date.now()) => p.stage === 4 && !!p.adultAt && now - p.adultAt >= LEAVE_DAY * DAY;
@@ -141,7 +143,12 @@
     while (p.found < FINDS && now >= p.findAt) { p.found++; p.findAt += rnd(2, 4) * HOUR; }
     if (p.findAt < now) p.findAt = now + rnd(2, 4) * HOUR;
     if (!p.sulk && now - p.seen > 20 * HOUR) p.sulk = 5;
-    if (p.stage === 4 && !p.adultAt) p.adultAt = now; // 예전 저장의 다 자란 단짝은 오늘부터 센다
+    // 예전 저장: 다 자란 단짝은 오늘부터 독립할 날을, 유아는 태어난 날부터·더 자란 단짝은 오늘부터 한 주를 센다 (다음에 와도 이어 세게 바로 적어 둔다)
+    if ((p.stage === 4 && !p.adultAt) || !p.stageAt) {
+      if (p.stage === 4 && !p.adultAt) p.adultAt = now;
+      if (!p.stageAt) p.stageAt = p.stage > 1 ? now : p.born;
+      api.persist();
+    }
     if (!p.ev && !p.asleep && now >= p.evAt) p.ev = { type: p.evN++ % 2 ? 'hurt' : 'mosq', n: 3, step: 0 };
     return p;
   }
@@ -264,9 +271,8 @@
     if (!p || !p.born || !me) return;
     $('#petStars').textContent = api.save().stars;
     $('#petName').textContent = petName(p);
-    $('#petStageName').textContent = `${STAGES[p.stage]} · ${dayOf(p)}일째`;
     if (itch && !free(p)) endItch();
-    $('#petGrow').style.width = `${growRate(p) * 100}%`;
+    refreshGrow();
     STATS.forEach((s) => {
       const el = $(`.pet-stat[data-stat="${s.id}"]`), v = p.st[s.id];
       el.querySelector('u').style.width = `${v}%`;
@@ -329,20 +335,20 @@
   // ── 자라기 ────────────────────────────────────────────────
   function grow() {
     const p = P();
-    if (job || mode !== 'idle' || stageBy(p) <= p.stage) return false;
+    if (job || mode !== 'idle' || !canGrow(p)) return false;
     job = 'grow';
     const me = $('#petMe');
     me.classList.add('evolve');
     S().sfx('magic');
     setTimeout(() => {
-      p.stage++;
-      if (p.stage === 4) p.adultAt = Date.now();
+      p.stage++; p.stageAt = Date.now(); p.meals = 0;
+      if (p.stage === 4) p.adultAt = p.stageAt;
       api.persist();
       S().sfx('levelup'); api.confetti(50);
       const key = p.stage === 4 ? 'adult' : 'grow';
       api.openModal(`<h2>🎉 ${esc(petName(p))}${josa(petName(p), '이', '가')} ${STAGES[p.stage]}${josa(STAGES[p.stage], '이', '가')} 되었어요!</h2>
         <img class="pet-grown" src="${artOf(p.kind, p.stage)}" alt="">
-        <p class="sub">${p.stage === 4 ? '다 자랐어요! 내일이면 무리로 떠나요.<br>오늘 많이 놀아 주세요.' : `${STAGES[p.stage + 1]}${josa(STAGES[p.stage + 1], '이', '가')} 될 때까지 또 잘 돌봐 주세요.`}</p>
+        <p class="sub">${p.stage === 4 ? '다 자랐어요! 사흘 뒤에는 무리로 떠나요.<br>그동안 많이 놀아 주세요.' : `한 주 동안 밥을 ${MEALS[p.stage]}번 먹으면 ${STAGES[p.stage + 1]}${josa(STAGES[p.stage + 1], '이', '가')} 돼요.`}</p>
         <div class="btns"><button class="big-btn go" data-act="ok">좋아!</button></div>`, { ok: () => { api.closeModal(); api.hush(); } });
       api.speak(SAY[key]);
       job = null;
@@ -589,6 +595,7 @@
       const fav = FAV[p.kind] === id;
       p.st.food = Math.min(100, p.st.food + (fav ? 36 : 28));
       if (fav) p.st.fun = Math.min(100, p.st.fun + 8);
+      p.meals = (p.meals || 0) + 1;
       care(2);
       S().sfx('good');
       me.classList.remove('eat'); void me.offsetWidth; me.classList.add('eat');
@@ -597,9 +604,18 @@
       if (fav) FX().burstAt(me, { n: 8, bits: ['💗'], spread: 100 });
       job = null;
       api.persist();
+      refreshGrow();
       if (p.st.food >= 95) setTimeout(() => { if (mode === 'food') back(); }, 900);
       else refreshStats();
     });
+  }
+  /** 이름표 옆: 단계·며칠째·먹은 밥. 한 주가 지났는데 밥이 모자라면 몇 번 더 먹어야 하는지 알려 준다 */
+  function refreshGrow() {
+    const p = P();
+    $('#petStageName').textContent = p.stage >= 4 ? `${STAGES[p.stage]} · ${dayOf(p)}일째`
+      : stageDays(p) >= GROW_DAY && mealsLeft(p) ? `🍚 ${mealsLeft(p)}번 더 먹으면 ${STAGES[p.stage + 1]}`
+        : `${STAGES[p.stage]} · ${dayOf(p)}일째 · 🍚 ${Math.min(p.meals || 0, MEALS[p.stage])}/${MEALS[p.stage]}`;
+    $('#petGrow').style.width = `${growRate(p) * 100}%`;
   }
   function refreshStats() {
     const p = P();
@@ -942,7 +958,7 @@
       const born = !!p.born;
       return { src: artOf(p.kind, born ? p.stage : 0), kind: p.kind, name: petName(p), stage: STAGES[born ? p.stage : 0], n: born ? p.stage : 0, born, tall: TALL[born ? p.stage : 0],
         grow: !born ? p.crack / CRACKS : growRate(p),
-        alert: !born || !!p.ev || !!p.sulk || p.poop > 0 || p.found > 0 || (!p.asleep && p.st[lowest(p).id] < 35) || (born && (stageBy(p) > p.stage || leaving(p))) };
+        alert: !born || !!p.ev || !!p.sulk || p.poop > 0 || p.found > 0 || (!p.asleep && p.st[lowest(p).id] < 35) || (born && (canGrow(p) || leaving(p))) };
     },
     /** 아이가 지어 준 단짝 이름 */
     name() { return petName(P()); },
