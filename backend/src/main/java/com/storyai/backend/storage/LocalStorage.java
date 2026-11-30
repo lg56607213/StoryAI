@@ -181,6 +181,49 @@ public class LocalStorage implements StorageService {
         return deleteTree(resolveKey("uploads"));
     }
 
+    @Override
+    public long deleteUploadsOlderThan(java.time.Duration age) {
+        Path dir = resolveKey("uploads");
+        if (dir == null || !Files.exists(dir)) {
+            return 0;
+        }
+        long cutoff = System.currentTimeMillis() - age.toMillis();
+        long freed = 0;
+        try (var files = Files.list(dir)) {
+            for (Path f : (Iterable<Path>) files::iterator) {
+                try {
+                    if (Files.isRegularFile(f) && Files.getLastModifiedTime(f).toMillis() < cutoff) {
+                        long size = Files.size(f);
+                        Files.deleteIfExists(f);
+                        freed += size;
+                    }
+                } catch (IOException ignore) {
+                    // best-effort
+                }
+            }
+        } catch (IOException ignore) {
+            // best-effort
+        }
+        return freed;
+    }
+
+    @Override
+    public java.util.List<Long> generatedJobIds() {
+        Path dir = resolveKey("gen");
+        if (dir == null || !Files.exists(dir)) {
+            return java.util.List.of();
+        }
+        try (var dirs = Files.list(dir)) {
+            return dirs.filter(Files::isDirectory)
+                    .map(p -> p.getFileName().toString())
+                    .filter(n -> n.matches("[0-9]{1,18}"))
+                    .map(Long::valueOf)
+                    .toList();
+        } catch (IOException e) {
+            return java.util.List.of();
+        }
+    }
+
     /** 업로드 URL 하나를 파일에서 삭제. */
     public void deleteByUrl(String url) {
         if (url == null || !url.startsWith(URL_PREFIX)) {

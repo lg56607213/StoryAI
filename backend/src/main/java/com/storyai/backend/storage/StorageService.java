@@ -39,6 +39,16 @@ public interface StorageService {
     long dirSizeBytes(String sub);
     long deleteGenerated(Long jobId);
     long deleteAllUploads();
+
+    /** 이 시간보다 오래된 업로드 원본만 삭제(만드는 중인 주문의 사진은 남긴다). 지원하지 않는 저장소는 0. */
+    default long deleteUploadsOlderThan(java.time.Duration age) {
+        return 0;
+    }
+
+    /** gen/ 아래에 폴더가 있는 주문 번호들(DB에서 지워진 주문의 남은 파일을 찾는 데 쓴다). 지원하지 않으면 빈 목록. */
+    default java.util.List<Long> generatedJobIds() {
+        return java.util.List.of();
+    }
     void deleteByUrl(String url);
     boolean writable();
     long usableSpaceBytes();
