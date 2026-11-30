@@ -53,19 +53,70 @@
 
   // ── 저장 ──────────────────────────────────────────────────
   const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {} });
-  let save = fresh();
-  try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소를 못 써도 놀 수 있다 */ }
-  if (!Array.isArray(save.owned)) save.owned = [0];
-  ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg'].forEach((k) => { if (!save[k] || typeof save[k] !== 'object') save[k] = {}; });
-  if (!save.lv) { save.lv = 1; save.exp = 0; }
-  // 예전 체험판(숲 하나) 진행을 한글 1단계로 옮긴다
-  if (save.q != null) {
-    save.prog.h1 = { q: Math.min(save.q, 6), step: 0 };
-    if (save.q >= 6) save.done.h1 = true;
-    delete save.q; delete save.step; delete save.scene; delete save.gifts;
+  function normalize(s) {
+    if (!Array.isArray(s.owned)) s.owned = [0];
+    ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
+    if (!s.lv) { s.lv = 1; s.exp = 0; }
+    // 예전 체험판(숲 하나) 진행을 한글 1단계로 옮긴다
+    if (s.q != null) {
+      s.prog.h1 = { q: Math.min(s.q, 6), step: 0 };
+      if (s.q >= 6) s.done.h1 = true;
+      delete s.q; delete s.step; delete s.scene; delete s.gifts;
+    }
+    if (!WORLDS[s.world] || WORLDS[s.world].mode === 'story') s.world = 'h1';
+    return s;
   }
-  if (!WORLDS[save.world] || WORLDS[save.world].mode === 'story') save.world = 'h1';
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 무시 */ } };
+  // 아이마다 캐릭터(주인공)를 따로 만들 수 있다. PKEY 에는 캐릭터 목록과 기기 설정을,
+  // `${KEY}:${id}` 에는 그 캐릭터의 이름·사진·진행·별·단짝을 둔다.
+  const PKEY = 'hero-adventure-profiles', MAX_HEROES = 5;
+  const SHARED = ['muted', 'music', 'premium', 'unlockAll']; // 캐릭터가 아니라 기기에 하나만 두는 설정
+  const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  let roster = readJson(PKEY);
+  if (!roster || !Array.isArray(roster.ids)) roster = { cur: '', ids: [] };
+  if (!roster.shared || typeof roster.shared !== 'object') roster.shared = {};
+  const readHero = (id) => normalize(Object.assign(fresh(), readJson(`${KEY}:${id}`), roster.shared));
+  const blank = (hero) => normalize(Object.assign(fresh(), roster.shared, { hero: hero || null }));
+  roster.ids = roster.ids.filter((id) => (readJson(`${KEY}:${id}`) || {}).hero);
+  if (!roster.ids.includes(roster.cur)) roster.cur = roster.ids[0] || '';
+  let save = roster.cur ? readHero(roster.cur) : blank();
+  // 예전에는 저장이 하나뿐이었다 → 첫 번째 캐릭터로 옮긴다
+  const legacy = readJson(KEY);
+  if (!roster.ids.length && legacy && legacy.hero) {
+    SHARED.forEach((k) => { if (k in legacy) roster.shared[k] = legacy[k]; });
+    roster.ids = ['p1']; roster.cur = 'p1';
+    save = normalize(Object.assign(fresh(), legacy));
+    try {
+      localStorage.removeItem(KEY);
+      localStorage.setItem(`${KEY}:p1`, JSON.stringify(save));
+      localStorage.setItem(PKEY, JSON.stringify(roster));
+    } catch (e) { try { localStorage.setItem(KEY, JSON.stringify(legacy)); } catch (e2) { /* 무시 */ } }
+  }
+  const persist = () => {
+    SHARED.forEach((k) => { roster.shared[k] = save[k]; });
+    try {
+      if (roster.cur) localStorage.setItem(`${KEY}:${roster.cur}`, JSON.stringify(save));
+      localStorage.setItem(PKEY, JSON.stringify(roster));
+    } catch (e) { /* 무시 */ }
+  };
+  const heroList = () => roster.ids.map((id) => ({ id, s: id === roster.cur ? save : readHero(id) }));
+  function pickHero(id) {
+    persist();
+    if (id !== roster.cur) { roster.cur = id; save = readHero(id); altLines.clear(); }
+    persist();
+  }
+  function addHero(hero) {
+    persist();
+    const id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    roster.ids.push(id); roster.cur = id;
+    save = blank(hero); altLines.clear();
+    persist();
+  }
+  function removeHero(id) {
+    roster.ids = roster.ids.filter((v) => v !== id);
+    try { localStorage.removeItem(`${KEY}:${id}`); } catch (e) { /* 무시 */ }
+    if (roster.cur === id) { roster.cur = roster.ids[0] || ''; save = roster.cur ? readHero(roster.cur) : blank(); altLines.clear(); }
+    persist();
+  }
   S.setMuted(save.muted); S.setMusic(save.music !== false);
 
   const world = () => WORLDS[save.world];
@@ -139,9 +190,11 @@
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write' };
-  let rpgMusic = 'town';
+  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write' };
+  let rpgMusic = 'town', heroesFrom = 'title';
   function go(name) {
+    if (name === 'heroes' && !roster.ids.length) name = 'title';
+    if (name === 'heroes' && screen !== 'setup' && screen !== 'heroes') heroesFrom = screen === 'modes' ? 'modes' : 'title';
     if (name === 'map' && save.mode === 'story' && !save.pal) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다
     if (screen === 'write' && name !== 'write') tracer.stop();
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
@@ -151,6 +204,7 @@
     S.music(name === 'world' ? (['forest', 'jungle', 'sea'].includes(world().theme) ? 'forest' : 'town') : name === 'rpg' ? rpgMusic : MUSIC[name]);
     if (name === 'title') renderTitle();
     if (name === 'setup') renderSetup();
+    if (name === 'heroes') renderHeroes();
     if (name === 'modes') renderModes();
     if (name === 'pals') renderPals();
     if (name === 'map') renderMap();
@@ -240,20 +294,69 @@
   function renderTitle() {
     const art = EP.hero_cheer || EP.hero_down_0;
     $('#titleHero').innerHTML = art ? imgTag(art.src, 'title-art') : H.svg(save.hero || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
-    $('#btnPlay').textContent = save.hero ? '▶ 이어서 놀기' : '▶ 모험 시작';
+    const n = roster.ids.length;
+    $('#btnPlay').textContent = n ? '▶ 이어서 놀기' : '▶ 모험 시작';
+    $('#btnNew').hidden = !n;
     const doneN = Object.keys(save.done).length;
-    $('#titleProg').innerHTML = save.hero ? `Lv.${save.lv} · ⭐ ${save.stars} · 끝낸 월드 ${doneN}` : '';
+    $('#titleProg').textContent = n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
+      : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${save.stars} · 끝낸 월드 ${doneN}` : '';
   }
-  $('#btnPlay').addEventListener('click', () => { S.unlock(); S.sfx('good'); go(save.hero && save.hero.name ? 'modes' : 'setup'); });
+  // 이어서 놀기: 캐릭터가 여럿이면 누가 놀지 얼굴을 눌러 고른다. 처음부터 놀기: 새 캐릭터를 만든다(있던 캐릭터는 그대로).
+  $('#btnPlay').addEventListener('click', () => {
+    S.unlock(); S.sfx('good');
+    if (!roster.ids.length) openSetup(true, 'title');
+    else if (roster.ids.length > 1) go('heroes');
+    else enterHero(roster.ids[0], 'title');
+  });
+  $('#btnNew').addEventListener('click', () => { S.unlock(); S.sfx('good'); makeHero('title'); });
+
+  // ── 캐릭터 고르기 ─────────────────────────────────────────
+  const HEROES_ASK = '누가 모험을 떠날까요? 내 얼굴을 눌러 보세요!';
+  // 그 캐릭터로 들어간다. 이름 없이 만든 예전 주인공은 이름부터 적는다.
+  function enterHero(id, from) {
+    pickHero(id);
+    if (save.hero.name) go('modes'); else openSetup(false, from);
+  }
+  function makeHero(from) {
+    if (roster.ids.length < MAX_HEROES) { openSetup(true, from); return; }
+    openModal(`<div class="big-em">🙋</div><h2>캐릭터는 ${MAX_HEROES}명까지 만들 수 있어요</h2>
+      <p class="sub">보호자 화면(⚙️ 길게 누르기)에서 안 쓰는 캐릭터를 지우면 새로 만들 수 있어요.</p>
+      <div class="btns"><button class="big-btn" data-act="ok">알겠어요</button></div>`, { ok: closeModal });
+  }
+  function renderHeroes() {
+    const list = heroList();
+    $('#heroesBack').dataset.go = heroesFrom;
+    $('#heroCards').innerHTML = list.map(({ id, s }) => `<button class="pal-card hero-card ${id === roster.cur ? 'on' : ''}" data-hero="${id}">
+        <span class="pal-pic">${H.svg(s.hero)}</span>
+        <b></b><small>Lv.${s.lv} · ⭐ ${s.stars}</small>
+      </button>`).join('') + (list.length < MAX_HEROES ? `<button class="pal-card hero-card add" data-hero="new">
+        <span class="pal-pic"><i class="hero-plus">＋</i></span>
+        <b>새 캐릭터</b><small>사진으로 만들기</small>
+      </button>` : '');
+    list.forEach(({ id, s }) => { $(`.hero-card[data-hero="${id}"] b`).textContent = s.hero.name || '이름 없음'; });
+    speak(HEROES_ASK);
+  }
+  $('#heroCards').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hero]');
+    if (!b) return;
+    hush();
+    if (b.dataset.hero === 'new') { S.sfx('tap'); makeHero('heroes'); return; }
+    S.sfx('win'); enterHero(b.dataset.hero, 'heroes');
+  });
 
   // ── 주인공 만들기 (아이 사진 → 주인공 얼굴) ─────────────────
-  let draft = null;
+  let draft = null, newHero = false, setupFrom = 'title';
+  // isNew 면 새 캐릭터를 만들고(있던 캐릭터는 그대로), 아니면 지금 캐릭터를 고친다. from 은 ← 로 돌아갈 화면.
+  function openSetup(isNew, from) { newHero = isNew; setupFrom = from; go('setup'); }
   const crop = { img: $('#cropImg'), s: 1, ox: 0, oy: 0, ready: false };
 
   function renderSetup() {
-    draft = Object.assign({ mode: 'photo', name: '', skin: 0, hair: 0, hairColor: 0, outfit: 0, hat: 0, photo: null }, save.hero || {});
+    draft = Object.assign({ mode: 'photo', name: '', skin: 0, hair: 0, hairColor: 0, outfit: 0, hat: 0, photo: null }, newHero ? {} : save.hero || {});
+    $('.setup-title').textContent = newHero && roster.ids.length ? '새 주인공을 만들어요' : '주인공을 만들어요';
+    $('#setupBack').hidden = !roster.ids.length;
+    $('#setupBack').dataset.go = setupFrom;
     $('#heroName').value = draft.name || '';
-    $('#heroName').classList.toggle('need', !!save.hero && !draft.name); // 이름 없이 만든 주인공은 이름부터
+    $('#heroName').classList.toggle('need', !newHero && !!save.hero && !draft.name); // 이름 없이 만든 주인공은 이름부터
     $('#cropWrap').hidden = true;
     const base = { mode: 'make', skin: 0, hair: 0, hairColor: 0 };
     const build = (key, list, inner) => {
@@ -343,7 +446,8 @@
     draft.name = $('#heroName').value.trim();
     // 이름은 화면 글과 이름표에 쓰이니 꼭 적는다
     if (!draft.name) { const el = $('#heroName'); S.sfx('nope'); el.classList.add('need'); FX.shake(el); el.focus(); return; }
-    save.hero = draft; persist();
+    if (newHero || !roster.cur) addHero(draft); else { save.hero = draft; altLines.clear(); persist(); }
+    newHero = false;
     S.sfx('win'); go('modes');
   });
 
@@ -1574,30 +1678,40 @@
       const words = m.id === 'story' ? m.worlds.filter((w) => save.done[w.id]).map((w) => w.name) : m.worlds.flatMap((w) => w.quests.filter((q) => save.words[q.word]).map((q) => q.word));
       return `<dt>${m.icon} ${m.name} (${pr.done}/${pr.total} 단계)</dt><dd>${words.slice(-12).join(', ') || '아직 없어요'}</dd>`;
     }).join('');
-    let sure = false;
+    let sure = false, sureDel = false;
     openModal(`
       <h2>보호자 화면</h2>
-      <dl class="list"><dt>주인공</dt><dd>${heroName()} · Lv.${save.lv} · ⭐ ${save.stars}</dd>${rows}</dl>
+      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
       <div class="soon"><b>🗝️ 구독하면 모든 모험이 열려요</b>${LEARN_MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — 결제는 준비 중이에요. 지금은 모드마다 첫 월드가 무료예요.</div>
       <div class="btns">
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 모든 월드 열기'}</button>
-        <button class="big-btn ghost small" data-act="hero">주인공 다시 만들기 (사진 바꾸기)</button>
-        <button class="big-btn ghost small" data-act="reset">모험 처음부터 다시</button>
+        <button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기 · 새로 만들기</button>
+        <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름·사진 바꾸기)</button>
+        <button class="big-btn ghost small" data-act="reset">이 캐릭터 모험 처음부터 다시</button>
+        <button class="big-btn ghost small" data-act="del">이 캐릭터 지우기</button>
         <button class="big-btn" data-act="close">닫기</button>
       </div>`, {
       sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
       unlock: () => { save.unlockAll = !save.unlockAll; persist(); closeModal(); if (screen === 'map') renderMap(); if (screen === 'modes') renderModes(); },
-      hero: () => { closeModal(); go('setup'); },
+      heroes: () => { closeModal(); go('heroes'); },
+      hero: () => { closeModal(); openSetup(false, 'modes'); },
       reset: (e) => {
         if (!sure) { sure = true; e.currentTarget.textContent = '정말 지울까요? 한 번 더 누르기'; return; }
-        const keep = { hero: Object.assign({}, save.hero, { hat: 0 }), muted: save.muted, music: save.music, unlockAll: save.unlockAll };
-        save = Object.assign(fresh(), keep); persist();
+        save = blank(Object.assign({}, save.hero, { hat: 0 })); persist();
         closeModal(); go('modes');
+      },
+      // 캐릭터를 통째로 지운다. 화면을 먼저 빠져나와 하던 놀이를 정리한 뒤에 지운다.
+      del: (e) => {
+        if (!sureDel) { sureDel = true; e.currentTarget.textContent = '이름·사진·모험이 모두 지워져요. 한 번 더 누르기'; return; }
+        closeModal(); go('title');
+        removeHero(roster.cur);
+        go(roster.ids.length > 1 ? 'heroes' : 'title');
       },
       close: closeModal,
     });
+    $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${save.stars}`;
   }
 
   function refreshMusicBtn() { document.querySelectorAll('.btn-music').forEach((b) => { b.textContent = save.music !== false ? '🎵' : '🔕'; }); }
@@ -1608,6 +1722,6 @@
   refreshMusicBtn();
 
   // ── 시작 ──────────────────────────────────────────────────
-  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; } };
+  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, pickHero, addHero, removeHero };
   go('title');
 })();

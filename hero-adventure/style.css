@@ -117,10 +117,13 @@ p { margin: 0; }
 .cast-pal { width: 84px; height: 84px; border-radius: 50%; border: 5px solid #fff; background-color: var(--paper); background-repeat: no-repeat; box-shadow: var(--shadow); animation: float 2.4s ease-in-out infinite; animation-delay: -1.2s; }
 .btnPlay, .play { min-width: 260px; font-size: 28px; min-height: 66px; animation: pulse-btn 1.4s ease-in-out infinite; }
 @keyframes pulse-btn { 50% { transform: scale(1.06); } }
+.title-btns { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 16px; }
+.new-btn { min-height: 58px; font-size: 22px; }
 .title-prog { color: #fff; font-size: 19px; text-shadow: 0 2px 0 rgba(0,0,0,.2); min-height: 1em; }
 
 /* ── 주인공 만들기 ── */
 #setup { overflow-y: auto; align-items: center; background: linear-gradient(#ffe6f1, #fff6e0); }
+.setup-back { position: absolute; left: max(10px, env(safe-area-inset-left, 0px)); top: max(8px, env(safe-area-inset-top, 0px)); z-index: 2; }
 .setup-title { margin: 4px 0 0; font-size: clamp(26px, 6vw, 38px); font-weight: 400; flex: none; color: var(--accent-deep); }
 .setup-body { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 880px; flex: none; }
 .setup-preview { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
@@ -660,6 +663,10 @@ p { margin: 0; }
 /* ── 모드 고르기 ── */
 #modes { background: linear-gradient(#7cc8f0, #d8f2ff 60%, #fff4dc); align-items: center; overflow-y: auto; }
 #modes .hud { width: 100%; }
+.me-card { text-align: left; transition: transform .1s; }
+.me-card:active { transform: scale(.96); }
+.me-text { display: block; }
+.me-swap { font-style: normal; font-size: 15px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; margin-left: 2px; }
 .me-card { display: flex; align-items: center; gap: 10px; background: linear-gradient(#fffdf6, #f6ead0); border: 3px solid #fff; border-radius: 18px; padding: 4px 16px 4px 6px; box-shadow: var(--shadow); }
 .me-hero { width: 44px; height: 52px; overflow: hidden; display: block; }
 .me-hero svg { width: 100%; display: block; }
@@ -699,6 +706,13 @@ p { margin: 0; }
 .pal-card.on .pal-img { animation: boing .5s cubic-bezier(.3, 1.8, .5, 1); }
 .pal-card b { font-weight: 400; font-size: clamp(19px, 2.6vw, 26px); line-height: 1.1; }
 .pal-card small { font-size: clamp(12px, 1.6vw, 15px); color: var(--ink-soft); }
+
+/* ── 캐릭터 고르기 ── */
+#heroes { background: linear-gradient(#ffb6d3, #ffe3ef 55%, #fff4dc); }
+.hero-card .pal-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .12)); }
+.hero-card b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-card.add { background: rgba(255, 255, 255, .55); border-style: dashed; border-color: var(--accent); box-shadow: none; }
+.hero-plus { font-style: normal; width: clamp(54px, 9vw, 84px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: clamp(34px, 6vw, 54px); line-height: 1; color: #fff; background: linear-gradient(#ff8dba, var(--accent)); box-shadow: 0 5px 0 var(--accent-deep); }
 #pals .dlg-box { flex-direction: row; align-items: center; gap: 12px; }
 #pals .dlg-box p { flex: 1; margin: 0; }
 #pals .talk-btns { flex: none; }
@@ -946,6 +960,7 @@ p { margin: 0; }
   .title-hero { width: clamp(64px, 21vh, 100px); }
   .cast-pal { zoom: .72; }
   .play { min-height: 50px; font-size: 23px; }
+  .new-btn { min-height: 46px; font-size: 19px; }
   .care-body { flex-direction: row; gap: 6vw; padding-bottom: 96px; }
   .care-rabbit .care-art { width: min(100cqh, 34vw); }
   .modes-title { margin: 0; font-size: 24px; }

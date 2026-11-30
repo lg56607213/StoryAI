@@ -36,6 +36,8 @@ const MAPS = window.MAPS.maps;
 const entOf = (id) => Object.values(MAPS).flatMap((m) => m.ents).find((e) => e.id === id);
 const voiceOf = (who, s) => (who === 'npc' ? (s.npc && s.npc.voice) || 'npc' : who && who.npc ? who.voice || 'npc' : who || 'pal');
 
+// 캐릭터를 고를 때
+add('누가 모험을 떠날까요? 내 얼굴을 눌러 보세요!', 'narr');
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));

@@ -41,13 +41,17 @@
         <div id="titleHero" class="title-hero"></div>
         <span class="cast-pal" data-pal="buri"></span>
       </div>
-      <button id="btnPlay" class="big-btn go play">▶ 모험 시작</button>
+      <div class="title-btns">
+        <button id="btnPlay" class="big-btn go play">▶ 모험 시작</button>
+        <button id="btnNew" class="big-btn ghost new-btn" hidden>✨ 처음부터 놀기</button>
+      </div>
       <p id="titleProg" class="title-prog"></p>
     </div>
   </main>
 
   <!-- 주인공 만들기 -->
   <main id="setup" class="screen">
+    <button id="setupBack" class="round-btn setup-back" data-go="title" aria-label="돌아가기" hidden>←</button>
     <h1 class="setup-title">주인공을 만들어요</h1>
     <div class="setup-body">
       <div class="setup-preview">
@@ -87,10 +91,19 @@
     <button id="btnStart" class="big-btn go start-btn">모험 시작 ▶</button>
   </main>
 
+  <!-- 캐릭터 고르기 (아이마다 캐릭터가 따로 있다. 얼굴을 누르면 그 아이로 들어간다) -->
+  <main id="heroes" class="screen">
+    <header class="hud">
+      <button id="heroesBack" class="round-btn" data-go="title" aria-label="돌아가기">←</button>
+      <div class="bar-title">🙋 누가 모험을 떠날까요?</div>
+    </header>
+    <div id="heroCards" class="pal-cards"></div>
+  </main>
+
   <!-- 모드 고르기 -->
   <main id="modes" class="screen">
     <header class="hud">
-      <div class="me-card"><span id="modesHero" class="me-hero"></span><div><b id="modesName"></b><small id="modesLv" class="lv-chip"></small></div></div>
+      <button class="me-card" data-go="heroes" aria-label="캐릭터 바꾸기"><span id="modesHero" class="me-hero"></span><span class="me-text"><b id="modesName"></b><small id="modesLv" class="lv-chip"></small></span><i class="me-swap" aria-hidden="true">⇄</i></button>
       <div class="hud-right">
         <span class="star-pill"><i>⭐</i><b id="modesStars">0</b></span>
         <button id="btnWardrobe" class="round-btn" aria-label="옷장">👒</button>
