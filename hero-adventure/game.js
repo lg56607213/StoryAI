@@ -673,6 +673,7 @@
   // 사진으로 기준 그림(앞·옆·뒤)을 먼저 그리고(paintHero), 걷는 모습·옷·이야기 그림은 놀이 뒤에서 차례로 그린다(pumpArt).
   const PAL_CUTS = ['cut_portal', 'cut_jump', 'cut_rabbit_hurt', 'cut_pharmacy', 'cut_rabbit_happy']; // 단짝이 함께 나오는 그림
   const cutId = (c, p) => (PAL_CUTS.includes(c) && p !== 'byeol' ? `${c}_${p}` : c);
+  const SUIT_WANT = '별을 더 모으면 이 옷을 입을 수 있어요!'; // 녹음된 대사 (tools/dump_lines.js)
   const SUIT_EM = { rabbit: '🐰', dino: '🦖', chef: '👨‍🍳', fire: '🚒', pirate: '🏴‍☠️', hanbok: '🎎', wizard: '🧙', space: '🚀', knight: '🛡️', king: '👑' };
   const artBusy = new Set(), artFails = {}, artEpoch = {};
   let artStop = ''; // 더 그릴 수 없는 까닭 (오늘 몫을 다 썼을 때 등)
@@ -2189,17 +2190,24 @@
 
   // ── 옷장·도감·보호자 ───────────────────────────────────────
   function openWardrobe() {
-    // 내 캐릭터는 옷을 사면 그 옷을 입은 내 모습을 새로 그린다. 그리기 전에는 옷 그림말을 붙여 보여 준다.
+    // 내 캐릭터는 옷을 사면 그 옷을 입은 내 모습을 새로 그린다. 사기 전에는 얼굴 없는 인형이 입은 견본(suit_show_<옷>)으로 옷을 보여 준다.
     const mine = custom(save), drawn = (c) => !mine || c.id === 'hero' || !!save.art[`hero_suit_${c.id}`];
+    const emTag = (c) => `<i class="suit-em">${SUIT_EM[c.id] || '👕'}</i>`;
+    const pic = (c) => {
+      if (drawn(c)) return heroPic(save, c.id);
+      const show = EP[`suit_show_${c.id}`];
+      return show ? imgTag(show.src, 'hero-art') : heroPic(save, c.id) + emTag(c);
+    };
     const cards = SUITS.map((c) => {
       const own = save.suits.includes(c.id), on = save.suit === c.id;
       const tag = own && !drawn(c) && artPending(`hero_suit_${c.id}`) ? `<em class="${on ? 'on' : ''}">🎨 그리는 중</em>`
         : on ? '<em class="on">입는 중</em>' : own ? '<em>입기</em>' : `<em class="price">⭐ ${c.price}</em>`;
-      return `<button class="hat-card suit-card ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-suit="${c.id}"><span class="suit-pic">${heroPic(save, c.id)}${drawn(c) ? '' : `<i class="suit-em">${SUIT_EM[c.id] || '👕'}</i>`}</span><b>${c.name}</b>${tag}</button>`;
+      return `<button class="hat-card suit-card ${on ? 'on' : ''} ${own ? '' : 'lock'}" data-suit="${c.id}"><span class="suit-pic">${pic(c)}</span><b>${c.name}</b>${tag}</button>`;
     }).join('');
     const keep = sheet.querySelector('.suit-grid'), top = keep ? keep.scrollTop : 0;
     openModal(`
-      <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}${SUITS.some((c) => c.id === save.suit && !drawn(c)) ? `<i class="suit-em">${SUIT_EM[save.suit] || '👕'}</i>` : ''}</div>
+      <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}${SUITS.filter((c) => c.id === save.suit && !drawn(c)).map(emTag).join('')}</div>
+        <p class="wr-goal" id="wrGoal" hidden></p>
         <div class="star-pill big">⭐ <b>${save.stars}</b></div>
         <button class="big-btn small" data-act="close">다 입었어!</button></div>
       <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet has-back');
@@ -2210,7 +2218,16 @@
       if (!b) return;
       const c = SUITS.find((v) => v.id === b.dataset.suit);
       if (!save.suits.includes(c.id)) {
-        if (save.stars < c.price) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, `별 ${c.price - save.stars}개 더!`, 'warn'); return; }
+        if (save.stars < c.price) { // 아직 못 사는 옷은 크게 보여 준다 — 별을 모을 목표가 되게
+          S.sfx('nope'); FX.shake(b); FX.floatAt(b, `별 ${c.price - save.stars}개 더!`, 'warn');
+          grid.querySelectorAll('.want').forEach((el) => el.classList.remove('want'));
+          b.classList.add('want');
+          $('#wrPreview').innerHTML = pic(c);
+          $('#wrGoal').innerHTML = `<b>${c.name}</b>⭐ ${c.price - save.stars}개 더 모으면 입어요`;
+          $('#wrGoal').hidden = false;
+          speak(SUIT_WANT);
+          return;
+        }
         const q = AC.quota; // 새 옷을 그릴 몫이 남아 있어야 살 수 있다
         if (mine && (artStop || (q && q.total >= q.totalMax))) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, '지금은 새 옷을 그릴 수 없어요', 'warn'); return; }
         save.stars -= c.price; save.suits.push(c.id);
@@ -2319,7 +2336,9 @@
   refreshMusicBtn();
 
   // ── 시작 ──────────────────────────────────────────────────
-  Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite });
+  Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite,
+    // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
+    left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, persist, hush, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
   window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;

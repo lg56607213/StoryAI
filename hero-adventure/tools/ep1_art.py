@@ -290,6 +290,19 @@ for sid, (wear, skey) in SUITS.items():
             f'The third reference image shows the same character standing in this view in his hero suit: copy only its viewing angle, body proportions and size, not its clothes. {sprite(skey)}',
             ['hero_sheet', f'hero_suit_{sid}', f'hero_{d}_0'], h=330, key=skey)
 
+# 옷장에 걸어 두는 견본 (suit_show_<옷>): 같은 옷을 얼굴 없는 인형이 입은 모습.
+# 사진으로 만든 내 캐릭터는 옷을 사야 그 옷을 입은 내 모습을 그리므로, 사기 전에는 이 그림으로 옷이 어떻게 생겼는지 보여 준다.
+for sid, (wear, skey) in SUITS.items():
+    add(f'suit_show_{sid}', 'sprite',
+        f'{STYLE} A costume on display in a costume shop for children, worn by a plain display doll instead of a child: '
+        f'{wear.replace("his head", "the head").replace("his face", "the face")}. '
+        f'It is exactly the same costume as in the reference image: same colors, same shapes, same hat or hood, the same hand-held things, '
+        f'the same standing pose and the same chibi body proportions (about 2.5 heads tall). Only the child is replaced by the doll. '
+        f'The doll is a simple smooth mannequin: its head and hands are one plain, flat, light cream-beige color. '
+        f'The face of the doll is COMPLETELY BLANK and empty: no eyes, no eyebrows, no nose, no mouth, no blush, no face lines at all, and the doll has no hair. '
+        f'Anything worn on the head (hood, hat, helmet, crown) stays on the head. Front view, facing the camera. {sprite(skey)}',
+        [f'hero_suit_{sid}'], h=330, key=skey)
+
 # ── 단짝 키우기: 알에서 깨어나 아기 → 유아 → 어린이 → 어른으로 자란다 (pet_<친구>_<egg|1|2|3|4>) ──
 PETS = {
     'byeol': (BYEOL, 'green', 'a pearly white eggshell with soft pastel rainbow swirls (pink, mint, lavender) and a few tiny golden stars',

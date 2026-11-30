@@ -8,6 +8,10 @@
   "speaker": "narr"
  },
  {
+  "text": "별을 더 모으면 이 옷을 입을 수 있어요!",
+  "speaker": "narr"
+ },
+ {
   "text": "어떤 알을 키워 볼까요? 마음에 드는 알을 골라 보세요!",
   "speaker": "narr"
  },
@@ -80,7 +84,11 @@
   "speaker": "narr"
  },
  {
-  "text": "와, 다 자라서 멋진 어른이 되었어요! 정말 대단해요!",
+  "text": "와, 다 자라서 멋진 성인이 되었어요! 곧 독립해서 무리로 떠날 거예요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "단짝이 씩씩하게 독립했어요! 새로운 알을 골라서 또 키워 볼까요?",
   "speaker": "narr"
  },
  {
@@ -128,6 +136,21 @@
   "key": "1dgtqql"
  },
  {
+  "text": "나 이제 다 컸어! 그동안 돌봐 줘서 정말 고마워.",
+  "speaker": "byeol",
+  "key": "bjf3er"
+ },
+ {
+  "text": "이제 다 컸으니까 무리에 가서 일을 해야 해.",
+  "speaker": "byeol",
+  "key": "1hlki2e"
+ },
+ {
+  "text": "나중에 또 찾아올게! 안녕~!",
+  "speaker": "byeol",
+  "key": "1xftp0"
+ },
+ {
   "text": "부끄러워~",
   "speaker": "buri",
   "key": "18uhbhr"
@@ -166,6 +189,21 @@
   "text": "나도 같이 모험 갈래! 나를 데려가 줘!",
   "speaker": "buri",
   "key": "96ooz0"
+ },
+ {
+  "text": "나 이제 다 컸어! 그동안 돌봐 줘서 정말 고마워.",
+  "speaker": "buri",
+  "key": "r1w4fm"
+ },
+ {
+  "text": "이제 다 컸으니까 무리에 가서 일을 해야 해.",
+  "speaker": "buri",
+  "key": "1v5fzhj"
+ },
+ {
+  "text": "나중에 또 찾아올게! 안녕~!",
+  "speaker": "buri",
+  "key": "13ul5yd"
  },
  {
   "text": "부끄러워~",
@@ -208,6 +246,21 @@
   "key": "1jd1kmr"
  },
  {
+  "text": "나 이제 다 컸어! 그동안 돌봐 줘서 정말 고마워.",
+  "speaker": "kkamnyang",
+  "key": "lnv59p"
+ },
+ {
+  "text": "이제 다 컸으니까 무리에 가서 일을 해야 해.",
+  "speaker": "kkamnyang",
+  "key": "1on502g"
+ },
+ {
+  "text": "나중에 또 찾아올게! 안녕~!",
+  "speaker": "kkamnyang",
+  "key": "36uflm"
+ },
+ {
   "text": "부끄러워~",
   "speaker": "pado",
   "key": "1pqejuh"
@@ -248,6 +301,21 @@
   "key": "19xjkca"
  },
  {
+  "text": "나 이제 다 컸어! 그동안 돌봐 줘서 정말 고마워.",
+  "speaker": "pado",
+  "key": "1x5mpes"
+ },
+ {
+  "text": "이제 다 컸으니까 무리에 가서 일을 해야 해.",
+  "speaker": "pado",
+  "key": "ezdhip"
+ },
+ {
+  "text": "나중에 또 찾아올게! 안녕~!",
+  "speaker": "pado",
+  "key": "1rw08xf"
+ },
+ {
   "text": "부끄러워~",
   "speaker": "choco",
   "key": "1yaqgnf"
@@ -286,6 +354,21 @@
   "text": "나도 같이 모험 갈래! 나를 데려가 줘!",
   "speaker": "choco",
   "key": "1yxtvs"
+ },
+ {
+  "text": "나 이제 다 컸어! 그동안 돌봐 줘서 정말 고마워.",
+  "speaker": "choco",
+  "key": "j50b4m"
+ },
+ {
+  "text": "이제 다 컸으니까 무리에 가서 일을 해야 해.",
+  "speaker": "choco",
+  "key": "1nroz7n"
+ },
+ {
+  "text": "나중에 또 찾아올게! 안녕~!",
+  "speaker": "choco",
+  "key": "cc01t"
  },
  {
   "text": "함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.",

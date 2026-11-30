@@ -585,6 +585,56 @@ window.EP1_ART = {
 "w": 379,
 "h": 660
 },
+"suit_show_dino": {
+"src": "assets/ep1/suit_show_dino.webp",
+"w": 361,
+"h": 660
+},
+"suit_show_space": {
+"src": "assets/ep1/suit_show_space.webp",
+"w": 353,
+"h": 660
+},
+"suit_show_king": {
+"src": "assets/ep1/suit_show_king.webp",
+"w": 391,
+"h": 660
+},
+"suit_show_pirate": {
+"src": "assets/ep1/suit_show_pirate.webp",
+"w": 446,
+"h": 660
+},
+"suit_show_wizard": {
+"src": "assets/ep1/suit_show_wizard.webp",
+"w": 462,
+"h": 660
+},
+"suit_show_chef": {
+"src": "assets/ep1/suit_show_chef.webp",
+"w": 366,
+"h": 660
+},
+"suit_show_hanbok": {
+"src": "assets/ep1/suit_show_hanbok.webp",
+"w": 285,
+"h": 660
+},
+"suit_show_rabbit": {
+"src": "assets/ep1/suit_show_rabbit.webp",
+"w": 293,
+"h": 660
+},
+"suit_show_knight": {
+"src": "assets/ep1/suit_show_knight.webp",
+"w": 329,
+"h": 660
+},
+"suit_show_fire": {
+"src": "assets/ep1/suit_show_fire.webp",
+"w": 376,
+"h": 660
+},
 "pet_byeol_egg": {
 "src": "assets/ep1/pet_byeol_egg.webp",
 "w": 336,
