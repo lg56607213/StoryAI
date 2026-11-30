@@ -51,9 +51,9 @@ Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => a
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));
 
-// 이야기 모험 · 영어 이야기 · 수학 탐험
+// 이야기 모험 · 영어 이야기 · 수학 탐험 · 역사 탐험 · 세계 여행
 MATH_HINT.forEach((t) => add(t, 'narr'));
-[...window.STORY, ...(window.STORY_EN || []), ...(window.STORY_MATH || [])].forEach((ch) => {
+[...window.STORY, ...(window.STORY_EN || []), ...(window.STORY_MATH || []), ...(window.STORY_HIST || []), ...(window.STORY_TRIP || [])].forEach((ch) => {
   if (!(ch.steps || []).length) return;
   Object.keys(PALS).forEach((p) => {
     const line = (text, who) => (who === 'pal' ? addPal(text, p) : add(text, who));
@@ -81,14 +81,14 @@ MATH_HINT.forEach((t) => add(t, 'narr'));
           if (i) addPal(`이번엔 ${c}! 숫자 순서대로 따라가 봐.`, p);
           addPal(`${c}! ${PRAISE[c.charCodeAt(0) % PRAISE.length]}`, p);
         });
-        add(`${s.word}${josa(s.word, '을', '를')} 얻었어요! 가방에 쏙!`, 'narr');
+        add(s.got || `${s.word}${josa(s.word, '을', '를')} 얻었어요! 가방에 쏙!`, 'narr'); // got: 물건을 얻는 대신 한 일을 알려 준다
       }
     }));
     // 걸어 다니는 지도에서 만나는 친구·물건, 지도마다 나오는 말
     [...maps].forEach((id) => {
       const m = MAPS[id];
       m.ents.forEach((e) => { (e.lines || []).forEach((t) => add(t, e.voice || 'npc')); if (e.line) add(e.line, 'narr'); });
-      addPal(`우와, ${PLACE[id]}에 있는 별을 다 모았어! 대단해!`, p);
+      addPal(`우와, ${PLACE[id] || '마을'}에 있는 별을 다 모았어! 대단해!`, p);
     });
     addPal('아직은 집에 갈 수 없어. 친구를 먼저 도와주자!', p);
     addPal('이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.', p);
@@ -98,6 +98,8 @@ MATH_HINT.forEach((t) => add(t, 'narr'));
       addPal(withName('{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!', n, p), p);
       addPal(withName('{name}야, 이야기 속에서 영어 낱말을 만나 보자! 1화부터 시작해 볼까?', n, p), p);
       addPal(withName('덧셈, 뺄셈, 곱셈, 나눗셈! {name}가 하고 싶은 것부터 골라 봐!', n, p), p);
+      addPal('포탈을 타고 옛날 우리나라로 떠나 볼까? 고조선부터 차례로 가 보자!', p);
+      addPal('비행기를 타고 세계 여행을 떠나 볼까? 가고 싶은 나라를 골라 봐!', p);
     });
   });
 });

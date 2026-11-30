@@ -389,5 +389,515 @@ Object.assign(window.EP1_ART = window.EP1_ART || {}, {
 "src": "assets/story/item_stars.webp",
 "w": 274,
 "h": 256
+},
+"map_gj": {
+"src": "assets/story/map_gj.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_gj": {
+"src": "assets/story/bg_gj.webp",
+"w": 1600,
+"h": 893
+},
+"npc_gj_kid": {
+"src": "assets/story/npc_gj_kid.webp",
+"w": 165,
+"h": 340
+},
+"npc_gj_chief": {
+"src": "assets/story/npc_gj_chief.webp",
+"w": 294,
+"h": 500
+},
+"npc_gjpatient_sick": {
+"src": "assets/story/npc_gjpatient_sick.webp",
+"w": 381,
+"h": 300
+},
+"npc_gjpatient": {
+"src": "assets/story/npc_gjpatient.webp",
+"w": 238,
+"h": 340
+},
+"prop_dolmen": {
+"src": "assets/story/prop_dolmen.webp",
+"w": 646,
+"h": 600
+},
+"prop_pithouse": {
+"src": "assets/story/prop_pithouse.webp",
+"w": 713,
+"h": 600
+},
+"prop_herbs": {
+"src": "assets/story/prop_herbs.webp",
+"w": 265,
+"h": 300
+},
+"prop_mortar_0": {
+"src": "assets/story/prop_mortar_0.webp",
+"w": 542,
+"h": 440
+},
+"prop_mortar_1": {
+"src": "assets/story/prop_mortar_1.webp",
+"w": 426,
+"h": 460
+},
+"prop_mortar_2": {
+"src": "assets/story/prop_mortar_2.webp",
+"w": 427,
+"h": 460
+},
+"item_herb": {
+"src": "assets/story/item_herb.webp",
+"w": 221,
+"h": 256
+},
+"item_herbmed": {
+"src": "assets/story/item_herbmed.webp",
+"w": 269,
+"h": 256
+},
+"map_sl": {
+"src": "assets/story/map_sl.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_sl": {
+"src": "assets/story/bg_sl.webp",
+"w": 1600,
+"h": 893
+},
+"npc_sl_hwarang": {
+"src": "assets/story/npc_sl_hwarang.webp",
+"w": 157,
+"h": 360
+},
+"npc_sl_doctor": {
+"src": "assets/story/npc_sl_doctor.webp",
+"w": 254,
+"h": 500
+},
+"prop_cheomseong": {
+"src": "assets/story/prop_cheomseong.webp",
+"w": 701,
+"h": 1040
+},
+"prop_cheomseong_ladder": {
+"src": "assets/story/prop_cheomseong_ladder.webp",
+"w": 701,
+"h": 1040
+},
+"prop_woodpile": {
+"src": "assets/story/prop_woodpile.webp",
+"w": 419,
+"h": 340
+},
+"prop_tomb": {
+"src": "assets/story/prop_tomb.webp",
+"w": 648,
+"h": 520
+},
+"map_bk": {
+"src": "assets/story/map_bk.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_bk": {
+"src": "assets/story/bg_bk.webp",
+"w": 1600,
+"h": 893
+},
+"npc_bk_monk": {
+"src": "assets/story/npc_bk_monk.webp",
+"w": 190,
+"h": 340
+},
+"npc_bk_master": {
+"src": "assets/story/npc_bk_master.webp",
+"w": 246,
+"h": 500
+},
+"prop_pagoda": {
+"src": "assets/story/prop_pagoda.webp",
+"w": 566,
+"h": 960
+},
+"prop_bell_0": {
+"src": "assets/story/prop_bell_0.webp",
+"w": 788,
+"h": 840
+},
+"prop_bell_1": {
+"src": "assets/story/prop_bell_1.webp",
+"w": 788,
+"h": 840
+},
+"item_rope": {
+"src": "assets/story/item_rope.webp",
+"w": 250,
+"h": 256
+},
+"item_bell": {
+"src": "assets/story/item_bell.webp",
+"w": 228,
+"h": 256
+},
+"map_gr": {
+"src": "assets/story/map_gr.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_gr": {
+"src": "assets/story/bg_gr.webp",
+"w": 1600,
+"h": 893
+},
+"npc_gr_kid": {
+"src": "assets/story/npc_gr_kid.webp",
+"w": 162,
+"h": 340
+},
+"npc_gr_potter": {
+"src": "assets/story/npc_gr_potter.webp",
+"w": 231,
+"h": 500
+},
+"prop_kiln": {
+"src": "assets/story/prop_kiln.webp",
+"w": 641,
+"h": 660
+},
+"prop_claypit": {
+"src": "assets/story/prop_claypit.webp",
+"w": 457,
+"h": 340
+},
+"prop_wheel_0": {
+"src": "assets/story/prop_wheel_0.webp",
+"w": 486,
+"h": 400
+},
+"prop_wheel_1": {
+"src": "assets/story/prop_wheel_1.webp",
+"w": 622,
+"h": 600
+},
+"prop_celadon": {
+"src": "assets/story/prop_celadon.webp",
+"w": 406,
+"h": 640
+},
+"item_clay": {
+"src": "assets/story/item_clay.webp",
+"w": 281,
+"h": 256
+},
+"item_celadon": {
+"src": "assets/story/item_celadon.webp",
+"w": 187,
+"h": 256
+},
+"map_js": {
+"src": "assets/story/map_js.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_js_palace": {
+"src": "assets/story/bg_js_palace.webp",
+"w": 1600,
+"h": 893
+},
+"bg_js_market": {
+"src": "assets/story/bg_js_market.webp",
+"w": 1600,
+"h": 893
+},
+"npc_js_kid": {
+"src": "assets/story/npc_js_kid.webp",
+"w": 259,
+"h": 340
+},
+"npc_js_king": {
+"src": "assets/story/npc_js_king.webp",
+"w": 216,
+"h": 520
+},
+"npc_js_granny": {
+"src": "assets/story/npc_js_granny.webp",
+"w": 265,
+"h": 440
+},
+"prop_tteokshop": {
+"src": "assets/story/prop_tteokshop.webp",
+"w": 785,
+"h": 760
+},
+"prop_sign_0": {
+"src": "assets/story/prop_sign_0.webp",
+"w": 597,
+"h": 520
+},
+"item_brush": {
+"src": "assets/story/item_brush.webp",
+"w": 70,
+"h": 256
+},
+"map_md": {
+"src": "assets/story/map_md.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_md": {
+"src": "assets/story/bg_md.webp",
+"w": 1600,
+"h": 893
+},
+"npc_md_kid": {
+"src": "assets/story/npc_md_kid.webp",
+"w": 176,
+"h": 340
+},
+"npc_md_elder": {
+"src": "assets/story/npc_md_elder.webp",
+"w": 277,
+"h": 500
+},
+"prop_cloth_0": {
+"src": "assets/story/prop_cloth_0.webp",
+"w": 622,
+"h": 440
+},
+"prop_clothline": {
+"src": "assets/story/prop_clothline.webp",
+"w": 458,
+"h": 520
+},
+"bg_map_asia": {
+"src": "assets/story/bg_map_asia.webp",
+"w": 1600,
+"h": 893
+},
+"bg_map_world": {
+"src": "assets/story/bg_map_world.webp",
+"w": 1600,
+"h": 893
+},
+"bg_map_pacific": {
+"src": "assets/story/bg_map_pacific.webp",
+"w": 1600,
+"h": 893
+},
+"bg_airport": {
+"src": "assets/story/bg_airport.webp",
+"w": 1600,
+"h": 893
+},
+"item_plane": {
+"src": "assets/story/item_plane.webp",
+"w": 761,
+"h": 400
+},
+"item_camera": {
+"src": "assets/story/item_camera.webp",
+"w": 337,
+"h": 256
+},
+"map_cn": {
+"src": "assets/story/map_cn.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_cn": {
+"src": "assets/story/bg_cn.webp",
+"w": 1600,
+"h": 893
+},
+"npc_cn_guide": {
+"src": "assets/story/npc_cn_guide.webp",
+"w": 289,
+"h": 400
+},
+"prop_cn_wall": {
+"src": "assets/story/prop_cn_wall.webp",
+"w": 1055,
+"h": 920
+},
+"prop_cn_stall": {
+"src": "assets/story/prop_cn_stall.webp",
+"w": 622,
+"h": 720
+},
+"item_mandu": {
+"src": "assets/story/item_mandu.webp",
+"w": 309,
+"h": 256
+},
+"map_jp": {
+"src": "assets/story/map_jp.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_jp": {
+"src": "assets/story/bg_jp.webp",
+"w": 1600,
+"h": 893
+},
+"npc_jp_guide": {
+"src": "assets/story/npc_jp_guide.webp",
+"w": 247,
+"h": 380
+},
+"prop_jp_fuji": {
+"src": "assets/story/prop_jp_fuji.webp",
+"w": 1280,
+"h": 960
+},
+"prop_jp_stall": {
+"src": "assets/story/prop_jp_stall.webp",
+"w": 651,
+"h": 720
+},
+"item_sushi": {
+"src": "assets/story/item_sushi.webp",
+"w": 454,
+"h": 256
+},
+"map_fr": {
+"src": "assets/story/map_fr.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_fr": {
+"src": "assets/story/bg_fr.webp",
+"w": 1600,
+"h": 893
+},
+"npc_fr_guide": {
+"src": "assets/story/npc_fr_guide.webp",
+"w": 396,
+"h": 380
+},
+"prop_fr_eiffel": {
+"src": "assets/story/prop_fr_eiffel.webp",
+"w": 694,
+"h": 1120
+},
+"prop_fr_stall": {
+"src": "assets/story/prop_fr_stall.webp",
+"w": 637,
+"h": 720
+},
+"item_baguette": {
+"src": "assets/story/item_baguette.webp",
+"w": 342,
+"h": 256
+},
+"map_it": {
+"src": "assets/story/map_it.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_it": {
+"src": "assets/story/bg_it.webp",
+"w": 1600,
+"h": 893
+},
+"npc_it_guide": {
+"src": "assets/story/npc_it_guide.webp",
+"w": 248,
+"h": 360
+},
+"prop_it_colosseum": {
+"src": "assets/story/prop_it_colosseum.webp",
+"w": 836,
+"h": 840
+},
+"prop_it_stall": {
+"src": "assets/story/prop_it_stall.webp",
+"w": 690,
+"h": 720
+},
+"item_pizza": {
+"src": "assets/story/item_pizza.webp",
+"w": 311,
+"h": 256
+},
+"map_eg": {
+"src": "assets/story/map_eg.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_eg": {
+"src": "assets/story/bg_eg.webp",
+"w": 1600,
+"h": 893
+},
+"npc_eg_guide": {
+"src": "assets/story/npc_eg_guide.webp",
+"w": 297,
+"h": 400
+},
+"prop_eg_pyramid": {
+"src": "assets/story/prop_eg_pyramid.webp",
+"w": 1222,
+"h": 960
+},
+"prop_eg_stall": {
+"src": "assets/story/prop_eg_stall.webp",
+"w": 707,
+"h": 720
+},
+"item_flatbread": {
+"src": "assets/story/item_flatbread.webp",
+"w": 257,
+"h": 256
+},
+"map_us": {
+"src": "assets/story/map_us.webp",
+"w": 2048,
+"h": 1374
+},
+"bg_us": {
+"src": "assets/story/bg_us.webp",
+"w": 1600,
+"h": 893
+},
+"npc_us_guide": {
+"src": "assets/story/npc_us_guide.webp",
+"w": 323,
+"h": 380
+},
+"prop_us_liberty": {
+"src": "assets/story/prop_us_liberty.webp",
+"w": 565,
+"h": 1120
+},
+"prop_us_stall": {
+"src": "assets/story/prop_us_stall.webp",
+"w": 689,
+"h": 720
+},
+"item_burger": {
+"src": "assets/story/item_burger.webp",
+"w": 285,
+"h": 256
+},
+"prop_taegeukgi": {
+"src": "assets/story/prop_taegeukgi.webp",
+"w": 612,
+"h": 412
+},
+"item_taegeukgi": {
+"src": "assets/story/item_taegeukgi.webp",
+"w": 392,
+"h": 264
+},
+"prop_sign_tteok": {
+"src": "assets/story/prop_sign_tteok.webp",
+"w": 597,
+"h": 520
 }
 });

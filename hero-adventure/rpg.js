@@ -531,7 +531,9 @@
   }
   // 단짝 친구: 날아다니는 친구는 둥실 떠서, 걷는 친구는 통통 뛰며 따라온다. right 는 그림이 오른쪽을 보는 친구.
   const PAL = { byeol: { fly: 1, emoji: '🦄' }, buri: { fly: 1, right: 1, emoji: '🐲' }, kkamnyang: { fly: 1, emoji: '🦉' }, pado: { fly: 1, right: 1, emoji: '🐬' }, choco: { h: 106, emoji: '🐵' },
-    babydragon: { h: 104, emoji: '🐲' }, octo: { fly: 1, h: 92, emoji: '🐙' }, star: { fly: 1, h: 84, emoji: '🌟' } }; // 이야기에서 따라오는 친구
+    babydragon: { h: 104, emoji: '🐲' }, octo: { fly: 1, h: 92, emoji: '🐙' }, star: { fly: 1, h: 84, emoji: '🌟' }, // 이야기에서 따라오는 친구
+    cn_guide: { h: 120, emoji: '🐼' }, jp_guide: { h: 120, emoji: '🦌' }, fr_guide: { h: 110, right: 1, emoji: '🐓' }, it_guide: { h: 115, emoji: '🐱' },
+    eg_guide: { h: 150, emoji: '🐪' }, us_guide: { h: 110, emoji: '🦅' } }; // 세계 여행의 길잡이
   const PET_H = [0, 74, 90, 106, 132]; // 키우는 단짝의 키 (아기·유아·어린이·어른)
   function drawPal(p) {
     const k = PAL[p.id] || {};

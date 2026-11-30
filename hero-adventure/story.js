@@ -1,17 +1,20 @@
-/* 이야기 모험 · 영어 이야기 · 수학 탐험 — 화(chapter)마다 장면(step)을 차례로 이어 간다. AI 가 쓴 이야기도 이 모양으로 넣으면 된다.
+/* 이야기 모험 · 영어 이야기 · 수학 탐험 · 역사 탐험 · 세계 여행 — 화(chapter)마다 장면(step)을 차례로 이어 간다. AI 가 쓴 이야기도 이 모양으로 넣으면 된다.
    step 종류
      cut     : 그림 장면 + 대사. art 는 assets/ep1 의 그림 이름, scene 은 그림이 없을 때 쓰는 game.js 의 STAGES 이름.
                lines 는 [말하는 이, 대사]. {name} 은 주인공 이름, {pal} 은 아이가 고른 단짝 이름.
                그림에 단짝이 나오면 단짝마다 '<art>_<단짝>' 그림을 따로 둔다 (없으면 art 그대로).
                2화부터는 아이 얼굴을 새로 그리지 않는다: bg(주인공이 없는 배경, assets/story) 위에 actors 를 세운다.
                actors 는 [누구, 가로 %, 발 높이 %, 키 %, 움직임]. 누구 = hero · pal · 그림 이름, 움직임 = shiver · hop · float.
+               fly 가 있으면 bg 는 지도이고, 비행기가 from 에서 to 로(자리는 %) 날아간다. toName 은 닿는 나라 이름.
      explore : 지도(maps.js)를 상하좌우로 걸어 다니며 target 을 찾아가면 다음으로.
                map·at 은 시작하는 지도와 자리, show 는 이 장면에만 나타나는 것, follow 는 따라오는 친구,
                talk 는 이 장면에서 친구가 하는 말, intro 는 [말하는 이, 첫 안내].
      write   : 낱말을 따라 써서 물건을 얻는다 (가방·약·밴드…). who 는 첫 안내를 말하는 이(없으면 단짝).
                en: true 면 영어 낱말(word)을 쓰고 ko 가 그 뜻이다.
+               got 이 있으면 물건을 가방에 넣지 않고 그 말로 마무리한다 (사진 찍기처럼 물건을 얻는 것이 아닐 때).
      care    : 치료 미니게임. tools 를 차례로 상처에 끌어다 놓는다.
      use     : 얻은 물건을 차례로 끌어다 쓴다 (불 피우기·상자 열기…). art 는 가운데 놓이는 그림, tool 의 to 는 쓰고 난 뒤의 그림.
+               art·to 에 hero·pal 을 쓰면 주인공·단짝이 선다 (먹여 주기).
                안내(hint)는 해설이, 대답(done)은 who(없으면 해설)가 말한다.
      math    : 셈 문제. op 는 + - × ÷. × 는 a 개씩 b 묶음, ÷ 는 a 개를 b 칸에 똑같이 나눈다. ask 는 문제, done 은 맞혔을 때 하는 말.
      end     : 마무리 보상.
@@ -644,5 +647,341 @@
         { type: 'end' },
       ],
     },
+  ];
+
+  // ══ 역사 탐험 · 세계 여행 ══ 여러 화가 같은 말을 쓰면 녹음 하나를 같이 쓴다.
+  const jo = (w, a, b) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b); // 받침에 따라 고르는 토씨
+  const GO = '{name}야, 준비됐지? 출발!', WELL = '참 잘 썼어요!';
+  const elder = (art) => A(art, 46, 68, 79);
+
+  // ── 역사 탐험: 포탈을 타고 옛날로 가서, 어른께 인사하고 그 시대 사람들을 돕는다 ──
+  const OLD = '오늘은 포탈이 오래된 책처럼 노랗게 빛났어요.';
+  const past = (line) => ({ type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [['narr', OLD], ['narr', line], ['pal', GO]], choice: '응, 가자!' });
+  const home = (line) => ({ type: 'cut', bg: 'bg_room_portal', actors: ROOM, lines: [['narr', HOME], ['narr', line], ['narr', GOOD_DAY]] });
+  const GJKID = { npc: '마을 아이', icon: '🧒', art: 'npc_gj_kid', voice: 'squirrel' };
+  const CHIEF = { npc: '족장님', icon: '🧓', art: 'npc_gj_chief', voice: 'dog' };
+  const DALLAE = { npc: '달래', icon: '👧', art: 'npc_gjpatient', voice: 'rabbit' };
+  const HWARANG = { npc: '꼬마 화랑', icon: '🧒', art: 'npc_sl_hwarang', voice: 'tiger' };
+  const STARDOC = { npc: '별 박사 할아버지', icon: '🧓', art: 'npc_sl_doctor', voice: 'dog' };
+  const MONK = { npc: '동자승', icon: '🧒', art: 'npc_bk_monk', voice: 'rabbit' };
+  const MASTER = { npc: '큰스님', icon: '🧓', art: 'npc_bk_master', voice: 'dog' };
+  const GRKID = { npc: '꼬마 도공', icon: '🧒', art: 'npc_gr_kid', voice: 'squirrel' };
+  const POTTER = { npc: '도공 할아버지', icon: '🧓', art: 'npc_gr_potter', voice: 'dog' };
+  const JSKID = { npc: '한양 아이', icon: '👧', art: 'npc_js_kid', voice: 'squirrel' };
+  const SEJONG = { npc: '세종대왕', icon: '👑', art: 'npc_js_king', voice: 'dog' };
+  const GRANNY = { npc: '떡집 할머니', icon: '👵', art: 'npc_js_granny', voice: 'turtle' };
+  const MDKID = { npc: '마을 아이', icon: '👧', art: 'npc_md_kid', voice: 'squirrel' };
+  const MDELDER = { npc: '할아버지', icon: '🧓', art: 'npc_md_elder', voice: 'dog' };
+  Object.assign(window.STORY_EM, { '🌿': 'item_herb', '🍵': 'item_herbmed', '🪢': 'item_rope', '🔔': 'item_bell', '🟤': 'item_clay', '🏺': 'item_celadon',
+    '🖌️': 'item_brush', '🇰🇷': 'item_taegeukgi' });
+  window.STORY_HIST = [
+    {
+      id: 'hi1', step: 1, tag: '고조선', name: '고인돌 마을의 꼬마 의사', focus: '고인돌 · 약초 · 약 쓰기', theme: 'forest', guide: 'byeol', icon: '🪨',
+      reward: { item: '🌿', label: '꼬마 의사 훈장', stars: 20 },
+      steps: [
+        past('포탈 너머는 아주 먼 옛날, 우리나라의 첫 나라 <b>고조선</b>이에요.'),
+        { type: 'cut', bg: 'bg_gj', actors: [ME, PAL, A('npc_gj_kid', 30)], lines: [
+          ['narr', '포탈을 지나자, 커다란 고인돌이 있는 마을이 나타났어요.'],
+          [GJKID, '어, 손님이다! 우리 마을에 오면 <b>족장님</b>께 먼저 인사하는 거야.'],
+        ] },
+        walk('gj', 'gj_chief', '🙇', '족장님께 인사하기', '길을 따라가서 <b>족장님</b>께 인사해요.', { show: { gjpatient: 'sick' } }),
+        { type: 'cut', bg: 'bg_gj', actors: [ME, PAL, elder('npc_gj_chief')], lines: [
+          ['hero', '족장님, 안녕하세요!'],
+          [CHIEF, '허허, 어서 오너라. 여기는 단군 할아버지가 세운 우리나라의 첫 나라, <b>고조선</b>이란다.'],
+          [CHIEF, '저 큰 돌은 <b>고인돌</b>이란다. 마을의 큰 어른이 잠든 무덤이지.'],
+        ] },
+        { type: 'write', word: '고인돌', item: '🪨', npc: '족장님', who: CHIEF, line: '<b>고인돌</b>을 한번 써 보겠느냐?', got: WELL },
+        { type: 'cut', bg: 'bg_gj', actors: [ME, PAL, elder('npc_gj_chief')], lines: [
+          [CHIEF, '그런데 걱정이 있구나. 우리 마을 아이 달래가 열이 나서 많이 아프단다.'],
+          ['pal', '{name}야, 우리가 의사가 되어서 도와주자!'],
+          ['hero', '네! 저희가 약을 만들어 올게요!'],
+          [CHIEF, '고맙구나. 마을 끝 풀밭에 <b>약초</b>가 자란단다.'],
+        ] },
+        walk('gj', 'gj_herbs', '🌿', '약초 캐러 가기', '마을 끝 풀밭에서 <b>약초</b>를 찾아요.', { show: { gjpatient: 'sick' } }),
+        { type: 'write', word: '약초', item: '🌿', npc: 'pal', who: 'narr', line: '<b>약초</b>를 또박또박 쓰면 약초를 캘 수 있어요.' },
+        { type: 'write', word: '약', item: '🍵', npc: 'pal', who: 'narr', line: '이번엔 약초로 만들 <b>약</b>을 써요.' },
+        { type: 'use', title: '🌿 약 만들기', bg: 'bg_gj', art: 'prop_mortar_0', tools: [
+          { item: '🌿', name: '약초', hint: '<b>약초</b>를 끌어다 돌절구에 넣어요.', done: '약초를 돌절구에 쏙 넣었어요!', to: 'prop_mortar_1' },
+          { item: '🍵', name: '약', hint: '이번엔 <b>약</b>을 끌어다 콩콩 찧어요.', done: '콩콩콩! 약이 다 됐어요!', to: 'prop_mortar_2' },
+        ] },
+        walk('gj', 'gjpatient', '🤒', '아픈 달래에게 가기', '약이 다 됐어요! 누워 있는 <b>달래</b>에게 가져가요.', { show: { gjpatient: 'sick' } }),
+        { type: 'use', title: '🍵 약 먹여 주기', bg: 'bg_gj', art: 'npc_gjpatient_sick', tools: [
+          { item: '🍵', name: '약', hint: '<b>약</b>을 끌어다 달래에게 먹여 줘요.', done: '꿀꺽! 달래가 약을 잘 먹었어요!', to: 'npc_gjpatient' },
+        ] },
+        { type: 'cut', bg: 'bg_gj', actors: [ME, PAL, A('npc_gjpatient', 30, 58, 77, 'hop'), A('npc_gj_chief', 46, 78, 79)], lines: [
+          ['narr', '약을 먹은 달래는 금세 열이 내렸어요.'],
+          [DALLAE, '와, 하나도 안 아파! 고마워, {name}야!'],
+          [CHIEF, '허허, 참으로 훌륭한 꼬마 의사로구나. 고맙다!'],
+        ] },
+        home('{name}는 고조선과 고인돌을 오래오래 기억하기로 했어요.'),
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'hi2', step: 2, tag: '삼국 시대', name: '첨성대와 별 박사', focus: '첨성대 · 나무 · 사다리 쓰기', theme: 'forest', guide: 'byeol', icon: '🔭',
+      reward: { item: '🌟', label: '꼬마 목수 훈장', stars: 20 },
+      steps: [
+        past('포탈 너머는 고구려, 백제, 신라, 세 나라가 있던 <b>삼국 시대</b>예요.'),
+        { type: 'cut', bg: 'bg_sl', actors: [ME, PAL, A('npc_sl_hwarang', 32)], lines: [
+          ['narr', '포탈을 지나자, 둥근 무덤이 언덕처럼 솟은 신라의 서울이 나타났어요.'],
+          [HWARANG, '나는 신라의 꼬마 화랑이야! <b>별 박사 할아버지</b>께 먼저 인사하러 가자.'],
+        ] },
+        walk('sl', 'sl_doctor', '🙇', '별 박사 할아버지께 인사하기', '길을 따라가서 <b>별 박사 할아버지</b>께 인사해요.'),
+        { type: 'cut', bg: 'bg_sl', actors: [A('prop_cheomseong', 62, 78, 74), ME, PAL, A('npc_sl_doctor', 44, 56, 80)], lines: [
+          ['hero', '할아버지, 안녕하세요!'],
+          [STARDOC, '어서 오너라. 옛날 우리 땅에는 고구려, 백제, 신라, 세 나라가 있었단다. 여기는 신라지.'],
+          [STARDOC, '이 탑은 <b>첨성대</b>란다. 밤하늘의 별을 살펴보는 곳이지.'],
+        ] },
+        { type: 'write', word: '첨성대', item: '🔭', npc: '별 박사 할아버지', who: STARDOC, line: '<b>첨성대</b>를 한번 써 보겠느냐?', got: WELL },
+        { type: 'cut', bg: 'bg_sl', actors: [A('prop_cheomseong', 62, 78, 74), ME, PAL, A('npc_sl_doctor', 44, 56, 80)], lines: [
+          [STARDOC, '그런데 큰일이구나. 창문으로 올라가는 사다리가 부러져서 별을 볼 수가 없단다.'],
+          ['pal', '{name}야, 우리가 목수가 되어서 도와주자!'],
+          ['hero', '네! 저희가 사다리를 만들어 드릴게요!'],
+          [STARDOC, '고맙구나. 저쪽 나무 더미에서 <b>나무</b>를 가져오렴.'],
+        ] },
+        walk('sl', 'sl_wood', '🪵', '나무 가지러 가기', '나무 더미에서 <b>나무</b>를 찾아요.'),
+        { type: 'write', word: '나무', item: '🪵', npc: 'pal', who: 'narr', line: '<b>나무</b>를 또박또박 쓰면 나무를 얻을 수 있어요.' },
+        walk('sl', 'sl_tower', '🔭', '첨성대로 돌아가기', '나무를 얻었어요! <b>첨성대</b>로 돌아가요.'),
+        { type: 'write', word: '사다리', item: '🪜', npc: 'pal', who: 'narr', line: '이번엔 나무로 만들 <b>사다리</b>를 써요.' },
+        { type: 'use', title: '🪜 사다리 놓기', bg: 'bg_sl', art: 'prop_cheomseong', tools: [
+          { item: '🪵', name: '나무', hint: '<b>나무</b>를 끌어다 뚝딱뚝딱 다듬어요.', done: '뚝딱뚝딱! 나무를 잘 다듬었어요!' },
+          { item: '🪜', name: '사다리', hint: '이번엔 <b>사다리</b>를 끌어다 창문에 걸쳐요.', done: '영차! 사다리가 창문에 닿았어요!', to: 'prop_cheomseong_ladder' },
+        ] },
+        { type: 'cut', bg: 'bg_sl', actors: [A('prop_cheomseong_ladder', 62, 78, 74), ME, PAL, A('npc_sl_doctor', 44, 56, 80)], lines: [
+          ['narr', '별 박사 할아버지는 사다리를 타고 올라가 밤하늘의 별을 살펴보았어요.'],
+          [STARDOC, '오, 별이 잘 보이는구나! 훌륭한 꼬마 목수들, 고맙다!'],
+        ] },
+        home('{name}는 별을 보던 첨성대를 오래오래 기억하기로 했어요.'),
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'hi3', step: 3, tag: '통일 신라', name: '불국사의 종소리', focus: '불국사 · 밧줄 · 종 쓰기', theme: 'forest', guide: 'byeol', icon: '🔔',
+      reward: { item: '🔔', label: '꼬마 종지기 훈장', stars: 20 },
+      steps: [
+        past('포탈 너머는 신라가 세 나라를 하나로 모은 <b>통일 신라</b>예요.'),
+        { type: 'cut', bg: 'bg_bk', actors: [ME, PAL, A('npc_bk_monk', 30)], lines: [
+          ['narr', '포탈을 지나자, 돌계단이 아름다운 절이 나타났어요.'],
+          [MONK, '안녕! 여기는 불국사야. <b>큰스님</b>께 먼저 인사드리러 가자.'],
+        ] },
+        walk('bk', 'bk_master', '🙇', '큰스님께 인사하기', '길을 따라가서 <b>큰스님</b>께 인사해요.'),
+        { type: 'cut', bg: 'bg_bk', actors: [ME, PAL, elder('npc_bk_master')], lines: [
+          ['hero', '큰스님, 안녕하세요!'],
+          [MASTER, '어서 오너라. 신라가 세 나라를 하나로 모았고, 북쪽에는 발해라는 나라도 생겼단다.'],
+          [MASTER, '이 절은 <b>불국사</b>란다. 신라 사람들이 돌을 다듬어 정성껏 지었지.'],
+        ] },
+        { type: 'write', word: '불국사', item: '🏯', npc: '큰스님', who: MASTER, line: '<b>불국사</b>를 한번 써 보겠느냐?', got: WELL },
+        { type: 'cut', bg: 'bg_bk', actors: [ME, PAL, elder('npc_bk_master')], lines: [
+          [MASTER, '그런데 종을 치는 밧줄이 끊어져서, 종을 칠 수가 없구나.'],
+          ['pal', '{name}야, 우리가 종지기가 되어서 도와주자!'],
+          ['hero', '네! 저희가 밧줄을 구해 올게요!'],
+          [MASTER, '고맙구나. 저쪽 짚더미에서 <b>밧줄</b>을 꼬아 오렴.'],
+        ] },
+        walk('bk', 'bk_hay', '🌾', '짚더미 찾아가기', '짚더미에서 <b>밧줄</b>을 만들어요.'),
+        { type: 'write', word: '밧줄', item: '🪢', npc: 'pal', who: 'narr', line: '<b>밧줄</b>을 또박또박 쓰면 밧줄을 꼴 수 있어요.' },
+        walk('bk', 'bk_bell', '🔔', '종이 있는 곳으로 가기', '밧줄을 얻었어요! <b>종</b>이 있는 곳으로 가요.'),
+        { type: 'use', title: '🔔 밧줄 매기', bg: 'bg_bk', art: 'prop_bell_0', tools: [
+          { item: '🪢', name: '밧줄', hint: '<b>밧줄</b>을 끌어다 종 치는 나무를 매달아요.', done: '꽁꽁! 밧줄을 튼튼하게 맸어요!', to: 'prop_bell_1' },
+        ] },
+        { type: 'write', word: '종', item: '🔔', npc: 'pal', who: 'narr', line: '이제 종을 쳐 봐요! <b>종</b>을 써요.', got: '데엥~ 종소리가 울려 퍼졌어요!' },
+        { type: 'cut', bg: 'bg_bk', actors: [A('prop_bell_1', 56, 74, 76), ME, PAL, A('npc_bk_master', 44, 50, 80)], lines: [
+          ['narr', '맑은 종소리가 온 산에 멀리멀리 울려 퍼졌어요.'],
+          [MASTER, '참 고운 소리로구나. 훌륭한 꼬마 종지기들, 고맙다!'],
+        ] },
+        home('{name}는 불국사의 종소리를 오래오래 기억하기로 했어요.'),
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'hi4', step: 4, tag: '고려', name: '푸른빛 고려청자', focus: '고려 · 흙 · 청자 쓰기', theme: 'forest', guide: 'byeol', icon: '🏺',
+      reward: { item: '🏺', label: '꼬마 도공 훈장', stars: 20 },
+      steps: [
+        past('포탈 너머는 푸른 도자기로 이름난 나라, <b>고려</b>예요.'),
+        { type: 'cut', bg: 'bg_gr', actors: [ME, PAL, A('npc_gr_kid', 30)], lines: [
+          ['narr', '포탈을 지나자, 가마에서 연기가 모락모락 나는 마을이 나타났어요.'],
+          [GRKID, '안녕! 여긴 도자기 마을이야. <b>도공 할아버지</b>께 먼저 인사하자.'],
+        ] },
+        walk('gr', 'gr_potter', '🙇', '도공 할아버지께 인사하기', '길을 따라가서 <b>도공 할아버지</b>께 인사해요.'),
+        { type: 'cut', bg: 'bg_gr', actors: [ME, PAL, elder('npc_gr_potter')], lines: [
+          ['hero', '할아버지, 안녕하세요!'],
+          [POTTER, '어서 오너라. 여기는 <b>고려</b>란다. 코리아라는 이름도 고려에서 나왔지.'],
+          [POTTER, '고려 사람들은 푸른빛 도자기, <b>청자</b>를 아주 잘 만들었단다.'],
+        ] },
+        { type: 'write', word: '고려', item: '📜', npc: '도공 할아버지', who: POTTER, line: '<b>고려</b>를 한번 써 보겠느냐?', got: WELL },
+        { type: 'cut', bg: 'bg_gr', actors: [ME, PAL, elder('npc_gr_potter')], lines: [
+          [POTTER, '그런데 허리가 아파서, 임금님께 드릴 청자를 못 만들고 있구나.'],
+          ['pal', '{name}야, 우리가 도공이 되어서 도와주자!'],
+          ['hero', '네! 저희가 청자를 만들어 볼게요!'],
+          [POTTER, '고맙구나. 저쪽 흙구덩이에서 고운 <b>흙</b>을 가져오렴.'],
+        ] },
+        walk('gr', 'gr_clay', '🟤', '흙 가지러 가기', '흙구덩이에서 고운 <b>흙</b>을 찾아요.'),
+        { type: 'write', word: '흙', item: '🟤', npc: 'pal', who: 'narr', line: '<b>흙</b>을 또박또박 쓰면 흙을 얻을 수 있어요.' },
+        walk('gr', 'gr_wheel', '🏺', '물레로 돌아가기', '흙을 얻었어요! 빙글빙글 도는 <b>물레</b>로 가요.'),
+        { type: 'write', word: '청자', item: '🏺', npc: 'pal', who: 'narr', line: '이번엔 흙으로 빚을 <b>청자</b>를 써요.' },
+        { type: 'use', title: '🏺 청자 만들기', bg: 'bg_gr', art: 'prop_wheel_0', tools: [
+          { item: '🟤', name: '흙', hint: '<b>흙</b>을 끌어다 물레 위에 올려요.', done: '빙글빙글! 흙이 병 모양이 됐어요!', to: 'prop_wheel_1' },
+          { item: '🔥', name: '불', hint: '이번엔 <b>불</b>을 끌어다 가마에서 구워요.', done: '활활! 푸른빛 청자가 나왔어요!', to: 'prop_celadon' },
+        ] },
+        { type: 'cut', bg: 'bg_gr', actors: [ME, PAL, A('prop_celadon', 30, 52, 82), elder('npc_gr_potter')], lines: [
+          ['narr', '갓 구운 청자가 푸른빛으로 반짝반짝 빛났어요.'],
+          [POTTER, '오, 참 곱구나! 훌륭한 꼬마 도공들, 고맙다!'],
+        ] },
+        home('{name}는 푸른빛 고려청자를 오래오래 기억하기로 했어요.'),
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'hi5', step: 5, tag: '조선', name: '세종대왕과 한글', focus: '한글 · 붓 · 떡 쓰기', theme: 'forest', guide: 'byeol', icon: '📖',
+      reward: { item: '🖌️', label: '한글 선생님 훈장', stars: 20 },
+      steps: [
+        past('포탈 너머는 세종대왕이 계신 나라, <b>조선</b>이에요.'),
+        { type: 'cut', bg: 'bg_js_palace', actors: [ME, PAL, A('npc_js_kid', 30)], lines: [
+          ['narr', '포탈을 지나자, 기와지붕이 멋진 커다란 궁궐이 나타났어요.'],
+          [JSKID, '안녕! 여긴 조선의 궁궐이야. <b>임금님</b>께 먼저 인사드리자.'],
+        ] },
+        walk('js', 'js_king', '🙇', '임금님께 인사하기', '길을 따라가서 <b>임금님</b>께 인사해요.'),
+        { type: 'cut', bg: 'bg_js_palace', actors: [ME, PAL, elder('npc_js_king')], lines: [
+          ['hero', '임금님, 안녕하세요!'],
+          [SEJONG, '어서 오너라. 나는 조선의 임금, 세종이란다.'],
+          [SEJONG, '백성들이 글을 쉽게 배울 수 있도록, 내가 <b>한글</b>을 만들었단다.'],
+        ] },
+        { type: 'write', word: '한글', item: '📖', npc: '세종대왕', who: SEJONG, line: '<b>한글</b>을 한번 써 보겠느냐?', got: WELL },
+        { type: 'cut', bg: 'bg_js_palace', actors: [ME, PAL, elder('npc_js_king')], lines: [
+          [SEJONG, '그런데 장터의 떡집 할머니가 글을 몰라서, 간판을 못 쓰고 있다는구나.'],
+          ['pal', '{name}야, 우리가 선생님이 되어서 도와주자!'],
+          ['hero', '네! 저희가 한글을 알려 드릴게요!'],
+        ] },
+        { type: 'write', word: '붓', item: '🖌️', npc: '세종대왕', who: SEJONG, line: '고맙구나. 이 <b>붓</b>을 가져가거라. 붓을 써 보렴!' },
+        walk('js', 'js_granny', '👵', '떡집 할머니 찾아가기', '붓을 얻었어요! 장터의 <b>떡집 할머니</b>를 찾아가요.'),
+        { type: 'cut', bg: 'bg_js_market', actors: [ME, PAL, A('npc_js_granny', 40)], lines: [
+          [GRANNY, '아이고, 떡집 간판에 뭐라고 써야 할지 모르겠구나.'],
+          ['hero', '할머니, 저희가 한글로 써 드릴게요!'],
+        ] },
+        { type: 'write', word: '떡', item: '🍡', npc: 'pal', who: 'narr', line: '간판에 쓸 글자, <b>떡</b>을 써요.', got: WELL },
+        { type: 'use', title: '🖌️ 간판 쓰기', bg: 'bg_js_market', art: 'prop_sign_0', tools: [
+          { item: '🖌️', name: '붓', hint: '<b>붓</b>을 끌어다 간판에 글씨를 써요.', done: '쓱쓱! 간판에 떡이라고 썼어요!', to: 'prop_sign_tteok' },
+        ] },
+        { type: 'cut', bg: 'bg_js_market', actors: [ME, PAL, A('prop_sign_tteok', 30, 52, 62), A('npc_js_granny', 40, 74)], lines: [
+          [GRANNY, '아이고, 이제 손님들이 떡집을 잘 찾아오겠구나! 고맙다, 꼬마 선생님들!'],
+          ['narr', '한글은 누구나 쉽게 배울 수 있는 우리 글자예요.'],
+        ] },
+        home('{name}는 한글을 만든 세종대왕을 오래오래 기억하기로 했어요.'),
+        { type: 'end' },
+      ],
+    },
+    {
+      id: 'hi6', step: 6, tag: '광복', name: '대한 독립 만세', focus: '광복 · 태극기 · 만세 쓰기', theme: 'forest', guide: 'byeol', icon: '🎉',
+      reward: { item: '🇰🇷', label: '태극기', stars: 20 },
+      steps: [
+        past('포탈 너머는 우리나라를 되찾은 기쁜 날, <b>광복</b>의 날이에요.'),
+        { type: 'cut', bg: 'bg_md', actors: [ME, PAL, A('npc_md_kid', 30)], lines: [
+          ['narr', '포탈을 지나자, 사람들이 기뻐서 웃고 우는 마을이 나타났어요.'],
+          [MDKID, '안녕! 오늘은 아주아주 기쁜 날이래. <b>할아버지</b>께 가 보자!'],
+        ] },
+        walk('md', 'md_elder', '🙇', '할아버지께 인사하기', '길을 따라가서 <b>할아버지</b>께 인사해요.'),
+        { type: 'cut', bg: 'bg_md', actors: [ME, PAL, elder('npc_md_elder')], lines: [
+          ['hero', '할아버지, 안녕하세요!'],
+          [MDELDER, '어서 오너라. 오늘은 일본에 빼앗겼던 우리나라를 되찾은 날이란다.'],
+          [MDELDER, '빛을 되찾았다고 해서, 이날을 <b>광복</b>이라고 하지.'],
+        ] },
+        { type: 'write', word: '광복', item: '🎉', npc: '할아버지', who: MDELDER, line: '<b>광복</b>을 한번 써 보겠느냐?', got: WELL },
+        { type: 'cut', bg: 'bg_md', actors: [ME, PAL, elder('npc_md_elder')], lines: [
+          [MDELDER, '다 같이 만세를 부르고 싶은데, 흔들 태극기가 모자라는구나.'],
+          ['pal', '{name}야, 우리가 화가가 되어서 도와주자!'],
+          ['hero', '네! 저희가 태극기를 그려 올게요!'],
+          [MDELDER, '고맙구나. 저쪽 빨랫줄에 흰 천이 있단다.'],
+        ] },
+        walk('md', 'md_cloth', '🧺', '흰 천 가지러 가기', '빨랫줄에서 <b>흰 천</b>을 찾아요.'),
+        { type: 'write', word: '태극기', item: '🇰🇷', npc: 'pal', who: 'narr', line: '흰 천에 그릴 <b>태극기</b>를 써요.' },
+        { type: 'use', title: '🖌️ 태극기 그리기', bg: 'bg_md', art: 'prop_cloth_0', tools: [
+          { item: '🖌️', name: '붓', hint: '<b>붓</b>을 끌어다 흰 천에 태극기를 그려요.', done: '쓱쓱! 멋진 태극기가 됐어요!', to: 'prop_taegeukgi' },
+        ] },
+        walk('md', 'md_elder', '🙌', '할아버지께 태극기 가져가기', '태극기를 다 그렸어요! <b>할아버지</b>께 가져가요.'),
+        { type: 'write', word: '만세', item: '🙌', npc: '할아버지', who: MDELDER, line: '다 같이 외쳐 보자꾸나. <b>만세</b>를 써 보렴!', got: '대한 독립 만세! 만세!' },
+        { type: 'cut', bg: 'bg_md', actors: [ME, PAL, A('prop_taegeukgi', 24, 50, 38, 'float'), elder('npc_md_elder')], lines: [
+          ['narr', '온 마을 사람들이 태극기를 흔들며 만세를 불렀어요.'],
+          [MDELDER, '훌륭한 꼬마 화가들, 고맙다! 오늘을 오래오래 기억하렴.'],
+        ] },
+        home('{name}는 태극기를 볼 때마다 오늘을 떠올리기로 했어요.'),
+        { type: 'end' },
+      ],
+    },
+  ];
+
+  // ── 세계 여행: 단짝과 비행기를 타고 가서, 이름난 곳을 구경하고 그 나라 음식을 먹는다 ──
+  const TRIP_DAY = '오늘은 단짝과 함께 비행기를 타고 여행을 떠나는 날이에요.', TAKEOFF = '부웅~ 비행기가 대한민국을 떠나 하늘로 날아올랐어요.';
+  const WOW = '우와, 정말 멋지다!', PHOTO = '찰칵! 멋진 사진을 찍었어요!', HUNGRY = '꼬르륵… {name}야, 나 배고파!';
+  const YUM = '냠냠! 정말 맛있어요!', SHARE = '이번엔 단짝에게도 하나 나눠 줘요.', YUM2 = '단짝도 냠냠! 아주 좋아해요!';
+  const STAMP = '여권에 여행 도장을 꾹! 찍었어요.', BACK = '비행기를 타고 대한민국으로 돌아왔어요.';
+  Object.assign(window.STORY_EM, { '📸': 'item_camera', '🥟': 'item_mandu', '🍣': 'item_sushi', '🥖': 'item_baguette', '🍕': 'item_pizza', '🥙': 'item_flatbread', '🍔': 'item_burger' });
+  /* 여행 한 편. cc 나라 줄임말(지도·그림 이름), sky 하늘길 지도와 from → to 자리(%), sight 구경할 곳, spot 그 그림 이름, write 따라 쓸 낱말(없으면 sight),
+     food 먹거리와 그림말 fi, guide 길잡이 동물, hello 인사, facts 구경할 곳 이야기 둘, eat 먹거리 이야기, bye 헤어지는 인사 */
+  const trip = (step, o) => {
+    const g = { npc: o.guide, icon: o.icon, art: `npc_${o.cc}_guide`, voice: o.voice };
+    const bg = `bg_${o.cc}`, here = [ME, PAL, A(g.art, o.gh || 32)], follow = ['pal', `${o.cc}_guide`], word = o.write || o.sight;
+    return {
+      id: `tr${step}`, step, tag: o.land, name: o.name, focus: `${word} · ${o.food} 쓰기`, theme: 'forest', guide: 'byeol', icon: o.icon,
+      reward: { item: '📸', label: `${o.land} 여행 사진`, stars: 20 },
+      steps: [
+        { type: 'cut', bg: 'bg_airport', actors: [ME, PAL], lines: [
+          ['narr', TRIP_DAY], ['narr', `이번에 갈 나라는 <b>${o.land}</b>${jo(o.land, '이에요', '예요')}.`], ['pal', GO],
+        ], choice: '응, 출발!' },
+        { type: 'cut', bg: o.sky, fly: { from: o.from, to: o.to, toName: o.land }, lines: [['narr', TAKEOFF], ['narr', o.far]] },
+        { type: 'cut', bg: 'bg_airport', actors: here, lines: [
+          ['narr', `드디어 ${o.land}에 도착했어요!`], [g, o.hello], [g, `내가 <b>${o.sight}</b>까지 데려다줄게!`],
+        ] },
+        walk(o.cc, `${o.cc}_${o.spot}`, o.icon, `${o.sight} 구경 가기`, `길을 따라 <b>${o.sight}</b>까지 걸어가요.`, { follow }),
+        { type: 'cut', bg, actors: here, lines: [[g, o.facts[0]], [g, o.facts[1]], ['hero', WOW]] },
+        { type: 'write', word, item: '📸', npc: o.guide, who: g, line: `우리 사진 찍자! <b>${word}</b>${jo(word, '을', '를')} 써 봐!`, got: PHOTO },
+        { type: 'cut', bg, actors: here, lines: [['pal', HUNGRY], [g, o.eat]] },
+        walk(o.cc, `${o.cc}_stall`, o.fi, `${o.food} 가게 찾아가기`, `맛있는 냄새를 따라 <b>${o.food}</b> 가게로 가요.`, { follow }),
+        { type: 'write', word: o.food, item: o.fi, npc: o.guide, who: g, line: `<b>${o.food}</b>${jo(o.food, '을', '를')} 쓰면 맛있는 ${o.food}${jo(o.food, '이', '가')} 나와!` },
+        { type: 'use', title: `${o.fi} ${o.food} 먹기`, bg, art: 'hero', tools: [
+          { item: o.fi, name: o.food, hint: `<b>${o.food}</b>${jo(o.food, '을', '를')} 끌어다 냠냠 먹어요.`, done: YUM, to: 'pal' },
+          { item: o.fi, name: o.food, hint: SHARE, done: YUM2 },
+        ] },
+        { type: 'cut', bg, actors: here, lines: [[g, o.bye], ['narr', STAMP]] },
+        { type: 'cut', bg: 'bg_airport', actors: [ME, PAL], lines: [['narr', BACK], ['narr', GOOD_DAY]] },
+        { type: 'end' },
+      ],
+    };
+  };
+  window.STORY_TRIP = [
+    trip(1, { cc: 'cn', land: '중국', name: '만리장성과 만두', icon: '🐼', sky: 'bg_map_asia', from: [52, 52], to: [22, 44],
+      far: '서쪽으로 두 시간쯤 날아가면, 아주 넓은 나라 중국이에요.',
+      guide: '판다 링링', voice: 'squirrel', hello: '니하오! 나는 판다 링링이야. 중국말로 "안녕"은 "니하오"야.',
+      sight: '만리장성', spot: 'wall', facts: ['<b>만리장성</b>이야! 산을 따라 끝없이 이어진 아주아주 긴 성벽이지.', '옛날 사람들이 나라를 지키려고 돌을 하나하나 쌓았대.'],
+      food: '만두', fi: '🥟', eat: '그럼 <b>만두</b>를 먹으러 가자! 중국에서는 설날에 온 가족이 만두를 빚어.',
+      bye: '오늘 정말 즐거웠어! "짜이찌엔", 또 만나자는 뜻이야.' }),
+    trip(2, { cc: 'jp', land: '일본', name: '후지산과 초밥', icon: '🗻', sky: 'bg_map_asia', from: [52, 52], to: [77, 56],
+      far: '동쪽 바다를 건너 두 시간쯤 날아가면, 섬나라 일본이에요.',
+      guide: '아기 사슴 모모', voice: 'rabbit', hello: '곤니치와! 나는 아기 사슴 모모야. 일본말로 "안녕"은 "곤니치와"야.',
+      sight: '후지산', spot: 'fuji', facts: ['<b>후지산</b>이야! 일본에서 가장 높은 산이지.', '꼭대기에는 하얀 눈이 모자처럼 쌓여 있어.'],
+      food: '초밥', fi: '🍣', eat: '그럼 <b>초밥</b>을 먹으러 가자! 밥 위에 생선을 올린 일본 음식이야.',
+      bye: '오늘 정말 즐거웠어! "사요나라", 잘 가라는 뜻이야.' }),
+    trip(3, { cc: 'fr', land: '프랑스', name: '에펠탑과 바게트', icon: '🗼', sky: 'bg_map_world', from: [86, 39], to: [14.5, 33],
+      far: '서쪽으로 한참을 날아가면, 유럽에 있는 나라 프랑스예요.',
+      guide: '수탉 코코', voice: 'hen', hello: '봉주르! 나는 수탉 코코야. 프랑스말로 "안녕"은 "봉주르"야.',
+      sight: '에펠탑', spot: 'eiffel', facts: ['<b>에펠탑</b>이야! 쇠로 만든 아주 높은 탑이지.', '밤이 되면 불빛이 반짝반짝 켜져서 더 예뻐.'],
+      food: '바게트', fi: '🥖', eat: '그럼 <b>바게트</b>를 먹으러 가자! 겉은 바삭하고 속은 쫄깃한 길쭉한 빵이야.',
+      bye: '오늘 정말 즐거웠어! "오 르부아", 또 보자는 뜻이야.' }),
+    trip(4, { cc: 'it', land: '이탈리아', name: '콜로세움과 피자', icon: '🍕', sky: 'bg_map_world', from: [86, 39], to: [21.5, 39],
+      far: '서쪽으로 한참을 날아가면, 장화처럼 생긴 나라 이탈리아예요.',
+      guide: '고양이 루나', voice: 'squirrel', hello: '차오! 나는 고양이 루나야. 이탈리아말로 "안녕"은 "차오"야.',
+      sight: '콜로세움', spot: 'colosseum', facts: ['<b>콜로세움</b>이야! 아주 먼 옛날에 지은 둥근 경기장이지.', '수많은 사람이 모여서 경기를 구경했대.'],
+      food: '피자', fi: '🍕', eat: '그럼 <b>피자</b>를 먹으러 가자! 피자는 이탈리아에서 처음 만든 음식이야.',
+      bye: '오늘 정말 즐거웠어! "차오"는 헤어질 때도 쓰는 말이야. 차오!' }),
+    trip(5, { cc: 'eg', land: '이집트', name: '피라미드와 빵', icon: '🐪', sky: 'bg_map_world', from: [86, 39], to: [31, 56],
+      far: '서쪽으로 한참을 날아가면, 모래사막의 나라 이집트예요.',
+      guide: '아기 낙타 사미', voice: 'tiger', gh: 34, hello: '마르하바! 나는 아기 낙타 사미야. 이집트말로 "안녕"은 "마르하바"야.',
+      sight: '피라미드', spot: 'pyramid', facts: ['<b>피라미드</b>야! 아주 먼 옛날 임금님의 커다란 무덤이지.', '커다란 돌을 높이높이 쌓아서 만들었대.'],
+      food: '빵', fi: '🥙', eat: '그럼 <b>빵</b>을 먹으러 가자! 이집트에서는 화덕에 구운 둥근 빵을 날마다 먹어.',
+      bye: '오늘 정말 즐거웠어! "마앗살라마", 잘 가라는 뜻이야.' }),
+    trip(6, { cc: 'us', land: '미국', name: '자유의 여신상과 햄버거', icon: '🗽', sky: 'bg_map_pacific', from: [8, 54], to: [88, 56],
+      far: '동쪽으로 넓고 넓은 바다를 건너가면, 아주 큰 나라 미국이에요.',
+      guide: '아기 독수리 샘', voice: 'tiger', hello: '헬로! 나는 아기 독수리 샘이야. 영어로 "안녕"은 "헬로"야.',
+      sight: '자유의 여신상', spot: 'liberty', write: '자유', facts: ['<b>자유의 여신상</b>이야! 횃불을 높이 든 아주 커다란 동상이지.', '누구나 <b>자유</b>롭게 살자는 뜻이 담겨 있어.'],
+      food: '햄버거', fi: '🍔', eat: '그럼 <b>햄버거</b>를 먹으러 가자! 빵 사이에 고기와 채소를 넣은 음식이야.',
+      bye: '오늘 정말 즐거웠어! "굿바이", 잘 가라는 뜻이야.' }),
   ];
 })();
