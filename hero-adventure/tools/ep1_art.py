@@ -217,6 +217,34 @@ add('title_bg', 'cut', f'{STYLE} Title screen key art for a kids adventure game,
     'a huge bright sky with fluffy clouds and a rainbow. Leave the upper-right area as open sky.',
     ['hero_sheet', 'npc_byeol'], aspect='16:9', size='2K')
 
+# ── 단짝 친구 고르기: 별이 말고 다른 친구를 고르면, 그 친구가 따라다니고 이야기 장면에도 그 친구가 나온다 ──
+# 장면은 별이가 나오는 그림을 그대로 두고 친구만 바꿔 그린다 (cut_portal_buri 처럼 '장면_친구').
+PALS = {
+    'buri': ('Buri, the small round baby dragon from the reference image: mint-green scales, a cream-colored belly, tiny stubby wings, '
+             'two small friendly horns, big round eyes, rosy cheeks', 'magenta', 'Hovering happily with its tiny wings flapping',
+             'hovering in the air with its tiny wings flapping'),
+    'kkamnyang': ('Boogi, the small fluffy baby owl from the reference image: grey-brown feathers, large round eyes with light ring markings that look like round glasses, '
+                  'a tiny tuft of feathers on its head, a small beak, holding a little twig staff (it is an owl bird, never a cat)', 'green',
+                  'Flying happily with its little wings spread', 'flying with its little wings spread'),
+    'pado': ('Pado, the small cheerful baby dolphin from the reference image: light sky-blue skin, a pale cream belly, a small shell-shaped marking on its side, '
+             'an always-smiling mouth', 'green', 'Swimming happily through the air, body gently curved',
+             'swimming through the air as if the air were water, with a few sparkling magic water droplets around it'),
+    'choco': ('Choco, the small playful baby monkey from the reference image: soft brown fur, a cream face and belly, a bright yellow knitted scarf around its neck, '
+              'a long curly tail', 'green', 'Standing on its two feet and waving happily',
+              'on its own feet - standing, hopping or jumping, never flying'),
+}
+PAL_CUTS = ['cut_portal', 'cut_jump', 'cut_rabbit_hurt', 'cut_pharmacy', 'cut_rabbit_happy']
+for pid, (desc, pkey, pose, how) in PALS.items():
+    add(f'npc_{pid}', 'sprite', f'{STYLE} Game character sprite of {desc}. Redraw it in this game art style. {pose}, 3/4 front view facing slightly left. {sprite(pkey)}',
+        [f'@mascots/{pid}.jpg'], h=190, key=pkey)
+    for cut in PAL_CUTS:
+        add(f'{cut}_{pid}', 'cut', f'{STYLE} The FIRST reference image is a finished story illustration from this game. Redraw this exact illustration with ONE change: '
+            f'the small white baby unicorn is replaced by {desc} (the character in the SECOND reference image), in the same place, at about the same size, '
+            f'with the same mood and expression, {how}. The unicorn must be completely gone, with no horn, mane or rainbow tail left anywhere. '
+            'Everything else stays exactly the same: the same boy with the same face, hair, outfit and pose, the same other characters, the same background, '
+            'composition, camera angle, lighting and colors. No text.',
+            [cut, f'npc_{pid}'], aspect='16:9', size='2K')
+
 BY_ID = {p['id']: p for p in P}
 
 

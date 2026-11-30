@@ -314,5 +314,125 @@ window.EP1_ART = {
 "src": "assets/ep1/title_bg.webp",
 "w": 1600,
 "h": 893
+},
+"npc_buri": {
+"src": "assets/ep1/npc_buri.webp",
+"w": 254,
+"h": 380
+},
+"cut_portal_buri": {
+"src": "assets/ep1/cut_portal_buri.webp",
+"w": 1600,
+"h": 893
+},
+"cut_jump_buri": {
+"src": "assets/ep1/cut_jump_buri.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_hurt_buri": {
+"src": "assets/ep1/cut_rabbit_hurt_buri.webp",
+"w": 1600,
+"h": 893
+},
+"cut_pharmacy_buri": {
+"src": "assets/ep1/cut_pharmacy_buri.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_happy_buri": {
+"src": "assets/ep1/cut_rabbit_happy_buri.webp",
+"w": 1600,
+"h": 893
+},
+"npc_kkamnyang": {
+"src": "assets/ep1/npc_kkamnyang.webp",
+"w": 450,
+"h": 380
+},
+"cut_portal_kkamnyang": {
+"src": "assets/ep1/cut_portal_kkamnyang.webp",
+"w": 1600,
+"h": 893
+},
+"cut_jump_kkamnyang": {
+"src": "assets/ep1/cut_jump_kkamnyang.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_hurt_kkamnyang": {
+"src": "assets/ep1/cut_rabbit_hurt_kkamnyang.webp",
+"w": 1600,
+"h": 893
+},
+"cut_pharmacy_kkamnyang": {
+"src": "assets/ep1/cut_pharmacy_kkamnyang.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_happy_kkamnyang": {
+"src": "assets/ep1/cut_rabbit_happy_kkamnyang.webp",
+"w": 1600,
+"h": 893
+},
+"npc_pado": {
+"src": "assets/ep1/npc_pado.webp",
+"w": 277,
+"h": 380
+},
+"cut_portal_pado": {
+"src": "assets/ep1/cut_portal_pado.webp",
+"w": 1600,
+"h": 893
+},
+"cut_jump_pado": {
+"src": "assets/ep1/cut_jump_pado.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_hurt_pado": {
+"src": "assets/ep1/cut_rabbit_hurt_pado.webp",
+"w": 1600,
+"h": 893
+},
+"cut_pharmacy_pado": {
+"src": "assets/ep1/cut_pharmacy_pado.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_happy_pado": {
+"src": "assets/ep1/cut_rabbit_happy_pado.webp",
+"w": 1600,
+"h": 893
+},
+"npc_choco": {
+"src": "assets/ep1/npc_choco.webp",
+"w": 302,
+"h": 380
+},
+"cut_portal_choco": {
+"src": "assets/ep1/cut_portal_choco.webp",
+"w": 1600,
+"h": 893
+},
+"cut_jump_choco": {
+"src": "assets/ep1/cut_jump_choco.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_hurt_choco": {
+"src": "assets/ep1/cut_rabbit_hurt_choco.webp",
+"w": 1600,
+"h": 893
+},
+"cut_pharmacy_choco": {
+"src": "assets/ep1/cut_pharmacy_choco.webp",
+"w": 1600,
+"h": 893
+},
+"cut_rabbit_happy_choco": {
+"src": "assets/ep1/cut_rabbit_happy_choco.webp",
+"w": 1600,
+"h": 893
 }
 };

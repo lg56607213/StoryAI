@@ -13,14 +13,16 @@
   const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // StoryAI 와 같은 단짝 친구들 (주제별 안내 친구)
+  // StoryAI 와 같은 단짝 친구들 (주제별 안내 친구). 이름·종류·자기소개는 story.js 의 PALS 에 있다.
   const MASCOTS = {
-    byeol: { name: '별이', img: 'mascots/byeol.jpg', face: [258, 198, 108] },
-    buri: { name: '부리', img: 'mascots/buri.jpg', face: [283, 200, 118] },
-    choco: { name: '초코', img: 'mascots/choco.jpg', face: [256, 168, 92] },
-    kkamnyang: { name: '깜냥', img: 'mascots/kkamnyang.jpg', face: [260, 182, 100] },
-    pado: { name: '파도', img: 'mascots/pado.jpg', face: [290, 192, 100] },
+    byeol: { img: 'mascots/byeol.jpg', face: [258, 198, 108] },
+    buri: { img: 'mascots/buri.jpg', face: [283, 200, 118] },
+    choco: { img: 'mascots/choco.jpg', face: [256, 168, 92] },
+    kkamnyang: { img: 'mascots/kkamnyang.jpg', face: [260, 182, 100] },
+    pado: { img: 'mascots/pado.jpg', face: [290, 192, 100] },
   };
+  const PALS = window.PALS || {};
+  Object.keys(MASCOTS).forEach((id) => Object.assign(MASCOTS[id], PALS[id]));
   const THEME_ICON = { forest: '🌳', sea: '🐠', meadow: '🐮', dino: '🦖', jungle: '🌴', beach: '🏴‍☠️', castle: '🏰', space: '🚀', snow: '🏔️', hanok: '🏯', city: '🏙️', desert: '🐪' };
   const WORLD_ICON = { k1: '🗿', k2: '👑', k3: '🛕', k4: '🏺', k5: '📜', k6: '🇰🇷', t1: '🌏', t2: '🗼', t3: '🗽', t4: '🐪', t5: '🐧', t6: '🗺️' };
   const TASK_BTN = { trace: '✏️ 써서 만들기', traceEn: '✏️ 영어로 쓰기', arrange: '💬 문장 만들기', quiz: '🤔 문제 풀기' };
@@ -50,7 +52,7 @@
   MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
 
   // ── 저장 ──────────────────────────────────────────────────
-  const fresh = () => ({ hero: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {} });
+  const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {} });
   let save = fresh();
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소를 못 써도 놀 수 있다 */ }
   if (!Array.isArray(save.owned)) save.owned = [0];
@@ -72,17 +74,20 @@
   const allDone = () => !world().story && P().q >= world().quests.length;
   const hasBuddy = () => (world().story ? (world().story.step.buddy ? { buddy: world().story.step.buddy } : null) : world().quests.find((q, i) => q.buddy && i < P().q));
   const heroName = () => (save.hero && save.hero.name) || '히어로';
+  // 이야기 모험을 함께 다니는 단짝 (아이가 고른 친구. 아직 안 골랐으면 별이)
+  const pal = () => (MASCOTS[save.pal] ? save.pal : 'byeol');
   // {name}가 / {name}는 / {name}야 / {name}를 → 받침에 맞게
   const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };
   const nameIn = (t, n) => t.replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
     const c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;
     return n + (j ? (bat ? PAIRS[j] : j) : '');
   });
-  // 성우는 아이 이름을 다 녹음해 둘 수 없으니, 이름 자리에 '친구'를 넣어 읽은 녹음을 같이 둔다.
-  // 이름이 들어간 글마다 그 '친구' 글을 적어 두었다가, 이름 녹음이 없으면 speak 가 대신 찾아 쓴다.
-  const NAME_ALT = '친구';
+  // 화면 글에는 아이 이름을 그대로 보여 주고, 목소리는 이름 자리를 '히어로'로 읽은 녹음을 튼다.
+  // (아이 이름마다 다시 녹음하지 않으려고) 이름이 들어간 글마다 그 '히어로' 글을 적어 두었다가 speak 가 찾아 쓴다.
+  const NAME_ALT = '히어로';
   const altLines = new Map();
   const withName = (t) => {
+    t = t.replace(/\{pal\}/g, MASCOTS[pal()].name);
     const r = nameIn(t, heroName());
     if (r !== t) altLines.set(r, nameIn(t, NAME_ALT));
     return r;
@@ -100,16 +105,19 @@
   // ── 말하기 (한국어·영어·여행지 말) ─────────────────────────
   // 성우 녹음(assets/voice/index.js)이 있으면 그 파일을, 없으면 기기 음성을 쓴다.
   const VO = window.VOICES || {};
+  const plain = (t) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const vkey = (t) => {
-    t = t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    t = plain(t);
     let h = 5381;
     for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
     return h.toString(36);
   };
   let voiceAudio = null;
-  function speak(html, lang = 'ko-KR') {
+  /** by 는 말하는 단짝. 단짝의 말은 같은 글이라도 단짝마다 따로 녹음해 두어서 '단짝|글'로 찾는다. */
+  function speak(html, lang = 'ko-KR', by) {
     if (save.muted) return;
-    const clip = VO[vkey(html)] || VO[vkey(altLine(html))];
+    const key = (t) => vkey(by ? `${by}|${plain(t)}` : t);
+    const clip = VO[key(html)] || VO[key(altLine(html))];
     if (clip) {
       try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
       if (voiceAudio) voiceAudio.pause();
@@ -131,9 +139,10 @@
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', modes: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write' };
+  const MUSIC = { title: 'title', setup: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write' };
   let rpgMusic = 'town';
   function go(name) {
+    if (name === 'map' && save.mode === 'story' && !save.pal) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다
     if (screen === 'write' && name !== 'write') tracer.stop();
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
     screen = name;
@@ -143,6 +152,7 @@
     if (name === 'title') renderTitle();
     if (name === 'setup') renderSetup();
     if (name === 'modes') renderModes();
+    if (name === 'pals') renderPals();
     if (name === 'map') renderMap();
     if (name === 'world') { renderScene(); guide(); if (save.lvPending) setTimeout(levelUp, 600); }
   }
@@ -156,7 +166,7 @@
   // 아이폰 사파리는 둘 다 막혀 있어서, 세로로 들면 돌려 달라는 안내(#rotate)가 대신 뜬다.
   const touchDevice = !!window.matchMedia && matchMedia('(pointer: coarse)').matches;
   const lockLandscape = () => {
-    try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => { /* 못 하는 기기 */ }); } catch (e) { /* 무시 */ }
+    try { const o = window.screen.orientation, p = o && o.lock && o.lock('landscape'); if (p && p.catch) p.catch(() => { /* 못 하는 기기 */ }); } catch (e) { /* 무시 */ }
   };
   function goFull(e) {
     if (!touchDevice || e.target.closest('label, input')) return; // 사진 고르기 창을 막지 않게
@@ -234,7 +244,7 @@
     const doneN = Object.keys(save.done).length;
     $('#titleProg').innerHTML = save.hero ? `Lv.${save.lv} · ⭐ ${save.stars} · 끝낸 월드 ${doneN}` : '';
   }
-  $('#btnPlay').addEventListener('click', () => { S.unlock(); S.sfx('good'); go(save.hero ? 'modes' : 'setup'); });
+  $('#btnPlay').addEventListener('click', () => { S.unlock(); S.sfx('good'); go(save.hero && save.hero.name ? 'modes' : 'setup'); });
 
   // ── 주인공 만들기 (아이 사진 → 주인공 얼굴) ─────────────────
   let draft = null;
@@ -243,6 +253,7 @@
   function renderSetup() {
     draft = Object.assign({ mode: 'photo', name: '', skin: 0, hair: 0, hairColor: 0, outfit: 0, hat: 0, photo: null }, save.hero || {});
     $('#heroName').value = draft.name || '';
+    $('#heroName').classList.toggle('need', !!save.hero && !draft.name); // 이름 없이 만든 주인공은 이름부터
     $('#cropWrap').hidden = true;
     const base = { mode: 'make', skin: 0, hair: 0, hairColor: 0 };
     const build = (key, list, inner) => {
@@ -327,8 +338,11 @@
     $('#cropWrap').hidden = true;
     S.sfx('good'); refreshSetup();
   });
+  $('#heroName').addEventListener('input', (e) => e.target.classList.remove('need'));
   $('#btnStart').addEventListener('click', () => {
     draft.name = $('#heroName').value.trim();
+    // 이름은 화면 글과 이름표에 쓰이니 꼭 적는다
+    if (!draft.name) { const el = $('#heroName'); S.sfx('nope'); el.classList.add('need'); FX.shake(el); el.focus(); return; }
     save.hero = draft; persist();
     S.sfx('win'); go('modes');
   });
@@ -363,11 +377,37 @@
   $('#btnWardrobe').addEventListener('click', () => openWardrobe());
   $('#btnBook2').addEventListener('click', () => openBook());
 
+  // ── 단짝 친구 고르기 ───────────────────────────────────────
+  // 이야기 모험을 처음 할 때 함께 다닐 친구를 고른다. 친구를 누르면 자기소개를 하고, 고르면 그 친구가 이야기를 안내한다.
+  function renderPals() {
+    $('#palsBack').dataset.go = save.pal ? 'map' : 'modes';
+    $('#palCards').innerHTML = Object.keys(PALS).map((id) => {
+      const m = MASCOTS[id], art = EP[`npc_${id}`];
+      return `<button class="pal-card ${save.pal === id ? 'on' : ''}" data-pal="${id}">
+        <span class="pal-pic">${art ? imgTag(art.src, 'pal-img') : '<span class="avatar"></span>'}</span>
+        <b>${m.name}</b><small>${m.kind}</small>
+      </button>`;
+    }).join('');
+    $('#palCards').querySelectorAll('.avatar').forEach((el) => setAvatar(el, el.closest('[data-pal]').dataset.pal));
+    say('narr', '함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', [], 'pals');
+  }
+  $('#palCards').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pal]');
+    if (!b) return;
+    const id = b.dataset.pal, m = MASCOTS[id];
+    S.sfx('good');
+    $('#palCards').querySelectorAll('.pal-card').forEach((el) => el.classList.toggle('on', el === b));
+    say(id, m.intro, [{ label: `${m.name}${josa(m.name, '이랑', '랑')} 갈래! ▶`, cls: 'go', fn: () => { hush(); save.pal = id; persist(); S.sfx('win'); go('map'); } }], 'pals');
+  });
+  $('#mapPal').addEventListener('click', () => { hush(); S.sfx('tap'); go('pals'); });
+
   // ── 단계 지도 ─────────────────────────────────────────────
   function renderMap() {
     const m = MODES.find((v) => v.id === save.mode) || MODES[0];
     $('#mapTitle').textContent = `${m.icon} ${m.name}`;
     $('#mapStars').textContent = save.stars;
+    $('#mapPal').hidden = save.mode !== 'story';
+    if (save.mode === 'story') setAvatar($('#mapPal .avatar'), pal());
     const curId = (m.worlds.find((w) => unlockState(w) === 'open' && !save.done[w.id]) || {}).id;
     const nodes = m.worlds.map((w, i) => {
       const st = unlockState(w), done = !!save.done[w.id], p = save.prog[w.id] || { q: 0 };
@@ -385,7 +425,7 @@
     $('#mapPath').innerHTML = `<div class="path-line"></div>${nodes}`;
     const cur = $('#mapPath .node.cur') || $('#mapPath .node');
     if (cur) setTimeout(() => cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 80);
-    say(m.worlds[0].guide, save.mode === 'story' ? withName('{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!')
+    say(save.mode === 'story' ? 'pal' : m.worlds[0].guide, save.mode === 'story' ? withName('{name}가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!')
       : save.mode === 'english' ? 'STEP 1부터 차근차근! 낱말을 쓰다 보면 나중엔 영어로 문장을 말할 수 있어.'
       : save.mode === 'history' ? '옛날 옛적 이야기 속으로 떠나 볼까? 시대 순서대로 가 보자!'
         : save.mode === 'travel' ? '여권 준비됐지? 여러 나라 친구들을 만나러 가자!'
@@ -396,7 +436,7 @@
     if (!b) return;
     const w = WORLDS[b.dataset.world], st = unlockState(w);
     if (w.mode === 'story') {
-      if (w.soon) { S.sfx('nope'); return say(w.guide, `<b>${w.name}</b> 이야기는 곧 찾아올 거야! 조금만 기다려 줘.`, [], 'map'); }
+      if (w.soon) { S.sfx('nope'); return say('pal', '이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.', [], 'map'); }
       if (st !== 'open') { S.sfx('nope'); return openModal(`<div class="big-em">👑</div><h2>${w.name}</h2><p class="sub">구독하면 열리는 이야기예요.</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }); }
       S.sfx('portal');
       return startStory(w);
@@ -826,6 +866,7 @@
   }
   const hideTimer = {}, AUTO_HIDE = { world: 5500, rpg: 6500 };
   function speakerOf(who) {
+    if (who === 'pal') who = pal();
     if (who === 'narr') return { name: '이야기', face: '📖' };
     if (who === 'hero') return { name: heroName(), face: 'hero' };
     if (MASCOTS[who]) return { name: MASCOTS[who].name, face: who };
@@ -856,7 +897,7 @@
       });
       if (AUTO_HIDE[box] && !btns.length) hideTimer[box] = setTimeout(() => root.classList.add('off'), AUTO_HIDE[box]);
     });
-    if (lang !== false) speak(html, lang || 'ko-KR');
+    if (lang !== false) speak(html, lang || 'ko-KR', MASCOTS[sp.face] && typeof who === 'string' ? sp.face : undefined);
   }
   document.querySelectorAll('.dialog').forEach((d) => d.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
@@ -1078,7 +1119,7 @@
     if (s.type === 'cut') return showCut(ch, s);
     if (s.type === 'explore') return showRpg(ch, s);
     if (s.type === 'write') {
-      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc, icon: '✏️' }, story: true, back: 'map', world: ch.id, who: s.who };
+      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc === 'pal' ? MASCOTS[pal()].name : s.npc, icon: '✏️' }, story: true, back: 'map', world: ch.id, who: s.who };
       return startWrite(s.line);
     }
     if (s.type === 'care') return showCare(ch, s);
@@ -1107,11 +1148,11 @@
     S.sfx('fanfare'); confetti(60);
     openModal(`<div class="ribbon gold">${ch.step}화 끝!</div><div class="rays gold"></div>
       <div class="big-em trophy">${em(ch.reward.item)}</div>
-      <h2>${withName(`{name}는 진짜 히어로야!`)}</h2>
+      <h2>${withName('{name}, 정말 멋졌어요!')}</h2>
       <p class="sub">"${ch.name}" 이야기를 끝냈어요.<br>${ch.reward.label}${josa(ch.reward.label, '이', '가')} 생겼어요!</p>
       <div class="reward-row"><div class="reward-star">⭐<b>+${stars}</b></div></div>
       <div class="btns"><button class="big-btn go" data-act="map">다음 이야기 보러 가기 📖</button></div>`, { map: () => { closeModal(); hush(); save.mode = 'story'; go('map'); } }, 'reward');
-    speak(withName('{name}는 진짜 히어로야! 토끼 친구가 생겼어요.'));
+    speak(withName('{name}, 정말 멋졌어요! 토끼 친구가 생겼어요.'));
   }
 
   // ── 이야기 속 지도 걷기 (rpg.js) ─────────────────────────────
@@ -1132,7 +1173,7 @@
     const keep = p && p.map && (p.i === storyState.i || (!s.at && p.map === s.map));
     go('rpg');
     RPG.enter({ map: keep ? p.map : s.map, x: keep ? p.x : s.at && s.at[0], y: keep ? p.y : s.at && s.at[1],
-      objective: { target: s.target }, show: s.show || {}, follow: s.follow || [], talk: s.talk || {}, got: st.got });
+      objective: { target: s.target }, show: s.show || {}, follow: (s.follow || []).map((id) => (id === 'pal' ? pal() : id)), talk: s.talk || {}, got: st.got });
     renderRpgHud();
     say(s.intro[0], withName(s.intro[1]), [], 'rpg');
   }
@@ -1155,19 +1196,20 @@
     auto: (v) => $('#rpgQuest').classList.toggle('going', v),
     music: (name) => { rpgMusic = name; if (screen === 'rpg') S.music(name); },
     heroSvg: () => H.svg(save.hero),
+    heroName: () => (save.hero && save.hero.name) || '',
     say: (who, html) => say(who, withName(html), [], 'rpg'),
     star: (k) => { save.stars += k; persist(); renderRpgHud(true); },
     allStars: (map) => {
       save.stars += 10; persist(); renderRpgHud(true);
       S.sfx('fanfare'); confetti(30);
-      say(storyState.ch.guide, `우와, ${PLACE[map.id]}에 있는 별을 다 모았어! 대단해!`, [], 'rpg');
+      say('pal', `우와, ${PLACE[map.id]}에 있는 별을 다 모았어! 대단해!`, [], 'rpg');
     },
     target: () => {
       saveRpgPos();
       hush();
       setTimeout(() => { if (screen === 'rpg') storyNext(); }, 700);
     },
-    portalNotYet: () => say(storyState.ch.guide, '아직은 집에 갈 수 없어. 친구를 먼저 도와주자!', [], 'rpg'),
+    portalNotYet: () => say('pal', '아직은 집에 갈 수 없어. 친구를 먼저 도와주자!', [], 'rpg'),
     mapChange: () => saveRpgPos(),
     confirm: () => {
       const d = $('#dlg-rpg'), T = typers.rpg;
@@ -1181,7 +1223,7 @@
   const STAGES = {
     'room-morning': () => roomStage('morning', `<span class="prop clock">⏰</span><span class="prop bear">🧸</span>${heroAt('hero-bed')}`),
     'room-ready': () => roomStage('morning', `<span class="prop bear">🧸</span>${heroAt('hero-left')}`),
-    'room-portal': () => roomStage('morning', `<span class="prop bear">🧸</span>${heroAt('hero-left')}<div class="big-portal"><span class="swirl"></span></div><span class="pal-float" data-pal="byeol"></span>`),
+    'room-portal': () => roomStage('morning', `<span class="prop bear">🧸</span>${heroAt('hero-left')}<div class="big-portal"><span class="swirl"></span></div><span class="pal-float" data-pal="${pal()}"></span>`),
     'room-night': () => roomStage('night', `<div class="bed"><div class="sleeper">${H.svg(save.hero)}</div><span class="sleep-buddy">🐰</span><div class="blanket"></div></div>
       <span class="zzz">Z<i>z</i><i>z</i></span><div class="dream"><span>🐰</span><span>🎒</span><span>🩹</span><span>🌳</span></div>`),
     'rabbit-hurt': (s) => forestStage(`${heroAt('hero-left')}<div class="actor rabbit hurt">${npcBig(s, 'hurt')}</div>`),
@@ -1204,7 +1246,7 @@
   function showCut(ch, s) {
     storyState.cut = { s, k: 0 };
     go('cut');
-    const art = EP[s.art];
+    const art = EP[`${s.art}_${pal()}`] || EP[s.art]; // 단짝이 나오는 그림은 단짝마다 따로 있다
     $('#cutStage').innerHTML = art ? `<div class="cut-art" style="background-image:url('${art.src}')"><img src="${art.src}" alt="" draggable="false"></div>` : (STAGES[s.scene] || STAGES['room-morning'])(s);
     $('#cutStage').querySelectorAll('[data-pal]').forEach((el) => setAvatar(el, el.dataset.pal));
     $('#cutTitle').textContent = `📖 ${ch.step}화 · ${ch.name}`;
@@ -1240,7 +1282,7 @@
     $('#careRabbit').innerHTML = `${art ? imgTag(art, 'npc-big care-art') : `<span class="npc-big">${s.npc.icon}</span>`}<i class="wound" id="careWound"></i>`;
     $('#careTitle').textContent = `🩺 ${s.npc.npc} 치료하기`;
     renderCareTools();
-    say(storyState.ch.guide, s.tools[0].hint, [], 'care');
+    say('pal', s.tools[0].hint, [], 'care');
   }
   function renderCareTools() {
     const { s, k } = care;
@@ -1280,7 +1322,7 @@
     say(s.npc, t.done, [], 'care');
     care.k++;
     renderCareTools();
-    if (care.k < s.tools.length) setTimeout(() => say(storyState.ch.guide, s.tools[care.k].hint, [], 'care'), 1600);
+    if (care.k < s.tools.length) setTimeout(() => say('pal', s.tools[care.k].hint, [], 'care'), 1600);
     else {
       $('#careRabbit').classList.add('healed');
       const im = $('#careRabbit img'), well = artSrc(s.npc.art);
@@ -1321,7 +1363,7 @@
     board.classList.remove('win');
     const strokes = wr.en ? window.LATIN.compose(ch) : window.HANGUL.compose(ch);
     tracer.start(strokes, { color: '#e77fae', width: strokeWidth(ch), pen: H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src), onStroke: () => S.sfx('stroke'), onDone: letterDone });
-    const g = WORLDS[task.world].guide;
+    const g = task.story ? pal() : WORLDS[task.world].guide;
     if (task.story && first && wr.line) {
       say(task.who || g, wr.letters.length > 1 ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');
     } else if (wr.en) {
@@ -1338,7 +1380,7 @@
     S.sfx('letter');
     // 이야기에서는 글자마다 정해진 칭찬을 함께 말해 준다 (녹음된 목소리와 맞추려고)
     const praise = task.story ? PRAISE[ch.charCodeAt(0) % PRAISE.length] : pick(PRAISE);
-    if (wr.en) speakEn(ch); else speak(task.story ? `${ch}! ${praise}` : ch);
+    if (wr.en) speakEn(ch); else if (task.story) speak(`${ch}! ${praise}`, 'ko-KR', pal()); else speak(ch);
     gainExp(5);
     board.classList.add('win');
     const r = board.getBoundingClientRect();

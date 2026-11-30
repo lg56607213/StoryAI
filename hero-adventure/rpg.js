@@ -521,18 +521,22 @@
     shadow(h.x, h.y, 36 * s, 0.24);
     if (im) sprite(im, h.x, y, HERO_H * s, real && h.dir === 'left', a, rot);
     else emoji('🦸', h.x, y, HERO_H * s);
+    const name = !S.warp && hooks.heroName && hooks.heroName();
+    if (name) label(name, h.x, h.y + 22); // 발밑 이름표
   }
+  // 단짝 친구: 날아다니는 친구는 둥실 떠서, 걷는 친구는 통통 뛰며 따라온다. right 는 그림이 오른쪽을 보는 친구.
+  const PAL = { byeol: { fly: 1, emoji: '🦄' }, buri: { fly: 1, right: 1, emoji: '🐲' }, kkamnyang: { fly: 1, emoji: '🦉' }, pado: { fly: 1, right: 1, emoji: '🐬' }, choco: { h: 106, emoji: '🐵' } };
   function drawPal(p) {
-    const fly = p.id === 'byeol';
-    const im = img(fly ? 'npc_byeol' : `npc_${p.id}`) || (fly ? null : Art.sprite(`npc_${p.id}`));
-    const hgt = fly ? 118 : 96;
+    const k = PAL[p.id] || {}, fly = !!k.fly;
+    const im = img(`npc_${p.id}`) || (fly ? null : Art.sprite(`npc_${p.id}`));
+    const hgt = k.h || (fly ? 118 : 96);
     const lift = fly ? 34 + Math.sin(p.bob) * 8 : (p.moving ? Math.abs(Math.sin(p.bob)) * 22 : 0);
     shadow(p.x, p.y, fly ? 26 : 30, fly ? 0.14 : 0.2);
-    if (im) sprite(im, p.x, p.y - lift, hgt, p.face === 1);
-    else if (fly && byeolFace) {
+    if (im) sprite(im, p.x, p.y - lift, hgt, p.face === (k.right ? -1 : 1));
+    else if (p.id === 'byeol' && byeolFace) {
       sprite(byeolFace, p.x, p.y - lift, 92);
       Art.star(c, p.x + 34, p.y - lift - 84, 12);
-    } else emoji(fly ? '🦄' : '🐇', p.x, p.y - lift, hgt, p.face === 1);
+    } else emoji(k.emoji || '🐇', p.x, p.y - lift, hgt, p.face === 1);
   }
   function render() {
     const map = S.map, h = S.hero, k = dpr * scale;

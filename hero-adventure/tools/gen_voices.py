@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """성우 목소리 만들기 — assets/voice/lines.json 의 대사를 일레븐랩스로 녹음해 assets/voice/*.mp3 로 저장한다.
 
-준비: node tools/dump_lines.js 상우      (대사 목록. 이야기 속 이름을 넣어 만든다)
+준비: node tools/dump_lines.js           (대사 목록. 이름 자리는 '히어로'로 읽는다)
       assets/voice/voices.json 에 캐릭터별 목소리 ID (여러 개를 적으면 앞의 것이 안 될 때 다음 것을 쓴다)
       StoryAI/.env 에 ELEVENLABS_API_KEY=...
 실행: python hero-adventure/tools/gen_voices.py [--limit 5] [--speaker byeol]
@@ -31,6 +31,11 @@ def key_of(t):
         if not h: return s
 
 
+def kof(l):
+    """녹음 파일 이름. 단짝의 말은 lines.json 에 key 가 따로 적혀 있다 (단짝마다 목소리가 달라서)."""
+    return l.get('key') or key_of(l['text'])
+
+
 def env(name):
     if os.environ.get(name): return os.environ[name]
     p = os.path.join(os.path.dirname(os.path.dirname(HERE)), '.env')
@@ -50,7 +55,7 @@ def main():
     lines = json.load(open(os.path.join(VDIR, 'lines.json'), encoding='utf-8'))
     voices = json.load(open(os.path.join(VDIR, 'voices.json'), encoding='utf-8'))
     if a.speaker: lines = [l for l in lines if l['speaker'] == a.speaker]
-    todo = [l for l in lines if not os.path.exists(os.path.join(VDIR, key_of(l['text']) + '.mp3'))]
+    todo = [l for l in lines if not os.path.exists(os.path.join(VDIR, kof(l) + '.mp3'))]
     if a.limit: todo = todo[:a.limit]
     print(f'녹음할 대사 {len(todo)}줄 ({sum(len(l["text"]) for l in todo)}자)')
     api = env('ELEVENLABS_API_KEY')
@@ -71,8 +76,8 @@ def main():
                                   headers={'xi-api-key': api}, json=body, timeout=90)
                 if r.status_code == 429: time.sleep(5 * (t + 1)); continue
                 if r.ok:
-                    open(os.path.join(VDIR, key_of(l['text']) + '.mp3'), 'wb').write(r.content)
-                    usage.write(json.dumps({'key': key_of(l['text']), 'speaker': l['speaker'], 'voice': vid, 'chars': len(l['text']),
+                    open(os.path.join(VDIR, kof(l) + '.mp3'), 'wb').write(r.content)
+                    usage.write(json.dumps({'key': kof(l), 'speaker': l['speaker'], 'voice': vid, 'chars': len(l['text']),
                                             'cost': r.headers.get('character-cost')}, ensure_ascii=False) + '\n'); usage.flush()
                     return 'ok' if vid == vids[0] else f'ok(대신 {vid[:6]})'
                 err = f'✗ {r.status_code} {r.text[:120]}'; break
@@ -82,8 +87,8 @@ def main():
     with cf.ThreadPoolExecutor(a.workers) as ex:
         for l, res in zip(todo, ex.map(rec, todo)):
             print(f'  {res}  [{l["speaker"]}] {l["text"][:30]}', flush=True)
-    have = {key_of(l['text']): f'assets/voice/{key_of(l["text"])}.mp3' for l in json.load(open(os.path.join(VDIR, 'lines.json'), encoding='utf-8'))
-            if os.path.exists(os.path.join(VDIR, key_of(l['text']) + '.mp3'))}
+    have = {kof(l): f'assets/voice/{kof(l)}.mp3' for l in json.load(open(os.path.join(VDIR, 'lines.json'), encoding='utf-8'))
+            if os.path.exists(os.path.join(VDIR, kof(l) + '.mp3'))}
     open(os.path.join(VDIR, 'index.js'), 'w', encoding='utf-8').write(
         '/* gen_voices.py 가 만든 성우 녹음 목록. 손대지 마세요. */\nwindow.VOICES = ' + json.dumps(have) + ';\n')
     print(f'index.js 에 {len(have)}줄 등록')

@@ -52,7 +52,7 @@
     <div class="setup-body">
       <div class="setup-preview">
         <div class="stage"><div id="previewHero" class="preview-hero"></div></div>
-        <input id="heroName" class="name-input" type="text" maxlength="8" placeholder="이름" autocomplete="off" aria-label="주인공 이름">
+        <input id="heroName" class="name-input" type="text" maxlength="8" placeholder="이름을 써요" autocomplete="off" aria-label="주인공 이름">
         <button id="btnRandom" class="big-btn ghost small">🎲 아무거나</button>
       </div>
       <div class="setup-panel card">
@@ -104,10 +104,23 @@
   </main>
 
   <!-- 단계 지도 -->
+  <main id="pals" class="screen">
+    <header class="hud">
+      <button id="palsBack" class="round-btn" data-go="modes" aria-label="돌아가기">←</button>
+      <div class="bar-title">🤝 함께 갈 단짝 친구를 골라요</div>
+    </header>
+    <div id="palCards" class="pal-cards"></div>
+    <div id="dlg-pals" class="dialog">
+      <span class="avatar"></span>
+      <div class="dlg-box"><span class="nameplate"></span><p></p><div class="talk-btns"></div><i class="dlg-next">▼</i></div>
+    </div>
+  </main>
+
   <main id="map" class="screen">
     <header class="hud">
       <button class="round-btn" data-go="modes" aria-label="모드 고르기">←</button>
       <div id="mapTitle" class="bar-title"></div>
+      <button id="mapPal" class="pal-chip" aria-label="단짝 친구 바꾸기" hidden><span class="avatar"></span><b>친구 바꾸기</b></button>
       <span class="star-pill"><i>⭐</i><b id="mapStars">0</b></span>
     </header>
     <div id="mapPath" class="map-path"></div>

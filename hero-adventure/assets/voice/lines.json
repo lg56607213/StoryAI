@@ -1,10 +1,39 @@
 [
  {
+  "text": "함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "안녕! 나는 유니콘 별이야. 반짝이는 뿔로 어두운 길도 환하게 밝혀 줄게. 무서울 땐 내가 용기를 줄게!",
+  "speaker": "byeol",
+  "key": "1pg7eiw"
+ },
+ {
+  "text": "아, 안녕! 나는 아기 드래곤 부리야. 겁은 조금 많지만, 친구를 지킬 때는 누구보다 용감해져!",
+  "speaker": "buri",
+  "key": "18oy0uc"
+ },
+ {
+  "text": "부엉부엉! 나는 아기 부엉이 부기야. 아는 게 아주 많아서, 모르는 건 뭐든지 알려 줄게!",
+  "speaker": "kkamnyang",
+  "key": "epr4gv"
+ },
+ {
+  "text": "안녕, 안녕! 나는 아기 돌고래 파도야. 언제나 신나게 앞장서서 길을 알려 줄게!",
+  "speaker": "pado",
+  "key": "1o6esie"
+ },
+ {
+  "text": "헤헤, 나는 아기 원숭이 초코야. 장난도 좋아하고, 숨은 길도 맛있는 것도 잘 찾아!",
+  "speaker": "choco",
+  "key": "cxjxxv"
+ },
+ {
   "text": "따르릉! 따르릉! 아침이 밝았어요.",
   "speaker": "narr"
  },
  {
-  "text": "상우가 기지개를 쭉 켜며 일어났어요.",
+  "text": "히어로가 기지개를 쭉 켜며 일어났어요.",
   "speaker": "narr"
  },
  {
@@ -12,11 +41,7 @@
   "speaker": "hero"
  },
  {
-  "text": "친구가 기지개를 쭉 켜며 일어났어요.",
-  "speaker": "narr"
- },
- {
-  "text": "상우는 멋진 히어로 옷으로 갈아입었어요.",
+  "text": "히어로는 멋진 변신 옷으로 갈아입었어요.",
   "speaker": "narr"
  },
  {
@@ -24,15 +49,7 @@
   "speaker": "hero"
  },
  {
-  "text": "친구는 멋진 히어로 옷으로 갈아입었어요.",
-  "speaker": "narr"
- },
- {
-  "text": "화면을 누르면 상우가 걸어가요. 반짝이는 장난감 상자까지 가 볼까요?",
-  "speaker": "narr"
- },
- {
-  "text": "화면을 누르면 친구가 걸어가요. 반짝이는 장난감 상자까지 가 볼까요?",
+  "text": "화면을 누르면 히어로가 걸어가요. 반짝이는 장난감 상자까지 가 볼까요?",
   "speaker": "narr"
  },
  {
@@ -40,32 +57,28 @@
   "speaker": "narr"
  },
  {
-  "text": "상우야, 안녕! 나는 별이야. 이건 옛날 세계로 가는 포탈이야.",
-  "speaker": "byeol"
+  "text": "짜잔! 히어로야, 나야 나, 별이! 이건 옛날 세계로 가는 포탈이야.",
+  "speaker": "byeol",
+  "key": "1xyibkh"
  },
  {
   "text": "옛날 세계에서 누가 도움을 기다리고 있대. 같이 가 볼래?",
-  "speaker": "byeol"
- },
- {
-  "text": "친구야, 안녕! 나는 별이야. 이건 옛날 세계로 가는 포탈이야.",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "zq3kf7"
  },
  {
   "text": "좋아! 저기 빙글빙글 도는 포탈 안으로 쏙 들어가자!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "6gdtdq"
  },
  {
-  "text": "슈우웅~! 상우와 별이는 빛나는 포탈 속으로 날아갔어요.",
-  "speaker": "narr"
- },
- {
-  "text": "슈우웅~! 친구와 별이는 빛나는 포탈 속으로 날아갔어요.",
+  "text": "슈우웅~! 히어로와 별이는 빛나는 포탈 속으로 날아갔어요.",
   "speaker": "narr"
  },
  {
   "text": "여기가 옛날 세계 마을이야! 숲속에서 우는 소리가 들려. 오른쪽 숲으로 가 보자!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1usf6lx"
  },
  {
   "text": "수풀 속에 아기 토끼가 웅크리고 있었어요.",
@@ -81,23 +94,28 @@
  },
  {
   "text": "다친 다리에는 약을 바르고 밴드를 붙이면 돼. 먼저 물건을 담을 가방을 만들자!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "ekh0qq"
  },
  {
   "text": "글자를 써서 가방을 만들어 보자! 먼저 가!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "12su3qt"
  },
  {
   "text": "가! 굉장해!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1xb6d5o"
  },
  {
   "text": "이번엔 방! 숫자 순서대로 따라가 봐.",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1kb7jsh"
  },
  {
   "text": "방! 멋져!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1xmkc1q"
  },
  {
   "text": "가방을 얻었어요! 가방에 쏙!",
@@ -105,7 +123,8 @@
  },
  {
   "text": "가방이 생겼어! 마을 약방에 거북이 할머니가 계셔. 마을로 돌아가자!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "r95vpj"
  },
  {
   "text": "아이고, 토끼가 다쳤다고? 약이랑 밴드를 주마.",
@@ -121,7 +140,8 @@
  },
  {
   "text": "약! 멋져!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1b3xnhm"
  },
  {
   "text": "약을 얻었어요! 가방에 쏙!",
@@ -133,15 +153,18 @@
  },
  {
   "text": "밴! 참 잘했어!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1gxqy0c"
  },
  {
   "text": "이번엔 드! 숫자 순서대로 따라가 봐.",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "10qy610"
  },
  {
   "text": "드! 굉장해!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "5qrbuo"
  },
  {
   "text": "밴드를 얻었어요! 가방에 쏙!",
@@ -149,7 +172,8 @@
  },
  {
   "text": "약이랑 밴드를 다 얻었어! 숲속 아기 토끼에게 서둘러 가자!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "kawbbs"
  },
  {
   "text": "조심해서 잘 치료해 주렴!",
@@ -157,7 +181,8 @@
  },
  {
   "text": "약을 상처에 쓱쓱 발라 주자! 약을 끌어다 상처에 놓아 봐.",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "r2mb6k"
  },
  {
   "text": "시원해… 덜 아파!",
@@ -165,18 +190,19 @@
  },
  {
   "text": "이제 밴드를 붙이자! 밴드를 상처 위로 끌어다 놓아 봐.",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1qpn478"
  },
  {
   "text": "와, 하나도 안 아파!",
   "speaker": "rabbit"
  },
  {
-  "text": "다 나았어! 고마워, 상우야!",
+  "text": "다 나았어! 고마워, 히어로야!",
   "speaker": "rabbit"
  },
  {
-  "text": "나 상우네 집에 놀러 가 보고 싶어!",
+  "text": "나 히어로네 집에 놀러 가 보고 싶어!",
   "speaker": "rabbit"
  },
  {
@@ -185,34 +211,28 @@
  },
  {
   "text": "마을에 있는 포탈로 가면 집이야!",
-  "speaker": "byeol"
- },
- {
-  "text": "다 나았어! 고마워, 친구야!",
-  "speaker": "rabbit"
- },
- {
-  "text": "나 친구네 집에 놀러 가 보고 싶어!",
-  "speaker": "rabbit"
+  "speaker": "byeol",
+  "key": "9pvptc"
  },
  {
   "text": "아기 토끼가 깡충깡충 따라와! 마을 왼쪽 끝 포탈까지 같이 가자.",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "y583wq"
  },
  {
   "text": "토끼를 잘 부탁한다!",
   "speaker": "turtle"
  },
  {
-  "text": "포탈을 지나자, 어느새 상우의 방이었어요.",
+  "text": "포탈을 지나자, 어느새 히어로의 방이었어요.",
   "speaker": "narr"
  },
  {
-  "text": "여기가 상우네 집이구나! 포근해~",
+  "text": "여기가 히어로네 집이구나! 포근해~",
   "speaker": "rabbit"
  },
  {
-  "text": "밤이 되자, 상우는 토끼와 함께한 하루를 떠올렸어요.",
+  "text": "밤이 되자, 히어로는 토끼와 함께한 하루를 떠올렸어요.",
   "speaker": "narr"
  },
  {
@@ -220,23 +240,7 @@
   "speaker": "narr"
  },
  {
-  "text": "상우는 미소를 지으며 스르르 잠이 들었어요. 쿨쿨…",
-  "speaker": "narr"
- },
- {
-  "text": "포탈을 지나자, 어느새 친구의 방이었어요.",
-  "speaker": "narr"
- },
- {
-  "text": "여기가 친구네 집이구나! 포근해~",
-  "speaker": "rabbit"
- },
- {
-  "text": "밤이 되자, 친구는 토끼와 함께한 하루를 떠올렸어요.",
-  "speaker": "narr"
- },
- {
-  "text": "친구는 미소를 지으며 스르르 잠이 들었어요. 쿨쿨…",
+  "text": "히어로는 미소를 지으며 스르르 잠이 들었어요. 쿨쿨…",
   "speaker": "narr"
  },
  {
@@ -245,7 +249,8 @@
  },
  {
   "text": "우와, 방에 있는 별을 다 모았어! 대단해!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "5sat7l"
  },
  {
   "text": "우물 안에 맑은 물이 찰랑찰랑해요.",
@@ -285,7 +290,8 @@
  },
  {
   "text": "우와, 마을에 있는 별을 다 모았어! 대단해!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "57l55w"
  },
  {
   "text": "빨리 와 줘… 기다릴게!",
@@ -305,26 +311,542 @@
  },
  {
   "text": "우와, 숲속에 있는 별을 다 모았어! 대단해!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "tj37xz"
  },
  {
   "text": "아직은 집에 갈 수 없어. 친구를 먼저 도와주자!",
-  "speaker": "byeol"
+  "speaker": "byeol",
+  "key": "1cj60k5"
  },
  {
-  "text": "상우는 진짜 히어로야! 토끼 친구가 생겼어요.",
+  "text": "이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.",
+  "speaker": "byeol",
+  "key": "1f365wy"
+ },
+ {
+  "text": "히어로, 정말 멋졌어요! 토끼 친구가 생겼어요.",
   "speaker": "narr"
  },
  {
-  "text": "상우가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
-  "speaker": "byeol"
+  "text": "히어로가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
+  "speaker": "byeol",
+  "key": "18tkqgr"
  },
  {
-  "text": "친구는 진짜 히어로야! 토끼 친구가 생겼어요.",
+  "text": "짜잔! 히어로야, 나야 나, 부리! 이건 옛날 세계로 가는 포탈이야.",
+  "speaker": "buri",
+  "key": "9x9trw"
+ },
+ {
+  "text": "옛날 세계에서 누가 도움을 기다리고 있대. 같이 가 볼래?",
+  "speaker": "buri",
+  "key": "tn6tw2"
+ },
+ {
+  "text": "좋아! 저기 빙글빙글 도는 포탈 안으로 쏙 들어가자!",
+  "speaker": "buri",
+  "key": "1j06qgf"
+ },
+ {
+  "text": "슈우웅~! 히어로와 부리는 빛나는 포탈 속으로 날아갔어요.",
   "speaker": "narr"
  },
  {
-  "text": "친구가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
-  "speaker": "byeol"
+  "text": "여기가 옛날 세계 마을이야! 숲속에서 우는 소리가 들려. 오른쪽 숲으로 가 보자!",
+  "speaker": "buri",
+  "key": "xqqkdg"
+ },
+ {
+  "text": "다친 다리에는 약을 바르고 밴드를 붙이면 돼. 먼저 물건을 담을 가방을 만들자!",
+  "speaker": "buri",
+  "key": "1pc1mib"
+ },
+ {
+  "text": "글자를 써서 가방을 만들어 보자! 먼저 가!",
+  "speaker": "buri",
+  "key": "5i4f44"
+ },
+ {
+  "text": "가! 굉장해!",
+  "speaker": "buri",
+  "key": "1j5hw5p"
+ },
+ {
+  "text": "이번엔 방! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "cyy4bk"
+ },
+ {
+  "text": "방! 멋져!",
+  "speaker": "buri",
+  "key": "18dwr2n"
+ },
+ {
+  "text": "가방이 생겼어! 마을 약방에 거북이 할머니가 계셔. 마을로 돌아가자!",
+  "speaker": "buri",
+  "key": "kz0vli"
+ },
+ {
+  "text": "약! 멋져!",
+  "speaker": "buri",
+  "key": "13q7hln"
+ },
+ {
+  "text": "밴! 참 잘했어!",
+  "speaker": "buri",
+  "key": "x1m7el"
+ },
+ {
+  "text": "이번엔 드! 숫자 순서대로 따라가 봐.",
+  "speaker": "buri",
+  "key": "17ut82d"
+ },
+ {
+  "text": "드! 굉장해!",
+  "speaker": "buri",
+  "key": "oihjyp"
+ },
+ {
+  "text": "약이랑 밴드를 다 얻었어! 숲속 아기 토끼에게 서둘러 가자!",
+  "speaker": "buri",
+  "key": "1n2hqfd"
+ },
+ {
+  "text": "약을 상처에 쓱쓱 발라 주자! 약을 끌어다 상처에 놓아 봐.",
+  "speaker": "buri",
+  "key": "j06jbh"
+ },
+ {
+  "text": "이제 밴드를 붙이자! 밴드를 상처 위로 끌어다 놓아 봐.",
+  "speaker": "buri",
+  "key": "1jj6kk5"
+ },
+ {
+  "text": "마을에 있는 포탈로 가면 집이야!",
+  "speaker": "buri",
+  "key": "1on8j0h"
+ },
+ {
+  "text": "아기 토끼가 깡충깡충 따라와! 마을 왼쪽 끝 포탈까지 같이 가자.",
+  "speaker": "buri",
+  "key": "1tcbbsr"
+ },
+ {
+  "text": "우와, 방에 있는 별을 다 모았어! 대단해!",
+  "speaker": "buri",
+  "key": "13i068g"
+ },
+ {
+  "text": "우와, 마을에 있는 별을 다 모았어! 대단해!",
+  "speaker": "buri",
+  "key": "1lr8uph"
+ },
+ {
+  "text": "우와, 숲속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "buri",
+  "key": "4gfk4m"
+ },
+ {
+  "text": "아직은 집에 갈 수 없어. 친구를 먼저 도와주자!",
+  "speaker": "buri",
+  "key": "1o7udac"
+ },
+ {
+  "text": "이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.",
+  "speaker": "buri",
+  "key": "1urgcmb"
+ },
+ {
+  "text": "히어로가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
+  "speaker": "buri",
+  "key": "zni63u"
+ },
+ {
+  "text": "짜잔! 히어로야, 나야 나, 부기! 이건 옛날 세계로 가는 포탈이야.",
+  "speaker": "kkamnyang",
+  "key": "tmlpkv"
+ },
+ {
+  "text": "옛날 세계에서 누가 도움을 기다리고 있대. 같이 가 볼래?",
+  "speaker": "kkamnyang",
+  "key": "1px1zpp"
+ },
+ {
+  "text": "좋아! 저기 빙글빙글 도는 포탈 안으로 쏙 들어가자!",
+  "speaker": "kkamnyang",
+  "key": "11l16a8"
+ },
+ {
+  "text": "슈우웅~! 히어로와 부기는 빛나는 포탈 속으로 날아갔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "여기가 옛날 세계 마을이야! 숲속에서 우는 소리가 들려. 오른쪽 숲으로 가 보자!",
+  "speaker": "kkamnyang",
+  "key": "1avx89n"
+ },
+ {
+  "text": "다친 다리에는 약을 바르고 밴드를 붙이면 돼. 먼저 물건을 담을 가방을 만들자!",
+  "speaker": "kkamnyang",
+  "key": "1h2f9t8"
+ },
+ {
+  "text": "글자를 써서 가방을 만들어 보자! 먼저 가!",
+  "speaker": "kkamnyang",
+  "key": "41x3x7"
+ },
+ {
+  "text": "가! 굉장해!",
+  "speaker": "kkamnyang",
+  "key": "1h4hzw2"
+ },
+ {
+  "text": "이번엔 방! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "ns2a3j"
+ },
+ {
+  "text": "방! 멋져!",
+  "speaker": "kkamnyang",
+  "key": "dtrgr4"
+ },
+ {
+  "text": "가방이 생겼어! 마을 약방에 거북이 할머니가 계셔. 마을로 돌아가자!",
+  "speaker": "kkamnyang",
+  "key": "3iumeh"
+ },
+ {
+  "text": "약! 멋져!",
+  "speaker": "kkamnyang",
+  "key": "122arlw"
+ },
+ {
+  "text": "밴! 참 잘했어!",
+  "speaker": "kkamnyang",
+  "key": "unliiq"
+ },
+ {
+  "text": "이번엔 드! 숫자 순서대로 따라가 봐.",
+  "speaker": "kkamnyang",
+  "key": "q9n65m"
+ },
+ {
+  "text": "드! 굉장해!",
+  "speaker": "kkamnyang",
+  "key": "1h0m71q"
+ },
+ {
+  "text": "약이랑 밴드를 다 얻었어! 숲속 아기 토끼에게 서둘러 가자!",
+  "speaker": "kkamnyang",
+  "key": "15vd6uu"
+ },
+ {
+  "text": "약을 상처에 쓱쓱 발라 주자! 약을 끌어다 상처에 놓아 봐.",
+  "speaker": "kkamnyang",
+  "key": "15pu4j6"
+ },
+ {
+  "text": "이제 밴드를 붙이자! 밴드를 상처 위로 끌어다 놓아 봐.",
+  "speaker": "kkamnyang",
+  "key": "sl9pgq"
+ },
+ {
+  "text": "마을에 있는 포탈로 가면 집이야!",
+  "speaker": "kkamnyang",
+  "key": "2cr4bi"
+ },
+ {
+  "text": "아기 토끼가 깡충깡충 따라와! 마을 왼쪽 끝 포탈까지 같이 가자.",
+  "speaker": "kkamnyang",
+  "key": "1ojwvfo"
+ },
+ {
+  "text": "우와, 방에 있는 별을 다 모았어! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "nivdb"
+ },
+ {
+  "text": "우와, 마을에 있는 별을 다 모았어! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "1vq7gei"
+ },
+ {
+  "text": "우와, 숲속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "kkamnyang",
+  "key": "s6tk49"
+ },
+ {
+  "text": "아직은 집에 갈 수 없어. 친구를 먼저 도와주자!",
+  "speaker": "kkamnyang",
+  "key": "terz7f"
+ },
+ {
+  "text": "이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.",
+  "speaker": "kkamnyang",
+  "key": "1vv73x8"
+ },
+ {
+  "text": "히어로가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
+  "speaker": "kkamnyang",
+  "key": "16f676d"
+ },
+ {
+  "text": "짜잔! 히어로야, 나야 나, 파도! 이건 옛날 세계로 가는 포탈이야.",
+  "speaker": "pado",
+  "key": "1ijdou"
+ },
+ {
+  "text": "옛날 세계에서 누가 도움을 기다리고 있대. 같이 가 볼래?",
+  "speaker": "pado",
+  "key": "6k5hj8"
+ },
+ {
+  "text": "좋아! 저기 빙글빙글 도는 포탈 안으로 쏙 들어가자!",
+  "speaker": "pado",
+  "key": "tyr7cp"
+ },
+ {
+  "text": "슈우웅~! 히어로와 파도는 빛나는 포탈 속으로 날아갔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "여기가 옛날 세계 마을이야! 숲속에서 우는 소리가 들려. 오른쪽 숲으로 가 보자!",
+  "speaker": "pado",
+  "key": "8ve4du"
+ },
+ {
+  "text": "다친 다리에는 약을 바르고 밴드를 붙이면 돼. 먼저 물건을 담을 가방을 만들자!",
+  "speaker": "pado",
+  "key": "1jc8hyd"
+ },
+ {
+  "text": "글자를 써서 가방을 만들어 보자! 먼저 가!",
+  "speaker": "pado",
+  "key": "1jimor6"
+ },
+ {
+  "text": "가! 굉장해!",
+  "speaker": "pado",
+  "key": "1y2bg9n"
+ },
+ {
+  "text": "이번엔 방! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "12bxnue"
+ },
+ {
+  "text": "방! 멋져!",
+  "speaker": "pado",
+  "key": "14srcux"
+ },
+ {
+  "text": "가방이 생겼어! 마을 약방에 거북이 할머니가 계셔. 마을로 돌아가자!",
+  "speaker": "pado",
+  "key": "cxzr8g"
+ },
+ {
+  "text": "약! 멋져!",
+  "speaker": "pado",
+  "key": "1s00ozx"
+ },
+ {
+  "text": "밴! 참 잘했어!",
+  "speaker": "pado",
+  "key": "1q6auln"
+ },
+ {
+  "text": "이번엔 드! 숫자 순서대로 따라가 봐.",
+  "speaker": "pado",
+  "key": "1k963cz"
+ },
+ {
+  "text": "드! 굉장해!",
+  "speaker": "pado",
+  "key": "1wijgp3"
+ },
+ {
+  "text": "약이랑 밴드를 다 얻었어! 숲속 아기 토끼에게 서둘러 가자!",
+  "speaker": "pado",
+  "key": "fwuen3"
+ },
+ {
+  "text": "약을 상처에 쓱쓱 발라 주자! 약을 끌어다 상처에 놓아 봐.",
+  "speaker": "pado",
+  "key": "db43x7"
+ },
+ {
+  "text": "이제 밴드를 붙이자! 밴드를 상처 위로 끌어다 놓아 봐.",
+  "speaker": "pado",
+  "key": "1h4f7n"
+ },
+ {
+  "text": "마을에 있는 포탈로 가면 집이야!",
+  "speaker": "pado",
+  "key": "aktspj"
+ },
+ {
+  "text": "아기 토끼가 깡충깡충 따라와! 마을 왼쪽 끝 포탈까지 같이 가자.",
+  "speaker": "pado",
+  "key": "3278kt"
+ },
+ {
+  "text": "우와, 방에 있는 별을 다 모았어! 대단해!",
+  "speaker": "pado",
+  "key": "ier1dy"
+ },
+ {
+  "text": "우와, 마을에 있는 별을 다 모았어! 대단해!",
+  "speaker": "pado",
+  "key": "1umrtv"
+ },
+ {
+  "text": "우와, 숲속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "pado",
+  "key": "3lyc6o"
+ },
+ {
+  "text": "아직은 집에 갈 수 없어. 친구를 먼저 도와주자!",
+  "speaker": "pado",
+  "key": "kxg9g2"
+ },
+ {
+  "text": "이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.",
+  "speaker": "pado",
+  "key": "7e8ho5"
+ },
+ {
+  "text": "히어로가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
+  "speaker": "pado",
+  "key": "5b5fng"
+ },
+ {
+  "text": "짜잔! 히어로야, 나야 나, 초코! 이건 옛날 세계로 가는 포탈이야.",
+  "speaker": "choco",
+  "key": "1slue5k"
+ },
+ {
+  "text": "옛날 세계에서 누가 도움을 기다리고 있대. 같이 가 볼래?",
+  "speaker": "choco",
+  "key": "swwj7a"
+ },
+ {
+  "text": "좋아! 저기 빙글빙글 도는 포탈 안으로 쏙 들어가자!",
+  "speaker": "choco",
+  "key": "1wg4y4r"
+ },
+ {
+  "text": "슈우웅~! 히어로와 초코는 빛나는 포탈 속으로 날아갔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "여기가 옛날 세계 마을이야! 숲속에서 우는 소리가 들려. 오른쪽 숲으로 가 보자!",
+  "speaker": "choco",
+  "key": "1pky9c0"
+ },
+ {
+  "text": "다친 다리에는 약을 바르고 밴드를 붙이면 돼. 먼저 물건을 담을 가방을 만들자!",
+  "speaker": "choco",
+  "key": "10vxspj"
+ },
+ {
+  "text": "글자를 써서 가방을 만들어 보자! 먼저 가!",
+  "speaker": "choco",
+  "key": "15s3lb4"
+ },
+ {
+  "text": "가! 굉장해!",
+  "speaker": "choco",
+  "key": "1e2tueh"
+ },
+ {
+  "text": "이번엔 방! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "9kt9z8"
+ },
+ {
+  "text": "방! 멋져!",
+  "speaker": "choco",
+  "key": "nxitgr"
+ },
+ {
+  "text": "가방이 생겼어! 마을 약방에 거북이 할머니가 계셔. 마을로 돌아가자!",
+  "speaker": "choco",
+  "key": "9lef82"
+ },
+ {
+  "text": "약! 멋져!",
+  "speaker": "choco",
+  "key": "1fis70f"
+ },
+ {
+  "text": "밴! 참 잘했어!",
+  "speaker": "choco",
+  "key": "piprbt"
+ },
+ {
+  "text": "이번엔 드! 숫자 순서대로 따라가 봐.",
+  "speaker": "choco",
+  "key": "totjch"
+ },
+ {
+  "text": "드! 굉장해!",
+  "speaker": "choco",
+  "key": "9rl3zp"
+ },
+ {
+  "text": "약이랑 밴드를 다 얻었어! 숲속 아기 토끼에게 서둘러 가자!",
+  "speaker": "choco",
+  "key": "1vmko31"
+ },
+ {
+  "text": "약을 상처에 쓱쓱 발라 주자! 약을 끌어다 상처에 놓아 봐.",
+  "speaker": "choco",
+  "key": "1ydp889"
+ },
+ {
+  "text": "이제 밴드를 붙이자! 밴드를 상처 위로 끌어다 놓아 봐.",
+  "speaker": "choco",
+  "key": "1yzev3l"
+ },
+ {
+  "text": "마을에 있는 포탈로 가면 집이야!",
+  "speaker": "choco",
+  "key": "b41ch1"
+ },
+ {
+  "text": "아기 토끼가 깡충깡충 따라와! 마을 왼쪽 끝 포탈까지 같이 가자.",
+  "speaker": "choco",
+  "key": "5cain3"
+ },
+ {
+  "text": "우와, 방에 있는 별을 다 모았어! 대단해!",
+  "speaker": "choco",
+  "key": "1hghylw"
+ },
+ {
+  "text": "우와, 마을에 있는 별을 다 모았어! 대단해!",
+  "speaker": "choco",
+  "key": "1djxl75"
+ },
+ {
+  "text": "우와, 숲속에 있는 별을 다 모았어! 대단해!",
+  "speaker": "choco",
+  "key": "4lzq0y"
+ },
+ {
+  "text": "아직은 집에 갈 수 없어. 친구를 먼저 도와주자!",
+  "speaker": "choco",
+  "key": "bw9lpc"
+ },
+ {
+  "text": "이 이야기는 곧 찾아올 거야! 조금만 기다려 줘.",
+  "speaker": "choco",
+  "key": "1quv9s7"
+ },
+ {
+  "text": "히어로가 주인공인 동화 속으로 들어가 볼까? 1화부터 시작해 보자!",
+  "speaker": "choco",
+  "key": "7lw83y"
  }
 ]
