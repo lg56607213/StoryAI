@@ -582,7 +582,7 @@ window.EP1_ART = {
 },
 "hero_suit_fire_up": {
 "src": "assets/ep1/hero_suit_fire_up.webp",
-"w": 375,
+"w": 379,
 "h": 660
 },
 "pet_byeol_egg": {

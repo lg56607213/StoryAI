@@ -119,7 +119,7 @@
     <div id="petBg" class="pet-bg" aria-hidden="true"></div>
     <header class="hud">
       <button class="round-btn" data-go="modes" aria-label="돌아가기">←</button>
-      <div id="petChip" class="pet-chip" hidden><b id="petName"></b><small id="petStageName" class="lv-chip"></small><span class="pet-grow" aria-label="자라는 중"><i id="petGrow"></i></span></div>
+      <div id="petChip" class="pet-chip" role="button" aria-label="단짝 이름 바꾸기" hidden><b id="petName"></b><i class="pet-pen">✏️</i><small id="petStageName" class="lv-chip"></small><span class="pet-grow" aria-label="자라는 중"><i id="petGrow"></i></span></div>
       <div class="hud-right">
         <span class="star-pill"><i>⭐</i><b id="petStars">0</b></span>
         <button class="round-btn btn-music" aria-label="음악">🎵</button>
@@ -285,6 +285,7 @@
   </main>
 
   <div id="modal" class="modal" hidden><div id="sheet" class="sheet"></div></div>
+  <button id="btnFull" class="full-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>전체 화면</button>
   <div id="morph" class="morph" hidden></div>
   <div id="confetti" aria-hidden="true"></div>
   <div id="fx" aria-hidden="true"></div>

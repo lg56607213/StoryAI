@@ -530,13 +530,18 @@
   }
   // 단짝 친구: 날아다니는 친구는 둥실 떠서, 걷는 친구는 통통 뛰며 따라온다. right 는 그림이 오른쪽을 보는 친구.
   const PAL = { byeol: { fly: 1, emoji: '🦄' }, buri: { fly: 1, right: 1, emoji: '🐲' }, kkamnyang: { fly: 1, emoji: '🦉' }, pado: { fly: 1, right: 1, emoji: '🐬' }, choco: { h: 106, emoji: '🐵' } };
+  const PET_H = [0, 74, 90, 106, 132]; // 키우는 단짝의 키 (아기·유아·어린이·어른)
   function drawPal(p) {
-    const k = PAL[p.id] || {}, fly = !!k.fly;
-    const im = img(`npc_${p.id}`) || (fly ? null : Art.sprite(`npc_${p.id}`));
-    const hgt = k.h || (fly ? 118 : 96);
+    const k = PAL[p.id] || {};
+    const look = hooks.palLook && hooks.palLook(p.id); // 키우는 단짝을 데려왔으면 그 모습과 이름
+    const mine = look && img(look.art);
+    const fly = !!k.fly && !(mine && look.stage < 2); // 알 껍데기 속 아기는 통통 뛰어서 따라온다
+    const im = mine || img(`npc_${p.id}`) || (fly ? null : Art.sprite(`npc_${p.id}`));
+    const hgt = mine ? PET_H[look.stage] || 100 : k.h || (fly ? 118 : 96);
     const lift = fly ? 34 + Math.sin(p.bob) * 8 : (p.moving ? Math.abs(Math.sin(p.bob)) * 22 : 0);
     shadow(p.x, p.y, fly ? 26 : 30, fly ? 0.14 : 0.2);
-    if (im) sprite(im, p.x, p.y - lift, hgt, p.face === (k.right ? -1 : 1));
+    if (look && look.name && !S.warp) label(look.name, p.x, p.y - lift - hgt - 14); // 머리 위 이름표
+    if (im) sprite(im, p.x, p.y - lift, hgt, mine ? p.face === -1 : p.face === (k.right ? -1 : 1));
     else if (p.id === 'byeol' && byeolFace) {
       sprite(byeolFace, p.x, p.y - lift, 92);
       Art.star(c, p.x + 34, p.y - lift - 84, 12);

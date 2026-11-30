@@ -2,6 +2,8 @@
    아기 → 유아 → 어린이 → 어른으로 자라고, 가끔 일이 생긴다(모기, 다침, 응가, 오래 안 오면 삐짐).
    다치면 글자(약·밴드)를 써서 낫게 해 주고, 단짝이 놀다가 별을 주워 오기도 한다.
    모은 별로 선물도 사 줄 수 있다. 캐릭터마다 따로 저장한다(save.pet).
+   이름은 아이가 지어 준다(save.pet.name). 방 안을 돌아다니고, 만지면 부끄러워하거나 간지러워하거나 달아나고,
+   가끔 가렵다고 긁어 달라고 한다. 단짝이 하는 말(TALK)은 그 단짝 목소리로 녹음한다.
    그림은 assets/ep1 의 pet_<단짝>_<egg|1|2|3|4>, 방은 pet_room (tools/ep1_art.py).
    안내 말(SAY)은 해설 목소리로 녹음한다 — 글을 고치면 tools/dump_lines.js 가 다시 읽어 간다. */
 (function () {
@@ -56,7 +58,22 @@
     gift: '선물을 받고 정말 기뻐해요!',
     grow: '쑥쑥 자랐어요! 정말 잘 돌봐 주었어요!',
     adult: '와, 다 자라서 멋진 어른이 되었어요! 정말 대단해요!',
+    name: '단짝의 이름을 지어 주세요!',
   };
+  // 단짝이 직접 하는 말 — 단짝마다 자기 목소리로 녹음한다 (tools/dump_lines.js)
+  const TALK = {
+    shy: '부끄러워~',
+    tickle: '히히, 간지러워!',
+    run: '나 잡아 봐라~!',
+    pet: '쓰다듬어 주니까 좋아!',
+    itch: '여기가 가려워. 긁어 줘!',
+    thanks: '아, 시원해! 긁어 줘서 고마워!',
+    named: '우와, 이름이 마음에 쏙 들어!',
+    go: '나도 같이 모험 갈래! 나를 데려가 줘!',
+  };
+  const NAME_MAX = 8;
+  const POSES = ['jump', 'shy', 'tickle', 'wiggle'];
+  const WALK = [24, 76]; // 방 안에서 걸어 다니는 범위(왼쪽 %)
   const CRACK = '<svg viewBox="0 0 100 125" fill="none" stroke="#5b3a1e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="k1" d="M50 20l-7 12 9 8-8 12 7 7"/><path class="k2" d="M44 52l-14 6 5 11-10 8M51 59l12 5-3 12 11 6"/><path class="k3" d="M18 62l10-4M82 58l-12 6M30 30l8 6M72 34l-9 5M40 90l6-10 8 6 7-9"/></svg>';
   const MOODS = ['asleep', 'sulk', 'hurt', 'bugged', 'sad', 'happy'];
   const BRIEF = ['born', 'fixed', 'gift', 'food', 'play', 'wash']; // 잠깐 보였다 사라지는 안내
@@ -67,9 +84,15 @@
   const $ = (s, r = document) => r.querySelector(s);
 
   let api = null, active = false, mode = 'idle', timer = 0, raf = 0, ticks = 0, job = null, lastPat = 0, said = '', capT = 0, wrote = '';
+  // 방 안에서 하는 짓: 서 있는 자리(pos, 왼쪽 %)·보는 쪽(face)·가려운 곳(itch)·다음에 혼자 움직일 때(idleAt)
+  let pos = 50, face = 1, walkT = 0, talkT = 0, poseT = 0, talkAt = 0, itch = null, idleAt = 0, itchAt = 0, lastTap = '', strokes = 0;
   const P = () => api.save().pet;
   const S = () => api.S, FX = () => api.FX;
   const nameOf = (kind) => (api.MASCOTS[kind] || {}).name || '단짝';
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const cleanName = (t) => String(t || '').replace(/[<>&"'`{}|\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+  /** 아이가 지어 준 이름. 아직 안 지었으면 그 친구의 원래 이름 */
+  const petName = (p) => (p && cleanName(p.name)) || nameOf(p && p.kind);
   const artOf = (kind, stage) => {
     const EP = api.EP, a = EP[`pet_${kind}_${stage || 'egg'}`] || EP[`npc_${kind}`];
     return a ? a.src : (api.MASCOTS[kind] || {}).img || '';
@@ -119,6 +142,8 @@
 
   function enter() {
     active = true; mode = 'idle'; job = null; said = '';
+    pos = 50; face = 1; itch = null; lastTap = '';
+    idleAt = Date.now() + 4000; itchAt = Date.now() + rnd(11, 16) * 1000;
     clearInterval(timer);
     timer = setInterval(tick, 1000);
     const bg = api.EP.pet_room;
@@ -129,6 +154,7 @@
   function leave() {
     active = false;
     clearInterval(timer); cancelAnimationFrame(raf); clearTimeout(capT);
+    clearTimeout(walkT); clearTimeout(talkT); clearTimeout(poseT); itch = null;
     const p = P();
     if (p && p.born) p.seen = Date.now();
     api.persist();
@@ -190,7 +216,8 @@
       S().sfx('fanfare'); api.confetti(40);
       render();
       FX().burstAt($('#petMe'), { n: 18, spread: 160 });
-      caption('born');
+      said = ''; caption('');
+      setTimeout(() => { if (active) askName(true); }, 1100);
     }, 1300);
   }
 
@@ -199,7 +226,8 @@
     const p = P();
     const toys = GIFTS.filter((g) => p.gifts.includes(g.id)).map((g) => `<button class="pet-toy" data-toy="${g.id}" style="left:${g.at[0]}%;bottom:${g.at[1]}%">${g.icon}</button>`).join('');
     $('#petStage').innerHTML = `${toys}<div class="pet-floor" id="petFloor"></div><div class="pet-floor" id="petFinds"></div>
-      <div class="pet-me" id="petMe" style="--tall:${TALL[p.stage]}"><span class="pet-shadow"></span><img src="${artOf(p.kind, p.stage)}" alt="" draggable="false"><span class="pet-bubble" id="petBubble" hidden></span><span class="pet-mark" id="petMark"></span></div>`;
+      <div class="pet-me" id="petMe" style="--tall:${TALL[p.stage]};--face:${face};left:${pos}%"><span class="pet-shadow"></span><img src="${artOf(p.kind, p.stage)}" alt="" draggable="false"><span class="pet-talk" id="petTalk" hidden></span><span class="pet-bubble" id="petBubble" hidden></span><span class="pet-mark" id="petMark"></span></div>`;
+    itch = null;
     $('#petStats').innerHTML = STATS.map((s) => `<div class="pet-stat" data-stat="${s.id}"><i>${s.icon}</i><span><u></u></span></div>`).join('');
     bindPat($('#petMe'));
     mode = 'idle';
@@ -211,8 +239,9 @@
     const p = P(), me = $('#petMe');
     if (!p || !p.born || !me) return;
     $('#petStars').textContent = api.save().stars;
-    $('#petName').textContent = nameOf(p.kind);
+    $('#petName').textContent = petName(p);
     $('#petStageName').textContent = STAGES[p.stage];
+    if (itch && !free(p)) endItch();
     const next = GROW_AT[p.stage + 1];
     $('#petGrow').style.width = next ? `${clamp(((p.care - GROW_AT[p.stage]) / (next - GROW_AT[p.stage])) * 100, 0, 100)}%` : '100%';
     STATS.forEach((s) => {
@@ -271,6 +300,7 @@
     if (p.woke) { p.woke = false; care(3); S().sfx('good'); FX().floatAt($('#petMe'), '잘 잤다!', 'good'); said = ''; caption(''); }
     if (++ticks % 10 === 0) api.persist();
     refresh();
+    idle(Date.now());
   }
 
   // ── 자라기 ────────────────────────────────────────────────
@@ -286,7 +316,7 @@
       api.persist();
       S().sfx('levelup'); api.confetti(50);
       const key = p.stage === 4 ? 'adult' : 'grow';
-      api.openModal(`<h2>🎉 ${nameOf(p.kind)}${josa(nameOf(p.kind), '이', '가')} ${STAGES[p.stage]}${josa(STAGES[p.stage], '이', '가')} 되었어요!</h2>
+      api.openModal(`<h2>🎉 ${esc(petName(p))}${josa(petName(p), '이', '가')} ${STAGES[p.stage]}${josa(STAGES[p.stage], '이', '가')} 되었어요!</h2>
         <img class="pet-grown" src="${artOf(p.kind, p.stage)}" alt="">
         <p class="sub">${p.stage === 4 ? '다 자랐어요! 앞으로도 같이 놀아 주세요.' : `${STAGES[p.stage + 1]}${josa(STAGES[p.stage + 1], '이', '가')} 될 때까지 또 잘 돌봐 주세요.`}</p>
         <div class="btns"><button class="big-btn go" data-act="ok">좋아!</button></div>`, { ok: () => { api.closeModal(); api.hush(); } });
@@ -296,6 +326,162 @@
     }, 1400);
   }
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
+
+  // ── 이름 짓기 ──────────────────────────────────────────────
+  /** 알에서 깨어나면 이름을 지어 준다. 이름표를 누르면 언제든 바꿀 수 있다. */
+  function askName(first) {
+    const p = P();
+    if (!p || !p.born || !$('#modal').hidden || (!first && (job || mode !== 'idle'))) return;
+    settle();
+    const ok = () => {
+      const inp = $('#petNameIn'), name = cleanName(inp.value);
+      if (!name) { inp.classList.add('need'); S().sfx('nope'); FX().shake(inp); return; }
+      p.name = name;
+      api.persist();
+      api.closeModal(); api.hush();
+      $('#petName').textContent = name;
+      S().sfx('win');
+      joy('', 12);
+      talk('named', 3200);
+      if (first) setTimeout(() => { if (active && mode === 'idle' && !job && !said) caption('born'); }, 3400);
+    };
+    api.openModal(`<h2>${first ? '🎉 아기가 태어났어요!' : '✏️ 이름 바꾸기'}</h2>
+      <img class="pet-grown naming" src="${artOf(p.kind, p.stage)}" alt="">
+      <p class="sub">단짝의 이름을 지어 주세요</p>
+      <input id="petNameIn" class="name-input" maxlength="${NAME_MAX}" value="${esc(petName(p))}" placeholder="이름" autocomplete="off" enterkeyhint="done" aria-label="단짝 이름">
+      <div class="btns">${first ? '' : '<button class="big-btn ghost" data-act="no">그만</button>'}<button class="big-btn go" data-act="ok">이 이름으로!</button></div>`,
+    { ok, no: () => { api.closeModal(); api.hush(); } });
+    const inp = $('#petNameIn');
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) ok(); });
+    inp.addEventListener('focus', () => inp.select());
+    inp.addEventListener('input', () => inp.classList.remove('need'));
+    api.speak(SAY.name);
+  }
+
+  // ── 방 안에서 하는 짓 ──────────────────────────────────────
+  /** 아무 일도 없어서 마음대로 놀 수 있을 때 */
+  const free = (p = P()) => !!p && !!p.born && mode === 'idle' && !job && !p.asleep && !p.sulk && !p.ev && $('#modal').hidden;
+  function pose(cls, ms = 900) {
+    const me = $('#petMe');
+    if (!me) return;
+    clearTimeout(poseT);
+    me.classList.remove(...POSES); void me.offsetWidth; me.classList.add(cls);
+    poseT = setTimeout(() => me.classList.remove(cls), ms);
+  }
+  /** 단짝이 말한다 — 말풍선을 띄우고 단짝 목소리로 읽는다 */
+  function talk(key, ms = 2800) {
+    const el = $('#petTalk'), p = P();
+    if (!el || !p) return;
+    el.textContent = TALK[key];
+    el.classList.toggle('left', pos > 50);
+    el.hidden = false;
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    talkAt = Date.now();
+    api.speak(TALK[key], 'ko-KR', p.kind);
+    clearTimeout(talkT);
+    talkT = setTimeout(() => { el.hidden = true; }, ms);
+  }
+  /** x(왼쪽 %)까지 뒤뚱뒤뚱 걸어간다 */
+  function walkTo(x, fast, done) {
+    const me = $('#petMe');
+    if (!me) return;
+    x = clamp(x, WALK[0], WALK[1]);
+    const d = Math.abs(x - pos);
+    if (d < 3) { if (done) done(); return; }
+    const ms = Math.max(320, d * (fast ? 20 : 36));
+    face = x < pos ? -1 : 1;
+    pos = x;
+    me.style.setProperty('--face', face);
+    me.style.transition = `left ${ms}ms linear`;
+    me.style.left = `${x}%`;
+    me.classList.add('walk');
+    me.classList.toggle('fast', !!fast);
+    const t = $('#petTalk');
+    if (t) t.classList.toggle('left', pos > 50);
+    clearTimeout(walkT);
+    walkT = setTimeout(() => { me.classList.remove('walk', 'fast'); if (done) done(); }, ms);
+  }
+  /** 다른 일(밥·놀이·씻기·잠)을 시작하면 하던 짓을 멈춘다. home 이면 가운데로 돌아온다 */
+  function settle(home) {
+    const me = $('#petMe'), t = $('#petTalk');
+    endItch();
+    clearTimeout(walkT); clearTimeout(talkT); clearTimeout(poseT);
+    if (t) t.hidden = true;
+    if (!me) return;
+    me.classList.remove('walk', 'fast', ...POSES);
+    if (home && pos !== 50) { pos = 50; me.style.transition = 'left .3s ease-out'; me.style.left = '50%'; }
+  }
+  function startItch() {
+    const me = $('#petMe');
+    if (!me || itch) return;
+    itch = { n: 3, until: Date.now() + 22000 };
+    const m = document.createElement('span');
+    m.className = 'pet-itch'; m.id = 'petItch'; m.textContent = '👆';
+    m.style.left = `${rnd(32, 68)}%`; m.style.top = `${rnd(38, 70)}%`;
+    me.appendChild(m);
+    me.classList.add('itchy');
+    S().sfx('pop');
+    talk('itch', 5000);
+  }
+  function endItch() {
+    const me = $('#petMe'), m = $('#petItch');
+    itch = null;
+    if (m) m.remove();
+    if (me) me.classList.remove('itchy');
+  }
+  /** 가려운 곳을 긁어 준다 (쓱쓱 문지르거나 톡톡 두드리거나) */
+  function scratch() {
+    const p = P(), m = $('#petItch'), now = Date.now();
+    if (now - lastPat < 200) return;
+    lastPat = now;
+    S().sfx('blip');
+    FX().burstAt(m, { n: 3, bits: ['✨'], spread: 46, size: 20 });
+    if (m) { m.classList.remove('hit'); void m.offsetWidth; m.classList.add('hit'); }
+    if (--itch.n > 0) return;
+    endItch();
+    itchAt = now + rnd(40, 70) * 1000;
+    idleAt = now + 5000;
+    p.st.fun = Math.min(100, p.st.fun + 6);
+    refreshStats();
+    S().sfx('good');
+    joy('', 10);
+    talk('thanks', 3400);
+  }
+  /** 만지면 부끄러워하거나, 간지러워하거나, 달아난다 */
+  function react(tap) {
+    const me = $('#petMe'), now = Date.now();
+    if (!tap) { // 쓰다듬기
+      if (++strokes % 3 === 0 && now - talkAt > 3500) { pose('wiggle', 1200); FX().burstAt(me, { n: 6, bits: ['💗', '💕'], spread: 90 }); talk('pet'); }
+      return;
+    }
+    idleAt = now + 6000;
+    if (now - talkAt < 2200) return pose('jump', 600); // 말하는 중에는 폴짝 뛰기만
+    const r = Math.random();
+    let kind = r < 0.4 ? 'run' : r < 0.7 ? 'shy' : 'tickle';
+    if (kind === lastTap && kind !== 'run') kind = kind === 'shy' ? 'tickle' : 'shy';
+    lastTap = kind;
+    if (kind === 'shy') { pose('shy', 1900); FX().burstAt(me, { n: 5, bits: ['💗', '☺️'], spread: 80 }); talk('shy'); }
+    else if (kind === 'tickle') { pose('tickle', 1000); FX().burstAt(me, { n: 6, bits: ['✨', '🎵'], spread: 90 }); talk('tickle'); }
+    else { pose('jump', 600); talk('run'); walkTo(pos < 50 ? rnd(60, WALK[1]) : rnd(WALK[0], 40), true); }
+  }
+  /** 가만히 두면 혼자 돌아다니고, 가끔 가렵다고 한다 */
+  function idle(now) {
+    const p = P(), me = $('#petMe');
+    if (!me || !free(p)) { if (itch) endItch(); return; }
+    if (itch) { if (now > itch.until) { endItch(); itchAt = now + 30000; } return; }
+    if (now < idleAt || me.classList.contains('walk')) return;
+    idleAt = now + rnd(5, 9) * 1000;
+    if (now >= itchAt && !said) return startItch();
+    walkTo(rnd(WALK[0] + 2, WALK[1] - 2));
+  }
+  /** 바닥을 누르면 그쪽으로 걸어온다 */
+  function come(e) {
+    const st = $('#petStage'), r = st.getBoundingClientRect();
+    if (!free() || itch) return;
+    FX().burst(e.clientX, e.clientY, { n: 3, bits: ['✨'], spread: 30, size: 18 });
+    idleAt = Date.now() + 6000;
+    walkTo(((e.clientX - r.left) / r.width) * 100);
+  }
 
   // ── 돌보기 ────────────────────────────────────────────────
   function joy(text, n = 8) {
@@ -314,6 +500,7 @@
 
   // 밥 주기
   function openFood() {
+    settle();
     mode = 'food';
     setBar(barBtn('back', '←', '그만', 'ghost') + FOODS.map((f) => barBtn(`eat:${f.id}`, f.icon, f.name)).join(''));
     caption('food');
@@ -348,6 +535,7 @@
   function openPlay() {
     const p = P();
     if (p.st.rest < 15) { S().sfx('nope'); FX().floatAt($('#petMe'), '너무 졸려요…', 'warn'); return; }
+    settle(true);
     mode = 'play';
     job = { n: 0, of: 5 };
     setBar(`${barBtn('back', '←', '그만', 'ghost')}<div class="pet-hint">⚽ 공을 눌러요! <span class="pet-dots" id="petDots">${dots(0, 5)}</span></div>`);
@@ -391,6 +579,7 @@
 
   // 씻기기: 문지르면 거품이 생기고, 다 문지르면 물로 헹군다
   function openWash() {
+    settle();
     mode = 'wash';
     job = { n: 0, of: 14 };
     setBar(`${barBtn('back', '←', '그만', 'ghost')}<div class="pet-hint">🧽 쓱쓱 문질러요! <span class="pet-gauge"><i id="petGauge"></i></span></div>`);
@@ -433,6 +622,7 @@
   function sleep() {
     const p = P();
     if (p.st.rest >= 95) { S().sfx('nope'); FX().floatAt($('#petMe'), '아직 안 졸려요!', 'warn'); return; }
+    settle();
     p.asleep = Date.now(); p.woke = false;
     S().sfx('magic');
     api.persist();
@@ -456,7 +646,7 @@
       if (!last) return;
       dist += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
       last = [e.clientX, e.clientY];
-      const need = mode === 'wash' ? 34 : 90;
+      const need = mode === 'wash' || itch ? 34 : 90;
       while (dist >= need) { dist -= need; moved = true; pat(e.clientX, e.clientY); }
     });
     const end = (e) => {
@@ -485,12 +675,14 @@
       joy('헤헤!', 12);
       return;
     }
+    if (itch) return scratch();
     const now = Date.now();
     if (now - lastPat < 600) return;
     lastPat = now;
     S().sfx('pop');
-    if (tap) { me.classList.remove('jump'); void me.offsetWidth; me.classList.add('jump'); }
     if (p.st.fun < 100) { p.st.fun = Math.min(100, p.st.fun + 2); refreshStats(); }
+    if (p.ev || !me) { if (tap) pose('jump', 600); return; } // 아플 때는 폴짝 뛰기만
+    react(tap);
   }
 
   // ── 가끔 생기는 일 ─────────────────────────────────────────
@@ -536,6 +728,7 @@
   function heal(act, btn) {
     const p = P(), EP = api.EP;
     if (job || !p.ev || p.ev.type !== 'hurt') return;
+    settle();
     if ((act === 'band') !== !!p.ev.step) { S().sfx('nope'); FX().shake(btn); FX().floatAt(btn, act === 'band' ? '약 먼저!' : '이제 밴드!', 'warn'); return; }
     const art = EP[act === 'medi' ? 'prop_item_medicine' : 'prop_item_bandage'];
     api.write({ word: act === 'medi' ? '약' : '밴드', item: art ? `<img class="em-img" src="${art.src}" alt="" draggable="false">` : act === 'medi' ? '🧴' : '🩹', line: SAY[act] }, () => { wrote = act; });
@@ -587,7 +780,7 @@
       return `<button class="hat-card gift-card ${own ? 'on' : ''}" data-gift="${g.id}"><span class="gift-pic">${g.icon}</span><b>${g.name}</b>${own ? '<em class="on">선물했어요</em>' : `<em class="price">⭐ ${g.price}</em>`}</button>`;
     }).join('');
     api.openModal(`<h2>🎁 선물 가게</h2>
-      <div class="gift-top"><span class="sub">모은 별로 ${nameOf(p.kind)}에게 선물을 사 줘요</span><div class="star-pill big">⭐ <b>${sv.stars}</b></div></div>
+      <div class="gift-top"><span class="sub">모은 별로 ${esc(petName(p))}에게 선물을 사 줘요</span><div class="star-pill big">⭐ <b>${sv.stars}</b></div></div>
       <div class="hat-grid gift-grid">${cards}</div>
       <div class="btns"><button class="big-btn" data-act="close">다 골랐어!</button></div>`, { close: () => { api.closeModal(); refresh(); } }, 'wide');
     $('#sheet .gift-grid').addEventListener('click', (e) => {
@@ -634,6 +827,8 @@
     if (t.closest('[data-poop]')) return sweep(t.closest('[data-poop]'));
     if (t.closest('[data-find]')) return collect(t.closest('[data-find]'));
     if (t.closest('[data-toy]')) return playToy(t.closest('[data-toy]'));
+    if (t.closest('#petChip')) { S().sfx('tap'); return askName(); }
+    if (t.id === 'petStage') return come(e);
     if (!btn) return;
     const act = btn.dataset.pet;
     if (act !== 'back' && !act.startsWith('eat:')) S().sfx('tap');
@@ -656,7 +851,7 @@
   }
 
   window.Pet = {
-    SAY,
+    SAY, TALK,
     init(a) {
       api = a;
       $('#pet').addEventListener('click', onClick);
@@ -670,10 +865,12 @@
       const p = update();
       if (!p) return { src: artOf(api.save().pal || 'byeol'), name: '', stage: STAGES[0], alert: true, none: true, tall: TALL[0], grow: 0 };
       const born = !!p.born, next = GROW_AT[p.stage + 1];
-      return { src: artOf(p.kind, born ? p.stage : 0), kind: p.kind, name: nameOf(p.kind), stage: STAGES[born ? p.stage : 0], born, tall: TALL[born ? p.stage : 0],
+      return { src: artOf(p.kind, born ? p.stage : 0), kind: p.kind, name: petName(p), stage: STAGES[born ? p.stage : 0], n: born ? p.stage : 0, born, tall: TALL[born ? p.stage : 0],
         grow: !born ? p.crack / CRACKS : next ? clamp((p.care - GROW_AT[p.stage]) / (next - GROW_AT[p.stage]), 0, 1) : 1,
         alert: !born || !!p.ev || !!p.sulk || p.poop > 0 || p.found > 0 || (!p.asleep && p.st[lowest(p).id] < 35) || stageBy(p.care) > p.stage };
     },
+    /** 아이가 지어 준 단짝 이름 */
+    name() { return petName(P()); },
     get mode() { return mode; },
     get job() { return job; },
   };

@@ -216,20 +216,27 @@
   const heroName = () => (save.hero && save.hero.name) || '친구';
   // 이야기 모험을 함께 다니는 단짝 (아이가 고른 친구. 아직 안 골랐으면 별이)
   const pal = () => (MASCOTS[save.pal] ? save.pal : 'byeol');
-  // {name}가 / {name}는 / {name}야 / {name}를 → 받침에 맞게
+  // 키우는 단짝(save.pet)을 모험에 데려가면(save.palPet) 지어 준 이름과 지금 자란 모습으로 나온다.
+  // 목소리와 이야기 그림은 같은 종류의 친구 것을 그대로 쓴다.
+  const myPet = () => (save.pet && save.pet.born ? save.pet : null);
+  const petPal = () => { const p = myPet(); return save.palPet && p && p.kind === save.pal ? p : null; };
+  const petLook = (p) => { const a = EP[`pet_${p.kind}_${p.stage}`] || EP[`npc_${p.kind}`]; return a ? a.src : ''; };
+  const palName = () => (petPal() ? Pet.name() : MASCOTS[pal()].name);
+  // {name}가 / {name}는 / {name}야 / {name}를 → 받침에 맞게 ({pal} 도 같다)
   const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };
-  const nameIn = (t, n) => t.replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
+  const nameIn = (t, n, tag = 'name') => t.replace(new RegExp(`\\{${tag}\\}(가|는|야|를|와)?`, 'g'), (m, j) => {
     const c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;
     return n + (j ? (bat ? PAIRS[j] : j) : '');
   });
   // 화면 글에는 아이 이름을 그대로 보여 주고, 목소리는 이름 자리를 '친구'로 읽은 녹음을 튼다.
   // (아이 이름마다 다시 녹음하지 않으려고) 이름이 들어간 글마다 그 '친구' 글을 적어 두었다가 speak 가 찾아 쓴다.
-  const NAME_ALT = '친구';
+  // 키우는 단짝에게 지어 준 이름도 마찬가지로 '단짝'이라고 읽은 녹음을 튼다.
+  const NAME_ALT = '친구', PAL_ALT = '단짝';
   const altLines = new Map();
   const withName = (t) => {
-    t = t.replace(/\{pal\}/g, MASCOTS[pal()].name);
-    const r = nameIn(t, heroName());
-    if (r !== t) altLines.set(r, nameIn(t, NAME_ALT));
+    const r = nameIn(nameIn(t, palName(), 'pal'), heroName());
+    const alt = nameIn(nameIn(t, petPal() ? PAL_ALT : palName(), 'pal'), NAME_ALT);
+    if (r !== alt) altLines.set(r, alt);
     return r;
   };
   const altLine = (html) => { for (const [real, alt] of altLines) if (html.includes(real)) return html.replace(real, alt); return ''; };
@@ -289,7 +296,7 @@
     if (name === 'modes' && !save.hero) name = 'title';
     if (name === 'heroes' && !roster.ids.length) name = 'title';
     if (name === 'heroes' && screen !== 'setup' && screen !== 'heroes') heroesFrom = screen === 'modes' ? 'modes' : 'title';
-    if (name === 'map' && save.mode === 'story' && !save.pal) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다
+    if (name === 'map' && save.mode === 'story' && (!save.pal || (myPet() && !save.petAsked))) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다 (키우는 단짝이 생기면 한 번 더 묻는다)
     if (screen === 'write' && name !== 'write') tracer.stop();
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
     if (screen === 'pet' && name !== 'pet') Pet.leave();
@@ -318,13 +325,27 @@
   const lockLandscape = () => {
     try { const o = window.screen.orientation, p = o && o.lock && o.lock('landscape'); if (p && p.catch) p.catch(() => { /* 못 하는 기기 */ }); } catch (e) { /* 무시 */ }
   };
+  const fullReq = () => document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  const fullOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  let fullBusy = 0, fullFail = 0; // 전체 화면이 안 되는 곳(앱 안 브라우저 등)에서는 세 번 실패하면 단추를 감춘다
   function goFull(e) {
     if (!touchDevice || e.target.closest('label, input')) return; // 사진 고르기 창을 막지 않게
-    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!req || document.fullscreenElement || document.webkitFullscreenElement) return lockLandscape();
-    try { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lockLandscape, () => { /* 못 하는 기기 */ }); else lockLandscape(); } catch (err) { /* 무시 */ }
+    const el = document.documentElement, req = fullReq();
+    if (!req || fullOn()) return lockLandscape();
+    if (Date.now() - fullBusy < 800) return; // 손을 뗄 때와 눌렀을 때 두 번 부르지 않게
+    fullBusy = Date.now();
+    try { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { fullFail = 0; lockLandscape(); }, () => { fullFail++; fullBtn(); }); else lockLandscape(); } catch (err) { /* 무시 */ }
   }
   document.addEventListener('click', goFull, true);
+  document.addEventListener('pointerup', goFull, true); // 지도에서 끌기만 해도 돌아오게
+  // 전체 화면 단추: 다른 앱(카톡 알림 등)에 다녀와 주소창이 다시 보이면 화면 위에 뜬다. 누르면 전체 화면으로 돌아간다.
+  const installed = () => !!navigator.standalone || (!!window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+  const fullBtn = () => { $('#btnFull').hidden = !touchDevice || !fullReq() || fullOn() || installed() || fullFail >= 3; };
+  ['fullscreenchange', 'webkitfullscreenchange', 'visibilitychange'].forEach((ev) => document.addEventListener(ev, fullBtn));
+  window.addEventListener('resize', fullBtn);
+  window.addEventListener('pageshow', fullBtn);
+  $('#btnFull').addEventListener('click', () => S.sfx('tap')); // 전체 화면으로 가는 일은 위의 goFull 이 한다
+  fullBtn();
   document.addEventListener('pointerdown', () => S.unlock());
 
   function setAvatar(el, who) {
@@ -806,7 +827,7 @@
     const pet = Pet.info();
     $('#modesHero').innerHTML = EP.hero_face ? imgTag(EP.hero_face.src, 'me-face') : H.svg(save.hero);
     $('#lobbyHero').innerHTML = `${heroPic(save)}<span class="lobby-tag">👒 옷 갈아입기</span>`;
-    $('#lobbyPet').innerHTML = `${imgTag(pet.src, 'lobby-pet-img')}<span class="lobby-tag">${pet.none ? '🥚 알 고르기' : `${pet.name} · ${pet.stage}`}</span>${pet.alert ? '<i class="lobby-alert">!</i>' : ''}`;
+    $('#lobbyPet').innerHTML = `${imgTag(pet.src, 'lobby-pet-img')}<span class="lobby-tag">${pet.none ? '🥚 알 고르기' : `${esc(pet.name)} · ${pet.stage}`}</span>${pet.alert ? '<i class="lobby-alert">!</i>' : ''}`;
     $('#lobbyPet').style.setProperty('--tall', pet.tall);
     $('#lobbyRoom').style.backgroundImage = EP.pet_room ? `url(${EP.pet_room.src})` : '';
     artNote();
@@ -847,23 +868,38 @@
   // 이야기 모험을 처음 할 때 함께 다닐 친구를 고른다. 친구를 누르면 자기소개를 하고, 고르면 그 친구가 이야기를 안내한다.
   function renderPals() {
     $('#palsBack').dataset.go = save.pal ? 'map' : 'modes';
-    $('#palCards').innerHTML = Object.keys(PALS).map((id) => {
+    // 키우는 단짝이 있으면 맨 앞에 나온다 — 고르면 그 단짝이 모험을 따라온다
+    const p = myPet(), mine = !!petPal();
+    if (p && !save.petAsked) { save.petAsked = true; persist(); }
+    const petCard = p ? `<button class="pal-card mine ${mine ? 'on' : ''}" data-pal="pet"><i class="pal-ribbon">내가 키운 단짝</i>
+        <span class="pal-pic">${imgTag(petLook(p), 'pal-img')}</span>
+        <b>${esc(Pet.name())}</b><small>${MASCOTS[p.kind].kind} · ${Pet.info().stage}</small>
+      </button>` : '';
+    $('#palCards').classList.toggle('six', !!p);
+    $('#palCards').innerHTML = petCard + Object.keys(PALS).map((id) => {
       const m = MASCOTS[id], art = EP[`npc_${id}`];
-      return `<button class="pal-card ${save.pal === id ? 'on' : ''}" data-pal="${id}">
+      return `<button class="pal-card ${save.pal === id && !mine ? 'on' : ''}" data-pal="${id}">
         <span class="pal-pic">${art ? imgTag(art.src, 'pal-img') : '<span class="avatar"></span>'}</span>
         <b>${m.name}</b><small>${m.kind}</small>
       </button>`;
     }).join('');
     $('#palCards').querySelectorAll('.avatar').forEach((el) => setAvatar(el, el.closest('[data-pal]').dataset.pal));
+    $('#palCards').scrollLeft = 0;
     say('narr', '함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', [], 'pals');
   }
   $('#palCards').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pal]');
     if (!b) return;
-    const id = b.dataset.pal, m = MASCOTS[id];
+    const id = b.dataset.pal, m = MASCOTS[id], p = myPet();
     S.sfx('good');
     $('#palCards').querySelectorAll('.pal-card').forEach((el) => el.classList.toggle('on', el === b));
-    say(id, m.intro, [{ label: `${m.name}${josa(m.name, '이랑', '랑')} 갈래! ▶`, cls: 'go', fn: () => { hush(); save.pal = id; persist(); pumpArt(); S.sfx('win'); go('map'); } }], 'pals');
+    const pickPal = (kind, pet) => { hush(); save.pal = kind; save.palPet = pet; altLines.clear(); persist(); pumpArt(); S.sfx('win'); go('map'); };
+    if (id === 'pet') {
+      if (!p) return;
+      const name = Pet.name();
+      return say('mypet', Pet.TALK.go, [{ label: `${name}${josa(name, '이랑', '랑')} 갈래! ▶`, cls: 'go', fn: () => pickPal(p.kind, true) }], 'pals');
+    }
+    say(id, m.intro, [{ label: `${m.name}${josa(m.name, '이랑', '랑')} 갈래! ▶`, cls: 'go', fn: () => pickPal(id, false) }], 'pals');
   });
   $('#mapPal').addEventListener('click', () => { hush(); S.sfx('tap'); go('pals'); });
 
@@ -873,7 +909,7 @@
     $('#mapTitle').textContent = `${m.icon} ${m.name}`;
     $('#mapStars').textContent = save.stars;
     $('#mapPal').hidden = save.mode !== 'story';
-    if (save.mode === 'story') setAvatar($('#mapPal .avatar'), pal());
+    if (save.mode === 'story') setAvatar($('#mapPal .avatar'), speakerOf('pal').face);
     const curId = (m.worlds.find((w) => unlockState(w) === 'open' && !save.done[w.id]) || {}).id;
     const nodes = m.worlds.map((w, i) => {
       const st = unlockState(w), done = !!save.done[w.id], p = save.prog[w.id] || { q: 0 };
@@ -1345,11 +1381,14 @@
     }, 30);
   }
   const hideTimer = {}, AUTO_HIDE = { world: 5500, rpg: 6500 };
+  /** by 는 목소리를 낼 단짝. 키우는 단짝('mypet', 데려왔으면 'pal')은 이름과 얼굴만 다르고 목소리는 같은 종류의 친구 것이다. */
   function speakerOf(who) {
+    const p = who === 'mypet' ? myPet() : who === 'pal' ? petPal() : null;
+    if (p) return { name: Pet.name(), face: petLook(p) ? `art:${petLook(p)}` : p.kind, by: p.kind };
     if (who === 'pal') who = pal();
     if (who === 'narr') return { name: '이야기', face: '📖' };
     if (who === 'hero') return { name: heroName(), face: 'hero' };
-    if (MASCOTS[who]) return { name: MASCOTS[who].name, face: who };
+    if (MASCOTS[who]) return { name: MASCOTS[who].name, face: who, by: who };
     if (who && who.npc) return { name: who.npc, face: who.face || who.mascot || (artSrc(who.art) ? `art:${artSrc(who.art)}` : A.npc[who.id] ? `img:${A.npc[who.id]}` : who.icon) };
     return { name: '', face: who };
   }
@@ -1377,7 +1416,7 @@
       });
       if (AUTO_HIDE[box] && !btns.length) hideTimer[box] = setTimeout(() => root.classList.add('off'), AUTO_HIDE[box]);
     });
-    if (lang !== false) speak(html, lang || 'ko-KR', MASCOTS[sp.face] && typeof who === 'string' ? sp.face : undefined);
+    if (lang !== false) speak(html, lang || 'ko-KR', sp.by);
   }
   document.querySelectorAll('.dialog').forEach((d) => d.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
@@ -1596,7 +1635,7 @@
     if (s.type === 'cut') return showCut(ch, s);
     if (s.type === 'explore') return showRpg(ch, s);
     if (s.type === 'write') {
-      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc === 'pal' ? MASCOTS[pal()].name : s.npc, icon: '✏️' }, story: true, back: 'map', world: ch.id, who: s.who };
+      task = { q: { id: `${ch.id}-w${i}`, task: 'trace', word: s.word, item: s.item, npc: s.npc === 'pal' ? palName() : s.npc, icon: '✏️' }, story: true, back: 'map', world: ch.id, who: s.who };
       return startWrite(s.line);
     }
     if (s.type === 'care') return showCare(ch, s);
@@ -1675,6 +1714,8 @@
     heroSvg: () => H.svg(save.hero),
     suit: () => save.suit || 'hero', // 갈아입은 옷으로 걷는다
     heroName: () => (save.hero && save.hero.name) || '',
+    // 키우는 단짝을 데려왔으면 그 단짝의 지금 모습과 이름으로 따라온다
+    palLook: (id) => { const p = petPal(); return p && p.kind === id ? { art: `pet_${p.kind}_${p.stage}`, stage: p.stage, name: Pet.name() } : null; },
     say: (who, html) => say(who, withName(html), [], 'rpg'),
     star: (k) => { save.stars += k; persist(); renderRpgHud(true); },
     allStars: (map) => {
@@ -1856,7 +1897,7 @@
     board.classList.remove('win');
     const strokes = wr.en ? window.LATIN.compose(ch) : window.HANGUL.compose(ch);
     tracer.start(strokes, { color: '#e77fae', width: strokeWidth(ch), pen: H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src), onStroke: () => S.sfx('stroke'), onDone: letterDone });
-    const g = task.story ? pal() : WORLDS[task.world].guide;
+    const g = task.story ? 'pal' : WORLDS[task.world].guide;
     if (task.story && first && wr.line) {
       say(task.who || g, wr.letters.length > 1 && !task.pet ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');
     } else if (wr.en) {

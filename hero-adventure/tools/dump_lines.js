@@ -17,10 +17,12 @@ const names = args.filter((a) => !a.startsWith('--'));
 if (!names.length) names.push('친구');
 const PALS = window.PALS;
 const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };
-const withName = (t, n, p) => t.replace(/\{pal\}/g, PALS[p].name).replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
+const PAL_ALT = '단짝'; // 키우는 단짝을 데려가면 지어 준 이름 자리를 이렇게 읽는다 — game.js 의 PAL_ALT
+const nameIn = (t, n, tag) => t.replace(new RegExp(`\\{${tag}\\}(가|는|야|를|와)?`, 'g'), (m, j) => {
   const c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;
   return n + (j ? (bat ? PAIRS[j] : j) : '');
 });
+const withName = (t, n, p, palName) => nameIn(nameIn(t, palName || PALS[p].name, 'pal'), n, 'name');
 const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
 // game.js 의 vkey, PRAISE, PLACE 와 같아야 한다
 const vkey = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -42,6 +44,8 @@ add('오늘도 와 줘서 고마워요! 출석 선물로 별 열 개를 받았�
 // 단짝 키우기 (pet.js 의 SAY)
 require('../pet.js');
 Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
+// 단짝이 방에서 직접 하는 말 (pet.js 의 TALK) — 단짝마다 자기 목소리로
+Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => addPal(t, p)));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));
@@ -52,7 +56,10 @@ window.STORY.forEach((ch) => {
     const line = (text, who) => (who === 'pal' ? addPal(text, p) : add(text, who));
     const maps = new Set();
     ch.steps.forEach((s) => names.forEach((n) => {
-      (s.lines || []).forEach(([who, text]) => line(withName(text, n, p), voiceOf(who, s)));
+      (s.lines || []).forEach(([who, text]) => {
+        line(withName(text, n, p), voiceOf(who, s));
+        if (text.includes('{pal}')) line(withName(text, n, p, PAL_ALT), voiceOf(who, s)); // 이름을 지어 준 단짝과 갈 때
+      });
       if (s.type === 'explore' && Array.isArray(s.intro)) {
         line(withName(s.intro[1], n, p), voiceOf(s.intro[0], s));
         maps.add(s.map);

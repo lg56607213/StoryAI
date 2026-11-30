@@ -348,6 +348,8 @@ async function draw(req, env, ctx, user) {
     ctx.waitUntil(refund());
     const text = (await r.text()).slice(0, 300);
     console.log('gemini', r.status, via, text);
+    // 선불 충전금이 떨어졌을 때: 다시 해도 안 되니, 게임이 계속 주문하지 않게 'off' 로 알린다
+    if (r.status === 402 || /credit|billing|prepa/i.test(text)) return fail(503, 'off', '지금은 그림을 그릴 수 없어요. 나중에 다시 그려요.');
     return r.status === 429 ? fail(429, 'slow', '지금 그림 주문이 밀려 있어요. 잠시 뒤에 다시 그려요.') : fail(502, 'draw', '그림을 그리지 못했어요. 다시 해 주세요.');
   }
   // 그림(큰 JSON)은 뜯어 보지 않고 그대로 흘려보낸다. 배경 지우기·줄이기는 브라우저가 한다.

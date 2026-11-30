@@ -279,7 +279,7 @@ for sid, (wear, skey) in SUITS.items():
     # 뒷모습에서 자주 틀리는 옷에 덧붙이는 말
     back = {'rabbit': ' From behind the hood is one closed, plain white rounded hood with no opening at all: no hair and no face can be seen, only white fabric and the two long ears.',
             'wizard': ' He holds exactly one wand, in one hand; there is no second wand anywhere.',
-            'fire': ' The hose is held in front of his body, so from behind it is hidden by the body: only his back and the back of the helmet are seen.'}.get(sid, '')
+            'fire': ' The hose is held in front of his body, so from behind it is hidden by the body: only his back and the back of the helmet are seen. The golden badge is on the front of the helmet, so it cannot be seen from behind: the back of the helmet is plain red.'}.get(sid, '')
     for d, view in (('side', 'Side view: the whole character is turned to the right and seen in profile, facing right'),
                     ('up', 'Back view: the character is seen from behind, facing away from the camera, the face is not visible')):
         add(f'hero_suit_{sid}_{d}', 'sprite',
