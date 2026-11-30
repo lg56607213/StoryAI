@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { apiUrl, createReview, getReviews, loginUrl } from './api'
 import type { Me, Review } from './api'
-import LegalModal, { type LegalDoc } from './Legal'
+import LegalModal, { COMPANY, type LegalDoc } from './Legal'
+
+/** 한글·영어 게임(히어로 탐험대). 별도 Cloudflare Worker 로 운영. */
+const GAME_URL = 'https://game.todayhero.co.kr'
 
 /**
  * "히어로 친구들" — 투데이히어로 고유 마스코트.
@@ -46,8 +49,8 @@ const HERO_FRIENDS = [
 ]
 
 /**
- * 상용 홈페이지(랜딩). 마케팅·기획·CS 관점을 반영한 섹션 구성.
- * onStart: "아이책 만들기" CTA → 로그인/생성 흐름으로 이동.
+ * 상용 홈페이지(랜딩). 서비스 두 개를 소개한다: 1) 동화책 만들기, 2) 게임으로 배우는 한글·영어.
+ * onStart: "아이책 만들기" CTA → 로그인/생성 흐름으로 이동. 게임은 GAME_URL 로 연결.
  */
 export default function Landing({
   me,
@@ -68,6 +71,10 @@ export default function Landing({
       {/* 상단 바 */}
       <div className="lp-nav">
         <span className="lp-brand">TodayHero</span>
+        <nav className="lp-nav-links">
+          <a href="#book">동화책</a>
+          <a href="#game">한글·영어 게임</a>
+        </nav>
         <span className="lp-nav-spacer" />
         {me?.authenticated ? (
           <>
@@ -77,21 +84,66 @@ export default function Landing({
             {onMyPage && (
               <button className="btn ghost small" onClick={onMyPage}>내 동화책</button>
             )}
-            <span className="muted small">{me.name ?? '회원'}님</span>
+            <span className="muted small lp-nav-name">{me.name ?? '회원'}님</span>
             <button className="btn ghost small" onClick={onLogout}>로그아웃</button>
           </>
         ) : null}
         <button className="btn primary small" onClick={onStart}>아이책 만들기</button>
       </div>
 
-      {/* 히어로 */}
+      {/* 첫 화면: 두 가지 서비스 */}
+      <section className="lp-hub">
+        <div className="lp-hub-copy">
+          <h1>우리 아이가 주인공이 되는 곳</h1>
+          <p className="lp-lead">사진 한 장으로 만드는 동화책, 놀면서 익히는 한글·영어 게임. 어느 쪽이든 주인공은 우리 아이예요.</p>
+        </div>
+        <div className="lp-hub-cards">
+          <article className="lp-hub-card book">
+            <a href="#book" className="lp-hub-img" aria-label="동화책 만들기 소개 보기">
+              <img src="/hero-book.jpg" alt="아이가 주인공인 하드커버 동화책" />
+            </a>
+            <div className="lp-hub-body">
+              <span className="lp-hub-num">1</span>
+              <h2>동화책 만들기</h2>
+              <p>아이를 닮은 캐릭터가 모든 페이지에 나오는 동화책. PDF, 읽어주는 영상, 실물 하드커버로 받아요.</p>
+              <div className="lp-hub-actions">
+                <button className="btn primary" onClick={onStart}>아이책 만들기</button>
+                <a className="lp-more" href="#book">자세히 보기</a>
+              </div>
+            </div>
+          </article>
+          <article className="lp-hub-card game">
+            <a href="#game" className="lp-hub-img" aria-label="한글·영어 게임 소개 보기">
+              <img src="/game/story.webp" alt="게임 속 주인공이 단짝 유니콘과 함께 토끼를 구한 장면" />
+            </a>
+            <div className="lp-hub-body">
+              <span className="lp-hub-num">2</span>
+              <h2>게임으로 배우는 한글·영어</h2>
+              <p>주인공이 되어 숲과 바다, 우주를 모험하며 한글과 영어 낱말을 손가락으로 따라 써요.</p>
+              <div className="lp-hub-actions">
+                <a className="btn primary" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기</a>
+                <a className="lp-more" href="#game">자세히 보기</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* ===== 1. 동화책 만들기 ===== */}
+      <header className="lp-band" id="book">
+        <span className="lp-band-num">1</span>
+        <div>
+          <h2>우리 아이 동화책</h2>
+          <p>아이 사진 한 장이면, 우리 아이가 주인공인 동화책이 완성돼요.</p>
+        </div>
+      </header>
+
       <section className="lp-hero">
         <div className="lp-hero-copy">
-          <p className="lp-eyebrow">우리 아이가 주인공인 동화</p>
-          <h1>세상에 하나뿐인<br />우리 아이 동화책</h1>
+          <h2 className="lp-hero-title">세상에 하나뿐인<br />우리 아이 동화책</h2>
           <p className="lp-lead">
-            아이 사진 한 장이면, AI가 우리 아이를 닮은 캐릭터로
-            정성스러운 동화책을 만들어드려요. <b>실물 하드커버</b>로 소장하고, 선물하세요.
+            AI가 우리 아이를 닮은 캐릭터로 정성스러운 동화책을 만들어드려요.
+            <b> 실물 하드커버</b>로 소장하고, 선물하세요.
           </p>
           <div className="lp-hero-cta">
             <button className="btn primary lp-cta" onClick={onStart}>아이책 만들기 →</button>
@@ -99,7 +151,7 @@ export default function Landing({
           </div>
         </div>
         <div className="lp-hero-img">
-          <img src="/hero-book.jpg" alt="실물 하드커버 동화책" />
+          <img src="/book-open.jpg" alt="펼친 동화책 내지" />
         </div>
       </section>
 
@@ -246,6 +298,8 @@ export default function Landing({
         <p className="muted small center">* 표시된 금액은 모두 <b>VAT 포함가</b>예요. 미리보기 이후 결제 단계에서 확인됩니다.</p>
       </section>
 
+      <GameSection />
+
       {/* FAQ */}
       <section className="lp-section">
         <div className="lp-section-head">
@@ -258,14 +312,20 @@ export default function Landing({
           <details><summary>하드커버 배송은 얼마나 걸려요?</summary><p>주문 확정 후 제작·배송됩니다(예상 약 7~10일). 정확한 일정은 주문 시 안내드려요.</p></details>
           <details><summary>형제·자매도 함께 넣을 수 있나요?</summary><p>네, 여러 명을 주인공·친구로 함께 등장시킬 수 있어요.</p></details>
           <details><summary>사진은 안전하게 관리되나요?</summary><p>동화 제작 목적으로만 사용하며 안전하게 관리합니다. 개인정보처리방침을 따릅니다.</p></details>
+          <details><summary>게임은 어떤 기기에서 하나요?</summary><p>태블릿이나 휴대폰 브라우저에서 화면을 가로로 놓고 해요. 앱을 따로 깔 필요가 없어요. 손가락으로 글자를 쓰는 놀이라 화면이 큰 태블릿을 추천해요.</p></details>
+          <details><summary>게임은 무료인가요?</summary><p>모험마다 첫 번째 세계와, 아이 사진으로 만드는 캐릭터 1명은 무료예요. 모든 세계를 여는 이용권은 준비 중이에요.</p></details>
+          <details><summary>동화책 계정으로 게임도 할 수 있나요?</summary><p>지금은 게임 회원가입을 따로 해요. 게임 화면에서 아이디와 비밀번호로 가입하면 바로 시작할 수 있어요.</p></details>
         </div>
       </section>
 
       {/* 최종 CTA */}
       <section className="lp-final">
         <h2>지금, 우리 아이를 주인공으로</h2>
-        <p className="muted">미리보기는 무료예요. 마음에 들 때만 주문하세요.</p>
-        <button className="btn primary lp-cta" onClick={onStart}>아이책 만들기 →</button>
+        <p className="muted">동화책 미리보기도, 게임의 첫 세계도 무료예요.</p>
+        <div className="lp-final-cta">
+          <button className="btn primary lp-cta" onClick={onStart}>아이책 만들기 →</button>
+          <a className="btn ghost lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
+        </div>
       </section>
 
       {/* 푸터 */}
@@ -276,15 +336,88 @@ export default function Landing({
           <a href="#" onClick={(e) => { e.preventDefault(); setLegal('privacy') }}>개인정보처리방침</a>
         </div>
         <div className="lp-footer-biz muted small">
-          <p>주식회사 제이디엔드 | 대표 박동천 | 사업자등록번호 766-86-02631</p>
-          <p>사업장 소재지 : 서울특별시 영등포구 여의대방로379, 605호</p>
-          <p>고객센터 : 02-6925-0517 | 문의 : jdgp@jdgp.co.kr</p>
+          <p>{COMPANY.name} | 대표 {COMPANY.ceo} | 사업자등록번호 {COMPANY.bizNo}</p>
+          <p>사업장 소재지 : {COMPANY.addr}</p>
+          <p>고객센터 : {COMPANY.tel} | 문의 : {COMPANY.email}</p>
           <p>운영시간 : 09:00 ~ 17:00 (월 ~ 금)</p>
         </div>
       </footer>
 
       {legal && <LegalModal doc={legal} onClose={() => setLegal(null)} />}
     </div>
+  )
+}
+
+/** 게임에서 하는 놀이. 그림은 실제 게임 화면(public/game). */
+const GAME_TILES = [
+  { cls: 'hangul', img: '/game/write_h1.webp', title: '한글 따라 쓰기', text: '받침 없는 쉬운 글자부터 받침, 쌍자음까지. 그림을 보고 낱말을 한 글자씩 써요.' },
+  { cls: 'english', img: '/game/write_e1.webp', title: '영어 따라 쓰기', text: 'bag, fish 같은 낱말을 알파벳 하나씩 쓰고, 소리와 뜻을 함께 들어요.' },
+  { cls: 'story', img: '/game/story.webp', title: '이야기 모험', text: '단짝과 함께 다친 토끼를 구해요. 약, 밴드를 직접 써야 이야기가 이어져요.' },
+  { cls: 'pet', img: '/game/pet.webp', title: '단짝 키우기', text: '알에서 깨운 단짝에게 이름을 지어 주고 돌봐요.' },
+  { cls: 'hero', img: '/game/hero.webp', title: '아이를 닮은 주인공', text: '사진 한 장으로 우리 아이를 닮은 캐릭터를 그려 줘요.' },
+  { cls: 'world', img: '/game/world_h1.webp', title: '걷고 뛰는 모험 세계', text: '숲, 바닷속, 공룡 나라, 우주까지. 친구를 만나면 낱말 쓰기가 시작돼요.' },
+]
+
+/** 2번 서비스: 게임으로 배우는 한글·영어(히어로 탐험대). */
+function GameSection() {
+  return (
+    <>
+      <header className="lp-band game" id="game">
+        <span className="lp-band-num">2</span>
+        <div>
+          <h2>게임으로 배우는 한글·영어</h2>
+          <p>공부라고 느끼기 전에, 모험하다 보면 글자를 쓰고 있어요.</p>
+        </div>
+      </header>
+
+      <section className="lp-game-intro">
+        <div className="lp-game-copy">
+          <h3>히어로 탐험대</h3>
+          <p>
+            아이가 주인공이 되어 여러 세계를 모험해요. 길에서 만난 친구가 낱말을 부탁하면 손가락으로 글자를
+            따라 써서 도와줘요. 모든 대사를 목소리로 들려줘서 글을 몰라도 혼자 놀 수 있어요.
+          </p>
+          <ul className="lp-game-facts">
+            <li><b>한글</b><span>9개 세계, 낱말 54개</span></li>
+            <li><b>영어</b><span>9개 세계, 낱말 54개</span></li>
+            <li><b>더 있어요</b><span>역사 탐험, 세계 여행</span></li>
+          </ul>
+          <a className="btn primary lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
+        </div>
+        <figure className="lp-device">
+          <img src="/game/modes.webp" alt="게임의 모험 고르기 화면: 이야기 모험, 한글 탐험, 영어 탐험, 역사 탐험, 세계 여행, 단짝 키우기" />
+        </figure>
+      </section>
+
+      <section className="lp-section">
+        <div className="lp-section-head">
+          <h2>이렇게 놀면서 배워요</h2>
+        </div>
+        <div className="lp-game-grid">
+          {GAME_TILES.map((t) => (
+            <figure className={`lp-game-tile ${t.cls}`} key={t.cls}>
+              <div className="lp-game-tile-img"><img src={t.img} alt={`${t.title} 게임 화면`} loading="lazy" /></div>
+              <figcaption>
+                <b>{t.title}</b>
+                <p>{t.text}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="lp-section lp-game-safe">
+        <div className="lp-section-head">
+          <h2>부모님이 안심할 수 있게</h2>
+        </div>
+        <div className="lp-safe-grid">
+          <div><b>회원만 이용해요</b><p>가입한 아이만 들어올 수 있고, 아이 한 명의 캐릭터를 계속 키워요.</p></div>
+          <div><b>사진은 남기지 않아요</b><p>캐릭터를 그리는 데만 쓰고 서버에 저장하지 않아요.</p></div>
+          <div><b>보호자 화면은 따로</b><p>설정 단추를 길게 눌러야 열려서 아이가 실수로 바꾸지 않아요.</p></div>
+          <div><b>첫 세계는 무료</b><p>모험마다 첫 번째 세계와 사진 캐릭터 1명은 무료로 해 볼 수 있어요.</p></div>
+        </div>
+      </section>
+    </>
   )
 }
 

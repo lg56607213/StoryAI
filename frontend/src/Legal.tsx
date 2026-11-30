@@ -3,7 +3,7 @@
  * ※ 표준 템플릿 기반 초안입니다. 실제 시행 전 법률 검토를 권장합니다.
  */
 
-const COMPANY = {
+export const COMPANY = {
   name: '주식회사 제이디엔드',
   ceo: '박동천',
   bizNo: '766-86-02631',
