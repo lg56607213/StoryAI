@@ -27,7 +27,9 @@
   const WORLD_ICON = { k1: '🗿', k2: '👑', k3: '🛕', k4: '🏺', k5: '📜', k6: '🇰🇷', t1: '🌏', t2: '🗼', t3: '🗽', t4: '🐪', t5: '🐧', t6: '🗺️' };
   const TASK_BTN = { trace: '✏️ 써서 만들기', traceEn: '✏️ 영어로 쓰기', arrange: '💬 문장 만들기', quiz: '🤔 문제 풀기' };
   const PRAISE = ['참 잘했어!', '멋져!', '최고야!', '와, 반듯해!', '굉장해!', '대단해!'];
-  const PRACTICE_STARS = 5;
+  // 별 벌이: 친구 한 명을 돕는 한 판에 20개쯤 모이게 한다 — 글자 하나를 쓰면 5개, 줍는 별은 하나씩(한 판에 pick 개까지)
+  const STAR = { letter: 5, en: 2, again: 2, task: 10, pick: 10, mapAll: 3, storyAgain: 5, attend: 10 };
+  const ATTEND = '오늘도 와 줘서 고마워요! 출석 선물로 별 열 개를 받았어요.'; // STAR.attend 를 바꾸면 이 말도 고쳐 녹음한다
   const WORLD_W = 2.6;
 
   // 그림(assets/index.js)이 있으면 그림을, 없으면 이모지·코드 그림을 쓴다
@@ -47,10 +49,10 @@
   const artOf = (s) => (custom(s) ? s.art : STOCK);
   // 옷장: 주인공 그림을 통째로 갈아입힌다 (그림은 tools/ep1_art.py 의 hero_suit_<옷>)
   const SUITS = [
-    { id: 'hero', name: '히어로', price: 0 }, { id: 'rabbit', name: '토끼 잠옷', price: 20 }, { id: 'dino', name: '공룡 옷', price: 30 },
-    { id: 'chef', name: '요리사', price: 40 }, { id: 'fire', name: '소방관', price: 50 }, { id: 'pirate', name: '해적 선장', price: 60 },
-    { id: 'hanbok', name: '한복', price: 70 }, { id: 'wizard', name: '마법사', price: 80 }, { id: 'space', name: '우주 비행사', price: 100 },
-    { id: 'knight', name: '기사', price: 120 }, { id: 'king', name: '임금님', price: 150 },
+    { id: 'hero', name: '히어로', price: 0 }, { id: 'rabbit', name: '토끼 잠옷', price: 200 }, { id: 'dino', name: '공룡 옷', price: 250 },
+    { id: 'chef', name: '요리사', price: 300 }, { id: 'fire', name: '소방관', price: 300 }, { id: 'pirate', name: '해적 선장', price: 300 },
+    { id: 'hanbok', name: '한복', price: 350 }, { id: 'wizard', name: '마법사', price: 350 }, { id: 'space', name: '우주 비행사', price: 400 },
+    { id: 'knight', name: '기사', price: 450 }, { id: 'king', name: '임금님', price: 500 },
   ].filter((c) => c.id === 'hero' || EP[`hero_suit_${c.id}`]);
   const suitArt = (id, s) => { const a = artOf(s); return (id !== 'hero' && a[`hero_suit_${id}`]) || a.hero_down_0; };
   /** 주인공 그림(지금 입은 옷, 또는 suit). 그림이 없으면 예전 인형 그림. */
@@ -234,7 +236,7 @@
   const worldIcon = (w) => w.icon || WORLD_ICON[w.id] || THEME_ICON[w.theme] || '⭐';
   function unlockState(w) {
     if (w.free || save.unlockAll) return 'open';
-    if (!save.premium) return 'premium';
+    if (!save.premium && !(AC.user && AC.user.premium)) return 'premium';
     const prev = w.modeObj.worlds[w.idx - 1];
     return !prev || save.done[prev.id] ? 'open' : 'locked';
   }
@@ -297,7 +299,7 @@
     if (name === 'title') renderTitle();
     if (name === 'setup') renderSetup();
     if (name === 'heroes') renderHeroes();
-    if (name === 'modes') renderModes();
+    if (name === 'modes') { renderModes(); attend(); }
     if (name === 'pals') renderPals();
     if (name === 'map') renderMap();
     if (name === 'pet') Pet.enter();
@@ -385,7 +387,7 @@
   if (A.misc.title_bg) $('#title').style.backgroundImage = `url('${A.misc.title_bg}')`;
   if (A.misc.map_bg) $('#map').style.background = `url('${A.misc.map_bg}') center/cover`;
   function renderTitle() {
-    const art = EP.hero_cheer || EP.hero_down_0;
+    const art = (save.suit && save.suit !== 'hero' && EP[`hero_suit_${save.suit}`]) || EP.hero_cheer || EP.hero_down_0;
     $('#titleHero').innerHTML = art ? imgTag(art.src, 'title-art') : H.svg(save.hero || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
     const n = roster.ids.length;
     $('#btnPlay').textContent = n ? '▶ 이어서 놀기' : '▶ 모험 시작';
@@ -430,7 +432,7 @@
         <b></b><small>Lv.${s.lv} · ⭐ ${s.stars}</small>
       </button>`).join('') + (list.length < MAX_HEROES ? `<button class="pal-card hero-card add" data-hero="new">
         <span class="pal-pic"><i class="hero-plus">＋</i></span>
-        <b>새 캐릭터</b><small>사진으로 만들기</small>
+        <b>새 캐릭터</b><small>${photoLocked() ? '이름을 지어요' : '사진으로 만들기'}</small>
       </button>` : '');
     list.forEach(({ id, s }) => {
       const card = $(`.hero-card[data-hero="${id}"]`), ph = card.querySelector('.hero-photo');
@@ -451,6 +453,8 @@
   let draft = null, newHero = false, setupFrom = 'title', photoFile = null, photoUrl = '';
   // isNew 면 새 캐릭터를 만들고(있던 캐릭터는 그대로), 아니면 지금 캐릭터를 고친다. from 은 ← 로 돌아갈 화면.
   function openSetup(isNew, from) { newHero = isNew; setupFrom = from; setPhoto(null); go('setup'); }
+  // 사진으로 그리는 캐릭터는 한 명까지 무료. 한 명 더 만들거나 다시 그리는 것은 결제 회원만 (서버도 막는다)
+  const photoLocked = () => AC.state === 'in' && !!AC.user && !AC.user.premium && (AC.user.sheets || 0) >= 1;
   function setPhoto(file) {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoFile = file || null; photoUrl = file ? URL.createObjectURL(file) : '';
@@ -467,16 +471,19 @@
   }
   function refreshSetup() {
     if (!save.hero) newHero = true;
-    const mine = !newHero && custom(save), inAcc = AC.state === 'in', server = AC.state !== 'none' && AC.state !== 'off';
+    const mine = !newHero && custom(save), inAcc = AC.state === 'in', server = AC.state !== 'none' && AC.state !== 'off', locked = photoLocked();
+    if (locked && photoFile) setPhoto(null);
     $('#previewHero').innerHTML = heroPic(newHero ? null : save, 'hero');
     $('#previewTag').textContent = mine ? '내 캐릭터' : '기본 주인공';
     ['.photo-help', '#photoRow', '#photoTip', '#photoNote', '#btnJoin'].forEach((q) => { $(`#setup ${q}`).hidden = !server; });
+    ['#photoRow', '#photoTip', '#photoNote'].forEach((q) => { if (locked) $(`#setup ${q}`).hidden = true; });
+    $('#photoLock').hidden = !locked;
     $('#photoThumb').hidden = !photoUrl;
     $('#photoThumb').style.backgroundImage = photoUrl ? `url(${photoUrl})` : '';
     $('#fileLabel').textContent = photoFile ? '🖼️ 다른 사진 고르기' : mine ? '🖼️ 새 사진 고르기' : '🖼️ 사진 고르기';
     $('#joinBox').hidden = inAcc;
     $('#joinText').textContent = !server ? '지금은 서버와 연결되지 않아서 기본 주인공으로 놀 수 있어요.'
-      : !newHero && hasArt(save) ? '로그인하면 내 캐릭터 그림이 돌아와요.' : '사진으로 내 캐릭터를 그리려면 회원가입이 필요해요. (무료)';
+      : !newHero && hasArt(save) ? '로그인하면 내 캐릭터 그림이 돌아와요.' : '사진으로 내 캐릭터를 그리려면 회원가입이 필요해요. (첫 1명 무료)';
     $('#btnStart').textContent = photoFile ? (!inAcc ? '👤 회원가입하고 내 캐릭터 그리기 ▶' : mine ? '🎨 새 사진으로 다시 그리기 ▶' : '🎨 내 캐릭터 그리기 ▶')
       : newHero ? (server ? '기본 주인공으로 시작 ▶' : '모험 시작 ▶') : '저장 ▶';
   }
@@ -496,6 +503,7 @@
     // 이름은 화면 글과 이름표에 쓰이니 꼭 적는다
     if (!draft.name) { const el = $('#heroName'); S.sfx('nope'); el.classList.add('need'); FX.shake(el); el.focus(); return; }
     if (photoFile && AC.state !== 'in') { S.sfx('tap'); openAccount(startSetup); return; } // 사진으로 그리려면 계정이 있어야 한다
+    if (photoFile && photoLocked()) { S.sfx('nope'); refreshSetup(); FX.shake($('#photoLock')); return; } // 로그인해 보니 이미 무료 한 명을 그린 계정
     if (newHero && roster.ids.length >= MAX_HEROES) { makeHero(setupFrom); return; }
     if (newHero) addHero(draft); else { save.hero = draft; altLines.clear(); persist(); }
     newHero = false;
@@ -564,6 +572,7 @@
       const q = AC.quota || {};
       openModal(`<div class="big-em">👤</div><h2>${esc(AC.user.login)}</h2>
         <p class="sub">캐릭터와 모험이 이 계정에 저장돼요.<br>다른 기기에서도 로그인하면 이어서 놀 수 있어요.</p>
+        <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진 캐릭터를 더 만들 수 있어요' : `🎫 무료 회원 · 사진 캐릭터 ${Math.min(1, AC.user.sheets || 0)}/1명`}</p>
         <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
         <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
         <p id="acErr" class="ac-err" hidden></p>
@@ -695,7 +704,7 @@
       const n = artTodo().length;
       text = !n ? '' : artStop ? `🎨 ${artStop}` : `🎨 이야기 그림을 그리는 중… ${n}장 남았어요`;
     } else if (AC.state === 'out' && hasArt(save)) { text = '👤 로그인하면 내 캐릭터가 돌아와요'; act = 'login'; }
-    else if ((AC.state === 'in' || AC.state === 'out') && !hasArt(save)) { text = '📷 사진으로 내 모습 만들기'; act = 'photo'; }
+    else if ((AC.state === 'in' || AC.state === 'out') && !hasArt(save) && !photoLocked()) { text = '📷 사진으로 내 모습 만들기'; act = 'photo'; }
     el.hidden = !text; el.textContent = text; el.dataset.act = act;
     el.classList.toggle('cta', !!act);
   }
@@ -735,6 +744,13 @@
       syncNow(); pumpArt();
     } catch (e) {
       S.sfx('nope');
+      if (e.code === 'premium') { // 무료로 그릴 수 있는 사진 캐릭터를 이미 그린 계정
+        if (AC.user && !AC.user.sheets) AC.user.sheets = 1;
+        setPhoto(null);
+        openModal(`<div class="big-em">🔒</div><h2>결제 회원만 그릴 수 있어요</h2><p class="sub">${esc(e.message)}<br>결제 회원(월 9,900원 예정)은 준비 중이에요.</p>
+          <div class="btns"><button class="big-btn go" data-act="skip">${hasArt(save) ? '지금 모습으로 놀기' : '기본 주인공으로 놀기'}</button></div>`, { skip: () => { closeModal(); go('modes'); } }, 'paint');
+        return;
+      }
       openModal(`<div class="big-em">😢</div><h2>그림을 그리지 못했어요</h2><p class="sub">${esc(e.message || '잠시 뒤에 다시 해 주세요.')}</p>
         <div class="btns"><button class="big-btn go" data-act="again">다시 해 보기</button>
           <button class="big-btn ghost small" data-act="photo">다른 사진 고르기</button>
@@ -744,6 +760,25 @@
         skip: () => { closeModal(); setPhoto(null); go('modes'); },
       }, 'paint');
     }
+  }
+
+  // ── 출석 ──────────────────────────────────────────────────
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  /** 하루에 한 번, 대기실에 들어오면 출석 별을 준다 (캐릭터마다). 다른 창이 떠 있으면 다음에 들어올 때 준다. */
+  function attend() {
+    if (!save.hero || save.day === today()) return;
+    setTimeout(() => {
+      if (screen !== 'modes' || !modal.hidden || !save.hero || save.day === today()) return;
+      save.day = today(); save.days = (save.days || 0) + 1; save.stars += STAR.attend;
+      persist();
+      S.sfx('win'); confetti(24);
+      openModal(`<div class="rays"></div><div class="big-em">📅</div><h2>출석 선물!</h2>
+        <p class="sub">${save.days}번째 출석이에요. 내일도 또 만나요!</p>
+        <div class="reward-row"><div class="reward-star">⭐<b>+${STAR.attend}</b></div></div>
+        <div class="btns"><button class="big-btn go" data-act="ok">고마워!</button></div>`, { ok: () => { closeModal(); hush(); } }, 'reward');
+      $('#modesStars').textContent = save.stars;
+      speak(ATTEND);
+    }, 500);
   }
 
   // ── 모드 고르기 ───────────────────────────────────────────
@@ -873,8 +908,8 @@
   // 좌표는 픽셀. x 는 월드 왼쪽에서, y 는 땅(장면 아래 8%)에서 잰 높이.
   const scene = $('#scene');
   const GROUND = 0.08;
-  const PLATFORMS = [{ x: 10, w: 7, y: 0.30, coins: 2 }, { x: 23, w: 8, y: 0.34, coins: 3 }, { x: 38, w: 7, y: 0.42, coins: 2 },
-    { x: 53, w: 8, y: 0.32, coins: 3 }, { x: 67, w: 7, y: 0.44, coins: 2 }, { x: 82, w: 8, y: 0.34, coins: 3 }];
+  const PLATFORMS = [{ x: 10, w: 7, y: 0.30 }, { x: 23, w: 8, y: 0.34 }, { x: 38, w: 7, y: 0.42 },
+    { x: 53, w: 8, y: 0.32 }, { x: 67, w: 7, y: 0.44 }, { x: 82, w: 8, y: 0.34 }];
   const SPAWNS = [[22, 0], [26, 1], [37, 1], [52, 0], [56, 0], [67, 1], [83, 0], [86, 1]];
   const MOB_HP = 60, MOB_EXP = 12;
   const expNeed = (lv) => 40 + lv * 30;
@@ -935,6 +970,20 @@
     renderExp();
   }
 
+  // 한 판 = 친구 한 명을 돕는 동안. n 은 이번 판에 주운 별, sum 은 이번 판에 번 별.
+  // 주울 수 있는 별은 한 판에 STAR.pick 개까지 — 장면을 다시 열거나 몬스터를 계속 잡아도 더 나오지 않는다.
+  function round() {
+    const k = `${save.world}:${P().q}`;
+    if (!save.round || save.round.k !== k) save.round = { k, n: 0, sum: 0 };
+    return save.round;
+  }
+  /** 별을 번다. how: 'pick' 주운 별 · 'round' 이번 판에 번 별 · 없으면 판과 상관없는 별 */
+  function earn(n, how) {
+    save.stars += n;
+    if (how) { const r = round(); r.sum += n; if (how === 'pick') r.n += n; }
+  }
+  const starsOut = () => G.coins.filter((c) => !c.got).length + G.drops.filter((d) => d.kind === 'star' && !d.got).length;
+
   function initWorld() {
     const sw = scene.clientWidth, sh = scene.clientHeight;
     const Wpx = WORLD_W * sw;
@@ -949,16 +998,16 @@
       mobs: [], drops: [], coins: [], auto: null, near: null,
     };
     els.hero.style.width = `${G.hero.w}px`;
-    PLATFORMS.forEach((p, pi) => {
-      for (let k = 0; k < p.coins; k++) {
-        const x = ((p.x - p.w / 2 + (p.w * (k + 0.5)) / p.coins) / 100) * Wpx, y = G.plats[pi].y + sh * 0.06;
-        const el = document.createElement('span');
-        el.className = 'coin'; el.innerHTML = A.misc.coin ? imgTag(A.misc.coin) : '⭐';
-        el.style.left = `${x}px`; el.style.bottom = `${y + GROUND * sh}px`;
-        els.track.appendChild(el);
-        G.coins.push({ x, y, el });
-      }
-    });
+    // 발판 위 별: 이번 판에 아직 주울 수 있는 만큼만, 발판마다 하나씩 (나머지는 몬스터가 떨어뜨린다)
+    const coins = clamp(STAR.pick - round().n, 0, PLATFORMS.length);
+    for (let k = 0; k < coins; k++) {
+      const pi = Math.floor((k * PLATFORMS.length) / coins), x = (PLATFORMS[pi].x / 100) * Wpx, y = G.plats[pi].y + sh * 0.06;
+      const el = document.createElement('span');
+      el.className = 'coin'; el.innerHTML = A.misc.coin ? imgTag(A.misc.coin) : '⭐';
+      el.style.left = `${x}px`; el.style.bottom = `${y + GROUND * sh}px`;
+      els.track.appendChild(el);
+      G.coins.push({ x, y, el });
+    }
     SPAWNS.forEach(([x, k]) => spawnMob((x / 100) * Wpx, k));
     G.cam = clamp(G.hero.x - sw * 0.5, 0, Wpx - sw);
     buildMinimap();
@@ -1044,7 +1093,7 @@
     G.coins.forEach((c) => {
       if (!c.got && Math.abs(c.x - h.x) < h.w * 0.6 && h.y + h.h * 0.8 > c.y && h.y < c.y + sh * 0.05) {
         c.got = true; c.el.remove();
-        S.sfx('coin'); save.stars += 1; gainExp(2); persist();
+        S.sfx('coin'); earn(1, 'pick'); gainExp(2); persist();
         $('#stars').textContent = save.stars;
         FX.floatAt(els.hero, '+1', 'gold');
       }
@@ -1122,8 +1171,7 @@
     const r = m.el.getBoundingClientRect();
     FX.burst(r.left + r.width / 2, r.top + r.height / 2, { bits: 'dot', n: 12, spread: 70 });
     gainExp(MOB_EXP, m.el);
-    const n = 1 + (Math.random() < 0.4 ? 1 : 0);
-    for (let i = 0; i < n; i++) addDrop(m.x + (i - 0.5) * 20, m.y, 'star');
+    if (round().n + starsOut() < STAR.pick && Math.random() < 0.6) addDrop(m.x, m.y, 'star');
     const pieces = currentPieces();
     if (pieces.length && Math.random() < 0.55) addDrop(m.x, m.y, 'jamo', pick(pieces));
     setTimeout(() => m.el.remove(), 520);
@@ -1161,7 +1209,8 @@
     const from = d.el;
     if (d.kind === 'star') {
       S.sfx('coin');
-      FX.fly('⭐', from, $('#starPill'), { dur: 500, size: 26, arc: 60 }).then(() => { save.stars++; persist(); $('#stars').textContent = save.stars; FX.shake($('#starPill'), 'pulse'); });
+      earn(1, 'pick'); persist();
+      FX.fly('⭐', from, $('#starPill'), { dur: 500, size: 26, arc: 60 }).then(() => { $('#stars').textContent = save.stars; FX.shake($('#starPill'), 'pulse'); });
     } else {
       S.sfx('pop');
       save.jamo[d.val] = (save.jamo[d.val] || 0) + 1; persist();
@@ -1405,12 +1454,14 @@
 
   // 할 일을 다 하면: 쓴 글자가 물건으로 변하고, 친구에게 가져다준다
   async function taskDone() {
+    if (task.pet) return petWriteDone();
     if (task.story) return storyWriteDone();
     const { q, practice } = task;
     const w = WORLDS[task.world];
     save.words[q.word] = (save.words[q.word] || 0) + 1;
-    if (practice) save.stars += PRACTICE_STARS;
-    else P(task.world).step = 2;
+    // 따라 쓰기는 글자를 쓸 때마다 별을 받았다. 문장 만들기·문제 풀기는 여기서 한 번에 준다.
+    const traced = q.task === 'trace' || q.task === 'traceEn', again = traced ? wr.letters.length * STAR.again : STAR.again;
+    if (practice) { if (!traced) save.stars += again; } else { P(task.world).step = 2; if (!traced) earn(STAR.task, 'round'); }
     persist();
     gainExp(20);
     await morph(q);
@@ -1419,8 +1470,8 @@
       <div class="rays"></div>
       <div class="big-em">${itemArt(q)}</div>
       <h2>${practice ? '참 잘했어요!' : isQuiz ? `${q.word} 카드를 얻었어요!` : `${q.word} 완성!`}</h2>
-      <p class="sub">${practice ? `한 번 더 연습했어요. 별 ${PRACTICE_STARS}개!` : `${q.npc}에게 가져다주자!`}</p>
-      ${practice ? `<div class="reward-row"><div class="reward-star">⭐<b>+${PRACTICE_STARS}</b></div></div>` : ''}
+      <p class="sub">${practice ? `한 번 더 연습했어요. 별 ${again}개!` : `${q.npc}에게 가져다주자!`}</p>
+      ${practice ? `<div class="reward-row"><div class="reward-star">⭐<b>+${again}</b></div></div>` : ''}
       <div class="btns"><button class="big-btn go" data-act="ok">${practice ? '좋아요!' : `${q.npc}에게 가기 ▶`}</button></div>`,
     {
       ok: () => {
@@ -1452,22 +1503,16 @@
     spot.classList.add('happy');
     FX.burstAt(ico, { bits: ['💛', '💕', '✨'], n: 12, spread: 100 });
     const w = world(), p = P();
-    const stars = 20 + w.step * 5 + w.quests.indexOf(q) * 5;
-    const before = save.stars;
-    p.q++; p.step = 0; save.stars += stars;
+    const stars = round().sum; // 이번 판에 글자를 쓰고 주워서 모은 별 (가져다줬다고 더 주지는 않는다)
+    const exp = 20 + w.step * 5 + w.quests.indexOf(q) * 5;
+    p.q++; p.step = 0;
     const finished = p.q >= w.quests.length;
     if (finished) save.done[w.id] = true;
     persist();
     S.sfx('win'); confetti(24);
     say(q, q.thanks || pick(['고마워! 넌 진짜 히어로야!', '와, 정말 고마워!', '최고야! 고마워!', '덕분에 살았어!']));
     await wait(500);
-    await FX.starsTo(ico, $('#starPill'), 8, (k, n) => {
-      S.sfx('coin');
-      $('#stars').textContent = Math.round(before + (stars * (k + 1)) / n);
-      FX.shake($('#starPill'), 'pulse');
-    });
-    FX.floatAt($('#starPill'), `+${stars}`, 'gold');
-    gainExp(stars, ico);
+    gainExp(exp, ico);
     await wait(700);
     savePos();
     renderScene(); renderHud(true);
@@ -1484,7 +1529,7 @@
       <div class="rays"></div>
       <div class="big-em">${npcArt(q)}</div>
       <h2>${q.title}</h2>
-      <div class="reward-row">${sticker(q.flag || itemArt(q), q.word, 'tilt-l')}<div class="reward-star">⭐<b>+${stars}</b></div></div>
+      <div class="reward-row">${sticker(q.flag || itemArt(q), q.word, 'tilt-l')}${stars ? `<div class="reward-star">⭐<b>+${stars}</b></div>` : ''}</div>
       ${q.fact ? `<p class="fact">💡 ${q.fact}</p>` : ''}
       ${q.buddy ? `<p class="sub"><b>${q.npc}</b>${josa(q.npc, '이', '가')} 동료가 되어 함께 걸어요! ${q.buddy}</p>` : ''}
       <div class="btns"><button class="big-btn go" data-act="next">다음 모험 ▶</button></div>`,
@@ -1556,7 +1601,7 @@
   function finishStory(ch) {
     const firstTime = !save.done[ch.id];
     save.done[ch.id] = true; save.story[ch.id] = 0;
-    const stars = firstTime ? ch.reward.stars : 20;
+    const stars = firstTime ? ch.reward.stars : STAR.storyAgain;
     save.stars += stars;
     persist();
     gainExp(firstTime ? 80 : 20);
@@ -1611,11 +1656,12 @@
     auto: (v) => $('#rpgQuest').classList.toggle('going', v),
     music: (name) => { rpgMusic = name; if (screen === 'rpg') S.music(name); },
     heroSvg: () => H.svg(save.hero),
+    suit: () => save.suit || 'hero', // 갈아입은 옷으로 걷는다
     heroName: () => (save.hero && save.hero.name) || '',
     say: (who, html) => say(who, withName(html), [], 'rpg'),
     star: (k) => { save.stars += k; persist(); renderRpgHud(true); },
     allStars: (map) => {
-      save.stars += 10; persist(); renderRpgHud(true);
+      save.stars += STAR.mapAll; persist(); renderRpgHud(true);
       S.sfx('fanfare'); confetti(30);
       say('pal', `우와, ${PLACE[map.id]}에 있는 별을 다 모았어! 대단해!`, [], 'rpg');
     },
@@ -1795,7 +1841,7 @@
     tracer.start(strokes, { color: '#e77fae', width: strokeWidth(ch), pen: H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src), onStroke: () => S.sfx('stroke'), onDone: letterDone });
     const g = task.story ? pal() : WORLDS[task.world].guide;
     if (task.story && first && wr.line) {
-      say(task.who || g, wr.letters.length > 1 ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');
+      say(task.who || g, wr.letters.length > 1 && !task.pet ? `${withName(wr.line)} 먼저 <b>${ch}</b>!` : withName(wr.line), [], 'write');
     } else if (wr.en) {
       say(g, first ? `<b>${task.q.word}</b> = ${task.q.meaning}! 한 글자씩 써 보자. 먼저 <b>${ch}</b>!` : `다음은 <b>${ch}</b>!`, [], 'write', false);
       speakEn(first ? `${task.q.word}. ${ch}` : ch);
@@ -1812,6 +1858,9 @@
     const praise = task.story ? PRAISE[ch.charCodeAt(0) % PRAISE.length] : pick(PRAISE);
     if (wr.en) speakEn(ch); else if (task.story) speak(`${ch}! ${praise}`, 'ko-KR', pal()); else speak(ch);
     gainExp(5);
+    // 글자 하나를 다 쓰면 별 (단짝 치료는 다 낫고 나서 한 번에, 도감에서 다시 쓰기는 조금만)
+    const stars = task.pet ? 0 : task.practice ? STAR.again : wr.en ? STAR.en : STAR.letter;
+    if (stars) { earn(stars, task.story || task.practice ? '' : 'round'); persist(); }
     board.classList.add('win');
     const r = board.getBoundingClientRect();
     FX.burst(r.left + r.width / 2, r.top + r.height / 2, { n: 16, spread: r.width * 0.45 });
@@ -1819,10 +1868,24 @@
     wr.li++;
     renderSlots();
     const slot = $('#slots').children[wr.li - 1];
-    if (slot) { FX.burstAt(slot, { n: 6, spread: 50, bits: ['✨'] }); FX.shake(slot, 'pulse'); }
+    if (slot) { FX.burstAt(slot, { n: 6, spread: 50, bits: ['✨'] }); FX.shake(slot, 'pulse'); if (stars) { S.sfx('coin'); FX.floatAt(slot, `⭐+${stars}`, 'gold'); } }
     setTimeout(() => { if (wr.li < wr.letters.length) nextLetter(); else taskDone(); }, 1000);
   }
   $('#btnRedo').addEventListener('click', () => { if (wr && wr.li < wr.letters.length) { S.sfx('tap'); nextLetter(); } });
+  /** 단짝 돌보기(pet.js)에서 글자를 써서 약·밴드를 만든다. 다 쓰면 단짝 방으로 돌아가 done 을 부른다. */
+  function petWrite(o, done) {
+    task = { q: { id: `pet_${o.word}`, task: 'trace', word: o.word, item: o.item, npc: '', icon: '✏️' }, story: true, pet: done, back: 'pet', world: save.world, who: 'narr' };
+    startWrite(o.line);
+  }
+  async function petWriteDone() {
+    const { q, pet } = task;
+    save.words[q.word] = (save.words[q.word] || 0) + 1;
+    persist();
+    await morph(q);
+    if (screen !== 'write') return;
+    pet(); // 단짝 방이 열리면서 약·밴드를 발라 준다
+    go('pet');
+  }
 
   // ── 문장 만들기 (영어 STEP 6~9) ─────────────────────────────
   let ar = null;
@@ -1989,7 +2052,7 @@
       if (w.mode === 'english') speakEn(q.word); else speak(q.word);
       openModal(`<div class="big-em">${q.flag || itemArt(q)}</div><h2>${q.word}</h2>
         ${q.meaning ? `<p class="sub">${q.meaning}</p>` : ''}${q.fact ? `<p class="fact">💡 ${q.fact}</p>` : ''}
-        <p class="sub">한 번 더 하면 별 ${PRACTICE_STARS}개!</p>
+        <p class="sub">한 번 더 하면 별 ${(q.task === 'trace' || q.task === 'traceEn' ? [...q.word].length : 1) * STAR.again}개!</p>
         <div class="btns"><button class="big-btn go" data-act="again">${TASK_BTN[q.task]}</button><button class="big-btn ghost" data-act="back">돌아가기</button></div>`,
       { again: () => { closeModal(); const back = screen; if (screen === 'world') savePos(); save.world = w.id; startTask(i, true, back); }, back: () => openBook(tab) });
     });
@@ -2049,8 +2112,8 @@
   refreshMusicBtn();
 
   // ── 시작 ──────────────────────────────────────────────────
-  Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti });
-  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, SUITS };
+  Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite });
+  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, SUITS };
   AC.onMe = onMe;
   applyArt();
   if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면

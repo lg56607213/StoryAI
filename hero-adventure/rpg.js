@@ -6,6 +6,7 @@
   const M = window.MAPS, KIND = M.KIND, Art = window.RPGArt;
   const ART = window.EP1_ART || {};
   const HR = 22, SPEED = 320, REACH = 112, CELL = 40, HERO_H = 150;
+  const CHEST = 2; // 보물 상자에서 나오는 별
   const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   let cv, c, W = 0, H = 0, dpr = 1, scale = 1, hooks = {};
@@ -180,9 +181,9 @@
     if (e.k === 'chest') {
       if (e.open) return;
       e.open = true; S.got[e.id] = 1;
-      hooks.sfx('win'); burst(e.x, e.y - 50, 26); floatText(e.x, e.y - 110, '+5 ⭐', '#ffe066');
+      hooks.sfx('win'); burst(e.x, e.y - 50, 26); floatText(e.x, e.y - 110, `+${CHEST} ⭐`, '#ffe066');
       S.hero.cheer = 1.2;
-      return hooks.star(5, e.id);
+      return hooks.star(CHEST, e.id);
     }
     if (S.obj && S.obj.target === e.id) {
       hooks.sfx('quest'); burst(e.x, e.y - e.h * 0.6, 16);
@@ -510,13 +511,15 @@
   function drawHero() {
     const h = S.hero, key = h.dir === 'left' || h.dir === 'right' ? 'side' : h.dir;
     const f = h.moving ? [1, 0, 2, 0][Math.floor(h.walk * 8) % 4] : 0;
-    let im = h.cheer > 0 ? img('hero_cheer') : null, real = true;
+    // 옷을 갈아입었으면 그 옷 그림(앞모습 한 장)으로 통통 걷는다. 히어로 옷일 때만 방향별 걷는 그림을 쓴다.
+    const suit = hooks.suit ? hooks.suit() : 'hero', worn = suit !== 'hero' ? img(`hero_suit_${suit}`) : null;
+    let im = worn || (h.cheer > 0 ? img('hero_cheer') : null), real = true;
     if (!im) im = img(`hero_${key}_${f}`) || img(`hero_${key}_0`) || img('hero_down_0');
     if (!im) { im = heroFallback(); real = false; }
     let s = 1, a = 1, rot = 0, y = h.y;
     if (S.warp) { s = Math.max(0.05, 1 - S.warp.t * 1.05); rot = S.warp.t * 9; a = s; }
     else if (h.cheer > 0) y -= Math.abs(Math.sin(h.cheer * 9)) * 26;
-    else if (h.moving) { y -= Math.abs(Math.sin(h.walk * 12.56)) * 7; if (!real || !img(`hero_${key}_1`)) rot = Math.sin(h.walk * 12.56) * 0.07; }
+    else if (h.moving) { y -= Math.abs(Math.sin(h.walk * 12.56)) * 7; if (worn || !real || !img(`hero_${key}_1`)) rot = Math.sin(h.walk * 12.56) * 0.07; }
     else y -= Math.sin(T * 2.4) * 1.5;
     shadow(h.x, h.y, 36 * s, 0.24);
     if (im) sprite(im, h.x, y, HERO_H * s, real && h.dir === 'left', a, rot);

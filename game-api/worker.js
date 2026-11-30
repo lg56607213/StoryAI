@@ -44,7 +44,7 @@ const setCookie = (token, age) => `hs=${token}; Path=/; Max-Age=${age}; HttpOnly
 async function whoami(req, env) {
   const token = cookieOf(req);
   if (!token) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.login, u.gen_total, s.created FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1')
+  const row = await env.DB.prepare('SELECT u.id, u.login, u.gen_total, u.premium, u.sheets, u.sheet_tries, s.created FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1')
     .bind(await sha(token)).first();
   if (!row || Date.now() - row.created > SESSION_DAYS * DAY) return null;
   return row;
@@ -54,9 +54,11 @@ async function openSession(env, userId) {
   await env.DB.prepare('INSERT INTO sessions (token, user_id, created) VALUES (?1, ?2, ?3)').bind(await sha(token), userId, Date.now()).run();
   return setCookie(token, SESSION_DAYS * 86400);
 }
-const limits = (env) => ({ day: num(env.DAY_USER, 40), total: num(env.TOTAL_USER, 120), all: num(env.DAY_GLOBAL, 200) });
+// 사진으로 그리는 캐릭터(기준 그림)는 한 명까지 무료, 그 뒤로는 결제 회원(users.premium)만. 잘못 그려질 때를 생각해 몇 번은 다시 그려 볼 수 있다.
+const FREE_SHEETS = 1, FREE_SHEET_TRIES = 4;
+const limits = (env, user) => ({ day: num(env.DAY_USER, 40), total: user && user.premium ? num(env.TOTAL_PREMIUM, 600) : num(env.TOTAL_USER, 120), all: num(env.DAY_GLOBAL, 200) });
 async function quota(env, user) {
-  const L = limits(env), d = dayKey();
+  const L = limits(env, user), d = dayKey();
   const [mine, all] = await count(env, [`g:${user.id}:${d}`, `g:all:${d}`]);
   return { day: mine, dayMax: L.day, total: user.gen_total, totalMax: L.total, busy: all >= L.all };
 }
@@ -65,7 +67,7 @@ async function me(env, user, headers) {
   if (!user) return json({ user: null }, 200, headers);
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
-  return json(`{"user":{"login":${JSON.stringify(user.login)}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"premium":${!!user.premium},"sheets":${user.sheets || 0}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
 }
 
 const LOGIN = /^[a-z0-9_]{4,20}$/, HASH = /^[0-9a-f]{64}$/;
@@ -80,7 +82,7 @@ async function signup(req, env) {
   const salt = rand(16);
   let row;
   try {
-    row = await env.DB.prepare('INSERT INTO users (login, salt, hash, created) VALUES (?1, ?2, ?3, ?4) RETURNING id, login, gen_total')
+    row = await env.DB.prepare('INSERT INTO users (login, salt, hash, created) VALUES (?1, ?2, ?3, ?4) RETURNING id, login, gen_total, premium, sheets, sheet_tries')
       .bind(login, salt, await sha(`${salt}:${b.hash}`), Date.now()).first();
   } catch (e) {
     return fail(409, 'taken', '이미 있는 아이디예요. 다른 아이디를 적어 주세요.');
@@ -94,7 +96,7 @@ async function login(req, env) {
   if (!LOGIN.test(id) || !HASH.test(b.hash || '')) return fail(401, 'wrong', '아이디나 비밀번호가 맞지 않아요.');
   const k = `lf:${id}:${Math.floor(Date.now() / 900000)}`;
   if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
-  const row = await env.DB.prepare('SELECT id, login, salt, hash, gen_total FROM users WHERE login = ?1').bind(id).first();
+  const row = await env.DB.prepare('SELECT id, login, salt, hash, gen_total, premium, sheets, sheet_tries FROM users WHERE login = ?1').bind(id).first();
   if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
     await bump(env, k, 3600000);
     return fail(401, 'wrong', '아이디나 비밀번호가 맞지 않아요.');
@@ -144,6 +146,7 @@ async function putArt(req, env, user, hero, id) {
   const t = Date.now();
   await env.DB.prepare('INSERT INTO art (user_id, hero, id, mime, body, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(user_id, hero, id) DO UPDATE SET mime = ?4, body = ?5, updated = ?6')
     .bind(user.id, hero, id, mime, body, t).run();
+  if (id === 'sheet') await env.DB.prepare('UPDATE users SET sheets = sheets + 1 WHERE id = ?1').bind(user.id).run(); // 다 그린 사진 캐릭터를 센다
   return json({ ok: true, v: t.toString(36) });
 }
 async function getArt(env, user, hero, id) {
@@ -293,7 +296,12 @@ async function draw(req, env, ctx, user) {
   if (imgs.length !== o.n || imgs.some((im) => !im || !MIME.includes(im.mime) || typeof im.data !== 'string' || im.data.length < 200 || im.data.length > 1400000)) {
     return fail(400, 'images', '참조 그림이 맞지 않아요.');
   }
-  const L = limits(env), d = dayKey(), kUser = `g:${user.id}:${d}`, kAll = `g:all:${d}`;
+  const sheet = b.kind === 'sheet' ? 1 : 0;
+  if (sheet && !user.premium) {
+    if (user.sheets >= FREE_SHEETS) return fail(402, 'premium', '사진 캐릭터는 첫 1명까지 무료예요. 한 명 더 만들거나 새 사진으로 다시 그리려면 결제 회원이 되어야 해요.');
+    if (user.sheet_tries >= FREE_SHEET_TRIES) return fail(402, 'premium', '무료로 그려 볼 수 있는 횟수를 모두 썼어요. 다시 그리려면 결제 회원이 되어야 해요.');
+  }
+  const L = limits(env, user), d = dayKey(), kUser = `g:${user.id}:${d}`, kAll = `g:all:${d}`;
   const [mine, all] = await count(env, [kUser, kAll]);
   if (user.gen_total >= L.total) return fail(429, 'total', `이 계정으로 그릴 수 있는 그림(${L.total}장)을 모두 썼어요.`);
   if (mine >= L.day) return fail(429, 'day', `오늘 그릴 수 있는 그림(${L.day}장)을 모두 그렸어요. 내일 이어서 그려요.`);
@@ -302,11 +310,11 @@ async function draw(req, env, ctx, user) {
   await env.DB.batch([
     env.DB.prepare('INSERT INTO counters (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(kUser, Date.now() + 2 * DAY),
     env.DB.prepare('INSERT INTO counters (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(kAll, Date.now() + 2 * DAY),
-    env.DB.prepare('UPDATE users SET gen_total = gen_total + 1 WHERE id = ?1').bind(user.id),
+    env.DB.prepare('UPDATE users SET gen_total = gen_total + 1, sheet_tries = sheet_tries + ?2 WHERE id = ?1').bind(user.id, sheet),
   ]);
   const refund = () => env.DB.batch([
     env.DB.prepare('UPDATE counters SET n = n - 1 WHERE k IN (?1, ?2) AND n > 0').bind(kUser, kAll),
-    env.DB.prepare('UPDATE users SET gen_total = gen_total - 1 WHERE id = ?1 AND gen_total > 0').bind(user.id),
+    env.DB.prepare('UPDATE users SET gen_total = gen_total - 1, sheet_tries = MAX(0, sheet_tries - ?2) WHERE id = ?1 AND gen_total > 0').bind(user.id, sheet),
   ]);
   const body = JSON.stringify({
     contents: [{ parts: imgs.map((im) => ({ inlineData: { mimeType: im.mime, data: im.data } })).concat({ text: o.prompt }) }],

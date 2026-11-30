@@ -6,8 +6,12 @@ CREATE TABLE IF NOT EXISTS users (
   salt TEXT NOT NULL,
   hash TEXT NOT NULL,
   created INTEGER NOT NULL,
-  gen_total INTEGER NOT NULL DEFAULT 0
+  gen_total INTEGER NOT NULL DEFAULT 0,
+  premium INTEGER NOT NULL DEFAULT 0,      -- 결제 회원(월 구독). 결제 연동 전까지는 손으로 켠다: UPDATE users SET premium = 1 WHERE login = '...'
+  sheets INTEGER NOT NULL DEFAULT 0,       -- 사진으로 다 그린 캐릭터 수 (무료 회원은 1명까지)
+  sheet_tries INTEGER NOT NULL DEFAULT 0   -- 사진 캐릭터를 그려 본 횟수
 );
+-- 이미 만든 DB 에는: ALTER TABLE users ADD COLUMN premium INTEGER NOT NULL DEFAULT 0; (sheets, sheet_tries 도 같은 꼴로)
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,          -- 쿠키 값의 SHA-256
   user_id INTEGER NOT NULL,

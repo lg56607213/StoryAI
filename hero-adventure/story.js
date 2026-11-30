@@ -26,7 +26,7 @@
   window.STORY = [
     {
       id: 's1', step: 1, name: '토끼를 구해라!', focus: '가방 · 약 · 밴드 쓰기', theme: 'forest', guide: 'byeol', free: true, icon: '🐰',
-      reward: { item: '🐰', label: '토끼 친구', stars: 100 },
+      reward: { item: '🐰', label: '토끼 친구', stars: 20 },
       steps: [
         { type: 'cut', art: 'cut_wake1', scene: 'room-morning', lines: [
           ['narr', '따르릉! 따르릉! 아침이 밝았어요.'],

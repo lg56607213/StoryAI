@@ -231,6 +231,7 @@
         store(hero, 'sheet', fit(white, all, Math.round(1280 * k.h / k.w), 1), false, 0.9),
       ]);
       ['hero_down_0', 'hero_side_0', 'hero_up_0', 'hero_face', 'sheet'].forEach((id, i) => { out[id] = done[i]; });
+      if (st.user) st.user.sheets = (st.user.sheets || 0) + 1; // 무료 회원은 사진 캐릭터를 한 명까지 (서버가 센다)
       return out;
     }
     const boxes = o.ids.length > 1 ? split(k, o.ids.length) : [bbox(k)];
