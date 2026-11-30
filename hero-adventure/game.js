@@ -248,9 +248,11 @@
   const altLine = (html) => { for (const [real, alt] of altLines) if (html.includes(real)) return html.replace(real, alt); return ''; };
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
   const worldIcon = (w) => w.icon || WORLD_ICON[w.id] || THEME_ICON[w.theme] || '⭐';
+  // 결제를 붙이기 전까지는 모든 모험이 무료다 (사용자 결정). false 로 돌리면 모드마다 첫 번째만 무료.
+  const FREE_ALL = true;
   function unlockState(w) {
     if (w.free || save.unlockAll) return 'open';
-    if (!save.premium && !(AC.user && AC.user.premium)) return 'premium';
+    if (!FREE_ALL && !save.premium && !(AC.user && AC.user.premium)) return 'premium';
     const prev = w.modeObj.worlds[w.idx - 1];
     return !prev || w.modeObj.anyOrder || save.done[prev.id] ? 'open' : 'locked';
   }
@@ -860,7 +862,7 @@
         <b>${m.name}</b><small>${m.desc}</small>
         <span class="mc-prog"><i style="width:${(pr.done / pr.total) * 100}%"></i></span>
         <em>${m.unit} ${pr.done}/${pr.total}</em>
-        <span class="mc-free">${m.worlds[0].tale ? '첫 이야기 무료' : '첫 월드 무료'}</span>
+        <span class="mc-free">${FREE_ALL ? '지금 무료' : m.worlds[0].tale ? '첫 이야기 무료' : '첫 월드 무료'}</span>
       </button>`;
     }).join('') + `<button class="mode-card pet-card" data-mode="pet" style="--mc:#ff7fa8">
         <span class="mc-icon">${imgTag(pet.src, 'mc-pet')}</span>
@@ -2252,10 +2254,10 @@
       <h2>보호자 화면</h2>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
-      <div class="soon"><b>🗝️ 구독하면 모든 모험이 열려요</b>${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — 결제는 준비 중이에요. 지금은 모드마다 첫 번째가 무료예요.</div>
+      <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 구독하면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : '결제는 준비 중이에요. 지금은 모드마다 첫 번째가 무료예요.'}</div>
       <div class="btns">
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
-        <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 모든 월드 열기'}</button>
+        <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
         <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름·사진 바꾸기)</button>
         ${AC.state === 'in' || AC.state === 'out' ? `<button class="big-btn ghost small" data-act="account">👤 ${AC.state === 'in' ? `계정 (${esc(AC.user.login)})` : '로그인 · 회원가입'}</button>` : ''}
