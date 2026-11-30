@@ -20,7 +20,7 @@
 
   const HANGUL = [
     hangulWorld('h1', 1, 'forest', '속삭이는 숲', 'kkamnyang', '받침 없는 쉬운 글자', [
-      { id: 'rabbit', npc: '토끼', icon: '🐰', trouble: '🌿🌿', fixed: '', word: '가위', item: '✂️', ask: '히어로야! 덩굴 때문에 움직일 수가 없어. <b>가위</b>를 만들어 줄래?', thanks: '고마워! 넌 진짜 히어로야!', title: '토끼를 구했어요!' },
+      { id: 'rabbit', npc: '토끼', icon: '🐰', trouble: '🌿🌿', fixed: '', word: '가위', item: '✂️', ask: '친구야! 덩굴 때문에 움직일 수가 없어. <b>가위</b>를 만들어 줄래?', thanks: '고마워! 넌 정말 멋진 친구야!', title: '토끼를 구했어요!' },
       { id: 'squirrel', npc: '다람쥐', icon: '🐿️', trouble: '🌰🌰🌰', fixed: '🧺', word: '바구니', item: '🧺', ask: '도토리가 너무 많아서 다 들 수가 없어. <b>바구니</b>를 만들어 줄래?', thanks: '도토리를 다 담았어! 고마워!', title: '다람쥐를 도와줬어요!' },
       { id: 'duck', npc: '아기 오리', icon: '🦆', trouble: '🌊', fixed: '🌉', word: '다리', item: '🌉', ask: '엄마가 강 건너에 있어. 물이 너무 세서 못 건너겠어. <b>다리</b>를 놓아 줄래?', thanks: '엄마를 만났어! 정말 고마워!', title: '아기 오리가 엄마를 만났어요!' },
       { id: 'turtle', npc: '거북이', icon: '🐢', trouble: '☀️', fixed: '👒', word: '모자', item: '👒', ask: '햇볕이 너무 뜨거워서 더는 못 걷겠어. <b>모자</b>가 있으면 좋겠어!', thanks: '아, 시원해! 이제 끝까지 걸을 수 있어!', title: '거북이가 시원해졌어요!' },

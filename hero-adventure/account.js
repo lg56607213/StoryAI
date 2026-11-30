@@ -185,10 +185,10 @@
   }
 
   // 그림 종류마다 함께 보내는 참조 그림 (순서는 game-api/worker.js 의 order() 와 맞춘다)
-  //   sheet: 이 캐릭터의 기준 그림 / own:<id>: 이 캐릭터의 다른 그림 / stock:<id>: 게임에 든 그림 / pal: 단짝
+  //   sheet: 이 캐릭터의 기준 그림 / own:<id>: 이 캐릭터의 다른 그림 / stock:<id>: 게임에 든 그림 / pal: 단짝 / suit: 이 캐릭터가 그 옷을 입은 앞모습
   const STAND = ['sheet', 'own:hero_down_0'];
   const REFS = {
-    walk_down: STAND, walk_side: ['sheet', 'own:hero_side_0'], walk_up: ['sheet', 'own:hero_up_0'], cheer: STAND, suit: STAND,
+    walk_down: STAND, walk_side: ['sheet', 'own:hero_side_0'], walk_up: ['sheet', 'own:hero_up_0'], cheer: STAND, suit: STAND, suit_turn: ['sheet', 'suit'],
     cut_wake1: ['sheet'], cut_wake2: ['sheet', 'own:cut_wake1'], cut_dress: ['sheet', 'own:cut_wake1'],
     cut_portal: ['sheet', 'pal', 'own:cut_wake1'], cut_jump: ['sheet', 'pal'],
     cut_rabbit_hurt: ['sheet', 'stock:npc_rabbit_hurt', 'pal'], cut_pharmacy: ['sheet', 'stock:npc_turtle', 'pal'],
@@ -202,7 +202,8 @@
   async function gen(hero, kind, o) {
     const images = kind === 'sheet' ? [await photoPart(o.photo)] : await Promise.all(REFS[kind].map((r) => {
       const [type, id] = r.split(':');
-      const src = type === 'sheet' ? o.art.sheet && o.art.sheet.src : type === 'own' ? o.art[id] && o.art[id].src : o.stock(type === 'pal' ? `npc_${o.pal}` : id);
+      const own = type === 'suit' ? `hero_suit_${o.suit}` : id;
+      const src = type === 'sheet' ? o.art.sheet && o.art.sheet.src : type === 'own' || type === 'suit' ? o.art[own] && o.art[own].src : o.stock(type === 'pal' ? `npc_${o.pal}` : id);
       if (!src) throw fail('ref', '먼저 그려야 하는 그림이 없어요.');
       return refPart(src, type === 'stock' || type === 'pal' ? 768 : 1024);
     }));
@@ -217,7 +218,7 @@
       out[o.ids[0]] = await store(hero, o.ids[0], fit(im, { x: 0, y: 0, w, h }, Math.min(h, Math.round(1600 * h / w)), 1), false, 0.84);
       return out;
     }
-    const k = keyOut(im, kind === 'suit' && MAGENTA.includes(o.suit) ? 'magenta' : 'green');
+    const k = keyOut(im, kind.startsWith('suit') && MAGENTA.includes(o.suit) ? 'magenta' : 'green');
     if (kind === 'sheet') {
       const [front, side, back] = split(k, 3);
       if (o.before) await o.before();

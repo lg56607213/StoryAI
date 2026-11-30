@@ -1,7 +1,7 @@
 /* 성우가 읽을 대사 목록(assets/voice/lines.json) 만들기.
-   실행: node tools/dump_lines.js            (이야기 속 {name} 자리는 '히어로'로 읽는다 — game.js 의 NAME_ALT)
+   실행: node tools/dump_lines.js            (이야기 속 {name} 자리는 '친구'로 읽는다 — game.js 의 NAME_ALT)
          node tools/dump_lines.js --all      (이야기 말고 한글·영어 놀이 대사까지)
-   화면 글에는 아이 이름이 나오지만 목소리는 '히어로'로 읽은 녹음 하나만 쓴다 (이름마다 다시 녹음하지 않는다).
+   화면 글에는 아이 이름이 나오지만 목소리는 '친구'로 읽은 녹음 하나만 쓴다 (이름마다 다시 녹음하지 않는다).
    단짝(story.js 의 PALS)이 하는 말은 단짝마다 따로 녹음한다. 같은 글이라도 목소리가 달라서
    파일 이름(key)을 '단짝|글'의 해시로 짓는다. 그 밖의 대사는 글의 해시가 파일 이름이다.
    게임이 말하는 글과 한 글자라도 다르면 녹음을 못 찾으니, game.js 의 대사를 고치면 여기도 같이 고친다. */
@@ -14,7 +14,7 @@ require('../maps.js');
 const args = process.argv.slice(2);
 const ALL = args.includes('--all');
 const names = args.filter((a) => !a.startsWith('--'));
-if (!names.length) names.push('히어로');
+if (!names.length) names.push('친구');
 const PALS = window.PALS;
 const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };
 const withName = (t, n, p) => t.replace(/\{pal\}/g, PALS[p].name).replace(/\{name\}(가|는|야|를|와)?/g, (m, j) => {
@@ -93,7 +93,7 @@ if (ALL) {
     if (q.question) { add(q.question, 'narr'); add(q.fact, 'narr'); }
     if (m.id === 'hangul') [...q.word].forEach((c) => add(c, 'narr'));
   })));
-  ['고마워! 넌 진짜 히어로야!', '와, 정말 고마워!', '최고야! 고마워!', '덕분에 살았어!', '또 놀러 와 줘서 고마워!'].forEach((t) => add(t, 'npc'));
+  ['고마워! 넌 정말 멋진 친구야!', '와, 정말 고마워!', '최고야! 고마워!', '덕분에 살았어!', '또 놀러 와 줘서 고마워!'].forEach((t) => add(t, 'npc'));
 }
 const lines = [...out.values()];
 fs.writeFileSync(path.join(__dirname, '..', 'assets', 'voice', 'lines.json'), JSON.stringify(lines, null, 1));

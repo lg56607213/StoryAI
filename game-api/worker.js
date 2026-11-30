@@ -248,6 +248,16 @@ function order(kind, b) {
     return { n: 2, aspect: '1:1', size: '1K', prompt: `${STYLE} Game character sprite of ${KID}, now dressed up in a costume instead of the hero suit: ${s[0]}. `
       + `The whole face is clearly visible and unchanged. Front view, facing the camera, standing in a happy relaxed pose. ${sprite(s[1])}${refs(SHEET_REF, 'the same character standing still in the hero suit')}` };
   }
+  if (kind === 'suit_turn') { // 옷을 입은 옆모습·뒷모습 (걸어 다니는 지도에서 옆·뒤로 걸을 때)
+    const s = SUITS[b.suit];
+    if (!s) return null;
+    return { n: 2, aspect: '3:2', size: '1K', prompt: `${STYLE} Game character sprite sheet of ${KID}, dressed up in a costume: ${s[0]}. `
+      + 'Exactly two full-body drawings of the same character standing still in a relaxed pose. LEFT drawing: side view, the whole character turned to the right and seen in profile, facing right. '
+      + 'RIGHT drawing: back view, seen from behind, facing away from the camera, the face not visible. '
+      + 'It is exactly the same costume as in the second reference image: same colors, same shapes, same hat or hood and the same hand-held things, just seen from these other angles. '
+      + 'Anything worn on the head (hood, hat, helmet, crown) stays on the head exactly as in the front view; a hood is pulled up and covers the hair, also from behind. '
+      + `${ROW('two', s[1])}${refs(SHEET_REF, 'the same character wearing this costume, seen from the front')}` };
+  }
   const cut = {
     cut_wake1: [1, `Morning in ${ROOM}. ${PJS}, is fast asleep in bed under a blue star blanket, smiling while sleeping. Golden morning sunlight streams through the window. `
       + 'A round red alarm clock on the bedside table is ringing and bouncing with motion lines.', [SHEET_REF]],
@@ -298,7 +308,7 @@ async function draw(req, env, ctx, user) {
   }
   const sheet = b.kind === 'sheet' ? 1 : 0;
   if (sheet && !user.premium) {
-    if (user.sheets >= FREE_SHEETS) return fail(402, 'premium', '사진 캐릭터는 첫 1명까지 무료예요. 한 명 더 만들거나 새 사진으로 다시 그리려면 결제 회원이 되어야 해요.');
+    if (user.sheets >= FREE_SHEETS) return fail(402, 'premium', '사진 캐릭터는 첫 1명까지 무료예요. 새 사진으로 다시 그리려면 결제 회원이 되어야 해요.');
     if (user.sheet_tries >= FREE_SHEET_TRIES) return fail(402, 'premium', '무료로 그려 볼 수 있는 횟수를 모두 썼어요. 다시 그리려면 결제 회원이 되어야 해요.');
   }
   const L = limits(env, user), d = dayKey(), kUser = `g:${user.id}:${d}`, kAll = `g:all:${d}`;

@@ -511,8 +511,9 @@
   function drawHero() {
     const h = S.hero, key = h.dir === 'left' || h.dir === 'right' ? 'side' : h.dir;
     const f = h.moving ? [1, 0, 2, 0][Math.floor(h.walk * 8) % 4] : 0;
-    // 옷을 갈아입었으면 그 옷 그림(앞모습 한 장)으로 통통 걷는다. 히어로 옷일 때만 방향별 걷는 그림을 쓴다.
-    const suit = hooks.suit ? hooks.suit() : 'hero', worn = suit !== 'hero' ? img(`hero_suit_${suit}`) : null;
+    // 옷을 갈아입었으면 그 옷을 입은 앞·옆·뒷모습(한 장씩)으로 통통 걷는다. 옆·뒷모습이 아직 없으면 앞모습으로. 기본 옷일 때만 걷는 그림이 따로 있다.
+    const suit = hooks.suit ? hooks.suit() : 'hero';
+    const worn = suit !== 'hero' ? (key !== 'down' && img(`hero_suit_${suit}_${key}`)) || img(`hero_suit_${suit}`) : null;
     let im = worn || (h.cheer > 0 ? img('hero_cheer') : null), real = true;
     if (!im) im = img(`hero_${key}_${f}`) || img(`hero_${key}_0`) || img('hero_down_0');
     if (!im) { im = heroFallback(); real = false; }

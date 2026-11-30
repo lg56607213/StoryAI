@@ -99,6 +99,7 @@
   // 로그인하면 캐릭터를 계정에도 올린다: uid 는 이 기기에 로그인한 아이디, synced 는 계정에 있는 캐릭터,
   // dirty 는 아직 못 올린 캐릭터, gone 은 계정에서도 지워야 할 캐릭터.
   const PKEY = 'hero-adventure-profiles', MAX_HEROES = 5;
+  const HERO_SLOTS = 1; // 지금은 계정마다 캐릭터 한 명. 더 만드는 것은 준비 중 (예전에 여럿 만든 기기는 그대로 고를 수 있다)
   const SHARED = ['muted', 'music', 'premium', 'unlockAll']; // 캐릭터가 아니라 기기에 하나만 두는 설정
   const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   let roster = readJson(PKEY);
@@ -212,7 +213,7 @@
   const quest = () => world().quests[P().q];
   const allDone = () => !world().story && P().q >= world().quests.length;
   const hasBuddy = () => (world().story ? (world().story.step.buddy ? { buddy: world().story.step.buddy } : null) : world().quests.find((q, i) => q.buddy && i < P().q));
-  const heroName = () => (save.hero && save.hero.name) || '히어로';
+  const heroName = () => (save.hero && save.hero.name) || '친구';
   // 이야기 모험을 함께 다니는 단짝 (아이가 고른 친구. 아직 안 골랐으면 별이)
   const pal = () => (MASCOTS[save.pal] ? save.pal : 'byeol');
   // {name}가 / {name}는 / {name}야 / {name}를 → 받침에 맞게
@@ -221,9 +222,9 @@
     const c = n.charCodeAt(n.length - 1) - 0xac00, bat = c >= 0 && c % 28;
     return n + (j ? (bat ? PAIRS[j] : j) : '');
   });
-  // 화면 글에는 아이 이름을 그대로 보여 주고, 목소리는 이름 자리를 '히어로'로 읽은 녹음을 튼다.
-  // (아이 이름마다 다시 녹음하지 않으려고) 이름이 들어간 글마다 그 '히어로' 글을 적어 두었다가 speak 가 찾아 쓴다.
-  const NAME_ALT = '히어로';
+  // 화면 글에는 아이 이름을 그대로 보여 주고, 목소리는 이름 자리를 '친구'로 읽은 녹음을 튼다.
+  // (아이 이름마다 다시 녹음하지 않으려고) 이름이 들어간 글마다 그 '친구' 글을 적어 두었다가 speak 가 찾아 쓴다.
+  const NAME_ALT = '친구';
   const altLines = new Map();
   const withName = (t) => {
     t = t.replace(/\{pal\}/g, MASCOTS[pal()].name);
@@ -389,25 +390,36 @@
   function renderTitle() {
     const art = (save.suit && save.suit !== 'hero' && EP[`hero_suit_${save.suit}`]) || EP.hero_cheer || EP.hero_down_0;
     $('#titleHero').innerHTML = art ? imgTag(art.src, 'title-art') : H.svg(save.hero || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
-    const n = roster.ids.length;
-    $('#btnPlay').textContent = n ? '▶ 이어서 놀기' : '▶ 모험 시작';
-    $('#btnNew').hidden = !n;
+    const n = roster.ids.length, guest = AC.state !== 'wait' && !member();
+    $('#btnPlay').textContent = guest ? '👤 로그인하고 모험 시작' : n ? '▶ 이어서 놀기' : '▶ 모험 시작';
+    $('#btnNew').hidden = !n || guest;
     const doneN = Object.keys(save.done).length;
-    $('#titleProg').textContent = n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
+    $('#titleProg').textContent = guest ? '회원가입하면 내 캐릭터로 모험을 떠나요!' : n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
       : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${save.stars} · 끝낸 월드 ${doneN}` : '';
     const chip = $('#btnAccount');
     chip.hidden = AC.state !== 'in' && AC.state !== 'out';
     chip.textContent = AC.state === 'in' ? `👤 ${AC.user.login}` : '👤 로그인 · 회원가입';
   }
   $('#btnAccount').addEventListener('click', () => { S.unlock(); S.sfx('tap'); openAccount(); });
-  // 이어서 놀기: 캐릭터가 여럿이면 누가 놀지 얼굴을 눌러 고른다. 처음부터 놀기: 새 캐릭터를 만든다(있던 캐릭터는 그대로).
-  $('#btnPlay').addEventListener('click', async () => {
-    S.unlock(); S.sfx('good');
-    await AC.ready; // 계정에 둔 캐릭터를 받은 다음에
+  // 회원만 놀 수 있다. 서버가 없는 개발 서버(none)는 손님으로, 인터넷이 끊겼을 때는 이 기기에 로그인해 둔 회원만 들여보낸다.
+  const member = () => AC.state === 'in' || AC.state === 'none' || ((AC.state === 'off' || AC.state === 'wait') && !!roster.uid);
+  // 내 캐릭터로 들어간다. 아직 없으면 만든다. (예전에 여럿 만든 기기에서는 누가 놀지 얼굴을 눌러 고른다)
+  function startPlay() {
     if (screen !== 'title') return;
     if (!roster.ids.length) openSetup(true, 'title');
     else if (roster.ids.length > 1) go('heroes');
     else enterHero(roster.ids[0], 'title');
+  }
+  $('#btnPlay').addEventListener('click', async () => {
+    S.unlock(); S.sfx('good');
+    await AC.ready; // 계정에 둔 캐릭터를 받은 다음에
+    if (screen !== 'title') return;
+    if (member()) startPlay();
+    else if (AC.state === 'out') openAccount(startPlay);
+    else {
+      openModal(`<div class="big-em">📡</div><h2>인터넷 연결을 확인해 주세요</h2><p class="sub">로그인해야 모험을 떠날 수 있어요.<br>연결한 뒤에 다시 눌러 주세요.</p>
+        <div class="btns"><button class="big-btn" data-act="ok">알겠어요</button></div>`, { ok: () => { closeModal(); AC.refresh().catch(() => {}); } });
+    }
   });
   $('#btnNew').addEventListener('click', async () => { S.unlock(); S.sfx('good'); await AC.ready; if (screen === 'title') makeHero('title'); });
 
@@ -419,9 +431,9 @@
     if (save.hero.name) go('modes'); else openSetup(false, from);
   }
   function makeHero(from) {
-    if (roster.ids.length < MAX_HEROES) { openSetup(true, from); return; }
-    openModal(`<div class="big-em">🙋</div><h2>캐릭터는 ${MAX_HEROES}명까지 만들 수 있어요</h2>
-      <p class="sub">보호자 화면(⚙️ 길게 누르기)에서 안 쓰는 캐릭터를 지우면 새로 만들 수 있어요.</p>
+    if (roster.ids.length < HERO_SLOTS) { openSetup(true, from); return; }
+    openModal(`<div class="big-em">🚧</div><h2>캐릭터 추가는 아직 준비 중이에요</h2>
+      <p class="sub">지금은 계정마다 캐릭터 한 명과 모험해요.<br>한 명 더 만드는 기능은 곧 찾아올게요!</p>
       <div class="btns"><button class="big-btn" data-act="ok">알겠어요</button></div>`, { ok: closeModal });
   }
   function renderHeroes(quiet) {
@@ -432,7 +444,7 @@
         <b></b><small>Lv.${s.lv} · ⭐ ${s.stars}</small>
       </button>`).join('') + (list.length < MAX_HEROES ? `<button class="pal-card hero-card add" data-hero="new">
         <span class="pal-pic"><i class="hero-plus">＋</i></span>
-        <b>새 캐릭터</b><small>${photoLocked() ? '이름을 지어요' : '사진으로 만들기'}</small>
+        <b>새 캐릭터</b><small>${list.length >= HERO_SLOTS ? '준비 중' : '사진으로 만들기'}</small>
       </button>` : '');
     list.forEach(({ id, s }) => {
       const card = $(`.hero-card[data-hero="${id}"]`), ph = card.querySelector('.hero-photo');
@@ -504,7 +516,7 @@
     if (!draft.name) { const el = $('#heroName'); S.sfx('nope'); el.classList.add('need'); FX.shake(el); el.focus(); return; }
     if (photoFile && AC.state !== 'in') { S.sfx('tap'); openAccount(startSetup); return; } // 사진으로 그리려면 계정이 있어야 한다
     if (photoFile && photoLocked()) { S.sfx('nope'); refreshSetup(); FX.shake($('#photoLock')); return; } // 로그인해 보니 이미 무료 한 명을 그린 계정
-    if (newHero && roster.ids.length >= MAX_HEROES) { makeHero(setupFrom); return; }
+    if (newHero && roster.ids.length >= HERO_SLOTS) { makeHero(setupFrom); return; }
     if (newHero) addHero(draft); else { save.hero = draft; altLines.clear(); persist(); }
     newHero = false;
     S.sfx('win');
@@ -572,7 +584,8 @@
       const q = AC.quota || {};
       openModal(`<div class="big-em">👤</div><h2>${esc(AC.user.login)}</h2>
         <p class="sub">캐릭터와 모험이 이 계정에 저장돼요.<br>다른 기기에서도 로그인하면 이어서 놀 수 있어요.</p>
-        <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진 캐릭터를 더 만들 수 있어요' : `🎫 무료 회원 · 사진 캐릭터 ${Math.min(1, AC.user.sheets || 0)}/1명`}</p>
+        <p class="ac-quota">🙋 캐릭터 ${roster.ids.length}명 · 한 명 더 만들기는 준비 중이에요</p>
+        <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진으로 다시 그릴 수 있어요' : `🎫 무료 회원 · 사진 캐릭터 ${Math.min(1, AC.user.sheets || 0)}/1명`}</p>
         <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
         <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
         <p id="acErr" class="ac-err" hidden></p>
@@ -632,7 +645,11 @@
     const add = (key, kind, more) => { if (!s.art[key]) jobs.push(Object.assign({ key, kind, ids: [key] }, more)); };
     const walk = (d) => add(`hero_${d}_1`, `walk_${d}`, { ids: [`hero_${d}_1`, `hero_${d}_2`] });
     const palCut = (c, more) => { if (s.pal) add(cutId(c, p), c, Object.assign({ pal: p }, more)); }; // 단짝을 고른 뒤에 그린다
-    (s.suits || []).forEach((id) => { if (id !== 'hero' && STOCK[`hero_suit_${id}`]) add(`hero_suit_${id}`, 'suit', { suit: id }); });
+    (s.suits || []).forEach((id) => { // 옷마다 앞모습 한 장, 그리고 옆·뒷모습을 한 장에 함께
+      if (id === 'hero' || !STOCK[`hero_suit_${id}`]) return;
+      add(`hero_suit_${id}`, 'suit', { suit: id });
+      add(`hero_suit_${id}_side`, 'suit_turn', { suit: id, ids: [`hero_suit_${id}_side`, `hero_suit_${id}_up`], need: `hero_suit_${id}` });
+    });
     add('cut_wake1', 'cut_wake1');
     add('cut_wake2', 'cut_wake2', { need: 'cut_wake1' });
     add('cut_dress', 'cut_dress', { need: 'cut_wake1' });
@@ -1510,7 +1527,7 @@
     if (finished) save.done[w.id] = true;
     persist();
     S.sfx('win'); confetti(24);
-    say(q, q.thanks || pick(['고마워! 넌 진짜 히어로야!', '와, 정말 고마워!', '최고야! 고마워!', '덕분에 살았어!']));
+    say(q, q.thanks || pick(['고마워! 넌 정말 멋진 친구야!', '와, 정말 고마워!', '최고야! 고마워!', '덕분에 살았어!']));
     await wait(500);
     gainExp(exp, ico);
     await wait(700);
@@ -1547,7 +1564,7 @@
       <div class="ribbon gold">${w.modeObj.unit} ${w.step} 완료!</div>
       <div class="rays gold"></div>
       <div class="big-em trophy">🏆</div>
-      <h2>${heroName()}, 정말 멋진 히어로야!</h2>
+      <h2>${heroName()}, 정말 멋졌어!</h2>
       <p class="sub">${w.name}의 친구 ${w.quests.length}명을 모두 도왔어요.<br>${nextLine}</p>
       <div class="friends">${w.quests.map((v) => `<span>${v.icon}</span>`).join('')}</div>
       <div class="btns">
@@ -2075,7 +2092,7 @@
       <div class="btns">
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 모든 월드 열기'}</button>
-        <button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기 · 새로 만들기</button>
+        ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
         <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름·사진 바꾸기)</button>
         ${AC.state === 'in' || AC.state === 'out' ? `<button class="big-btn ghost small" data-act="account">👤 ${AC.state === 'in' ? `계정 (${esc(AC.user.login)})` : '로그인 · 회원가입'}</button>` : ''}
         <button class="big-btn ghost small" data-act="reset">이 캐릭터 모험 처음부터 다시</button>
@@ -2085,6 +2102,7 @@
       sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
       unlock: () => { save.unlockAll = !save.unlockAll; persist(); closeModal(); if (screen === 'map') renderMap(); if (screen === 'modes') renderModes(); },
       heroes: () => { closeModal(); go('heroes'); },
+      more: () => makeHero('modes'),
       hero: () => { closeModal(); openSetup(false, 'modes'); },
       account: () => { closeModal(); openAccount(); },
       reset: (e) => {

@@ -275,6 +275,20 @@ for sid, (wear, skey) in SUITS.items():
         f'{STYLE} Game character sprite of {KID}, now dressed up in a costume instead of the hero suit: {wear}. '
         f'His whole face is clearly visible and unchanged. Front view, facing the camera, standing in a happy relaxed pose. {sprite(skey)}',
         ['hero_sheet', 'hero_down_0'], h=330, key=skey)
+    # 걸어 다니는 지도에서 옆·뒤로 걸을 때 보이는 모습 (hero_suit_<옷>_side, hero_suit_<옷>_up)
+    # 뒷모습에서 자주 틀리는 옷에 덧붙이는 말
+    back = {'rabbit': ' From behind the hood is one closed, plain white rounded hood with no opening at all: no hair and no face can be seen, only white fabric and the two long ears.',
+            'wizard': ' He holds exactly one wand, in one hand; there is no second wand anywhere.',
+            'fire': ' The hose is held in front of his body, so from behind it is hidden by the body: only his back and the back of the helmet are seen.'}.get(sid, '')
+    for d, view in (('side', 'Side view: the whole character is turned to the right and seen in profile, facing right'),
+                    ('up', 'Back view: the character is seen from behind, facing away from the camera, the face is not visible')):
+        add(f'hero_suit_{sid}_{d}', 'sprite',
+            f'{STYLE} Game character sprite of {KID}, dressed up in a costume: {wear}. '
+            f'{view}, standing still in a relaxed pose.{back if d == "up" else ""} It is exactly the same costume as in the second reference image '
+            f'(the same character wearing it, seen from the front): same colors, same shapes, same hat or hood and the same hand-held things, just seen from this other angle. '
+            f'Anything worn on the head (hood, hat, helmet, crown) stays on the head exactly as in the front view; a hood is pulled up and covers the hair, also from behind. '
+            f'The third reference image shows the same character standing in this view in his hero suit: copy only its viewing angle, body proportions and size, not its clothes. {sprite(skey)}',
+            ['hero_sheet', f'hero_suit_{sid}', f'hero_{d}_0'], h=330, key=skey)
 
 # ── 단짝 키우기: 알에서 깨어나 아기 → 유아 → 어린이 → 어른으로 자란다 (pet_<친구>_<egg|1|2|3|4>) ──
 PETS = {

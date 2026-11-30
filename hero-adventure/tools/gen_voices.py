@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """성우 목소리 만들기 — assets/voice/lines.json 의 대사를 일레븐랩스로 녹음해 assets/voice/*.mp3 로 저장한다.
 
-준비: node tools/dump_lines.js           (대사 목록. 이름 자리는 '히어로'로 읽는다)
+준비: node tools/dump_lines.js           (대사 목록. 이름 자리는 '친구'로 읽는다)
       assets/voice/voices.json 에 캐릭터별 목소리 ID (여러 개를 적으면 앞의 것이 안 될 때 다음 것을 쓴다)
       StoryAI/.env 에 ELEVENLABS_API_KEY=...
 실행: python hero-adventure/tools/gen_voices.py [--limit 5] [--speaker byeol]
