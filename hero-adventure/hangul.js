@@ -124,5 +124,13 @@
     return out;
   }
 
-  window.HANGUL = { compose, fit, canWrite: (word) => [...word].every((ch) => !!compose(ch)), CHO, JUNG, JONG };
+  /** 낱자(ㄱ, ㅏ …) 하나를 판 가운데에 크게 놓은 획 목록. 기초 공부(study.js)에서 쓴다. */
+  function jamo(ch) {
+    const paths = C[ch] || V[ch];
+    if (!paths) return null;
+    const tf = fit(paths, [20, 16, 80, 84], { uniform: true, max: 1.15 });
+    return paths.map((d) => ({ d, tf }));
+  }
+
+  window.HANGUL = { compose, jamo, fit, canWrite: (word) => [...word].every((ch) => !!compose(ch)), CHO, JUNG, JONG };
 })();

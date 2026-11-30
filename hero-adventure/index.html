@@ -108,8 +108,38 @@
         <button id="lobbyNote" class="lobby-note" hidden></button>
       </section>
       <div class="lobby-side">
-        <h1 class="modes-title">어떤 모험을 떠날까?</h1>
+        <div id="lobbyTabs" class="lobby-tabs" role="tablist" aria-label="무엇을 할까?">
+          <button class="lobby-tab" data-tab="study" role="tab">✏️ 기초 공부<i class="lobby-new" hidden>NEW</i></button>
+          <button class="lobby-tab" data-tab="adv" role="tab">🗺️ 모험</button>
+        </div>
         <div id="modeCards" class="mode-cards"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 기초 공부: 고르는 화면 -->
+  <main id="study" class="screen">
+    <header class="hud">
+      <button class="round-btn" data-go="modes" aria-label="돌아가기">←</button>
+      <div id="studyTitle" class="bar-title"></div>
+      <span class="star-pill"><i>⭐</i><b id="studyStars">0</b></span>
+    </header>
+    <div id="studyTabs" class="study-tabs" hidden></div>
+    <div id="studyGrid" class="study-grid"></div>
+  </main>
+
+  <!-- 기초 공부: 쓰는 화면 -->
+  <main id="swrite" class="screen">
+    <button class="round-btn sw-back" data-go="study" aria-label="돌아가기">←</button>
+    <span class="star-pill sw-stars"><i>⭐</i><b id="swStars">0</b></span>
+    <button id="swShow" class="sw-show" aria-label="다시 듣기"><span id="swPic" class="sw-pic"></span><b id="swLabel" class="sw-label"></b></button>
+    <div class="board-wrap"><div class="board-glow"></div><svg id="studyBoard" viewBox="0 0 100 100" aria-label="따라 쓰기 판"></svg></div>
+    <div class="sw-side">
+      <div id="swSlots" class="slots"></div>
+      <div id="swDots" class="sw-dots"></div>
+      <div class="sw-btns">
+        <button id="swHear" class="round-btn" aria-label="다시 듣기">🔊</button>
+        <button id="swRedo" class="round-btn" aria-label="다시 쓰기">↻</button>
       </div>
     </div>
   </main>
@@ -307,6 +337,7 @@
   <script src="rpg_art.js"></script>
   <script src="rpg.js"></script>
   <script src="pet.js"></script>
+  <script src="study.js"></script>
   <script src="account.js"></script>
   <script src="game.js"></script>
   <script>

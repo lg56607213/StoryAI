@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
-  const H = window.Hero, S = window.Sound, FX = window.FX, CONTENT = window.CONTENT, Pet = window.Pet;
+  const H = window.Hero, S = window.Sound, FX = window.FX, CONTENT = window.CONTENT, Pet = window.Pet, Study = window.Study;
   const KEY = 'hero-adventure-v1';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -75,10 +75,10 @@
   MODES.forEach((m) => m.worlds.forEach((w, i) => { w.idx = i; w.modeObj = m; WORLDS[w.id] = w; }));
 
   // ── 저장 ──────────────────────────────────────────────────
-  const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {}, pet: null, art: {}, t: 0 });
+  const fresh = () => ({ hero: null, pal: null, stars: 0, words: {}, muted: false, music: true, pos: {}, owned: [0], lv: 1, exp: 0, jamo: {}, prog: {}, done: {}, study: {}, mode: 'story', world: 'h1', premium: false, unlockAll: false, story: {}, bag: {}, rpg: {}, pet: null, art: {}, t: 0 });
   function normalize(s) {
     if (!Array.isArray(s.owned)) s.owned = [0];
-    ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg', 'art'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
+    ['pos', 'jamo', 'prog', 'done', 'words', 'story', 'bag', 'rpg', 'art', 'study'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     if (!s.lv) { s.lv = 1; s.exp = 0; }
     if (!Array.isArray(s.suits)) { // 예전 모자는 옷으로 바뀌었다 — 모자를 산 별은 돌려준다
       s.stars = (s.stars || 0) + s.owned.reduce((n, i) => n + ((H.HATS[i] || {}).price || 0), 0);
@@ -286,7 +286,7 @@
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', pet: 'write' };
+  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', pet: 'write', study: 'town', swrite: 'write' };
   let rpgMusic = 'town', heroesFrom = 'title';
   // 로그인 대답(계정의 캐릭터)은 놀이를 끊지 않는 화면에서만 반영한다. 놀이 중에 오면 pendingMe 에 두었다가 나올 때 반영한다.
   const SAFE = ['', 'title', 'heroes', 'setup', 'modes'];
@@ -300,6 +300,7 @@
     if (screen === 'write' && name !== 'write') tracer.stop();
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
     if (screen === 'pet' && name !== 'pet') Pet.leave();
+    if (screen === 'swrite' && name !== 'swrite') Study.stop();
     screen = name;
     document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === name));
     RPG.active(name === 'rpg');
@@ -311,6 +312,8 @@
     if (name === 'pals') renderPals();
     if (name === 'map') renderMap();
     if (name === 'pet') Pet.enter();
+    if (name === 'study') Study.enter();
+    if (name === 'swrite') Study.write();
     if (name === 'world') { renderScene(); guide(); if (save.lvPending) setTimeout(levelUp, 600); }
   }
   document.addEventListener('click', (e) => {
@@ -825,8 +828,15 @@
   function modeProgress(m) {
     return { done: m.worlds.filter((w) => save.done[w.id]).length, total: m.worlds.length };
   }
+  // 대기실 오른쪽은 두 쪽이다: 기초 공부(낱자부터 따라 쓰기) · 모험. 아직 아무 모험도 안 한 아이는 기초 공부부터 보여 준다.
+  const lobbyTab = () => save.tab || (Object.keys(save.done).length || Object.keys(save.words).length ? 'adv' : 'study');
   function renderModes() {
-    const pet = Pet.info();
+    const pet = Pet.info(), tab = lobbyTab();
+    document.querySelectorAll('#lobbyTabs .lobby-tab').forEach((b) => {
+      b.classList.toggle('on', b.dataset.tab === tab);
+      b.setAttribute('aria-selected', b.dataset.tab === tab);
+    });
+    $('#lobbyTabs .lobby-new').hidden = tab === 'study' || !Study.fresh();
     $('#modesHero').innerHTML = EP.hero_face ? imgTag(EP.hero_face.src, 'me-face') : H.svg(save.hero);
     $('#lobbyHero').innerHTML = `${heroPic(save)}<span class="lobby-tag">👒 옷 갈아입기</span>`;
     $('#lobbyPet').innerHTML = `${imgTag(pet.src, 'lobby-pet-img')}<span class="lobby-tag">${pet.none ? '🥚 알 고르기' : `${esc(pet.name)} · ${pet.stage}`}</span>${pet.alert ? '<i class="lobby-alert">!</i>' : ''}`;
@@ -836,7 +846,7 @@
     $('#modesName').textContent = heroName();
     $('#modesLv').textContent = `Lv.${save.lv}`;
     $('#modesStars').textContent = save.stars;
-    $('#modeCards').innerHTML = MODES.map((m) => {
+    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : MODES.map((m) => {
       const pr = modeProgress(m);
       return `<button class="mode-card" data-mode="${m.id}" style="--mc:${m.color}">
         <span class="mc-icon">${m.icon}</span>
@@ -853,7 +863,16 @@
         ${pet.alert ? '<span class="mc-alert">!</span>' : ''}
       </button>`;
   }
+  $('#lobbyTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]');
+    if (!b || b.dataset.tab === lobbyTab()) return;
+    S.sfx('tap');
+    save.tab = b.dataset.tab; persist();
+    renderModes();
+  });
   $('#modeCards').addEventListener('click', (e) => {
+    const st = e.target.closest('[data-study]');
+    if (st) { S.sfx('good'); Study.open(st.dataset.study); return; }
     const b = e.target.closest('[data-mode]');
     if (!b) return;
     S.sfx('good');
@@ -2129,7 +2148,7 @@
     let sure = false, sureDel = false;
     openModal(`
       <h2>보호자 화면</h2>
-      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}</dl>
+      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
       <div class="soon"><b>🗝️ 구독하면 모든 모험이 열려요</b>${LEARN_MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — 결제는 준비 중이에요. 지금은 모드마다 첫 월드가 무료예요.</div>
       <div class="btns">
@@ -2174,7 +2193,8 @@
 
   // ── 시작 ──────────────────────────────────────────────────
   Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite });
-  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, SUITS };
+  Study.init({ save: () => save, persist, hush, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
+  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
   applyArt();
   if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면
