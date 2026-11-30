@@ -1616,3 +1616,12 @@ textarea.area {
   .lp-hub-card, .lp-hub-img img { transition: none; }
   .lp-hub-card:hover, .lp-hub-card:hover .lp-hub-img img { transform: none; }
 }
+
+.lp-game-more { padding-top: 8px; }
+.lp-game-more h3 { font-size: 20px; margin: 0 0 14px; }
+.lp-more-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.lp-more-grid > div { background: var(--lp-sky); border-radius: 18px; padding: 18px 18px 20px; }
+.lp-more-grid b { display: block; font-size: 16px; margin-bottom: 6px; color: var(--lp-sky-ink); }
+.lp-more-grid p { margin: 0; color: #4f5a66; font-size: 14.5px; line-height: 1.55; }
+@media (max-width: 900px) { .lp-more-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .lp-more-grid { grid-template-columns: 1fr; } }

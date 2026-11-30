@@ -352,10 +352,18 @@ export default function Landing({
 const GAME_TILES = [
   { cls: 'hangul', img: '/game/write_h1.webp', title: '한글 따라 쓰기', text: '받침 없는 쉬운 글자부터 받침, 쌍자음까지. 그림을 보고 낱말을 한 글자씩 써요.' },
   { cls: 'english', img: '/game/write_e1.webp', title: '영어 따라 쓰기', text: 'bag, fish 같은 낱말을 알파벳 하나씩 쓰고, 소리와 뜻을 함께 들어요.' },
-  { cls: 'story', img: '/game/story.webp', title: '이야기 모험', text: '단짝과 함께 다친 토끼를 구해요. 약, 밴드를 직접 써야 이야기가 이어져요.' },
-  { cls: 'pet', img: '/game/pet.webp', title: '단짝 키우기', text: '알에서 깨운 단짝에게 이름을 지어 주고 돌봐요.' },
+  { cls: 'story', img: '/game/story.webp', title: '이야기 모험', text: '1화 “토끼를 구해라!”: 단짝과 함께 다친 토끼를 구해요. 약, 밴드를 직접 써야 이야기가 이어져요.' },
+  { cls: 'pet', img: '/game/pet.webp', title: '단짝 키우기', text: '알에서 깨운 단짝에게 이름을 지어 주고 4단계로 키워요. 키운 단짝은 모험에도 따라와요.' },
   { cls: 'hero', img: '/game/hero.webp', title: '아이를 닮은 주인공', text: '사진 한 장으로 우리 아이를 닮은 캐릭터를 그려 줘요.' },
   { cls: 'world', img: '/game/world_h1.webp', title: '걷고 뛰는 모험 세계', text: '숲, 바닷속, 공룡 나라, 우주까지. 친구를 만나면 낱말 쓰기가 시작돼요.' },
+]
+
+/** 타일로 보여 주지 않은 나머지 기능. */
+const GAME_EXTRAS = [
+  { title: '옷장', text: '모은 별로 소방관, 공룡, 한복, 우주복 등 옷 10벌을 사서 갈아입어요.' },
+  { title: '스티커 도감', text: '쓴 낱말이 스티커로 모이고, 몬스터가 떨어뜨린 글자 조각도 모아요.' },
+  { title: '매일 출석 선물', text: '하루 한 번 들어오면 별을 선물로 받아요.' },
+  { title: '보호자 화면', text: '모험마다 얼마나 했는지, 아이가 쓴 낱말이 무엇인지 한눈에 봐요.' },
 ]
 
 /** 2번 서비스: 게임으로 배우는 한글·영어(히어로 탐험대). */
@@ -380,7 +388,8 @@ function GameSection() {
           <ul className="lp-game-facts">
             <li><b>한글</b><span>9개 세계, 낱말 54개</span></li>
             <li><b>영어</b><span>9개 세계, 낱말 54개</span></li>
-            <li><b>더 있어요</b><span>역사 탐험, 세계 여행</span></li>
+            <li><b>역사</b><span>고조선부터 오늘까지 6개 시대</span></li>
+            <li><b>세계 여행</b><span>5개 대륙과 우리나라 한 바퀴</span></li>
           </ul>
           <a className="btn primary lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
         </div>
@@ -402,6 +411,15 @@ function GameSection() {
                 <p>{t.text}</p>
               </figcaption>
             </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="lp-section lp-game-more">
+        <h3>그 밖에도</h3>
+        <div className="lp-more-grid">
+          {GAME_EXTRAS.map((x) => (
+            <div key={x.title}><b>{x.title}</b><p>{x.text}</p></div>
           ))}
         </div>
       </section>
