@@ -269,9 +269,10 @@
     for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
     return h.toString(36);
   };
-  let voiceAudio = null;
+  let voiceAudio = null, seq = 0; // seq: 이어 말하기(speakParts)의 차례표 — 다른 말이 시작되거나 hush 하면 끊긴다
   /** by 는 말하는 단짝. 단짝의 말은 같은 글이라도 단짝마다 따로 녹음해 두어서 '단짝|글'로 찾는다. */
   function speak(html, lang = 'ko-KR', by) {
+    seq++;
     if (save.muted) return;
     const key = (t) => vkey(by ? `${by}|${plain(t)}` : t);
     const clip = VO[key(html)] || VO[key(altLine(html))];
@@ -292,7 +293,32 @@
     } catch (e) { /* 무시 */ }
   }
   const speakEn = (t) => speak(t, 'en-US');
-  const hush = () => { if (voiceAudio) voiceAudio.pause(); try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } };
+  /** 여러 마디를 이어서 말한다(놀이·기초 공부). 마디마다 녹음이 있으면 녹음을, 없으면 기기 음성으로 읽는다. */
+  function speakParts(parts, { lang = 'ko-KR', rate = 0.9 } = {}) {
+    hush();
+    if (save.muted) return;
+    const my = seq;
+    let i = 0;
+    const next = () => {
+      if (my !== seq || i >= parts.length) return;
+      const t = parts[i++], clip = lang.startsWith('ko') && VO[vkey(t)];
+      if (clip) {
+        voiceAudio = new Audio(clip);
+        voiceAudio.onended = next;
+        voiceAudio.play().catch(() => { /* 자동재생 막힘 */ });
+        return;
+      }
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = lang; u.rate = rate; u.pitch = 1.15;
+        u.onend = next;
+        speechSynthesis.speak(u);
+      } catch (e) { /* 무시 */ }
+    };
+    next();
+  }
+  const hush = () => { seq++; if (voiceAudio) voiceAudio.pause(); try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ } };
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
@@ -2344,8 +2370,8 @@
   Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite,
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
-  Study.init({ save: () => save, persist, hush, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  Play.init({ save: () => save, persist, hush, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
+  Study.init({ save: () => save, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
+  Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
   window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
   applyArt();

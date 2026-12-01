@@ -48,6 +48,10 @@ require('../pet.js');
 Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
 // 단짝이 방에서 직접 하는 말 (pet.js 의 TALK) — 단짝마다 자기 목소리로
 Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => addPal(t, p)));
+// 놀이 (play.js 의 lines) · 기초 공부 (study.js 의 lines)
+require('../hangul.js'); require('../play.js'); require('../study.js');
+window.Play.lines().forEach((t) => add(t, 'narr'));
+window.Study.lines().forEach((t) => add(t, 'narr'));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));

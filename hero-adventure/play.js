@@ -1,6 +1,6 @@
 /* 놀이 — 대기실의 세 번째 쪽(기초 공부 · 모험 · 놀이). 손으로 하는 놀이를 모아 둔다: 볼링 · 탁구 · 요리 학원 · 운전.
    놀이는 reg({ id, name, icon, color, desc, note(), start(box) }) 로 하나씩 보탠다 — start 는 그만둘 때 부를 함수를 돌려준다(없어도 된다).
-   끝까지 하면 별을 준다 — 놀이마다 하루 한 번만(prize). 말은 기기 TTS 로 한다. 기록은 save.play 에 둔다.
+   끝까지 하면 별을 준다 — 놀이마다 하루 한 번만(prize). 하는 말은 SAY 에 모아 두고 성우 녹음으로 읽는다(없으면 기기 TTS). 기록은 save.play 에 둔다.
    window.Play.init(api) · cards() · open(id) · enter() · stop() */
 (function () {
   'use strict';
@@ -29,14 +29,46 @@
   }
   const prizeHtml = (n) => (n ? `<p class="play-prize">⭐ 별 ${n}개를 받았어요!</p>` : '<p class="play-prize got">오늘 별은 벌써 받았어요. 내일 또 받아요!</p>');
 
-  function say(text) {
-    api.hush();
-    if (api.save().muted || !('speechSynthesis' in window)) return;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = 1.15;
-      speechSynthesis.speak(u);
-    } catch (e) { /* 소리 없이 진행 */ }
+  // ── 말 ────────────────────────────────────────────────────
+  /** 마디를 이어서 말한다. 마디마다 성우 녹음이 있으면 그것을, 없으면 기기 TTS 로 읽는다(game.js 의 speakParts) */
+  function say(...parts) { api.speak(parts.filter(Boolean)); }
+  const bare = (t) => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  // 놀이에서 소리 내어 하는 말. lines() 가 성우 대사 목록(tools/dump_lines.js)으로 내보내니, 말을 새로 만들면 여기에 두고 lines() 에도 넣는다.
+  // 녹음은 글자 하나까지 같아야 찾으므로 이름처럼 바뀌는 것은 넣지 않는다(탁구 상대는 '단짝'이나 '초코'로 읽는다).
+  // 성우가 숫자를 '일 개'로 읽지 않게, 소리 내는 말은 '한 개'처럼 글자로 적는다(화면 글은 숫자 그대로)
+  const cnt = (n) => (n === 20 ? '스무' : ['', '열', '스물', '서른', '마흔', '쉰'][Math.floor(n / 10)] + ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'][n % 10]);
+  const SAY = {
+    bowlHow: '공을 손가락으로 잡고 앞으로 쭉 밀어요.<br>똑바로 밀어야 도랑에 안 빠져요. 모두 다섯 회 굴려요.',
+    pins: (n) => (n ? `${n}개!` : '아쉬워요!'), strike: '스트라이크!', spare: '스페어!', gutter: '도랑에 빠졌어요!',
+    bowlEnd: (n) => `핀 ${n}개를 쓰러뜨렸어요!`,
+    pinsSay: (n) => (n ? `${cnt(n)} 개!` : '아쉬워요!'), bowlEndSay: (n) => (n ? `핀 ${cnt(n)} 개를 쓰러뜨렸어요!` : '아쉬워요! 다음에는 꼭 쓰러뜨려 봐요.'),
+    pongHow: (n, pts = '5점') => `손가락을 위아래로 움직여 공을 받아쳐요.<br>${n}보다 먼저 ${pts}을 내면 이겨요.`,
+    point: '한 점!', oppPoint: (n) => `${n} 한 점!`, win: '이겼어요!', lose: (n) => `${n}${josa(n, '이', '가')} 이겼어요. 한 판 더 해 볼까요?`,
+    cookAsk: '요리 학원이에요. 무엇을 만들고 싶어요?', step: (i, s) => `${ORD[i]}, ${s.say}.`, press: '단추를 여러 번 눌러요.',
+    turn: (k) => `지금은 ${ING[k].n} 차례예요.`, dish: (d) => `${d.name} 완성! 맛있겠다!`,
+    driveHow: '손가락으로 차를 위아래로 움직여요.<br>[속도] 를 누르면 달리고, 빨간불에는 [브레이크]!',
+    driveHowSay: '손가락으로 차를 위아래로 움직여요. 속도를 누르면 달리고, 빨간불에는 브레이크!',
+    go: '출발! 카페까지 안전하게 가요.', police: '삐뽀삐뽀! 빨간불에는 멈춰야 해요. 벌점 십 점!', arrive: '카페에 도착했어요!', arriveSafe: '카페에 도착! 안전 운전 왕이에요!',
+    yellow: '노란불이에요. 천천히!', red: '빨간불! 멈춰요!', green: '초록불! 출발!', greenGo: '초록불이에요. 이제 출발!',
+  };
+  const OPP_SAY = ['단짝', '초코'];
+  function lines() {
+    const out = [PRIZE_SAY, bare(SAY.bowlHow), SAY.strike, SAY.spare, SAY.gutter, SAY.point, SAY.win, SAY.cookAsk, SAY.press,
+      SAY.driveHowSay, SAY.go, SAY.police, SAY.arrive, SAY.arriveSafe, SAY.yellow, SAY.red, SAY.green, SAY.greenGo];
+    for (let n = 0; n <= 9; n++) out.push(SAY.pinsSay(n));
+    for (let n = 0; n <= 50; n++) out.push(SAY.bowlEndSay(n));
+    OPP_SAY.forEach((n) => out.push(bare(SAY.pongHow(n, '오 점')), SAY.oppPoint(n), SAY.lose(n)));
+    DISHES.forEach((d) => {
+      out.push(SAY.dish(d));
+      d.steps.forEach((s, i) => {
+        out.push(SAY.step(i, s));
+        if (s.t !== 'add') return;
+        out.push(SAY.turn(s.k));
+        const I = Object.assign({}, ING[s.k], s);
+        if (!s.auto) out.push(HOW[I.act](I));
+      });
+    });
+    return [...new Set(out)];
   }
 
   // ── 놀이 목록 · 화면 ───────────────────────────────────────
@@ -80,12 +112,12 @@
   }
 
   /** 시작하기 전에 어떻게 하는지 알려 주는 쪽지 */
-  function intro(box, g, text, go) {
+  function intro(box, g, text, go, spoken) {
     const el = document.createElement('div');
     el.className = 'play-intro';
     el.innerHTML = `<div class="pi-card"><span class="pi-icon">${g.icon}</span><h2>${g.name}</h2><p>${text}</p><button class="big-btn go">시작!</button></div>`;
     box.appendChild(el);
-    say(text.replace(/<[^>]+>/g, ' '));
+    say(bare(spoken || text));
     $('button', el).addEventListener('click', () => { api.S.sfx('good'); api.hush(); el.remove(); go(); });
   }
   /** 끝났을 때: 한 번 더 · 그만하기 */
@@ -169,14 +201,14 @@
   }
 
   // ── 볼링 ──────────────────────────────────────────────────
-  // 가로로 긴 레인. 왼쪽에서 공을 손가락으로 잡고 앞으로 밀면 굴러가 오른쪽 끝의 핀을 쓰러뜨린다. 도랑은 없다(위아래 벽에 튕긴다).
+  // 가로로 긴 레인. 왼쪽에서 공을 손가락으로 잡고 앞으로 밀면 굴러가 오른쪽 끝의 핀을 쓰러뜨린다. 비뚤게 밀면 위아래 도랑에 빠져 핀을 못 맞힌다.
   // 한 회에 두 번까지 굴리고(스페어), 모두 5회. 점수는 쓰러뜨린 핀 수(가장 많으면 50).
   reg({
     id: 'bowl', name: '볼링', icon: '🎳', color: '#5b8def', desc: '공을 굴려 핀을 쓰러뜨려요',
     note: () => (rec().bowl ? `최고 ${rec().bowl}개` : '5번 굴려요'),
     start(box) {
       // 길이의 단위는 레인 너비(=1). x 는 레인 오른쪽 끝이 0(왼쪽으로 갈수록 음수), y 는 레인 한가운데가 0.
-      const FRAMES = 5, R = 0.1, PR = 0.05, SP = 0.235, MB = 6, VMIN = 1.7, VMAX = 4.6;
+      const FRAMES = 5, R = 0.1, PR = 0.05, SP = 0.235, MB = 4, VMIN = 1.7, VMAX = 4.6, GW = 0.14; // GW 도랑 너비
       let L = { h: 1, W: 1, cy: 0, len: 3 };
       let frames, fi, ti, pins, ball, state = 'intro', grab = null, banner = null, tRoll = 0, tDead = 0, idle = 9, clock = 0, strikes = 0, spares = 0, knockAt = 0;
       const X = (x) => L.W + x * L.h, Y = (y) => L.cy + y * L.h;
@@ -186,7 +218,7 @@
         pins = [];
         for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) pins.push({ x: -0.17 - (3 - r) * SP * 0.866, y: (i - r / 2) * SP, vx: 0, vy: 0, down: false, gone: 0, ang: 0 });
       }
-      function newBall() { ball = { x: home(), y: 0, vx: 0, vy: 0, live: true, roll: 0 }; state = 'aim'; grab = null; idle = 0; }
+      function newBall() { ball = { x: home(), y: 0, vx: 0, vy: 0, live: true, roll: 0, gut: 0 }; state = 'aim'; grab = null; idle = 0; }
       const total = () => frames.reduce((n, f) => n + (f[0] || 0) + (f[1] || 0), 0);
       const mark = (f, k) => (f[k] == null ? '' : k === 0 ? (f[0] === 10 ? 'X' : f[0] || '-') : f[0] + f[1] === 10 ? '/' : f[1] || '-');
       function board() {
@@ -209,24 +241,25 @@
           if (ball.vx < 0.9) ball.vx += 1.2 * dt; // 레인이 살짝 기울어 있어 공은 끝까지 굴러간다
           ball.x += ball.vx * dt; ball.y += ball.vy * dt;
           ball.roll += Math.hypot(ball.vx, ball.vy) * dt / R;
-          if (Math.abs(ball.y) > 0.5 - R) { ball.y = Math.sign(ball.y) * (0.5 - R); ball.vy *= -0.85; api.S.sfx('step'); }
+          if (ball.gut) ball.y += (ball.gut * (0.5 + GW / 2) - ball.y) * Math.min(1, dt * 14);
+          else if (Math.abs(ball.y) > 0.5 - R * 0.3) { ball.gut = Math.sign(ball.y); ball.vy = 0; api.S.sfx('step'); } // 도랑에 빠졌다
           if (ball.x > R + 0.12) ball.live = false; // 끝으로 빠졌다
         }
         for (const p of pins) {
           if (p.vx || p.vy) {
             p.x += p.vx * dt; p.y += p.vy * dt;
-            const f = Math.exp(-1.6 * dt); p.vx *= f; p.vy *= f;
+            const f = Math.exp(-2.4 * dt); p.vx *= f; p.vy *= f;
             if (Math.hypot(p.vx, p.vy) < 0.03) { p.vx = 0; p.vy = 0; }
             if (Math.abs(p.y) > 0.5 - PR) { p.y = Math.sign(p.y) * (0.5 - PR); p.vy *= -0.6; }
             if (p.x > 0.06) { knock(p); if (p.x > 0.2) { p.vx = 0; p.vy = 0; } } // 뒤로 넘어가 떨어졌다
           }
-          if (!ball.live || p.gone) continue;
+          if (!ball.live || ball.gut || p.gone) continue;
           const dx = p.x - ball.x, dy = p.y - ball.y, d = Math.hypot(dx, dy), min = R + (p.down ? PR * 1.3 : PR);
           if (d >= min || !d) continue;
           const nx = dx / d, ny = dy / d, rel = (ball.vx - p.vx) * nx + (ball.vy - p.vy) * ny;
           p.x += nx * (min - d); p.y += ny * (min - d);
           if (rel <= 0) continue;
-          const j = (1.85 * rel) / (1 / MB + 1);
+          const j = (1.6 * rel) / (1 / MB + 1);
           ball.vx -= (j / MB) * nx; ball.vy -= (j / MB) * ny;
           p.vx += j * nx; p.vy += j * ny;
           knock(p);
@@ -242,7 +275,7 @@
             if (rel <= 0) continue;
             const j = 0.85 * rel;
             p.vx -= j * nx; p.vy -= j * ny; q.vx += j * nx; q.vy += j * ny;
-            if (rel > 0.22) { knock(p); knock(q); }
+            if (rel > 0.4) { knock(p); knock(q); }
           }
         }
       }
@@ -251,11 +284,11 @@
         const n = pins.filter((p) => p.down && !p.gone).length, left = pins.filter((p) => !p.down).length;
         pins.forEach((p) => { if (p.down && !p.gone) p.gone = 0.001; });
         frames[fi][ti] = n;
-        let text = n ? `${n}개!` : '아쉬워요!', color = '#fff';
-        if (!left && ti === 0) { text = '스트라이크!'; color = '#ffe45c'; strikes++; api.S.sfx('fanfare'); api.confetti(40); }
-        else if (!left) { text = '스페어!'; color = '#9df5c4'; spares++; api.S.sfx('win'); api.confetti(24); }
+        let text = !n && ball.gut ? SAY.gutter : SAY.pins(n), color = '#fff';
+        if (!left && ti === 0) { text = SAY.strike; color = '#ffe45c'; strikes++; api.S.sfx('fanfare'); api.confetti(40); }
+        else if (!left) { text = SAY.spare; color = '#9df5c4'; spares++; api.S.sfx('win'); api.confetti(24); }
         else api.S.sfx(n ? 'good' : 'nope');
-        say(text);
+        say(text === SAY.pins(n) ? SAY.pinsSay(n) : text);
         banner = { text, color, t: 0, life: 1.4 };
         board();
         after(1500, () => {
@@ -273,9 +306,9 @@
         const stars = prize('bowl');
         api.persist();
         api.S.sfx('fanfare'); api.confetti(36);
-        say(`핀 ${sum}개를 쓰러뜨렸어요!${stars ? ` ${PRIZE_SAY}` : ''}`);
+        say(SAY.bowlEndSay(sum), stars && PRIZE_SAY);
         const bits = [strikes && `스트라이크 ${strikes}번`, spares && `스페어 ${spares}번`, sum > best && best ? '새 기록이에요!' : `최고 기록 ${Math.max(sum, best)}개`].filter(Boolean);
-        result({ icon: '🎳', title: `핀 ${sum}개를 쓰러뜨렸어요!`, sub: bits.join(' · '), again: reset, stars });
+        result({ icon: '🎳', title: SAY.bowlEnd(sum), sub: bits.join(' · '), again: reset, stars });
       }
 
       // 손가락: 공을 잡고(레인 앞쪽 어디를 눌러도 공이 손가락으로 온다) 앞으로 밀다가 놓으면 그 빠르기로 굴러간다
@@ -294,7 +327,7 @@
         if (dt < 0.012) return;
         const vx = (b.x - a.x) / L.h / dt, vy = (b.y - a.y) / L.h / dt;
         if (vx < 0.5) return; // 앞으로 밀어야 굴러간다
-        const sp = clamp(Math.hypot(vx, vy), VMIN, VMAX), ang = clamp(Math.atan2(vy, vx), -0.55, 0.55);
+        const sp = clamp(Math.hypot(vx, vy), VMIN, VMAX), ang = clamp(Math.atan2(vy, vx) * 0.8, -0.45, 0.45);
         ball.vx = Math.cos(ang) * sp; ball.vy = Math.sin(ang) * sp;
         state = 'roll'; tRoll = 0; tDead = 0;
         api.S.sfx('whoosh');
@@ -302,7 +335,7 @@
 
       const st = stage(box, {
         layout(v) {
-          const h = Math.min(v.H - 96, v.W * 0.36);
+          const h = Math.min((v.H - 96) / (1 + GW * 2), v.W * 0.27); // 레인을 길게: 너비를 화면의 0.27 로 잡아 길이가 너비의 3.7배쯤
           L = { h, W: v.W, cy: 78 + (v.H - 78 - 14) / 2, len: v.W / h };
           if (ball && state === 'aim' && !grab) ball.x = home();
         },
@@ -354,8 +387,14 @@
           const pit = ctx.createLinearGradient(W - h * 0.07, 0, W, 0);
           pit.addColorStop(0, 'rgba(20, 16, 50, 0)'); pit.addColorStop(1, 'rgba(20, 16, 50, .75)');
           ctx.fillStyle = pit; ctx.fillRect(W - h * 0.07, y0, h * 0.07, h);
-          // 벽(도랑 대신 통통 튕기는 범퍼)
-          for (const ry of [y0 - rail, y0 + h]) {
+          // 도랑(공이 빠지면 핀을 못 맞힌다)과 그 바깥 벽
+          const gw = GW * h;
+          for (const gy of [y0 - gw, y0 + h]) {
+            const g = ctx.createLinearGradient(0, gy, 0, gy + gw);
+            g.addColorStop(0, '#1b1a45'); g.addColorStop(0.5, '#3f3e80'); g.addColorStop(1, '#1b1a45');
+            ctx.fillStyle = g; ctx.fillRect(0, gy, W, gw);
+          }
+          for (const ry of [y0 - gw - rail, y0 + h + gw]) {
             const g = ctx.createLinearGradient(0, ry, 0, ry + rail);
             g.addColorStop(0, '#8fe0ff'); g.addColorStop(0.5, '#3d9be8'); g.addColorStop(1, '#2468b8');
             ctx.fillStyle = g; rr(ctx, -rail, ry, W + rail * 2, rail, rail / 2); ctx.fill();
@@ -401,7 +440,7 @@
           }
           // 공
           if (ball && ball.live && state !== 'intro') {
-            const x = X(ball.x), y = Y(ball.y), br = R * h * (grab ? 1.08 : 1);
+            const x = X(ball.x), y = Y(ball.y), br = R * h * (grab ? 1.08 : ball.gut ? 0.7 : 1);
             if (state === 'aim' && !grab) {
               ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 + 0.3 * Math.sin(clock * 5)})`; ctx.lineWidth = 3;
               ctx.beginPath(); ctx.arc(x, y, br * (1.25 + 0.08 * Math.sin(clock * 5)), 0, TAU); ctx.stroke();
@@ -434,7 +473,7 @@
       });
       rack();
       ball = { x: 0, y: 0, vx: 0, vy: 0, live: false, roll: 0 };
-      intro(box, GAMES.bowl, '공을 손가락으로 잡고 앞으로 쭉 밀어요.<br>한 회에 두 번, 모두 다섯 회 굴려요.', () => { reset(); });
+      intro(box, GAMES.bowl, SAY.bowlHow, () => { reset(); });
       return st.stop;
     },
   });
@@ -448,7 +487,7 @@
       // 길이의 단위는 탁구대 세로(=1). 탁구대 한가운데가 (0, 0).
       const A = 1.75, BR = 0.036, PH = 0.15, PX = A / 2 - 0.07, WIN = 5, LIM = 0.5 - PH * 0.75;
       const info = api.Pet.info(), EP = api.EP;
-      const opp = !info.none && info.born ? { name: info.name || '단짝', src: info.src } : { name: '초코', src: (EP.pet_choco_2 || EP.npc_choco || {}).src };
+      const opp = !info.none && info.born ? { name: info.name || '단짝', say: OPP_SAY[0], src: info.src } : { name: '초코', say: OPP_SAY[1], src: (EP.pet_choco_2 || EP.npc_choco || {}).src };
       const me = { y: 0, ty: 0, score: 0, swing: 0, hop: 0 }, pet = { y: 0, score: 0, swing: 0, aim: 0, hop: 0 };
       let T = { h: 1, cx: 0, cy: 0 }, ball = null, state = 'intro', wait = 0, banner = null, clock = 0;
       const keys = {};
@@ -476,9 +515,9 @@
         who.score++;
         state = 'point';
         const mine = who === me, over = who.score >= WIN;
-        if (mine) { api.S.sfx('good'); me.hop = 1; banner = { text: '한 점!', color: '#ffe45c', t: 0, life: 1.2 }; }
+        if (mine) { api.S.sfx('good'); me.hop = 1; banner = { text: SAY.point, color: '#ffe45c', t: 0, life: 1.2 }; }
         else { api.S.sfx('nope'); pet.hop = 1; banner = { text: `${opp.name} 한 점!`, color: '#fff', t: 0, life: 1.2 }; }
-        if (!over) say(banner.text);
+        if (!over) say(mine ? SAY.point : SAY.oppPoint(opp.say));
         board();
         after(1300, () => { if (over) finish(mine); else serve(mine ? 1 : -1); });
       }
@@ -488,7 +527,7 @@
         if (won) { const r = rec(); r.pong = (r.pong || 0) + 1; api.S.sfx('fanfare'); api.confetti(40); }
         api.persist();
         const name = esc(opp.name), title = won ? '이겼어요!' : `${name}${josa(opp.name, '이', '가')} 이겼어요`;
-        say(`${won ? '이겼어요!' : `${opp.name}${josa(opp.name, '이', '가')} 이겼어요. 한 판 더 해 볼까요?`}${stars ? ` ${PRIZE_SAY}` : ''}`);
+        say(won ? SAY.win : SAY.lose(opp.say), stars && PRIZE_SAY);
         result({ icon: won ? '🏆' : '🏓', title, sub: `${me.score} : ${pet.score}${won ? '' : '<br>한 판 더 해 볼까요?'}`, again: reset, stars });
       }
       const st = stage(box, {
@@ -574,7 +613,7 @@
         },
       });
       board();
-      intro(box, GAMES.pong, `손가락을 위아래로 움직여 공을 받아쳐요.<br>${esc(opp.name)}보다 먼저 5점을 내면 이겨요.`, () => { reset(); });
+      intro(box, GAMES.pong, SAY.pongHow(esc(opp.name)), () => { reset(); }, SAY.pongHow(opp.say, '오 점'));
       return st.stop;
     },
   });
@@ -994,7 +1033,7 @@
         hud('🧑‍🍳 요리 학원 · 무엇을 만들고 싶어요?');
         box.innerHTML = `<div class="ck-menu">
           <div class="ck-grid">${DISHES.map((d) => { const m = made()[d.id]; return `<button class="ck-dish" data-dish="${d.id}">${pic(d)}<b>${d.name}</b>${m ? `<i>${m.crown ? '👑' : '✔'}</i>` : ''}</button>`; }).join('')}</div></div>`;
-        if (!asked) { asked = true; say('요리 학원이에요. 무엇을 만들고 싶어요?'); }
+        if (!asked) { asked = true; say(SAY.cookAsk); }
         box.querySelectorAll('[data-dish]').forEach((b) => b.addEventListener('click', () => { api.S.sfx('good'); kitchen(DISHES.find((d) => d.id === b.dataset.dish)); }));
       }
 
@@ -1019,7 +1058,7 @@
         const pot = $('.ck-pot', box), spot = $('.ck-spot', box), left = $('.ck-left', box), act = $('.ck-act', box), trayEl = $('.ck-tray', box), chips = box.querySelectorAll('.ck-step');
         const sc = scene(pot, d);
         const step = () => d.steps[si];
-        const tell = () => { const s = step(); say(`${ORD[si]}, ${s.say}.${s.t === 'cook' ? ' 단추를 여러 번 눌러요.' : ''}`); };
+        const tell = () => { const s = step(); say(SAY.step(si, s), s.t === 'cook' && SAY.press); };
         const gauge = (k) => { const g = $('.ck-gauge i', act); if (g) g.style.width = `${clamp(k, 0, 1) * 100}%`; };
         const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
@@ -1069,7 +1108,7 @@
           if (k !== want) {
             miss++;
             api.S.sfx('nope'); api.FX.shake(b);
-            say(`지금은 ${ING[want].n} 차례예요.`);
+            say(SAY.turn(want));
             return;
           }
           busy = true;
@@ -1226,7 +1265,7 @@
           const fin = $('.ck-final', pot);
           if (fin) fin.hidden = false;
           api.S.sfx('fanfare'); api.confetti(40);
-          say(`${d.name} 완성! 맛있겠다!${stars ? ` ${PRIZE_SAY}` : ''}`);
+          say(SAY.dish(d), stars && PRIZE_SAY);
           $('.ck-right', box).innerHTML = `<div class="ck-fin"><h2>${d.name} 완성!</h2>
             <p>${miss ? '차례대로 끝까지 잘 만들었어요.' : '한 번도 안 틀리고 만들었어요! 👑'}</p>${prizeHtml(stars)}
             <div class="play-btns"><button class="big-btn go" data-ck="menu">다른 요리</button><button class="big-btn ghost" data-ck="again">한 번 더</button></div></div>`;
@@ -1320,7 +1359,7 @@
         talk('');
         state = 'drive';
         board(true);
-        say('출발! 카페까지 안전하게 가요.');
+        say(SAY.go);
       }
       function bump() {
         if (car.blink > 0) return;
@@ -1335,7 +1374,7 @@
         police = { x: car.x - CARX - 90, y: clamp(car.y + (car.y > ROAD / 2 ? -LANE : LANE), 24, ROAD - 24), phase: 'come', t: 0, light: l };
         api.S.sfx('nope');
         talk('🚓 삐뽀삐뽀! 빨간불에는 멈춰야 해요.<b>벌점 10점</b>');
-        say('삐뽀삐뽀! 빨간불에는 멈춰야 해요. 벌점 십 점!');
+        say(SAY.police);
         board();
       }
       function finish() {
@@ -1347,7 +1386,7 @@
         const stars = prize('drive');
         api.persist();
         api.S.sfx('fanfare'); api.confetti(40);
-        say(`${safe ? '카페에 도착! 안전 운전 왕이에요!' : '카페에 도착했어요!'}${stars ? ` ${PRIZE_SAY}` : ''}`);
+        say(safe ? SAY.arriveSafe : SAY.arrive, stars && PRIZE_SAY);
         result({ icon: safe ? '👑' : '☕', title: '카페에 도착!', sub: safe ? '신호도 잘 지키고 한 번도 안 부딪혔어요.<br><b>안전 운전 왕!</b>' : `벌점 <b>${pen}점</b> · 쿵 <b>${bumps}번</b><br>다음에는 더 안전하게 가 봐요.`, again: reset, stars });
       }
 
@@ -1391,14 +1430,14 @@
           // 신호등 · 건널목
           for (const l of lights) {
             const dist = l.x - front;
-            if (l.s === 'green' && l.armed && dist < 700 && dist > 160) { l.s = 'yellow'; l.t = 1.3; l.armed = false; say('노란불이에요. 천천히!'); }
+            if (l.s === 'green' && l.armed && dist < 700 && dist > 160) { l.s = 'yellow'; l.t = 1.3; l.armed = false; say(SAY.yellow); }
             else if (l.s === 'yellow' && (l.t -= dt) <= 0) {
               l.s = 'red'; l.t = 4.2;
               l.peds = ['🦆', '🐥', '🐥'].map((e, i) => ({ e, x: l.x + 34 + i * 12, y: -26 - i * 30 }));
-              api.S.sfx('nope'); say('빨간불! 멈춰요!');
+              api.S.sfx('nope'); say(SAY.red);
             } else if (l.s === 'red' && state !== 'police' && (l.t -= dt) <= 0) {
               l.s = 'green';
-              if (dist > -120 && dist < 520) { api.S.sfx('good'); say('초록불! 출발!'); banner = { text: '초록불! 출발!', color: '#9df5c4', t: 0, life: 1.2 }; }
+              if (dist > -120 && dist < 520) { api.S.sfx('good'); say(SAY.green); banner = { text: SAY.green, color: '#9df5c4', t: 0, life: 1.2 }; }
             }
             if (state === 'drive' && l.s === 'red' && !l.hit && front0 <= l.x + 8 && front > l.x + 8) { l.hit = true; caught(l); }
             for (const p of l.peds) {
@@ -1421,7 +1460,7 @@
               talk('');
               police.light.s = 'green'; police.light.t = 0;
               state = 'drive';
-              say('초록불이에요. 이제 출발!');
+              say(SAY.greenGo);
             } else if (police.phase === 'go') {
               police.v = Math.min(560, police.v + 500 * dt); police.x += police.v * dt;
               if (police.x > car.x + G.vw) police = null;
@@ -1583,7 +1622,7 @@
           pop(ctx, banner, W / 2, sy(ROAD / 2), 44 * u);
         },
       });
-      intro(box, GAMES.drive, '손가락으로 차를 위아래로 움직여요.<br>[속도] 를 누르면 달리고, 빨간불에는 [브레이크]!', () => { reset(); });
+      intro(box, GAMES.drive, SAY.driveHow, () => { reset(); }, SAY.driveHowSay);
       return st.stop;
     },
   });
@@ -1598,6 +1637,6 @@
         api.go('modes');
       });
     },
-    cards, open, enter, stop,
+    cards, open, enter, stop, lines,
   };
 })();

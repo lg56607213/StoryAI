@@ -1,7 +1,7 @@
 /* 기초 공부 — 글자를 처음 배우는 아이(4~5살)가 낱자부터 차례로 따라 쓴다.
    자음 · 모음 · 알파벳 · 기초 한글(가갸거겨) · 기초 단어 · 받침 단어, 여섯 가지.
    고르는 화면(#study)과 쓰는 화면(#swrite)이 있고, 하나를 다 쓰면 소리 내어 읽어 주고 별을 하나 준다.
-   읽어 주는 목소리는 기기의 말하기(TTS)다 — 녹음은 나중에 한꺼번에 한다. */
+   낱자 이름과 두 글자 넘는 낱말은 성우 녹음으로(lines → tools/dump_lines.js), 한 글자 소리와 알파벳은 기기의 말하기(TTS)로 읽어 준다. */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -108,15 +108,10 @@
   }
 
   // ── 목소리 ────────────────────────────────────────────────
-  function say(text, lang = 'ko-KR') {
-    api.hush();
-    if (api.save().muted || !('speechSynthesis' in window)) return;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang; u.rate = 0.75; u.pitch = 1.15;
-      speechSynthesis.speak(u);
-    } catch (e) { /* 무시 */ }
-  }
+  const DONE_SAY = '참 잘했어요!';
+  const say = (text, lang = 'ko-KR') => api.speak([text], { lang, rate: 0.75 });
+  /** 성우가 읽을 말. 한 글자짜리는 녹음이 어색해질 수 있어 뺀다 */
+  const lines = () => [DONE_SAY, ...JAUM.map(([, name]) => name), ...[...WORDS, ...BATCHIM].flatMap(([, ...ws]) => ws.map((t) => t.split(' ')[0])).filter((w) => w.length > 1)];
 
   // ── 대기실 카드 ───────────────────────────────────────────
   function cards() {
@@ -237,7 +232,7 @@
     if (cur.idx < list().length - 1) { cur.idx++; startItem(); return; }
     // 한 묶음을 끝까지 썼다 → 칭찬하고 고르는 화면으로
     S().sfx('win'); api.confetti(30);
-    say('참 잘했어요!');
+    say(DONE_SAY);
     later(1700, () => api.go('study'));
   }
 
@@ -264,5 +259,5 @@
     $('#swRedo').addEventListener('click', () => { S().sfx('tap'); run++; startUnit(); });
   }
 
-  window.Study = { init, open, enter, write, stop, cards, summary, progress, fresh: () => !state().seen, KINDS, get cur() { return cur; } };
+  window.Study = { lines, init, open, enter, write, stop, cards, summary, progress, fresh: () => !state().seen, KINDS, get cur() { return cur; } };
 })();
