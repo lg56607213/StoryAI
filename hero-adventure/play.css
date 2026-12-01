@@ -68,15 +68,17 @@
 .ck-step.done i { background: #2bb673; font-size: 0; }
 .ck-step.done i::before { content: '✓'; font-size: 15px; }
 .ck-main { flex: 1; min-height: 0; display: flex; gap: 14px; }
-.ck-left { flex: 0 0 40%; min-width: 0; display: grid; place-items: center; isolation: isolate; }
+.ck-left { flex: 0 0 40%; min-width: 0; display: grid; place-items: center; padding-top: calc(min(34vw, 60vh) * .26); isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ck-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ck-spot { position: relative; }
+.ck-svg { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: middle; flex: none; overflow: visible; }
 
 /* 그릇 (위에서 본 모습) */
 .ck-pot { position: relative; width: calc(min(34vw, 60vh) * var(--k, 1)); height: calc(min(34vw, 60vh) * var(--k, 1)); border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ck-pot::before, .ck-pot::after { content: ''; position: absolute; z-index: -1; }
-.ck-pot.bowl { background: radial-gradient(circle, #fffaf0 0 60%, #e6d8bc 61% 64%, #fff 65%); border: 5px solid #d8c7a6; box-shadow: 0 10px 0 rgba(120, 80, 30, .18); }
+.ck-pot.bowl { background: radial-gradient(circle, #c5ead6 0 60%, #9bd3b6 61% 64%, #e4f6ec 65%); border: 5px solid #86c5a4; box-shadow: 0 10px 0 rgba(40, 110, 80, .2); }
 .ck-pot.plate { background: radial-gradient(circle, #fff 0 56%, #dfe7f2 57% 59%, #fff 60%); border: 5px solid #cfd8e6; box-shadow: 0 8px 0 rgba(60, 80, 120, .16); }
-.ck-pot.cup { background: radial-gradient(circle, #fff 0 62%, #bcdcff 63% 70%, #e9f4ff 71%); border: 5px solid #8cc0f5; box-shadow: 0 10px 0 rgba(40, 90, 150, .18); --k: .84; }
+.ck-pot.cup { background: radial-gradient(circle, #d9ecff 0 62%, #bcdcff 63% 70%, #e9f4ff 71%); border: 5px solid #8cc0f5; box-shadow: 0 10px 0 rgba(40, 90, 150, .18); --k: .84; }
 .ck-pot.cup::after { right: -21%; top: 33%; width: 34%; height: 34%; border: 13px solid #8cc0f5; border-radius: 50%; }
 .ck-pot.pan { background: radial-gradient(circle, #565c6e 0 66%, #2e323d 67%); border: 5px solid #23262f; box-shadow: 0 10px 0 rgba(0, 0, 0, .2); --k: .9; }
 .ck-pot.pan::after { left: -30%; top: 43%; width: 36%; height: 14%; border-radius: 99px; background: #3a2f2a; }
@@ -84,19 +86,97 @@
 .ck-pot.pot::before, .ck-pot.pot::after { top: 38%; width: 16%; height: 24%; border-radius: 12px; background: #5d6577; }
 .ck-pot.pot::before { left: -10%; } .ck-pot.pot::after { right: -10%; }
 .ck-pot.board { border-radius: 12%; background: repeating-linear-gradient(90deg, rgba(150, 95, 40, .12) 0 3px, transparent 3px 26px), #e9bd7e; border: 5px solid #c89350; box-shadow: 0 10px 0 rgba(120, 70, 20, .22); --k: .94; }
-.ck-wash { position: absolute; inset: 21%; border-radius: 50%; opacity: .92; transition: background .7s; }
-.ck-items { position: absolute; inset: 14%; }
-.ck-it { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); font-size: min(6.6vw, 11.5vh); line-height: 1; animation: play-pop .3s; transition: font-size .5s, opacity .5s; }
-.ck-it.in { font-size: min(4vw, 7vh); opacity: .7; } /* 섞인 재료는 작게 스며든다 */
+.ck-pot.tray { border-radius: 10%; background: linear-gradient(#f6eedd, #f6eedd) center / 88% 88% no-repeat, #aab2c2; border: 5px solid #6d7588; box-shadow: 0 10px 0 rgba(40, 50, 80, .22); --k: .94; }
 .ck-pot.stir { cursor: grab; outline: 5px dashed #ff9f43; outline-offset: 7px; animation: ck-stir 1s ease-in-out infinite; }
 @keyframes ck-stir { 50% { outline-offset: 12px; } }
-.ck-pot.heat { animation: ck-heat .35s ease-in-out infinite alternate; }
-@keyframes ck-heat { from { box-shadow: 0 0 0 6px rgba(255, 140, 40, .5), 0 0 30px 10px rgba(255, 90, 30, .45); } to { box-shadow: 0 0 0 12px rgba(255, 190, 60, .55), 0 0 44px 18px rgba(255, 90, 30, .6); } }
-.ck-pot.cooked .ck-it { filter: sepia(.35) saturate(1.25) brightness(.95); }
+
+/* 그릇 안 (play.js 의 scene — SVG 로 그린다) */
+.ck-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sc-grow { transition: transform .38s cubic-bezier(.3, 1.3, .5, 1); }
+.sc-pc { transition: transform .6s; }
+.sc-pop { animation: sc-pop .32s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes sc-pop { from { transform: scale(.15); opacity: 0; } }
+.sc-spin { transition: transform .25s linear; }
+.sc-mass, .sc-liq { transition: opacity .2s; }
+.sc-liq circle { transition: fill .9s; }
+.sc-white { fill: #fff; fill-opacity: calc(.42 + var(--done, 0) * .58); stroke: #f1e3c4; stroke-width: 1.6; transition: fill-opacity .3s; }
+.sc-crisp { fill: none; stroke: #c98b3c; stroke-width: 3.2; opacity: calc((var(--done, 0) - .55) * 2); transition: opacity .3s; }
+.sc-yolk { fill: #ffb300; stroke: #f09800; stroke-width: 1.2; }
+.sc-pool { fill: #ffe98a; fill-opacity: .42; transform: scale(0); transition: transform 1.3s; }
+.sc-pat { transition: transform 1.3s, opacity 1.3s; }
+.melt1 .sc-pool, .melt2 .sc-pool { transform: scale(1); }
+.melt1 .sc-pat { transform: scale(.62); }
+.melt2 .sc-pat { transform: scale(.15); opacity: 0; }
+.sc-drz { fill: none; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .55s; }
+.sc-cake { fill: #fff0c0; stroke: #f0d58f; stroke-width: 3; transition: fill .3s, stroke .3s; }
+.sc-tan { fill: #d49b46; opacity: 0; }
+.sc-holes { fill: #d9b469; opacity: 0; transition: opacity .3s; }
+.sc-melt { fill: #ffdf85; stroke: #f3c458; stroke-width: 1.5; opacity: var(--done, 0); transition: opacity .3s; }
+.sc-raw .sc-pc { opacity: calc(1 - var(--done, 0) * .8); }
+.sc-bk { filter: sepia(calc(var(--done, 0) * .55)) saturate(calc(1 + var(--done, 0) * .7)) brightness(calc(1 - var(--done, 0) * .13)); }
+.sc-cookie { transform: scale(calc(1 + var(--done, 0) * .22)); transition: transform .3s; }
+.sc-bub { fill: rgba(255, 255, 255, .5); stroke: rgba(255, 255, 255, .95); stroke-width: .8; animation: sc-bub .9s ease-out infinite; }
+@keyframes sc-bub { from { transform: scale(.2); opacity: 0; } 55% { transform: scale(1); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.sc-log, .sc-sl { transition: transform .32s; }
+.sc-side, .sc-face { transition: opacity .3s; }
+.sc-face, .sc-log.cut .sc-side { opacity: 0; }
+.sc-log.cut .sc-face { opacity: 1; }
+.sc-ha, .sc-hb { transition: transform .4s; }
+.split .sc-ha { transform: translate(-7px, -7px); }
+.split .sc-hb { transform: translate(7px, 7px); }
+.sc-still .sc-pop { animation: none; }
+.sc-still .sc-grow, .sc-still .sc-pc { transition: none; }
+.eg-c { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .12s; }
+.eg-t, .eg-b { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .28s; }
+
+/* 불 · 김 */
+.ck-fire { position: absolute; left: 50%; bottom: -8%; z-index: -1; transform: translateX(-50%); white-space: nowrap; font-size: calc(min(34vw, 60vh) * .15); line-height: 1; letter-spacing: .12em; opacity: 0; }
+.ck-pot.fire .ck-fire { opacity: 1; animation: ck-flame .28s ease-in-out infinite alternate; }
+@keyframes ck-flame { from { transform: translateX(-50%) scaleY(.88); } to { transform: translateX(-50%) scaleY(1.1); } }
+.ck-pot.fire, .ck-pot.oven { box-shadow: 0 0 0 5px rgba(255, 150, 50, .5), 0 0 28px 9px rgba(255, 90, 30, .45); }
+.ck-pot.flare { animation: ck-flare .4s ease-out; }
+@keyframes ck-flare { from { box-shadow: 0 0 0 14px rgba(255, 200, 70, .75), 0 0 52px 24px rgba(255, 90, 30, .75); } }
+.ck-steam { position: absolute; inset: 0; display: none; pointer-events: none; opacity: var(--done, 0); transition: opacity .3s; }
+.ck-pot.hot .ck-steam { display: block; }
+.ck-steam i { position: absolute; top: 12%; width: 9%; height: 26%; border-radius: 50%; background: rgba(255, 255, 255, .6); filter: blur(5px); animation: ck-steam 1.9s ease-in infinite; }
+.ck-steam i:nth-child(1) { left: 28%; } .ck-steam i:nth-child(2) { left: 46%; animation-delay: -.6s; } .ck-steam i:nth-child(3) { left: 63%; animation-delay: -1.2s; }
+@keyframes ck-steam { from { transform: translateY(40%) scale(.6); opacity: 0; } 35% { opacity: 1; } to { transform: translateY(-90%) scale(1.25); opacity: 0; } }
+.ck-chop { position: absolute; z-index: 2; font-style: normal; font-size: calc(min(34vw, 60vh) * .24); line-height: 1; pointer-events: none; animation: ck-chop .4s ease-in; }
+@keyframes ck-chop { from { transform: translate(-10%, -130%) rotate(20deg); opacity: 0; } 45% { transform: translate(-40%, -62%); opacity: 1; } 80% { transform: translate(-40%, -62%); opacity: 1; } to { transform: translate(-40%, -62%); opacity: 0; } }
+.ck-mixsp { position: absolute; z-index: 2; width: 34%; height: 34%; transform: translate(-30%, -30%); pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .18)); }
+.ck-mixsp .ck-svg { display: block; width: 100%; height: 100%; }
+
+/* 손에 든 재료: 그릇 위에 크게 떠 있고, 누르면 깨고 · 붓고 · 썰고 · 뿌린다 */
+.ck-hand { position: absolute; left: 48%; top: -29%; z-index: 3; width: 54%; height: 54%; display: grid; place-items: center; line-height: 1; pointer-events: none; transition: opacity .22s, transform .22s; }
+.ck-hand.bye { opacity: 0; transform: scale(.55); }
+.ck-hold { position: relative; width: 1.18em; height: 1.18em; display: grid; place-items: center; filter: drop-shadow(0 .05em 0 rgba(0, 0, 0, .16)); transition: transform .2s; }
+.ck-ico { width: 1.18em; height: 1.18em; display: grid; place-items: center; transition: clip-path .15s; }
+.ck-ico .ck-svg { display: block; }
+.ck-hand i { font-style: normal; }
+.ck-tapme { position: absolute; left: 50%; top: 96%; font-size: .52em; animation: ck-tapme .7s ease-in-out infinite; }
+@keyframes ck-tapme { from, to { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -22%); } }
+.h-crack[data-c="1"] .eg-c { stroke-dashoffset: 62; }
+.h-crack[data-c="2"] .eg-c { stroke-dashoffset: 28; }
+.h-crack[data-c="3"] .eg-c { stroke-dashoffset: 0; }
+.h-crack.open .eg-c { opacity: 0; }
+.h-crack.open .eg-t { transform: translate(-9%, -22%) rotate(-26deg); }
+.h-crack.open .eg-b { transform: translate(8%, 16%) rotate(16deg); }
+.ck-rawegg { display: block; width: 1em; height: .86em; border-radius: 52% 46% 55% 44%; background: radial-gradient(circle at 54% 50%, #ffb300 0 21%, #f09800 22% 24%, rgba(255, 255, 255, .88) 25%); box-shadow: inset 0 0 0 2px #f1e3c4; }
+.h-pour .ck-hold { transform: rotate(-14deg); }
+.h-pour.go .ck-hold { transform: rotate(-105deg); }
+.h-shake .ck-hold { transform: rotate(-140deg); }
+.ck-flow { position: absolute; left: -1%; top: 60%; width: .15em; height: 98%; border-radius: .08em; background: var(--c, #fff); border: 1.5px solid rgba(110, 70, 20, .22); clip-path: inset(0 0 100% 0); }
+.ck-flow.dots { width: .22em; left: -4%; border: 0; border-radius: .11em; background: radial-gradient(circle, var(--c, #fff) 0 52%, transparent 58%) 0 0 / .075em .075em, radial-gradient(circle, var(--c, #fff) 0 52%, transparent 58%) .037em .037em / .075em .075em, color-mix(in srgb, var(--c, #fff) 50%, transparent); filter: drop-shadow(0 0 1.5px rgba(110, 70, 20, .55)); }
+.h-shake .ck-flow { left: 10%; top: 86%; height: 72%; }
+.ck-cb { position: absolute; inset: 2% -14% -4% -14%; z-index: -1; border-radius: 16%; background: repeating-linear-gradient(90deg, rgba(150, 95, 40, .14) 0 2px, transparent 2px 14px), #e9bd7e; border: .03em solid #c89350; }
+.ck-kn { position: absolute; right: -36%; top: -34%; font-size: .66em; }
+.ck-sp { position: absolute; right: -38%; top: -30%; font-size: .7em; }
+
+/* 다 만든 요리 */
 .ck-final { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: contain; filter: drop-shadow(0 10px 0 rgba(120, 70, 20, .18)); animation: play-pop .5s; }
 .ck-final[hidden] { display: none; }
 .ck-pot.fin { background: none; border-color: transparent; box-shadow: none; outline: none; animation: none; --k: 1; }
-.ck-pot.fin::before, .ck-pot.fin::after, .ck-pot.fin .ck-items, .ck-pot.fin .ck-wash { display: none; }
+.ck-pot.fin::before, .ck-pot.fin::after, .ck-pot.fin .ck-scene, .ck-pot.fin .ck-fire, .ck-pot.fin .ck-steam, .ck-pot.fin .ck-chop { display: none; }
 
 /* 차례 말풍선 · 재료 · 섞기/굽기 */
 .ck-say { flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; text-align: left; background: #fff; border: 3px solid #ffb35c; border-radius: 22px; box-shadow: 0 4px 0 #e08a2c; color: var(--ink); font-size: clamp(19px, 2.4vw, 27px); }
@@ -108,6 +188,7 @@
 .ck-ing { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; background: #fff; border: 3px solid #f0dcb6; border-radius: 18px; box-shadow: 0 4px 0 #dcc594; transition: transform .1s; }
 .ck-ing:active { transform: translateY(3px); }
 .ck-ing i { font-style: normal; font-size: clamp(30px, 8vh, 56px); line-height: 1.15; }
+.ck-ing i .ck-svg { display: block; margin: .02em 0; }
 .ck-ing b { font-weight: 400; font-size: clamp(13px, 1.6vw, 19px); color: var(--ink); white-space: nowrap; }
 .ck-act { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .ck-act p { font-size: clamp(19px, 2.3vw, 26px); line-height: 1.35; color: var(--ink); text-align: center; }
@@ -116,7 +197,14 @@
 .ck-do b { font-weight: 400; }
 .ck-do.on { animation: none; filter: saturate(.6); }
 .ck-gauge { width: min(320px, 82%); height: 20px; border: 3px solid #fff; border-radius: 10px; background: rgba(255, 255, 255, .75); box-shadow: 0 3px 0 rgba(0, 0, 0, .12); overflow: hidden; }
-.ck-gauge i { display: block; width: 0; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffd23b, #ff8f2b); }
+.ck-gauge i { display: block; width: 0; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffd23b, #ff8f2b); transition: width .15s; }
+.ck-gauge.lv { height: 24px; }
+.ck-gauge.lv i { background: linear-gradient(90deg, #ffd23b, #ff8f2b 55%, #e5484d); background-size: min(320px, 100%) 100%; }
+.ck-lv { font-size: clamp(18px, 2.2vw, 24px); color: var(--ink); }
+.ck-lv.ok { color: #1f9d61; }
+.ck-pips { display: flex; gap: 12px; }
+.ck-pips i { width: 30px; height: 30px; border: 4px solid #fff; border-radius: 50%; background: rgba(255, 255, 255, .6); box-shadow: 0 3px 0 rgba(0, 0, 0, .12); transition: background .15s, transform .15s; }
+.ck-pips i.on { background: #2bb673; transform: scale(1.12); }
 .ck-fin { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
 .ck-fin h2 { font-weight: 400; font-size: clamp(28px, 4vw, 42px); color: var(--ink); }
 .ck-fin p { font-size: clamp(17px, 2vw, 22px); color: var(--ink-soft); }

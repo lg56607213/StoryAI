@@ -563,45 +563,405 @@
   });
 
   // ── 요리 학원 ─────────────────────────────────────────────
-  // 만들고 싶은 요리를 고르면 그 요리 교실로 들어간다. 차례(1, 2, 3…)대로 재료를 넣고 섞고 굽는다 — 차례대로 해 나가는 것이 공부다.
-  const ING = {
-    rice: ['🍚', '밥'], carrot: ['🥕', '당근'], spinach: ['🥬', '시금치'], mushroom: ['🍄', '버섯'], fried: ['🍳', '달걀 프라이'], gochu: ['🌶️', '고추장'],
-    flour: ['🌾', '밀가루'], egg: ['🥚', '달걀'], milk: ['🥛', '우유'], butter: ['🧈', '버터'], syrup: ['🍯', '시럽'], choco: ['🍫', '초콜릿'], ice: ['🧊', '얼음'],
-    gim: ['⬛', '김'], cucumber: ['🥒', '오이'], ham: ['🥓', '햄'], bread: ['🍞', '빵'], lettuce: ['🥬', '상추'], tomato: ['🍅', '토마토'], cheese: ['🧀', '치즈'],
-    dough: ['🫓', '반죽'], sauce: ['🥫', '토마토소스'], corn: ['🌽', '옥수수'], salt: ['🧂', '소금'], water: ['💧', '물'], tteok: ['🍡', '떡'], eomuk: ['🍢', '어묵'], onion: ['🧅', '양파'],
-    banana: ['🍌', '바나나'], honey: ['🍯', '꿀'], sugar: ['🍬', '설탕'], chip: ['🍫', '초코칩'],
-    // 헷갈리라고 섞어 두는 것
-    fish: ['🐟', '생선'], apple: ['🍎', '사과'], lemon: ['🍋', '레몬'], candy: ['🍭', '사탕'], grape: ['🍇', '포도'],
+  // 만들고 싶은 요리를 고르면 그 요리 교실로 들어간다. 차례(1, 2, 3…)대로 해 나가는 것이 공부다.
+  // 재료는 고른다고 끝이 아니다 — 고른 재료가 그릇 위로 와서 커지고, 그것을 눌러서 손수 다룬다
+  // (달걀은 톡톡 깨고, 밀가루는 붓고, 당근은 썰고, 소금은 뿌린다). 그릇 안은 SVG 로 그려서 진짜 요리처럼 바뀌어 간다.
+  // 익히기는 단추를 여러 번 눌러야 익힘 정도가 올라간다.
+  const ico = (body) => `<svg class="ck-svg" viewBox="0 0 100 100">${body}</svg>`;
+  const bag = (label, c1, c2, ink = c2) => ico(`<path d="M24 26h52l8 60q-34 9-68 0z" fill="${c1}" stroke="${c2}" stroke-width="3" stroke-linejoin="round"/><path d="M24 26q26-13 52 0l-3 9q-23-9-46 0z" fill="${c2}"/><text x="50" y="70" text-anchor="middle" font-size="${label.length > 2 ? 16 : 21}" fill="${ink}">${label}</text>`);
+  const spoon = (c) => ico(`<path d="M52 52L88 88" stroke="#b9c1d0" stroke-width="9" stroke-linecap="round"/><ellipse cx="36" cy="36" rx="24" ry="18" transform="rotate(45 36 36)" fill="#e9ecf2" stroke="#aab2c2" stroke-width="3"/>${c ? `<ellipse cx="35" cy="34" rx="18" ry="13" transform="rotate(45 35 34)" fill="${c}" stroke="rgba(90,50,10,.25)" stroke-width="1.5"/>` : ''}`);
+  // 달걀: 위아래 두 쪽으로 그려 두었다가, 다 깨지면 벌어진다 (.eg-c 는 금)
+  const EGG = ico('<g class="eg-b"><path d="M20 54A30 36 0 0 0 80 54L71 47 62 57 53 47 44 57 35 47 27 57Z" fill="#fdebd3"/><path d="M20 54A30 36 0 0 0 80 54" fill="none" stroke="#dfbf95" stroke-width="3"/></g><g class="eg-t"><path d="M20 54A30 44 0 0 1 80 54L71 47 62 57 53 47 44 57 35 47 27 57Z" fill="#fdebd3"/><path d="M20 54A30 44 0 0 1 80 54" fill="none" stroke="#dfbf95" stroke-width="3"/><ellipse cx="38" cy="30" rx="5.5" ry="10" fill="#fff" opacity=".75" transform="rotate(22 38 30)"/></g><path class="eg-c" pathLength="100" d="M80 54L71 47 62 57 53 47 44 57 35 47 27 57 20 54" fill="none" stroke="#8a6a45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>');
+  const ICON = {
+    tub: ico('<rect x="20" y="30" width="60" height="58" rx="9" fill="#d6302a"/><rect x="15" y="18" width="70" height="16" rx="6" fill="#a81f1c"/><rect x="27" y="48" width="46" height="26" rx="5" fill="#fff3d6"/><text x="50" y="67" text-anchor="middle" font-size="15" fill="#a81f1c">고추장</text>'),
+    jug: ico('<path d="M70 34q20 2 17 20t-20 16" fill="none" stroke="#7fb7e6" stroke-width="6"/><path d="M28 18h40l-5 68q-15 6-30 0z" fill="#eef8ff" stroke="#7fb7e6" stroke-width="3" stroke-linejoin="round"/><path d="M31 44h34l-3 39q-14 5-28 0z" fill="#8fd0ff"/><path d="M28 18l-9-5" stroke="#7fb7e6" stroke-width="4" stroke-linecap="round"/>'),
+    gim: ico('<rect x="16" y="22" width="68" height="58" rx="3" fill="#1d2b24"/><path d="M26 36h22M56 46h18M30 58h28M52 70h20" stroke="#3d5648" stroke-width="3" stroke-linecap="round"/>'),
+    jidan: ico('<rect x="8" y="36" width="84" height="26" rx="7" fill="#ffd84a" stroke="#e6b422" stroke-width="3"/><path d="M20 45h30" stroke="#fff1a8" stroke-width="4" stroke-linecap="round"/>'),
+    boiled: ico('<ellipse cx="50" cy="52" rx="29" ry="37" fill="#fff" stroke="#e3d6bf" stroke-width="3"/><circle cx="50" cy="59" r="15" fill="#ffc533"/>'),
+    dough: ico('<circle cx="50" cy="54" r="33" fill="#f5e2b8" stroke="#dcb877" stroke-width="3"/><ellipse cx="39" cy="41" rx="11" ry="6" fill="#fff" opacity=".6" transform="rotate(-25 39 41)"/>'),
+    tteok: ico('<g fill="#fffaf0" stroke="#dccdb0" stroke-width="2.5"><rect x="14" y="20" width="62" height="19" rx="9.5" transform="rotate(-12 45 30)"/><rect x="24" y="43" width="62" height="19" rx="9.5" transform="rotate(8 55 52)"/><rect x="14" y="65" width="62" height="19" rx="9.5" transform="rotate(-6 45 74)"/></g>'),
   };
-  const ADD = (k, say) => ({ t: 'add', k, say });
-  const MIX = (say, short = '섞기') => ({ t: 'mix', say, short, icon: '🥄' });
-  const TAP = (say, short, icon, n) => ({ t: 'tap', say, short, icon, n });
-  const COOK = (say, short = '굽기', icon = '🔥') => ({ t: 'cook', say, short, icon });
-  // pot: 그릇 모양 (bowl 그릇 · pan 프라이팬 · pot 냄비 · board 도마 · plate 접시 · cup 컵), wash: 섞으면 드는 빛깔, extra: 헷갈리라고 넣는 재료
+  // e 그림 · n 이름 · act 손질(crack 깨기 · pour 붓기 · shake 뿌리기 · chop 썰기 · drop 올리기 · scoop 떠 넣기) · taps 누르는 횟수 · look 그릇 안 모습(LOOK)
+  const ING = {
+    rice: { e: '🍚', n: '밥', act: 'scoop', taps: 3, look: 'pile', c: '#fffdf6', c2: '#e2d9c6', grain: 1, r: 0.93 },
+    carrot: { e: '🥕', n: '당근', act: 'chop', taps: 3, look: 'bits', sh: 'carrot', per: 3 },
+    spinach: { e: '🥬', n: '시금치', act: 'drop', taps: 2, look: 'bits', sh: 'leaf', per: 4 },
+    mushroom: { e: '🍄', n: '버섯', act: 'chop', taps: 3, look: 'bits', sh: 'mush', per: 2 },
+    fried: { e: '🍳', n: '달걀 프라이', act: 'drop', taps: 1, look: 'sheet', sh: 'fried' },
+    gochu: { e: ICON.tub, n: '고추장', act: 'scoop', taps: 2, look: 'dollop', c: '#d6302a' },
+    flour: { e: bag('밀가루', '#fff8e6', '#c79a54'), n: '밀가루', act: 'pour', taps: 3, look: 'pile', c: '#fff8e8', c2: '#e3d5b8', dots: 1 },
+    egg: { e: EGG, n: '달걀', act: 'crack', taps: 3, look: 'egg' },
+    milk: { e: '🥛', n: '우유', act: 'pour', taps: 3, look: 'liquid', c: '#ffffff' },
+    butter: { e: '🧈', n: '버터', act: 'drop', taps: 1, look: 'pat', verb: '넣어요' },
+    syrup: { e: '🍯', n: '시럽', act: 'pour', taps: 3, look: 'drizzle', c: '#c9761d' },
+    choco: { e: '🍫', n: '초콜릿', act: 'chop', taps: 3, look: 'bits', sh: 'choco', per: 2 },
+    ice: { e: '🧊', n: '얼음', act: 'drop', taps: 3, look: 'bits', sh: 'ice', per: 1, verb: '넣어요' },
+    gim: { e: ICON.gim, n: '김', act: 'drop', taps: 1, look: 'sheet', sh: 'gim' },
+    cucumber: { e: '🥒', n: '오이', act: 'chop', taps: 3, look: 'bits', sh: 'cucL', per: 1 },
+    jidan: { e: ICON.jidan, n: '달걀지단', act: 'drop', taps: 1, look: 'sheet', sh: 'jidan' },
+    ham: { e: '🥓', n: '햄', act: 'drop', taps: 1, look: 'sheet', sh: 'ham' },
+    bread: { e: '🍞', n: '빵', act: 'drop', taps: 1, look: 'sheet', sh: 'bread' },
+    lettuce: { e: '🥬', n: '상추', act: 'drop', taps: 1, look: 'sheet', sh: 'lettuce' },
+    tomato: { e: '🍅', n: '토마토', act: 'chop', taps: 3, look: 'bits', sh: 'tomato', per: 1 },
+    cheese: { e: '🧀', n: '치즈', act: 'drop', taps: 1, look: 'sheet', sh: 'cheese' },
+    dough: { e: ICON.dough, n: '반죽', act: 'drop', taps: 1, look: 'sheet', sh: 'dough', s0: 0.34, ref: 'dough' },
+    sauce: { e: '🥫', n: '토마토소스', act: 'pour', taps: 3, look: 'sheet', sh: 'sauce', c: '#d8432b' },
+    corn: { e: '🌽', n: '옥수수', act: 'shake', taps: 3, look: 'bits', sh: 'corn', per: 5, c: '#ffd23b' },
+    salt: { e: '🧂', n: '소금', act: 'shake', taps: 3, look: 'bits', sh: 'salt', per: 9, c: '#ffffff' },
+    water: { e: ICON.jug, n: '물', act: 'pour', taps: 3, look: 'liquid', c: '#bfe6ff' },
+    tteok: { e: ICON.tteok, n: '떡', act: 'drop', taps: 3, look: 'bits', sh: 'tteok', per: 2, verb: '넣어요' },
+    eomuk: { e: '🍢', n: '어묵', act: 'chop', taps: 3, look: 'bits', sh: 'eomuk', per: 2 },
+    onion: { e: '🧅', n: '양파', act: 'chop', taps: 3, look: 'bits', sh: 'onion', per: 2 },
+    boiled: { e: ICON.boiled, n: '삶은 달걀', act: 'drop', taps: 2, look: 'bits', sh: 'half', per: 1 },
+    banana: { e: '🍌', n: '바나나', act: 'chop', taps: 3, look: 'bits', sh: 'banana', per: 2 },
+    honey: { e: '🍯', n: '꿀', act: 'scoop', taps: 1, look: 'dollop', c: '#f5b21a' },
+    sugar: { e: bag('설탕', '#ffffff', '#6aa7d8'), n: '설탕', act: 'pour', taps: 3, look: 'pile', c: '#ffffff', c2: '#d9e6f2', dots: 1, r: 0.45 },
+    chip: { e: bag('초코칩', '#8a5a3c', '#4d2a18', '#fff3d6'), n: '초코칩', act: 'shake', taps: 3, look: 'bits', sh: 'chip', per: 5, c: '#4d2a18' },
+    batter: { e: '🥣', n: '반죽', act: 'pour', taps: 3, look: 'cake', c: '#fff0c0' },
+    // 헷갈리라고 섞어 두는 것
+    fish: { e: '🐟', n: '생선' }, apple: { e: '🍎', n: '사과' }, lemon: { e: '🍋', n: '레몬' }, candy: { e: '🍭', n: '사탕' }, grape: { e: '🍇', n: '포도' },
+  };
+  const EUL = (w) => `${w}${josa(w, '을', '를')}`;
+  const HOW = {
+    crack: (I) => `${EUL(I.n)} 톡톡 두드려 깨요`,
+    pour: (I) => `${EUL(I.n)} 눌러서 부어요`,
+    shake: (I) => `${EUL(I.n)} 눌러서 솔솔 뿌려요`,
+    chop: (I) => `${EUL(I.n)} 눌러서 톡톡 썰어요`,
+    drop: (I) => `${EUL(I.n)} 눌러서 ${I.verb || '올려요'}`,
+    scoop: (I) => `${EUL(I.n)} 눌러서 떠 넣어요`,
+  };
+  // 요리 차례. o 로 그 요리에서만 다른 점을 적는다 (at 놓는 자리 · in 모아 놓는 자리[x, y, 퍼짐] · row 한 줄[y, 첫 x, 간격] · to 그릇 바꾸기 · auto 고르지 않고 바로 손에 든다)
+  const ADD = (k, say, o) => Object.assign({ t: 'add', k, say }, o);
+  const MIX = (say, short = '섞기', keep = false) => ({ t: 'mix', say, short, icon: '🥄', keep });
+  const TAP = (say, short, icon, n, fx, o) => Object.assign({ t: 'tap', say, short, icon, n, fx }, o);
+  const COOK = (say, short, fx, icon = '🔥') => ({ t: 'cook', say, short, icon, fx });
+  // pot: 그릇 모양 (bowl 그릇 · pan 프라이팬 · pot 냄비 · board 도마 · plate 접시 · cup 컵 · tray 오븐 판), wash: 섞으면 드는 빛깔, extra: 헷갈리라고 넣는 재료
   const DISHES = [
-    { id: 'bibimbap', name: '비빔밥', pot: 'bowl', wash: '#f6b26b', extra: ['apple', 'candy'],
-      steps: [ADD('rice', '그릇에 밥을 담아요'), ADD('carrot', '당근을 올려요'), ADD('spinach', '시금치를 올려요'), ADD('mushroom', '버섯을 올려요'), ADD('fried', '달걀 프라이를 올려요'), ADD('gochu'), MIX('숟가락으로 쓱쓱 비벼요', '비비기')] },
-    { id: 'pancake', name: '팬케이크', pot: 'pan', wash: '#ffe3a3', extra: ['fish', 'gochu'],
-      steps: [ADD('flour'), ADD('egg', '달걀을 톡 깨 넣어요'), ADD('milk', '우유를 부어요'), MIX('반죽을 잘 섞어요'), COOK('팬에 노릇노릇 구워요'), TAP('휙 뒤집어요', '뒤집기', '🥞', 3), ADD('butter', '버터를 올려요'), ADD('syrup', '시럽을 뿌려요')] },
+    { id: 'bibimbap', name: '비빔밥', pot: 'bowl', wash: '#f4a65e', extra: ['apple', 'candy'],
+      steps: [ADD('rice', '그릇에 밥을 담아요'), ADD('carrot', '당근을 썰어 올려요', { in: [-29, -24, 13], rot: [25, 22], sc: 1.4 }), ADD('spinach', '시금치를 올려요', { in: [29, -24, 13], sc: 1.4 }), ADD('mushroom', '버섯을 썰어 올려요', { in: [-29, 27, 13], sc: 1.4 }),
+        ADD('fried', '달걀 프라이를 올려요', { s0: 1.3 }), ADD('gochu', '고추장을 떠 넣어요', { at: [29, 28] }), MIX('숟가락으로 쓱쓱 비벼요', '비비기', true)] },
+    { id: 'pancake', name: '팬케이크', pot: 'bowl', wash: '#ffeab0', extra: ['fish', 'gochu'],
+      steps: [ADD('flour', '그릇에 밀가루를 부어요'), ADD('egg', '달걀을 톡톡 깨 넣어요', { r: 21, at: [5, -4] }), ADD('milk', '우유를 부어요'), MIX('반죽을 잘 섞어요'),
+        ADD('batter', '팬에 반죽을 부어요', { auto: 1, to: 'pan' }), COOK('노릇노릇 구워요', '굽기', 'pan'), TAP('휙 뒤집어요', '뒤집기', '🥞', 3, 'flip'),
+        ADD('butter', '버터를 올려요', { melts: 1, pool: 15, at: [5, -6], verb: '올려요' }), ADD('syrup', '시럽을 뿌려요', { w: 30 })] },
     { id: 'chocomilk', name: '초코우유', pot: 'cup', wash: '#8a5a3c', extra: ['carrot', 'salt', 'lemon'],
-      steps: [ADD('milk', '컵에 우유를 부어요'), ADD('choco', '초콜릿을 넣어요'), MIX('빙글빙글 저어요', '젓기'), ADD('ice', '얼음을 동동 띄워요')] },
+      steps: [ADD('milk', '컵에 우유를 부어요'), ADD('choco', '초콜릿을 잘라 넣어요'), MIX('빙글빙글 저어요', '젓기'), ADD('ice', '얼음을 동동 띄워요')] },
     { id: 'gimbap', name: '김밥', pot: 'board', extra: ['candy', 'apple'],
-      steps: [ADD('gim', '김을 펴요'), ADD('rice', '밥을 얇게 펴요'), ADD('carrot', '당근을 올려요'), ADD('cucumber', '오이를 올려요'), ADD('egg', '달걀을 올려요'), TAP('돌돌 말아요', '말기', '🌀', 4), TAP('칼로 썰어요', '썰기', '🔪', 5)] },
+      steps: [ADD('gim', '김을 펴요'), ADD('rice', '밥을 얇게 펴요', { look: 'sheet', sh: 'riceflat', at: [0, -4] }), ADD('carrot', '당근을 썰어 올려요', { sh: 'carrotL', per: 1, row: [6, -44, 44] }), ADD('cucumber', '오이를 썰어 올려요', { row: [17, -44, 44] }),
+        ADD('jidan', '달걀지단을 올려요', { at: [0, 29] }), TAP('돌돌 말아요', '말기', '🌀', 4, 'roll'), TAP('칼로 썰어요', '썰기', '🔪', 5, 'slice')] },
     { id: 'sandwich', name: '샌드위치', pot: 'plate', extra: ['fish', 'choco'],
-      steps: [ADD('bread', '빵을 놓아요'), ADD('lettuce', '상추를 올려요'), ADD('tomato', '토마토를 올려요'), ADD('cheese', '치즈를 올려요'), ADD('ham', '햄을 올려요'), ADD('bread', '빵으로 덮어요'), TAP('반으로 잘라요', '자르기', '🔪', 2)] },
+      steps: [ADD('bread', '빵을 놓아요'), ADD('lettuce', '상추를 올려요'), ADD('tomato', '토마토를 썰어 올려요', { row: [-2, -27, 27], sc: 1.35 }), ADD('cheese', '치즈를 올려요'), ADD('ham', '햄을 올려요'),
+        ADD('bread', '빵으로 덮어요', { at: [5, -5] }), TAP('반으로 잘라요', '자르기', '🔪', 2, 'half')] },
     { id: 'pizza', name: '피자', pot: 'board', extra: ['banana', 'ice'],
-      steps: [ADD('dough', '반죽을 동그랗게 펴요'), ADD('sauce', '토마토소스를 발라요'), ADD('cheese', '치즈를 뿌려요'), ADD('mushroom', '버섯을 올려요'), ADD('corn', '옥수수를 올려요'), COOK('오븐에 구워요')] },
+      steps: [ADD('dough', '반죽을 놓아요'), TAP('꾹꾹 눌러 동그랗게 펴요', '펴기', '👐', 3, 'spread'), ADD('sauce', '토마토소스를 발라요'),
+        ADD('cheese', '치즈를 솔솔 뿌려요', { act: 'shake', taps: 3, look: 'bits', sh: 'shred', per: 10, spread: 0.64, c: '#ffe9a0', melty: 1 }), ADD('mushroom', '버섯을 썰어 올려요', { spread: 0.58 }), ADD('corn', '옥수수를 뿌려요', { spread: 0.6 }),
+        COOK('오븐에 구워요', '굽기', 'oven')] },
     { id: 'egg', name: '달걀 프라이', pot: 'pan', extra: ['choco', 'grape', 'milk'],
-      steps: [ADD('butter', '팬에 버터를 녹여요'), ADD('egg', '달걀을 톡 깨 넣어요'), COOK('지글지글 익혀요', '익히기'), ADD('salt', '소금을 솔솔 뿌려요')] },
-    { id: 'tteok', name: '떡볶이', pot: 'pot', wash: '#ef5b3a', extra: ['banana', 'candy'],
-      steps: [ADD('water', '냄비에 물을 부어요'), ADD('gochu', '고추장을 풀어요'), ADD('tteok'), ADD('eomuk'), ADD('onion'), COOK('보글보글 끓여요', '끓이기'), ADD('egg', '삶은 달걀을 올려요')] },
+      steps: [ADD('butter', '팬에 버터를 녹여요', { melts: 2, pool: 46 }), ADD('egg', '달걀을 톡톡 깨 넣어요', { r: 37 }), COOK('지글지글 익혀요', '익히기', 'fry'), ADD('salt', '소금을 솔솔 뿌려요', { in: [0, 0, 27] })] },
+    { id: 'tteok', name: '떡볶이', pot: 'pot', extra: ['banana', 'candy'],
+      steps: [ADD('water', '냄비에 물을 부어요'), ADD('gochu', '고추장을 풀어요', { tint: '#e4502e' }), ADD('tteok', '떡을 넣어요'), ADD('eomuk', '어묵을 썰어 넣어요'), ADD('onion', '양파를 썰어 넣어요'),
+        COOK('보글보글 끓여요', '끓이기', 'boil'), ADD('boiled', '삶은 달걀을 올려요')] },
     { id: 'juice', name: '바나나 주스', pot: 'cup', wash: '#fbe8a6', extra: ['onion', 'salt', 'fish'],
-      steps: [ADD('banana'), ADD('milk', '우유를 부어요'), ADD('honey', '꿀을 한 숟가락 넣어요'), COOK('믹서로 윙 갈아요', '갈기', '🌀'), ADD('ice', '얼음을 동동 띄워요')] },
+      steps: [ADD('banana', '바나나를 썰어 넣어요', { sc: 1.3 }), ADD('milk', '우유를 부어요'), ADD('honey', '꿀을 한 숟가락 넣어요'), COOK('믹서로 윙 갈아요', '갈기', 'blend', '🌀'), ADD('ice', '얼음을 동동 띄워요')] },
     { id: 'cookie', name: '쿠키', pot: 'bowl', wash: '#e9c48a', extra: ['onion', 'tomato'],
-      steps: [ADD('butter'), ADD('sugar'), ADD('egg', '달걀을 톡 깨 넣어요'), ADD('flour'), MIX('반죽을 잘 섞어요'), ADD('chip'), TAP('동글동글 빚어요', '빚기', '🍪', 4), COOK('오븐에 구워요')] },
+      steps: [ADD('butter', '그릇에 버터를 넣어요', { at: [-20, 12] }), ADD('sugar', '설탕을 부어요', { at: [17, -15] }), ADD('egg', '달걀을 톡톡 깨 넣어요', { r: 20, at: [-12, -20] }), ADD('flour', '밀가루를 부어요', { r: 0.5, at: [12, 16] }),
+        MIX('반죽을 잘 섞어요'), ADD('chip', '초코칩을 솔솔 뿌려요', { spread: 0.7 }), TAP('동글동글 빚어요', '빚기', '🍪', 4, 'ball', { to: 'tray' }), COOK('오븐에 구워요', '굽기', 'oven')] },
   ];
   const ORD = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째'];
-  const stepText = (s) => s.say || `${ING[s.k][1]}${josa(ING[s.k][1], '을', '를')} 넣어요`;
+  const COOK_N = 8; // 익히기 단추를 누르는 횟수
+  const LEVELS = {
+    fry: ['조금 익었어요', '거의 다 익었어요', '다 익었어요!'],
+    pan: ['조금 구워졌어요', '노릇노릇해져요', '다 구워졌어요!'],
+    oven: ['조금 구워졌어요', '노릇노릇해져요', '다 구워졌어요!'],
+    boil: ['끓기 시작해요', '보글보글 끓어요', '다 끓었어요!'],
+    blend: ['조금 갈렸어요', '곱게 갈리고 있어요', '다 갈렸어요!'],
+  };
+
+  // ── 그릇 안 그림 (SVG, 가운데가 0,0 · 그릇 가장자리가 ±100) ──
+  const NS = 'http://www.w3.org/2000/svg';
+  const RAD = { bowl: 57, pan: 62, pot: 72, cup: 72, plate: 54, board: 80, tray: 80 };
+  const f1 = (v) => Math.round(v * 10) / 10;
+  const f2 = (v) => Math.round(v * 100) / 100;
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const lerp = (a, b, t) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
+  /** 울퉁불퉁한 동그라미 (반죽 · 흰자 · 소스 얼룩) */
+  function blob(r, bump = 0.12, n = 10) {
+    const p = [];
+    for (let i = 0; i < n; i++) { const a = i / n * TAU, q = r * (1 + rnd(-bump, bump)); p.push([Math.cos(a) * q, Math.sin(a) * q]); }
+    const mid = (a, b) => [f1((a[0] + b[0]) / 2), f1((a[1] + b[1]) / 2)];
+    let d = `M${mid(p[n - 1], p[0])}`;
+    for (let i = 0; i < n; i++) d += `Q${p[i].map(f1)} ${mid(p[i], p[(i + 1) % n])}`;
+    return `${d}Z`;
+  }
+  /** 밥알 */
+  function grains(n, c, rx, ry) {
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const t = rnd(0, TAU);
+      let x, y;
+      if (ry) { x = rnd(-rx, rx); y = rnd(-ry, ry); } else { const a = rnd(0, TAU), q = rx * Math.sqrt(Math.random()); x = Math.cos(a) * q; y = Math.sin(a) * q; }
+      d += `M${f1(x)} ${f1(y)}l${f1(Math.cos(t) * 3.2)} ${f1(Math.sin(t) * 3.2)}`;
+    }
+    return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  // 썬 조각 · 알갱이 하나 (가운데가 0,0)
+  const SH = {
+    carrot: '<rect x="-11" y="-2.3" width="22" height="4.6" rx="2" fill="#f58a1f"/><rect x="-8" y="-1.5" width="14" height="1.3" rx=".6" fill="#ffb866"/>',
+    carrotL: '<rect x="-21" y="-3" width="42" height="6" rx="2.4" fill="#f58a1f"/><rect x="-17" y="-2" width="30" height="1.6" rx=".8" fill="#ffb866"/>',
+    cucL: '<rect x="-21" y="-3.2" width="42" height="6.4" rx="2.6" fill="#a5dc7c" stroke="#3f9142" stroke-width="1.4"/>',
+    leaf: '<path d="M-10 0Q-4-8 6-5Q12-2 9 3Q2 9-6 5Z" fill="#3f9a4a"/><path d="M-8 1Q0-2 8 0" stroke="#2c7a37" stroke-width="1.2" fill="none"/>',
+    mush: '<path d="M-9 0Q-9-9 0-9Q9-9 9 0Q4 2 2.6 2L3 8Q0 10-3 8L-2.6 2Q-4 2-9 0Z" fill="#f3e3c9" stroke="#a9794a" stroke-width="1.3" stroke-linejoin="round"/><path d="M-6-2Q0-7 6-2" stroke="#c9a37a" stroke-width="1.2" fill="none"/>',
+    onion: '<path d="M-9 4Q0-10 9 4" stroke="#f6eef8" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M-9 2.4Q0-11.6 9 2.4" stroke="#c9a2d6" stroke-width="1.1" fill="none" stroke-linecap="round"/>',
+    tomato: '<circle r="10" fill="#e23b2c"/><circle r="7.6" fill="#f4664f"/><path d="M0-5.5V5.5M-4.8-2.7L4.8 2.7M-4.8 2.7L4.8-2.7" stroke="#e23b2c" stroke-width="1.6" stroke-linecap="round"/><circle r="1.6" fill="#ffd9a8"/>',
+    banana: '<circle r="8" fill="#fff2bd" stroke="#eecb62" stroke-width="1.5"/><circle r="1" cx="-1.7" cy=".6" fill="#b89a55"/><circle r="1" cx="1.7" cy=".6" fill="#b89a55"/><circle r="1" cy="-1.9" fill="#b89a55"/>',
+    choco: '<rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="#6b3f26"/><rect x="-4.5" y="-4.5" width="9" height="4" rx="1" fill="#8d5a3d"/>',
+    chip: '<circle r="3.7" fill="#4d2a18"/><circle r="1.2" cx="-1" cy="-1" fill="#80503a"/>',
+    corn: '<rect x="-3.5" y="-2.9" width="7" height="5.8" rx="2.5" fill="#ffd23b" stroke="#e0a81c" stroke-width=".9"/>',
+    salt: '<circle r="1.25" fill="#fff" stroke="#d9d2c4" stroke-width=".4"/>',
+    ice: '<rect x="-8" y="-8" width="16" height="16" rx="3.6" fill="#d8f1ff" fill-opacity=".88" stroke="#fff" stroke-width="1.7"/><path d="M-4.5-1L-1-4.5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>',
+    tteok: '<rect x="-12" y="-4.5" width="24" height="9" rx="4.5" fill="#fffaf0" stroke="#dfd0b4" stroke-width="1.3"/>',
+    eomuk: '<path d="M-10-6L10-4L8 7L-9 6Z" fill="#eebd78" stroke="#c48a42" stroke-width="1.3" stroke-linejoin="round"/>',
+    shred: '<rect x="-7" y="-1.5" width="14" height="3" rx="1.5" fill="#fff0b0" stroke="#efce6c" stroke-width=".6"/>',
+    half: '<ellipse rx="9.5" ry="12" fill="#fff" stroke="#e3d6bf" stroke-width="1.3"/><circle r="5.4" cy="1" fill="#ffc533"/>',
+    gimbap: '<circle r="11" fill="#1d2b24"/><circle r="9" fill="#fffdf6"/><rect x="-5.2" y="-4.6" width="4.8" height="4.8" rx="1" fill="#f58a1f"/><rect x=".4" y="-4.6" width="4.8" height="4.8" rx="1" fill="#a5dc7c"/><rect x="-4.4" y="1" width="8.8" height="3.8" rx="1" fill="#ffd84a"/>',
+  };
+  // 통째로 얹는 것
+  const SHEET = {
+    gim: () => '<rect x="-72" y="-62" width="144" height="124" rx="4" fill="#1d2b24"/><path d="M-58-44h30M-8-26h44M-52 6h34M12 30h40M-30 48h30M20-48h30" stroke="#324a3d" stroke-width="2" stroke-linecap="round"/>',
+    riceflat: () => `<rect x="-66" y="-50" width="132" height="100" rx="9" fill="#fffdf6" stroke="#e2d9c6" stroke-width="1.5"/>${grains(70, '#e2d9c6', 60, 44)}`,
+    jidan: () => '<rect x="-64" y="-4.5" width="128" height="9" rx="3" fill="#ffd84a" stroke="#e6b422" stroke-width="1.2"/>',
+    bread: () => '<rect x="-48" y="-46" width="96" height="92" rx="17" fill="#f8e8c0" stroke="#c98c45" stroke-width="5"/><path d="M-30-22h4M-8-30h4M18-18h4M-22 6h4M6-2h4M24 14h4M-12 26h4" stroke="#ead29c" stroke-width="3" stroke-linecap="round"/>',
+    lettuce: () => `<path d="${blob(57, 0.09, 18)}" fill="#7ccf5c" stroke="#4ea83f" stroke-width="3"/><path d="M-36 0Q0-14 36 0M-26 20Q0 8 26 20M-26-22Q0-32 26-22" fill="none" stroke="#5db94a" stroke-width="2.5" stroke-linecap="round"/>`,
+    cheese: () => '<rect x="-40" y="-40" width="80" height="80" rx="5" fill="#ffd23b" stroke="#eab01c" stroke-width="2" transform="rotate(45)"/><circle cx="-12" cy="-8" r="5" fill="#f2b92a"/><circle cx="14" cy="10" r="6.5" fill="#f2b92a"/><circle cx="6" cy="-24" r="3.5" fill="#f2b92a"/>',
+    ham: () => `<path d="${blob(46, 0.05, 14)}" fill="#f7a6a0" stroke="#e17f7a" stroke-width="3"/><path d="M-20-10q10-8 22 0M-6 16q10 6 22-2" fill="none" stroke="#fbc7c2" stroke-width="3" stroke-linecap="round"/>`,
+    dough: () => `<g class="sc-bk"><path d="${blob(70, 0.035, 16)}" fill="#f6e4bc" stroke="#e2c188" stroke-width="4"/><ellipse cx="-22" cy="-26" rx="20" ry="11" fill="#fff" fill-opacity=".4" transform="rotate(-25 -22 -26)"/></g>`,
+    sauce: () => `<path d="${blob(58, 0.06, 14)}" fill="#d8432b"/><path d="M-30-8q14-12 30-2M-8 22q16 8 30-6" fill="none" stroke="#ec6a50" stroke-width="4" stroke-linecap="round"/>`,
+    fried: () => `<path d="${blob(19, 0.15, 9)}" fill="#fff" stroke="#e7b56a" stroke-width="2"/><circle r="7" cx="1.5" cy="-1" fill="#ffb300" stroke="#f09800" stroke-width="1"/><ellipse rx="2" ry="1.2" cx="-.5" cy="-3.4" fill="#fff" fill-opacity=".8"/>`,
+  };
+  const MELT = { pile: 1, egg: 1, pat: 1, dollop: 1, drizzle: 1 }; // 섞으면 흔적 없이 녹아드는 것
+  /** 처음에는 아주 작게 두었다가 키운다 (transition 은 .sc-grow) */
+  const size = (el, k) => {
+    if (!el.style.transform) { el.style.transform = 'scale(0.01)'; el.getBoundingClientRect(); }
+    el.style.transform = `scale(${f2(k)})`;
+  };
+  // 재료가 그릇에 들어온 모습. i 번째(1…n) 누름마다 불린다 — 누를수록 차오르고 쌓인다
+  const LOOK = {
+    liquid(sc, o, i, n) { // 차오르는 물 · 우유
+      if (i === 1) {
+        const R = sc.R * 0.95;
+        sc.cur = sc.g('liq', `<circle r="${f1(R)}" fill="${o.c}" stroke="rgba(90,70,40,.16)" stroke-width="2"/><path d="M${f1(-R * 0.62)} ${f1(-R * 0.22)}Q${f1(-R * 0.5)} ${f1(-R * 0.6)} ${f1(-R * 0.12)} ${f1(-R * 0.68)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>`, 'sc-grow', o);
+      }
+      size(sc.cur, Math.sqrt(i / n));
+    },
+    pile(sc, o, i, n) { // 소복이 쌓이는 가루 · 밥
+      if (i === 1) {
+        const r = sc.R * (o.r || 0.6);
+        sc.cur = sc.g('bits', `<path d="${blob(r, 0.06, 13)}" fill="${o.c}" stroke="${o.c2}" stroke-width="2"/>${o.grain ? grains(60, o.c2, r * 0.88) : `<path d="${blob(r * 0.5, 0.1)}" fill="${o.c2}" fill-opacity=".45" transform="translate(${f1(r * 0.14)} ${f1(r * 0.16)})"/>`}`, 'sc-grow', o);
+      }
+      size(sc.cur, Math.sqrt(i / n));
+    },
+    bits(sc, o, i, n) { // 썬 조각 · 알갱이
+      if (i === 1) {
+        sc.cur = sc.g('bits', o.melty ? `<path class="sc-melt" d="${blob(55, 0.07, 14)}"/>` : '', o.melty ? 'sc-raw' : '', {});
+        if (!o.in && !o.row) sc.pts = [];
+      }
+      const per = o.per || 2, k = o.sc ? ` scale(${o.sc})` : '';
+      for (let j = 0; j < per; j++) {
+        const [x, y, a] = sc.spot(o, (i - 1) * per + j);
+        sc.cur.insertAdjacentHTML('beforeend', `<g class="sc-pc" style="transform:translate(${x}px,${y}px) rotate(${a}deg)${k}"><g class="sc-pop">${SH[o.sh]}</g></g>`);
+      }
+    },
+    sheet(sc, o, i, n) { // 통째로 얹는 것 · 넓게 펴 바르는 것
+      if (i === 1) {
+        sc.cur = sc.g('bits', SHEET[o.sh](), 'sc-grow', o);
+        if (o.ref) sc.ref[o.ref] = sc.cur;
+      }
+      size(sc.cur, (o.s0 || 1) * Math.sqrt(i / n));
+    },
+    egg(sc, o, i, n) { // 깨 넣은 날달걀 — 익히면 흰자가 하얗게 굳는다
+      if (i < n) return false;
+      const r = o.r || 30, w = blob(r, 0.16, 9);
+      sc.cur = sc.g('bits', `<path class="sc-white" d="${w}"/><path class="sc-crisp" d="${w}"/><circle class="sc-yolk" r="${f1(r * 0.34)}" cx="${f1(r * 0.08)}" cy="${f1(-r * 0.05)}"/><ellipse rx="${f1(r * 0.1)}" ry="${f1(r * 0.06)}" cx="${f1(-r * 0.04)}" cy="${f1(-r * 0.19)}" fill="#fff" fill-opacity=".85"/>`, 'sc-grow', o);
+      size(sc.cur, 1);
+    },
+    pat(sc, o) { // 버터 한 조각 — 뜨거운 데서는 녹아 퍼진다
+      const el = sc.cur = sc.g('bits', `<path class="sc-pool" d="${blob(o.pool || 22, 0.14)}"/><g class="sc-pat"><rect x="-17" y="-12" width="34" height="24" rx="4.5" fill="#ffe26a" stroke="#eac33d" stroke-width="1.8"/><rect x="-13" y="-8.5" width="18" height="5" rx="2.5" fill="#fff6c4"/></g>`, 'sc-grow', o);
+      size(el, 1);
+      if (o.melts) after(600, () => el.classList.add(o.melts > 1 ? 'melt2' : 'melt1'));
+    },
+    dollop(sc, o, i, n) { // 한 숟가락 (고추장 · 꿀)
+      if (i === 1) sc.cur = sc.g('bits', '', '', o);
+      const el = sc.cur, j = i - 1;
+      el.insertAdjacentHTML('beforeend', `<g class="sc-pc" style="transform:translate(${f1(rnd(-6, 6) * j)}px,${f1(rnd(-6, 6) * j)}px)"><g class="sc-pop"><path d="${blob(o.r || 12, 0.14)}" fill="${o.c}"/><ellipse rx="4" ry="2.2" cx="-3" cy="-4" fill="#fff" fill-opacity=".45"/></g></g>`);
+      if (o.tint && i === n) after(500, () => { const c = $('.sc-liq circle', sc.svg); if (c) c.style.fill = o.tint; el.style.transition = 'opacity .9s'; el.style.opacity = 0; });
+    },
+    drizzle(sc, o, i, n) { // 지그재그로 뿌리는 시럽
+      if (i === 1) {
+        const w = o.w || 34;
+        let d = `M${-w} ${f1(-w * 0.8)}`;
+        for (let r = 0; r < 5; r++) d += `L${r % 2 ? -w : w} ${f1(-w * 0.8 + (r + 0.5) * w * 0.36)}`;
+        sc.cur = sc.g('bits', `<path class="sc-drz" pathLength="100" d="${d}" stroke="${o.c}"/>`, '', o);
+        sc.cur.getBoundingClientRect();
+      }
+      $('path', sc.cur).style.strokeDashoffset = f1(100 - 100 * i / n);
+    },
+    cake(sc, o, i, n) { // 팬에 부은 반죽 (팬케이크)
+      if (i === 1) {
+        let holes = '';
+        for (let j = 0; j < 11; j++) { const a = rnd(0, TAU), q = 46 * Math.sqrt(Math.random()); holes += `<circle cx="${f1(Math.cos(a) * q)}" cy="${f1(Math.sin(a) * q)}" r="${f1(rnd(1.6, 3.4))}"/>`; }
+        sc.cur = sc.ref.cake = sc.g('bits', `<g class="sc-flip"><path class="sc-cake" d="${blob(56, 0.035, 16)}"/><circle class="sc-tan" r="42"/><g class="sc-holes">${holes}</g></g>`, 'sc-grow', o);
+      }
+      size(sc.cur, Math.sqrt(i / n));
+    },
+  };
+  const CAKE = [['#e3a851', '#c98531', 0.5], ['#edc170', '#d49b46', 0.35], ['#dfa24c', '#c07a2a', 0.55]]; // 뒤집을 때마다 보이는 면: 바탕 · 구운 자국 · 자국 짙기
+  let ckN = 0;
+  function scene(pot, d) {
+    const svg = $('.ck-scene', pot), id = `ck${++ckN}`;
+    svg.innerHTML = `<defs><clipPath id="${id}r"><rect x="-100" y="-100" width="200" height="200"/></clipPath><clipPath id="${id}a"><path d="M-130-130H130L-130 130Z"/></clipPath><clipPath id="${id}b"><path d="M130 130V-130L-130 130Z"/></clipPath></defs>
+      <g class="sc-spin"><g class="sc-liq"></g><g class="sc-mass"></g><g class="sc-bits"></g><g class="sc-top"></g></g><g class="sc-fx"></g>`;
+    const L = (n) => $(`.sc-${n}`, svg), spin = L('spin');
+    const done = (p) => { svg.style.setProperty('--done', p); pot.style.setProperty('--done', p); };
+    const sc = {
+      svg, pot: d.pot, R: RAD[d.pot], pts: [], ref: {}, cur: null, mixed: false, tossed: false,
+      /** layer 에 한 덩이를 보탠다. o.at 자리에 놓고, 안쪽 <g>(크기 · 모양을 바꾸는 쪽)를 돌려준다 */
+      g(layer, html, cls, o = {}) {
+        const out = document.createElementNS(NS, 'g'), at = o.at || [0, 0];
+        out.setAttribute('transform', `translate(${at[0]} ${at[1]})`);
+        if (MELT[o.look]) out.setAttribute('data-m', 1);
+        out.innerHTML = `<g class="${cls || ''}">${html}</g>`;
+        L(layer === 'bits' && sc.mixed ? 'top' : layer).appendChild(out);
+        return out.firstChild;
+      },
+      /** 조각 하나가 놓일 자리 [x, y, 돌린 각도] — 서로 덜 겹치는 데를 고른다 */
+      spot(o, idx) {
+        if (o.row) return [o.row[1] + o.row[2] * idx, o.row[0], Math.round(rnd(-3, 3))];
+        const c = o.in || [0, 0, sc.R * (o.spread || 0.78)];
+        let best = null, far = -1;
+        for (let t = 0; t < 8; t++) {
+          const a = rnd(0, TAU), r = c[2] * Math.sqrt(Math.random()), p = [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r];
+          const near = sc.pts.reduce((m, q) => Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])), 99);
+          if (near > far) { far = near; best = p; }
+        }
+        sc.pts.push(best);
+        return [f1(best[0]), f1(best[1]), Math.round(o.rot ? o.rot[0] + rnd(-o.rot[1], o.rot[1]) : rnd(0, 360))];
+      },
+      add(o, i, n) { return LOOK[o.look](sc, o, i, n) !== false; },
+      /** 섞은 뒤의 빛깔 덩어리 (아직 안 보인다 — mix 가 드러낸다) */
+      mass(c, grainy) {
+        const R = sc.R * 0.95, m = L('mass');
+        m.innerHTML = `<circle r="${f1(R)}" fill="${c}"/>${grainy ? grains(70, '#fbd3a2', R * 0.9) : ''}<path d="M${f1(-R * 0.55)} ${f1(R * 0.1)}Q${f1(-R * 0.3)} ${f1(-R * 0.45)} 0 ${f1(-R * 0.1)}T${f1(R * 0.55)} ${f1(-R * 0.15)}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="4" stroke-linecap="round"/>`;
+        m.style.opacity = 0;
+      },
+      /** p(0…1)만큼 섞인 모습. keep 이면 썬 조각은 남아서 골고루 흩어진다(비빔밥) */
+      mix(p, keep) {
+        L('mass').style.opacity = f2(p);
+        L('liq').style.opacity = f2(1 - p);
+        Array.from(L('bits').children).forEach((el) => { el.style.opacity = keep && !el.hasAttribute('data-m') ? 1 : f2(1 - p); });
+        spin.style.transform = `rotate(${Math.round(p * 540)}deg)`;
+        if (keep && p >= 0.35 && !sc.tossed) {
+          sc.tossed = true;
+          sc.pts = [];
+          L('bits').querySelectorAll('.sc-pc').forEach((el) => { const [x, y, a] = sc.spot({ spread: 0.8 }); el.style.transform = `translate(${x}px,${y}px) rotate(${a}deg) scale(.8)`; });
+        }
+        if (p >= 1) sc.mixed = true;
+      },
+      /** 그릇을 바꾼다 (그릇 → 프라이팬 · 오븐 판). 안은 비운다 */
+      swap(kind) {
+        pot.classList.remove(sc.pot, 'hot', 'fire', 'oven');
+        pot.classList.add(kind);
+        Object.assign(sc, { pot: kind, R: RAD[kind], pts: [], ref: {}, cur: null, mixed: false, tossed: false });
+        ['liq', 'mass', 'bits', 'top', 'fx'].forEach((n) => { const el = L(n); el.innerHTML = ''; el.removeAttribute('style'); el.removeAttribute('clip-path'); el.removeAttribute('class'); el.setAttribute('class', `sc-${n}`); });
+        spin.style.transform = '';
+        done(0);
+        pot.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      },
+      /** 불을 켠다 */
+      heat(fx) {
+        if (fx === 'blend') { sc.mass(d.wash); return; }
+        pot.classList.add('hot', fx === 'oven' ? 'oven' : 'fire');
+      },
+      cool() { pot.classList.remove('fire', 'oven', 'flare'); },
+      /** 익힘 정도 p(0…1) */
+      cook(fx, p) {
+        done(f2(p));
+        pot.classList.remove('flare'); pot.getBoundingClientRect(); pot.classList.add('flare');
+        if (fx === 'blend') { sc.mix(p, false); spin.animate([{ transform: `rotate(${Math.round(p * 540) - 720}deg)` }, { transform: `rotate(${Math.round(p * 540)}deg)` }], { duration: 480, easing: 'ease-out' }); }
+        if (fx === 'boil') sc.bubbles(Math.round(p * 12), 0, sc.R * 0.8, 2.6, 5);
+        if (fx === 'fry') sc.bubbles(Math.round(p * 10), 39, 54, 1.4, 2.6);
+        const k = sc.ref.cake;
+        if (fx === 'pan' && k) sc.paint(lerp('#fff0c0', '#f9dd9c', p), lerp('#f0d58f', '#dca552', p), null, 0, p);
+      },
+      bubbles(n, r0, r1, s0, s1) {
+        const fx = L('fx');
+        while (fx.children.length < n) {
+          const a = rnd(0, TAU), r = Math.sqrt(rnd(r0 * r0, r1 * r1));
+          fx.insertAdjacentHTML('beforeend', `<g transform="translate(${f1(Math.cos(a) * r)} ${f1(Math.sin(a) * r)})"><circle class="sc-bub" r="${f1(rnd(s0, s1))}" style="animation-delay:${f2(-rnd(0, 1))}s"/></g>`);
+        }
+      },
+      paint(fill, edge, tan, tanA, holes) {
+        const k = sc.ref.cake, c = $('.sc-cake', k), t = $('.sc-tan', k);
+        c.style.fill = fill; c.style.stroke = edge;
+        if (tan) t.style.fill = tan;
+        t.style.opacity = tanA;
+        $('.sc-holes', k).style.opacity = f2(holes);
+      },
+      /** 그릇 안이 살짝 흔들린다 */
+      jolt() { svg.animate([{ transform: 'none' }, { transform: 'translate(-3px, 2px)' }, { transform: 'translate(3px, -2px)' }, { transform: 'translate(-2px, 1px)' }, { transform: 'none' }], { duration: 300 }); },
+      /** 칼이 내려왔다 사라진다 */
+      knife(x, y) {
+        const k = document.createElement('i');
+        k.className = 'ck-chop'; k.textContent = '🔪';
+        k.style.left = `${(x + 100) / 2}%`; k.style.top = `${(y + 100) / 2}%`;
+        pot.appendChild(k);
+        setTimeout(() => k.remove(), 420);
+      },
+      // ── 손으로 하는 일 (TAP 의 fx) ──
+      flip(i) { // 팬케이크 뒤집기
+        const f = $('.sc-flip', sc.ref.cake), [fill, tan, a] = CAKE[(i - 1) % CAKE.length];
+        f.animate([{ transform: 'translateY(0) scaleY(1)' }, { transform: 'translateY(-36px) scaleY(.06)', offset: 0.5 }, { transform: 'translateY(0) scaleY(1)' }], { duration: 460, easing: 'ease-in-out' });
+        after(230, () => sc.paint(fill, '#c98b3c', tan, a, 0));
+      },
+      spread(i, n) { size(sc.ref.dough, 0.34 + 0.66 * i / n); }, // 반죽 펴기
+      roll(i, n) { // 김밥 말기: 아래에서부터 말려 올라간다
+        const bits = L('bits'), bot = 62 - 124 * i / n, h = 14 + 16 * i / n, end = i >= n;
+        bits.setAttribute('clip-path', `url(#${id}r)`);
+        $(`#${id}r rect`, svg).setAttribute('height', f1(bot + 100));
+        if (!sc.ref.log) sc.ref.log = sc.g('top', '', 'sc-log');
+        sc.ref.log.innerHTML = `<rect x="-74" y="${f1(-h / 2)}" width="148" height="${f1(h)}" rx="${f1(Math.min(h / 2, 11))}" fill="#1d2b24"/><rect x="-64" y="${f1(-h / 2 + 3)}" width="128" height="3" rx="1.5" fill="#3d5648"/><ellipse cx="-73" rx="3.5" ry="${f1(h / 2 - 3)}" fill="#fffdf6"/><ellipse cx="73" rx="3.5" ry="${f1(h / 2 - 3)}" fill="#fffdf6"/>`;
+        sc.ref.log.style.transform = `translateY(${end ? 0 : f1(bot)}px)`;
+        if (end) bits.style.display = 'none';
+      },
+      slice(i, n) { // 김밥 썰기: 한 번에 한 도막씩 떨어지고, 다 썰면 속이 보이게 눕는다
+        const log = sc.ref.log, m = n + 1, w = 148 / m;
+        const lay = (cuts) => log.querySelectorAll('.sc-sl').forEach((el, j) => { el.style.transform = `translate(${f1((j - (m - 1) / 2) * w + (Math.min(j, cuts) - cuts / 2) * 6)}px,0px)`; });
+        if (i === 1) {
+          log.innerHTML = Array.from({ length: m }, () => `<g class="sc-sl"><g class="sc-side"><rect x="${f1(-w / 2)}" y="-15" width="${f1(w)}" height="30" rx="4" fill="#1d2b24"/><rect x="${f1(-w / 2 + 2)}" y="-12" width="${f1(w - 4)}" height="3" rx="1.5" fill="#3d5648"/></g><g class="sc-face"><g transform="scale(2.1)">${SH.gimbap}</g></g></g>`).join('');
+          lay(0);
+          log.getBoundingClientRect();
+        }
+        sc.knife((i - m / 2) * w, 0);
+        lay(i);
+        if (i >= n) after(380, () => { log.classList.add('cut'); log.querySelectorAll('.sc-sl').forEach((el, j) => { el.style.transform = `translate(${(j % 3 - 1) * 52}px,${j < 3 ? -27 : 27}px)`; }); });
+      },
+      half(i) { // 샌드위치 자르기: 금을 긋고, 두 쪽으로 가른다
+        sc.knife(0, 0);
+        if (i === 1) { sc.g('top', '<path d="M-62 62L62-62" stroke="#fff" stroke-width="3.5" stroke-dasharray="8 7" stroke-linecap="round"/>', 'sc-pop'); return; }
+        const bits = L('bits'), html = bits.innerHTML;
+        L('top').innerHTML = '';
+        bits.setAttribute('class', 'sc-bits sc-still');
+        bits.innerHTML = `<g class="sc-ha" clip-path="url(#${id}a)">${html}</g><g class="sc-hb" clip-path="url(#${id}b)">${html}</g>`;
+        bits.getBoundingClientRect();
+        bits.setAttribute('class', 'sc-bits sc-still split');
+      },
+      ball(i) { // 쿠키 반죽 빚기: 판에 하나씩 놓는다
+        let chips = '';
+        for (let j = 0; j < 6; j++) chips += `<g transform="translate(${f1(rnd(-13, 13))} ${f1(rnd(-13, 13))})">${SH.chip}</g>`;
+        sc.g('bits', `<g class="sc-bk sc-cookie"><circle r="22" fill="${d.wash}" stroke="#cda265" stroke-width="2"/><ellipse cx="-7" cy="-9" rx="8" ry="4.5" fill="#fff" fill-opacity=".35"/>${chips}</g>`, 'sc-pop', { at: [i % 2 ? -38 : 38, i > 2 ? 36 : -36] });
+      },
+    };
+    return sc;
+  }
 
   reg({
     id: 'cook', name: '요리 학원', icon: '🧑‍🍳', color: '#ff9f43', desc: '차례대로 요리를 만들어요',
@@ -625,56 +985,66 @@
         const mine = run;
         const alive = () => mine === run && box.contains(pot);
         onBack = () => { menu(); return true; };
-        let si = 0, miss = 0, busy = false, count = 0, stir = 0, stirAt = null, items = 0;
-        const tray = shuffle([...new Set(d.steps.filter((s) => s.t === 'add').map((s) => s.k))].concat(d.extra));
+        // hand: 지금 손에 든 재료 { I 재료, n 누를 횟수, i 누른 횟수, el, lock }
+        let si = 0, miss = 0, busy = false, count = 0, stir = 0, stirAt = null, hand = null;
+        const tray = shuffle([...new Set(d.steps.filter((s) => s.t === 'add' && !s.auto).map((s) => s.k))].concat(d.extra));
         hud('');
         box.innerHTML = `<div class="ck-kitchen">
-          <div class="ck-steps"><b class="ck-name">${d.name}</b>${d.steps.map((s, i) => `<span class="ck-step"><i>${i + 1}</i>${s.t === 'add' ? `${ING[s.k][0]} ${ING[s.k][1]}` : `${s.icon} ${s.short}`}</span>`).join('')}</div>
+          <div class="ck-steps"><b class="ck-name">${d.name}</b>${d.steps.map((s, i) => `<span class="ck-step"><i>${i + 1}</i>${s.t === 'add' ? `${ING[s.k].e} ${ING[s.k].n}` : `${s.icon} ${s.short}`}</span>`).join('')}</div>
           <div class="ck-main">
-            <div class="ck-left"><div class="ck-pot ${d.pot}"><div class="ck-wash"></div><div class="ck-items"></div>${pic(d).replace('<img ', '<img class="ck-final" hidden ')}</div></div>
+            <div class="ck-left"><div class="ck-spot"><div class="ck-pot ${d.pot}"><div class="ck-fire">🔥🔥🔥</div><svg class="ck-scene" viewBox="-100 -100 200 200"></svg><div class="ck-steam"><i></i><i></i><i></i></div>${pic(d).replace('<img ', '<img class="ck-final" hidden ')}</div></div></div>
             <div class="ck-right">
               <button class="ck-say"><i class="ck-num"></i><span></span><em>🔊</em></button>
-              <div class="ck-tray">${tray.map((k) => `<button class="ck-ing" data-k="${k}"><i>${ING[k][0]}</i><b>${ING[k][1]}</b></button>`).join('')}</div>
+              <div class="ck-tray">${tray.map((k) => `<button class="ck-ing" data-k="${k}"><i>${ING[k].e}</i><b>${ING[k].n}</b></button>`).join('')}</div>
               <div class="ck-act" hidden></div>
             </div>
           </div></div>`;
-        const pot = $('.ck-pot', box), wrap = $('.ck-items', box), act = $('.ck-act', box), trayEl = $('.ck-tray', box), chips = box.querySelectorAll('.ck-step');
+        const pot = $('.ck-pot', box), spot = $('.ck-spot', box), left = $('.ck-left', box), act = $('.ck-act', box), trayEl = $('.ck-tray', box), chips = box.querySelectorAll('.ck-step');
+        const sc = scene(pot, d);
         const step = () => d.steps[si];
-        const tell = () => say(`${ORD[si]}, ${stepText(step())}`);
+        const tell = () => { const s = step(); say(`${ORD[si]}, ${s.say}.${s.t === 'cook' ? ' 단추를 여러 번 눌러요.' : ''}`); };
         const gauge = (k) => { const g = $('.ck-gauge i', act); if (g) g.style.width = `${clamp(k, 0, 1) * 100}%`; };
+        const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
         function show() {
           const s = step();
           chips.forEach((c, i) => { c.classList.toggle('done', i < si); c.classList.toggle('on', i === si); });
           chips[si].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
           $('.ck-num', box).textContent = si + 1;
-          $('.ck-say span', box).textContent = stepText(s);
-          trayEl.hidden = s.t !== 'add'; act.hidden = s.t === 'add';
+          $('.ck-say span', box).textContent = s.say;
+          if (s.to && sc.pot !== s.to) sc.swap(s.to);
+          const choose = s.t === 'add' && !s.auto;
+          trayEl.hidden = !choose; act.hidden = choose;
           pot.classList.toggle('stir', s.t === 'mix');
           count = 0; stir = 0; busy = false;
-          if (s.t === 'add') act.innerHTML = '';
-          else if (s.t === 'mix') act.innerHTML = `<p>그릇 안을 손가락으로<br>빙글빙글 문질러요 👉</p><div class="ck-gauge"><i></i></div>`;
-          else if (s.t !== 'add') act.innerHTML = `<button class="ck-do"><i>${s.icon}</i><b>${s.short}</b></button><div class="ck-gauge"><i></i></div>`;
+          act.innerHTML = '';
+          if (s.t === 'mix') {
+            act.innerHTML = '<p>👈 그릇 안을 손가락으로<br>빙글빙글 문질러요</p><div class="ck-gauge"><i></i></div>';
+            sc.mass(d.wash, s.keep);
+          } else if (s.t === 'tap') {
+            act.innerHTML = `<button class="ck-do"><i>${s.icon}</i><b>${s.short}</b></button><div class="ck-gauge"><i></i></div>`;
+          } else if (s.t === 'cook') {
+            act.innerHTML = `<button class="ck-do"><i>${s.icon}</i><b>${s.short}</b></button><div class="ck-gauge lv"><i></i></div><small class="ck-lv">여러 번 눌러요!</small>`;
+            sc.heat(s.fx);
+          }
           const b = $('.ck-do', act);
-          if (b) b.addEventListener('click', () => (s !== step() ? null : s.t === 'tap' ? tap() : cook(b)));
+          if (b) b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (s !== step()) return; if (s.t === 'tap') tap(); else cook(b); });
           tell();
+          if (s.t === 'add' && s.auto) grab(null, s);
         }
         function next() {
           if (!alive()) return;
           api.S.sfx('good');
+          sc.cool();
           si++;
-          if (si >= d.steps.length) finish(); else show();
+          if (si < d.steps.length) { show(); return; }
+          // 다 만든 모습을 잠깐 보여 주고 끝낸다
+          busy = true;
+          chips.forEach((c) => { c.classList.add('done'); c.classList.remove('on'); });
+          after(900, () => { if (alive()) finish(); });
         }
-        function put(k) {
-          const el = document.createElement('span');
-          el.className = 'ck-it';
-          el.textContent = ING[k][0];
-          const a = items * 2.4, r = items ? 22 + (items % 2) * 12 : 0;
-          el.style.left = `${50 + Math.cos(a) * r}%`; el.style.top = `${50 + Math.sin(a) * r}%`;
-          el.style.setProperty('--rot', `${(items * 47) % 50 - 25}deg`);
-          wrap.appendChild(el);
-          items++;
-        }
+
+        // ── 재료 고르기 → 손에 들기 → 눌러서 손질하기 ──
         trayEl.addEventListener('click', (e) => {
           const b = e.target.closest('.ck-ing');
           if (!b || busy || step().t !== 'add') return;
@@ -682,59 +1052,158 @@
           if (k !== want) {
             miss++;
             api.S.sfx('nope'); api.FX.shake(b);
-            say(`지금은 ${ING[want][1]} 차례예요.`);
+            say(`지금은 ${ING[want].n} 차례예요.`);
             return;
           }
           busy = true;
           api.S.sfx('pop');
-          api.FX.fly(ING[k][0], b, pot, { size: 46, dur: 480, arc: 90 }).then(() => { if (alive()) { put(k); api.FX.shake(pot, 'shake-soft'); next(); } });
+          grab(b, step());
         });
+        /** 고른 재료가 그릇 위로 날아와 커진다. from 이 없으면(반죽 그릇처럼 고르지 않는 것) 그 자리에서 나타난다 */
+        function grab(from, s) {
+          const I = Object.assign({}, ING[s.k], s), el = document.createElement('div');
+          el.className = `ck-hand h-${I.act}`;
+          el.style.fontSize = `${Math.round(pot.clientWidth * 0.44)}px`;
+          if (I.c) el.style.setProperty('--c', I.c);
+          el.innerHTML = `<i class="ck-flow${I.act === 'shake' || I.dots ? ' dots' : ''}"></i><div class="ck-hold">${I.act === 'chop' ? '<i class="ck-cb"></i>' : ''}<span class="ck-ico">${I.e}</span>${I.act === 'chop' ? '<i class="ck-kn">🔪</i>' : I.act === 'scoop' ? `<i class="ck-sp">${spoon()}</i>` : ''}</div><i class="ck-tapme">👆</i>`;
+          spot.appendChild(el);
+          const h = hand = { I, n: I.taps, i: 0, el, lock: true, go: 0 };
+          const how = HOW[I.act](I);
+          trayEl.hidden = true; act.hidden = false;
+          act.innerHTML = `<p class="ck-how">👈 ${how}</p><div class="ck-pips">${'<i></i>'.repeat(h.n)}</div>`;
+          const a = from ? mid(from) : null, z = mid(el);
+          el.animate([{ transform: a ? `translate(${Math.round(a[0] - z[0])}px, ${Math.round(a[1] - z[1])}px) scale(.45)` : 'scale(.3)', opacity: a ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,1.25,.5,1)' });
+          after(420, () => { h.lock = false; });
+          if (from) say(how);
+        }
+        const toss = (h, html, o) => api.FX.fly(html, mid($('.ck-hold', h.el)), mid(pot), Object.assign({ size: pot.clientWidth * 0.2, dur: 360, arc: 30 }, o));
+        const bye = (h, ms) => after(ms, () => h.el.classList.add('bye'));
+        const pourOut = (h, ms) => {
+          $('.ck-flow', h.el).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: 0.3 }, { clipPath: 'inset(0 0 0 0)', offset: 0.7 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: ms });
+          const g = ++h.go;
+          h.el.classList.add('go');
+          after(ms - 60, () => { if (h.go === g) h.el.classList.remove('go'); });
+        };
+        // 손질 한 번. [그릇에 닿는 때, 마지막 손질이 끝나는 때] (ms) 를 돌려준다
+        const ACT = {
+          crack(h, last) { // 톡, 톡, 쫙 — 금이 가다가 벌어지고 날달걀이 떨어진다
+            api.S.sfx(last ? 'pop' : 'tap');
+            $('.ck-hold', h.el).animate([{ transform: 'none' }, { transform: 'translateY(11%) rotate(-9deg)' }, { transform: 'none' }], { duration: 190 });
+            h.el.dataset.c = h.i;
+            if (!last) return [0, 0];
+            h.el.classList.add('open');
+            toss(h, '<i class="ck-rawegg"></i>', { size: pot.clientWidth * 0.3, dur: 420, arc: 0 });
+            bye(h, 520);
+            return [430, 950];
+          },
+          pour(h, last) { // 기울여서 붓는다
+            api.S.sfx('step');
+            pourOut(h, 620);
+            if (last) bye(h, 700);
+            return [300, 1000];
+          },
+          shake(h, last) { // 거꾸로 들고 톡톡 턴다
+            api.S.sfx('step');
+            $('.ck-hold', h.el).animate([{ transform: 'rotate(-140deg)' }, { transform: 'rotate(-126deg) translateX(9%)' }, { transform: 'rotate(-152deg) translateX(-7%)' }, { transform: 'rotate(-140deg)' }], { duration: 260 });
+            pourOut(h, 460);
+            if (last) bye(h, 520);
+            return [260, 850];
+          },
+          chop(h, last) { // 칼로 한 도막씩 썬다
+            api.S.sfx('tap');
+            $('.ck-kn', h.el).animate([{ transform: 'none' }, { transform: 'translate(-34%, 34%) rotate(-36deg)', offset: 0.45 }, { transform: 'none' }], { duration: 210 });
+            $('.ck-ico', h.el).style.clipPath = `inset(0 ${Math.round(h.i / h.n * 100)}% 0 0)`;
+            toss(h, `<svg class="ck-svg" viewBox="-15 -15 30 30">${SH[h.I.sh]}</svg>`, { arc: 36 });
+            if (last) bye(h, 260);
+            return [360, 720];
+          },
+          drop(h, last) { // 집어서 올린다
+            api.S.sfx('pop');
+            toss(h, `<span class="ck-ico">${h.I.e}</span>`, { size: pot.clientWidth * 0.44, scale1: h.n > 1 ? 0.4 : 0.7, arc: 24 });
+            if (last) bye(h, 0);
+            return [350, 720];
+          },
+          scoop(h, last) { // 숟가락으로 떠 넣는다
+            api.S.sfx('pop');
+            $('.ck-sp', h.el).animate([{ transform: 'none' }, { transform: 'translate(-40%, 40%) rotate(-20deg)', offset: 0.5 }, { transform: 'none' }], { duration: 240 });
+            toss(h, spoon(h.I.c), { size: pot.clientWidth * 0.24, dur: 420, arc: 50 });
+            if (last) bye(h, 320);
+            return [420, 820];
+          },
+        };
+        function work() {
+          const h = hand;
+          if (!h || h.lock || !alive()) return;
+          h.lock = true;
+          const i = ++h.i, last = i >= h.n, tip = $('.ck-tapme', h.el), pip = act.querySelectorAll('.ck-pips i')[i - 1];
+          if (tip) tip.remove();
+          if (pip) pip.classList.add('on');
+          const [hit, end] = ACT[h.I.act](h, last);
+          after(hit, () => { if (alive() && sc.add(h.I, i, h.n)) sc.jolt(); });
+          if (!last) { after(170, () => { h.lock = false; }); return; }
+          after(end, () => { if (!alive()) return; h.el.remove(); hand = null; next(); });
+        }
+        left.addEventListener('pointerdown', (e) => {
+          if (hand) { e.preventDefault(); work(); } else if (!busy && step() && step().t === 'tap') tap();
+        });
+        act.addEventListener('pointerdown', (e) => { if (hand && !e.target.closest('button')) work(); });
         $('.ck-say', box).addEventListener('click', () => { api.S.sfx('tap'); tell(); });
-        // 섞기: 그릇 안을 문지른 만큼 찬다
-        pot.addEventListener('pointerdown', (e) => { if (step() && step().t === 'mix') { stirAt = [e.clientX, e.clientY]; try { pot.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } } });
+
+        // 섞기: 그릇 안을 문지른 만큼 찬다. 숟가락이 손가락을 따라다닌다
+        const mixing = () => !hand && !busy && step() && step().t === 'mix';
+        const stirTo = (e) => {
+          let sp = $('.ck-mixsp', pot);
+          if (!sp) { sp = document.createElement('i'); sp.className = 'ck-mixsp'; sp.innerHTML = spoon(); pot.appendChild(sp); }
+          const r = pot.getBoundingClientRect();
+          sp.style.left = `${e.clientX - r.left}px`; sp.style.top = `${e.clientY - r.top}px`;
+        };
+        pot.addEventListener('pointerdown', (e) => { if (mixing()) { stirAt = [e.clientX, e.clientY]; stirTo(e); try { pot.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } } });
         pot.addEventListener('pointermove', (e) => {
-          if (!stirAt || busy || !step() || step().t !== 'mix') return;
+          if (!stirAt || !mixing()) return;
           const dist = Math.hypot(e.clientX - stirAt[0], e.clientY - stirAt[1]);
           stirAt = [e.clientX, e.clientY];
+          stirTo(e);
           const before = stir;
-          stir += dist / (pot.clientWidth * 4.5);
-          wrap.style.transform = `rotate(${stir * 540}deg)`;
+          stir = Math.min(1, stir + dist / (pot.clientWidth * 4.5));
+          sc.mix(stir, step().keep);
           if (Math.floor(stir * 8) !== Math.floor(before * 8)) api.S.sfx('step');
           gauge(stir);
-          if (stir >= 1) { busy = true; stirAt = null; wrap.querySelectorAll('.ck-it').forEach((el) => el.classList.add('in')); if (d.wash) $('.ck-wash', pot).style.background = d.wash; next(); }
+          if (stir >= 1) { busy = true; stirAt = null; const sp = $('.ck-mixsp', pot); if (sp) sp.remove(); next(); }
         });
         const lift = () => { stirAt = null; };
         pot.addEventListener('pointerup', lift);
         pot.addEventListener('pointercancel', lift);
+
         function tap() {
           if (busy) return;
+          const s = step();
           count++;
-          api.S.sfx('pop'); api.FX.shake(pot, 'shake-soft');
-          gauge(count / step().n);
-          if (count >= step().n) { busy = true; after(250, next); }
+          api.S.sfx('pop'); sc.jolt();
+          sc[s.fx](count, s.n);
+          gauge(count / s.n);
+          if (count >= s.n) { busy = true; after(650, next); }
         }
+        // 익히기: 누를 때마다 익힘 정도가 한 칸씩 올라간다
         function cook(b) {
           if (busy) return;
+          const s = step(), p = ++count / COOK_N, lv = Math.floor(p * 3 + 0.001);
+          api.S.sfx('step');
+          b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 140 });
+          sc.cook(s.fx, p);
+          gauge(p);
+          if (lv) $('.ck-lv', act).textContent = LEVELS[s.fx][lv - 1];
+          if (count < COOK_N) return;
           busy = true;
           b.classList.add('on');
-          pot.classList.add('heat');
+          $('.ck-lv', act).classList.add('ok');
           api.S.sfx('sparkle');
-          const t0 = performance.now(), dur = 2600;
-          (function tick() {
-            if (!alive()) return;
-            const k = (performance.now() - t0) / dur;
-            gauge(k);
-            if (k < 1) { requestAnimationFrame(tick); return; }
-            pot.classList.remove('heat'); pot.classList.add('cooked');
-            next();
-          })();
+          after(800, next);
         }
         function finish() {
           const m = made()[d.id] || (made()[d.id] = { n: 0 });
           m.n++;
           if (!miss) m.crown = 1;
           api.persist();
-          chips.forEach((c) => { c.classList.add('done'); c.classList.remove('on'); });
           pot.classList.add('fin');
           const fin = $('.ck-final', pot);
           if (fin) fin.hidden = false;
