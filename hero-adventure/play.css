@@ -24,12 +24,14 @@
 .play-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
 /* 놀이 별: 대기실 칸의 '오늘 받을 별' 딱지 · 끝났을 때 받은 별 */
 .play-star { position: absolute !important; right: 8px; top: 8px; font-style: normal; font-size: 14px; line-height: 1.5; padding: 0 9px; border-radius: 99px; background: #fff6cf; color: #9a6200; border: 2px solid #ffd766; }
+#modes .mode-cards[data-tab="play"]:has(> :nth-child(9)) .play-star { right: 4px; top: 4px; font-size: 11px; padding: 0 5px; border-width: 1.5px; }
 .play-prize { font-size: clamp(18px, 2.2vw, 24px); color: #b97a00; animation: play-pop .45s .25s backwards; }
 .play-prize.got { font-size: 15px; color: var(--ink-soft); animation: none; }
 
 /* 대기실 놀이 쪽: 넷일 때는 두 줄로 둘씩, 더 늘면 셋씩 */
 #modes .mode-cards[data-tab="play"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #modes .mode-cards[data-tab="play"]:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#modes .mode-cards[data-tab="play"]:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 /* ── 볼링: 점수판 ── */
 .bw-board { display: flex; align-items: stretch; gap: 5px; }
@@ -46,6 +48,22 @@
 .pg-score span { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
 .pg-score b { font-weight: 400; font-size: 28px; line-height: 1; min-width: 1em; text-align: center; color: #e5484d; }
 .pg-score i { font-style: normal; color: var(--ink-soft); }
+/* 작은 놀이: 풍선 색 딱지 · 승부차기 점수 · 짝 맞추기 카드 */
+.pg-score .bl-dot { width: 22px; height: 26px; border-radius: 50%; box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .12); }
+.pg-score .kk-dot { width: 20px; height: 20px; border-radius: 50%; background: #e6e2f3; border: 2px solid #c9c3e0; }
+.pg-score .kk-dot.in { background: #3fbf6f; border-color: #2a9a55; }
+.pg-score .kk-dot.no { background: #ef6a6a; border-color: #cf4545; }
+.pb-pair { background: linear-gradient(180deg, #e9e4ff, #cfe6ff); }
+.pr-wrap { position: absolute; inset: 78px 12px 12px; display: grid; place-items: center; }
+.pr-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(6px, 1.4vw, 14px); width: min(100%, calc((100vh - 110px) * 2.35)); }
+.pr-card { aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; perspective: 600px; cursor: pointer; }
+.pr-in { position: relative; display: block; width: 100%; height: 100%; transition: transform .32s; transform-style: preserve-3d; }
+.pr-card.on .pr-in, .pr-card.ok .pr-in { transform: rotateY(180deg); }
+.pr-in i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-size: clamp(26px, 6vw, 60px); box-shadow: 0 4px 0 rgba(60, 50, 120, .25); }
+.pr-back { background: repeating-linear-gradient(45deg, #7a6ff0 0 12px, #8d83f5 12px 24px); border: 3px solid #fff; font-size: clamp(18px, 3vw, 30px) !important; }
+.pr-face { background: #fff; border: 3px solid #cfc9ff; transform: rotateY(180deg); }
+.pr-card.ok .pr-face { background: #eafff0; border-color: #6fd08c; }
+.pr-card.ok { animation: play-pop .4s; }
 
 /* ── 요리 학원 ── */
 .pb-cook { background: linear-gradient(#fff3d6, #ffd49a); }
@@ -240,3 +258,4 @@
   .pi-card p { font-size: 17px; margin-bottom: 4px; }
   .ck-menu { padding-top: 56px; }
 }
+.play-card small { word-break: keep-all; }

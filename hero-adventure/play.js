@@ -1,6 +1,6 @@
-/* 놀이 — 대기실의 세 번째 쪽(기초 공부 · 모험 · 놀이). 손으로 하는 놀이를 모아 둔다: 볼링 · 탁구 · 요리 학원 · 운전.
+/* 놀이 — 대기실의 세 번째 쪽(기초 공부 · 모험 · 놀이). 손으로 하는 놀이를 모아 둔다: 볼링 · 탁구 · 요리 학원 · 운전 · 낚시 · 과일 받기 · 풍선 터뜨리기 · 승부차기 · 두더지 잡기 · 짝 맞추기.
    놀이는 reg({ id, name, icon, color, desc, note(), start(box) }) 로 하나씩 보탠다 — start 는 그만둘 때 부를 함수를 돌려준다(없어도 된다).
-   끝까지 하면 별을 준다 — 놀이마다 하루 한 번만(prize). 하는 말은 SAY 에 모아 두고 성우 녹음으로 읽는다(없으면 기기 TTS). 기록은 save.play 에 둔다.
+   끝까지 하면 별을 준다 — 놀이마다 하루 한 번, 하루에 네 놀이까지(prize). 하는 말은 SAY 에 모아 두고 성우 녹음으로 읽는다(없으면 기기 TTS). 기록은 save.play 에 둔다.
    window.Play.init(api) · cards() · open(id) · enter() · stop() */
 (function () {
   'use strict';
@@ -16,8 +16,10 @@
   const rec = () => { const s = api.save(); return s.play || (s.play = {}); };
 
   // 놀이를 끝까지 하면 받는 별. 같은 놀이만 되풀이해 별을 모으지 못하게 놀이마다 하루 한 번만 준다(요리는 어떤 요리든 그날 처음 완성한 것).
-  const PRIZE = 5, PRIZE_SAY = '별 다섯 개를 받았어요!'; // PRIZE 를 바꾸면 이 말도 고친다
-  const prized = (id) => { const r = rec(); return r.day === api.today() && !!(r.got || {})[id]; };
+  // 놀이가 늘어도 하루에 받는 별은 그대로 두려고, 하루에 PRIZE_DAY 가지 놀이까지만 준다(5 × 4 = 20개 — 모험 한 판과 같다).
+  const PRIZE = 5, PRIZE_DAY = 4, PRIZE_SAY = '별 다섯 개를 받았어요!'; // PRIZE 를 바꾸면 이 말도 고친다
+  /** 오늘은 이 놀이로 별을 더 못 받는다(이미 받았거나, 오늘 받을 만큼 다 받았다) */
+  const prized = (id) => { const r = rec(), got = r.day === api.today() ? r.got || {} : {}; return !!got[id] || Object.keys(got).length >= PRIZE_DAY; };
   /** 별을 준다. 받은 별 수를 돌려준다(오늘 이미 받았으면 0). 저장은 부른 쪽에서 한다 */
   function prize(id) {
     if (prized(id)) return 0;
@@ -38,6 +40,13 @@
   // 성우가 숫자를 '일 개'로 읽지 않게, 소리 내는 말은 '한 개'처럼 글자로 적는다(화면 글은 숫자 그대로)
   const cnt = (n) => (n === 20 ? '스무' : ['', '열', '스물', '서른', '마흔', '쉰'][Math.floor(n / 10)] + ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'][n % 10]);
   const SAY = {
+    timeUp: '시간이 다 됐어요!',
+    fishHow: '배를 손가락으로 옮기고 손을 떼면 낚싯바늘이 내려가요.<br>물고기를 많이 낚아 봐요!', fishGot: '낚았다!', fishMiss: '놓쳤어요!', fishJunk: '어, 장화예요!', fishEnd: '낚시가 끝났어요!',
+    fruitHow: '바구니를 손가락으로 옮겨 떨어지는 과일을 받아요.<br>벌레는 피해요!', fruitGo: '과일이 떨어져요! 바구니로 받아요.', fruitBug: '으악, 벌레예요!', fruitEnd: '과일을 가득 담았어요!',
+    balloonHow: '말하는 색깔의 풍선만 톡톡 터뜨려요.<br>다른 색 풍선은 누르지 않아요.', balloonAsk: (h) => `${h.n} 풍선을 터뜨려요!`, balloonNo: '그 색이 아니에요.', balloonEnd: '풍선을 모두 터뜨렸어요!',
+    kickHow: '공을 골대 쪽으로 쭉 밀어서 차요.<br>골키퍼를 피해 다섯 번 차요.', kickGoal: '골인!', kickSaved: '막혔어요!', kickOut: '빗나갔어요!', kickEnd: '승부차기가 끝났어요!',
+    moleHow: '쏙 올라오는 두더지를 톡 눌러요.<br>갈수록 빨라져요!', moleGo: '두더지가 올라와요! 톡 눌러요.', moleEnd: '두더지 잡기가 끝났어요!',
+    pairHow: '카드를 두 장씩 뒤집어 같은 그림을 찾아요.', pairGot: '짝을 찾았어요!', pairEnd: '짝을 모두 찾았어요!',
     bowlHow: '공을 손가락으로 잡고 앞으로 쭉 밀어요.<br>똑바로 밀어야 도랑에 안 빠져요. 모두 다섯 회 굴려요.',
     pins: (n) => (n ? `${n}개!` : '아쉬워요!'), strike: '스트라이크!', spare: '스페어!', gutter: '도랑에 빠졌어요!',
     bowlEnd: (n) => `핀 ${n}개를 쓰러뜨렸어요!`,
@@ -55,6 +64,9 @@
   function lines() {
     const out = [PRIZE_SAY, bare(SAY.bowlHow), SAY.strike, SAY.spare, SAY.gutter, SAY.point, SAY.win, SAY.cookAsk, SAY.press,
       SAY.driveHowSay, SAY.go, SAY.police, SAY.arrive, SAY.arriveSafe, SAY.yellow, SAY.red, SAY.green, SAY.greenGo];
+    out.push(SAY.timeUp, bare(SAY.fishHow), SAY.fishGot, SAY.fishMiss, SAY.fishJunk, SAY.fishEnd, bare(SAY.fruitHow), SAY.fruitGo, SAY.fruitBug, SAY.fruitEnd,
+      bare(SAY.balloonHow), SAY.balloonNo, SAY.balloonEnd, ...HUES.map(SAY.balloonAsk), bare(SAY.kickHow), SAY.kickGoal, SAY.kickSaved, SAY.kickOut, SAY.kickEnd,
+      bare(SAY.moleHow), SAY.moleGo, SAY.moleEnd, bare(SAY.pairHow), SAY.pairGot, SAY.pairEnd);
     for (let n = 0; n <= 9; n++) out.push(SAY.pinsSay(n));
     for (let n = 0; n <= 50; n++) out.push(SAY.bowlEndSay(n));
     OPP_SAY.forEach((n) => out.push(bare(SAY.pongHow(n, '오 점')), SAY.oppPoint(n), SAY.lose(n)));
@@ -1628,6 +1640,550 @@
   });
 
   // ── 바깥에서 쓰는 것 ───────────────────────────────────────
+  // ── 작은 놀이 여섯 가지 ───────────────────────────────────
+  // 낚시 · 과일 받기 · 풍선 터뜨리기 · 승부차기 · 두더지 잡기 · 짝 맞추기. 그림은 그림 글자(이모지)와 그림판 도형으로 그린다.
+  /** 그림 글자를 그림판에 그린다 */
+  function emo(ctx, e, x, y, size, rot = 0, flip = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    if (flip) ctx.scale(-1, 1);
+    ctx.font = `${size}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(e, 0, 0);
+    ctx.restore();
+  }
+  const TOP = 84; // 위쪽 점수판 아래부터 놀이터
+  const tick = (b, dt) => (b && (b.t += dt) > b.life ? null : b);
+
+  // 낚시: 배를 손가락으로 옮기고 손을 떼면 낚싯바늘이 내려간다. 바늘에 처음 닿은 것이 걸려 올라온다. 낚싯줄은 8번.
+  reg({
+    id: 'fish', name: '낚시', icon: '🎣', color: '#2a9fd6', desc: '물고기를 낚아요',
+    note: () => (rec().fish ? `최고 ${rec().fish}마리` : '낚싯줄 8번'),
+    start(box) {
+      const CASTS = 8, FISH = ['🐟', '🐠', '🐡', '🦐'], JUNK = '🥾';
+      let V = { W: 1, H: 1 }, boat = { x: 0.5, tx: 0.5 }, hook = null, fishes = [], left = CASTS, got = 0, state = 'intro', banner = null, clock = 0, aim = false;
+      const sea = () => TOP + 40, floor = () => V.H - 18, size = () => clamp(V.H * 0.12, 34, 64);
+      const fy = (f) => sea() + 40 + f.d * (floor() - sea() - 70) + Math.sin(clock * 2 + f.ph) * 5;
+      const board = () => hud(`<span class="pg-score"><span>🐟</span><b>${got}</b><i>🎣 ${left}</i></span>`);
+      function add(any) {
+        const dir = pick([-1, 1]), junk = Math.random() < 0.16;
+        fishes.push({ e: junk ? JUNK : pick(FISH), junk, dir, x: any ? rnd(0.08, 0.92) : dir > 0 ? -0.08 : 1.08, d: rnd(0, 1), sp: junk ? 0.035 : rnd(0.07, 0.16), ph: rnd(0, TAU), on: false });
+      }
+      function reset() {
+        left = CASTS; got = 0; hook = null; fishes = []; banner = null; state = 'play';
+        for (let i = 0; i < 6; i++) add(true);
+        board();
+      }
+      function drop() {
+        if (state !== 'play' || hook) return;
+        hook = { x: boat.x, y: sea() + 6, up: false, f: null };
+        api.S.sfx('whoosh');
+      }
+      function landed() {
+        const f = hook.f;
+        hook = null; left--;
+        if (f) fishes.splice(fishes.indexOf(f), 1);
+        const text = !f ? SAY.fishMiss : f.junk ? SAY.fishJunk : SAY.fishGot;
+        if (f && !f.junk) { got++; api.S.sfx('good'); } else api.S.sfx('nope');
+        banner = { text, color: f && !f.junk ? '#ffe45c' : '#fff', t: 0, life: 1.1 };
+        board();
+        if (left > 0) { say(text); return; }
+        state = 'end';
+        after(1100, finish);
+      }
+      function finish() {
+        const r = rec(), best = r.fish || 0;
+        if (got > best) r.fish = got;
+        const stars = prize('fish');
+        api.persist();
+        api.S.sfx('fanfare'); api.confetti(36);
+        say(SAY.fishEnd, stars && PRIZE_SAY);
+        result({ icon: '🎣', title: `물고기 ${got}마리를 낚았어요!`, sub: got > best && best ? '새 기록이에요!' : `최고 기록 ${Math.max(got, best)}마리`, again: reset, stars });
+      }
+      const st = stage(box, {
+        layout(v) { V = v; },
+        down(p) { if (state === 'play' && !hook) { aim = true; boat.tx = clamp(p.x / V.W, 0.06, 0.94); } },
+        move(p, pressed) { if (aim && pressed && !hook) boat.tx = clamp(p.x / V.W, 0.06, 0.94); },
+        up() { if (aim) { aim = false; boat.x = boat.tx; drop(); } },
+        key(code, on) { if (!on || state !== 'play' || hook) return; if (code === 'ArrowLeft') boat.tx = clamp(boat.tx - 0.06, 0.06, 0.94); else if (code === 'ArrowRight') boat.tx = clamp(boat.tx + 0.06, 0.06, 0.94); else if (code === 'Space' || code === 'ArrowDown') { boat.x = boat.tx; drop(); } },
+        update(dt) {
+          clock += dt;
+          banner = tick(banner, dt);
+          if (state === 'intro') return;
+          boat.x += (boat.tx - boat.x) * Math.min(1, dt * 12);
+          for (const f of fishes) {
+            if (f.on) continue;
+            f.x += f.dir * f.sp * dt;
+            if (f.x < -0.12 || f.x > 1.12) { f.x = f.dir > 0 ? -0.1 : 1.1; f.d = rnd(0, 1); }
+          }
+          if (fishes.length < 7 && Math.random() < dt * 0.8) add(false);
+          if (!hook) return;
+          const sp = V.H * 0.95;
+          if (!hook.up) {
+            hook.y += sp * dt;
+            const hit = fishes.find((f) => !f.on && Math.hypot(f.x * V.W - hook.x * V.W, fy(f) - hook.y) < size() * 0.5);
+            if (hit) { hit.on = true; hook.f = hit; hook.up = true; api.S.sfx('pop'); }
+            else if (hook.y > floor() - 10) hook.up = true;
+          } else {
+            hook.y -= sp * (hook.f ? 0.8 : 1.3) * dt;
+            if (hook.y <= sea() + 6) landed();
+          }
+        },
+        draw(ctx, v) {
+          const { W, H } = v, s = size();
+          const sky = ctx.createLinearGradient(0, 0, 0, sea());
+          sky.addColorStop(0, '#9fdcff'); sky.addColorStop(1, '#e4f6ff');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, sea());
+          emo(ctx, '☀️', W - 64, 44, 44); emo(ctx, '☁️', W * 0.22 + Math.sin(clock * 0.2) * 20, 50, 40); emo(ctx, '☁️', W * 0.7, 34, 30);
+          const water = ctx.createLinearGradient(0, sea(), 0, H);
+          water.addColorStop(0, '#49b8ea'); water.addColorStop(1, '#125a9c');
+          ctx.fillStyle = water; ctx.fillRect(0, sea(), W, H - sea());
+          ctx.fillStyle = 'rgba(255, 255, 255, .5)';
+          for (let x = -40; x < W + 40; x += 46) { ctx.beginPath(); ctx.ellipse(x + ((clock * 18) % 46), sea() + 2, 18, 3.5, 0, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#e9c98a'; ctx.fillRect(0, floor(), W, H - floor());
+          for (let i = 0; i < 7; i++) emo(ctx, i % 2 ? '🌿' : '🪸', ((i + 0.5) / 7) * W, floor() - 10, 30, Math.sin(clock + i) * 0.08);
+          for (const f of fishes) if (!f.on) emo(ctx, f.e, f.x * W, fy(f), s, f.junk ? 0.3 : Math.sin(clock * 5 + f.ph) * 0.06, !f.junk && f.dir > 0);
+          // 배와 낚싯줄
+          const bx = boat.x * W, by = sea() - 8 + Math.sin(clock * 2) * 2;
+          ctx.fillStyle = '#b5713a'; ctx.beginPath(); ctx.moveTo(bx - 52, by - 10); ctx.lineTo(bx + 52, by - 10); ctx.lineTo(bx + 38, by + 14); ctx.lineTo(bx - 38, by + 14); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#8a4f24'; ctx.fillRect(bx - 52, by - 12, 104, 5);
+          const face = img(api.face());
+          if (face) { ctx.save(); ctx.beginPath(); ctx.arc(bx - 12, by - 30, 20, 0, TAU); ctx.clip(); ctx.drawImage(face, bx - 32, by - 50, 40, 40); ctx.restore(); }
+          else emo(ctx, '🧒', bx - 12, by - 28, 36);
+          const hx = hook ? hook.x * W : bx, hy = hook ? hook.y : sea() + 6;
+          ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx - 4, by - 22); ctx.lineTo(bx + 34, by - 52); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, .85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx + 34, by - 52); ctx.lineTo(hx, hy); ctx.stroke();
+          if (hook && hook.f) emo(ctx, hook.f.e, hx, hy + s * 0.3, s, 1.2);
+          emo(ctx, '🪝', hx, hy + 6, 22);
+          if (state === 'play' && !hook && !aim) { ctx.globalAlpha = 0.6 + 0.3 * Math.sin(clock * 5); emo(ctx, '👇', bx, sea() + 46, 30); ctx.globalAlpha = 1; }
+          pop(ctx, banner, W / 2, H * 0.5, Math.min(64, H * 0.15));
+        },
+      });
+      board();
+      intro(box, GAMES.fish, SAY.fishHow, reset);
+      return st.stop;
+    },
+  });
+
+  // 과일 받기: 바구니를 손가락으로 옮겨 떨어지는 과일을 받는다. 벌레를 받으면 과일 하나를 잃는다. 40초.
+  reg({
+    id: 'fruit', name: '과일 받기', icon: '🧺', color: '#f0932b', desc: '떨어지는 과일을 받아요',
+    note: () => (rec().fruit ? `최고 ${rec().fruit}개` : '벌레는 피해요'),
+    start(box) {
+      const TIME = 40, FRUIT = ['🍎', '🍊', '🍇', '🍓', '🍌', '🍑', '🍐'], BUG = '🐛';
+      let V = { W: 1, H: 1 }, x = 0.5, tx = 0.5, items = [], got = 0, time = TIME, next = 0, state = 'intro', banner = null, clock = 0, shake = 0, shown = -1;
+      const bw = () => clamp(V.W * 0.15, 76, 130), ground = () => V.H - 26;
+      const board = () => hud(`<span class="pg-score"><span>🧺</span><b>${got}</b><i>⏱ ${Math.ceil(time)}</i></span>`);
+      function reset() { items = []; got = 0; time = TIME; next = 0.4; banner = null; state = 'play'; shown = -1; board(); say(SAY.fruitGo); }
+      function finish() {
+        const r = rec(), best = r.fruit || 0;
+        if (got > best) r.fruit = got;
+        const stars = prize('fruit');
+        api.persist();
+        api.S.sfx('fanfare'); api.confetti(36);
+        say(SAY.fruitEnd, stars && PRIZE_SAY);
+        result({ icon: '🧺', title: `과일 ${got}개를 받았어요!`, sub: got > best && best ? '새 기록이에요!' : `최고 기록 ${Math.max(got, best)}개`, again: reset, stars });
+      }
+      const st = stage(box, {
+        layout(v) { V = v; },
+        down(p) { tx = clamp(p.x / V.W, 0.06, 0.94); },
+        move(p, pressed) { if (pressed) tx = clamp(p.x / V.W, 0.06, 0.94); },
+        key(code, on) { if (on && code === 'ArrowLeft') tx = clamp(tx - 0.08, 0.06, 0.94); if (on && code === 'ArrowRight') tx = clamp(tx + 0.08, 0.06, 0.94); },
+        update(dt) {
+          clock += dt;
+          banner = tick(banner, dt);
+          shake = Math.max(0, shake - dt * 3);
+          if (state !== 'play') return;
+          x += (tx - x) * Math.min(1, dt * 16);
+          time -= dt;
+          if (Math.ceil(time) !== shown) { shown = Math.ceil(time); board(); }
+          if (time <= 0) { state = 'end'; time = 0; board(); banner = { text: SAY.timeUp, color: '#fff', t: 0, life: 1.1 }; api.S.sfx('win'); after(1100, finish); return; }
+          const k = 1 - time / TIME; // 갈수록 빨라진다
+          if ((next -= dt) <= 0) {
+            next = rnd(0.55, 0.95) - k * 0.3;
+            const bug = Math.random() < 0.2;
+            items.push({ e: bug ? BUG : pick(FRUIT), bug, x: rnd(0.07, 0.93), y: TOP - 20, vy: V.H * (0.34 + k * 0.3) * rnd(0.9, 1.15), rot: rnd(-0.4, 0.4), vr: rnd(-1.5, 1.5) });
+          }
+          const by = ground() - bw() * 0.42;
+          for (const it of items) {
+            it.y += it.vy * dt; it.rot += it.vr * dt;
+            if (!it.gone && it.y > by - 8 && it.y < by + 26 && Math.abs(it.x * V.W - x * V.W) < bw() * 0.5) {
+              it.gone = true;
+              if (it.bug) { got = Math.max(0, got - 1); shake = 1; api.S.sfx('nope'); banner = { text: SAY.fruitBug, color: '#ffd9d9', t: 0, life: 0.9 }; say(SAY.fruitBug); }
+              else { got++; api.S.sfx('pop'); }
+              board();
+            }
+          }
+          items = items.filter((it) => !it.gone && it.y < V.H + 40);
+        },
+        draw(ctx, v) {
+          const { W, H } = v, g = ground();
+          const sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, '#bfe9ff'); sky.addColorStop(1, '#f3fbe4');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#3f9d4a';
+          for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(((i + 0.5) / 9) * W, TOP - 46 + (i % 2) * 10, W / 12, 0, TAU); ctx.fill(); }
+          for (let i = 0; i < 9; i++) emo(ctx, FRUIT[i % FRUIT.length], ((i + 0.5) / 9) * W + 14, TOP - 26 + (i % 3) * 8, 20);
+          ctx.fillStyle = '#7fcf6a'; ctx.fillRect(0, g, W, H - g);
+          ctx.fillStyle = '#5fb850'; ctx.fillRect(0, g, W, 6);
+          const s = clamp(H * 0.115, 32, 56);
+          for (const it of items) emo(ctx, it.e, it.x * W, it.y, s, it.rot);
+          emo(ctx, '🧺', x * W + Math.sin(shake * 30) * shake * 8, g - bw() * 0.36, bw());
+          pop(ctx, banner, W / 2, H * 0.45, Math.min(60, H * 0.14));
+        },
+      });
+      board();
+      intro(box, GAMES.fruit, SAY.fruitHow, reset);
+      return st.stop;
+    },
+  });
+
+  // 풍선 터뜨리기: 말해 주는 색깔의 풍선만 터뜨린다. 한 색에 세 개씩, 다섯 색.
+  const HUES = [{ n: '빨간', c: '#ef4444' }, { n: '파란', c: '#3b82f6' }, { n: '노란', c: '#facc15' }, { n: '초록', c: '#22c55e' }, { n: '보라', c: '#a855f7' }, { n: '분홍', c: '#ff7eb6' }];
+  reg({
+    id: 'balloon', name: '풍선 터뜨리기', icon: '🎈', color: '#e8558f', desc: '말하는 색깔만 톡!',
+    note: () => { const b = rec().balloon; return b ? (b.crown ? '👑 한 번도 안 틀렸어요' : `${b.n}번 했어요`) : '색깔을 잘 들어요'; },
+    start(box) {
+      const ROUNDS = 5, NEED = 3;
+      let V = { W: 1, H: 1 }, list = [], order = [], ri = 0, need = NEED, miss = 0, next = 0, state = 'intro', banner = null, clock = 0, puffs = [], naggedAt = -9;
+      const R = () => clamp(V.H * 0.1, 30, 52), want = () => order[ri];
+      const board = () => hud(`<span class="pg-score"><i class="bl-dot" style="background:${want().c}"></i><span>${want().n} 풍선</span><b>${need}</b></span>`);
+      function ask() { need = NEED; board(); banner = { text: `${want().n} 풍선!`, color: want().c, t: 0, life: 1.3 }; say(SAY.balloonAsk(want())); }
+      function reset() { order = shuffle(HUES.slice()).slice(0, ROUNDS); ri = 0; miss = 0; list = []; puffs = []; next = 0; state = 'play'; ask(); }
+      function finish() {
+        const r = rec(), b = r.balloon || (r.balloon = { n: 0 });
+        b.n++;
+        if (!miss) b.crown = 1;
+        const stars = prize('balloon');
+        api.persist();
+        api.S.sfx('fanfare'); api.confetti(40);
+        say(SAY.balloonEnd, stars && PRIZE_SAY);
+        result({ icon: miss ? '🎈' : '👑', title: '풍선을 모두 터뜨렸어요!', sub: miss ? `다른 색을 ${miss}번 눌렀어요.<br>다음에는 색깔을 잘 보고 눌러요.` : '한 번도 안 틀렸어요!', again: reset, stars });
+      }
+      const st = stage(box, {
+        layout(v) { V = v; },
+        down(p) {
+          if (state !== 'play') return;
+          const b = list.slice().reverse().find((o) => Math.hypot(o.x * V.W + Math.sin(clock * 2 + o.ph) * 10 - p.x, (o.y - p.y) * 0.85) < R() * 1.15);
+          if (!b) return;
+          if (b.h !== want()) {
+            miss++; api.S.sfx('nope'); b.wob = 1;
+            if (clock - naggedAt > 2.2) { naggedAt = clock; say(SAY.balloonNo, SAY.balloonAsk(want())); }
+            return;
+          }
+          list.splice(list.indexOf(b), 1);
+          puffs.push({ x: p.x, y: b.y, c: b.h.c, t: 0 });
+          api.S.sfx('pop');
+          if (--need > 0) { board(); return; }
+          if (++ri >= ROUNDS) { ri = ROUNDS - 1; need = 0; board(); state = 'end'; after(700, finish); return; }
+          api.S.sfx('good');
+          ask();
+        },
+        update(dt) {
+          clock += dt;
+          banner = tick(banner, dt);
+          puffs = puffs.filter((q) => (q.t += dt * 3) < 1);
+          if (state !== 'play') return;
+          if ((next -= dt) <= 0) {
+            next = rnd(0.45, 0.75);
+            const mine = list.filter((o) => o.h === want()).length < 2 || Math.random() < 0.3;
+            list.push({ h: mine ? want() : pick(HUES.filter((h) => h !== want())), x: rnd(0.08, 0.92), y: V.H + R() * 1.5, vy: V.H * rnd(0.14, 0.2), ph: rnd(0, TAU), wob: 0 });
+          }
+          for (const o of list) { o.y -= o.vy * dt; o.wob = Math.max(0, o.wob - dt * 3); }
+          list = list.filter((o) => o.y > TOP - R() * 2);
+        },
+        draw(ctx, v) {
+          const { W, H } = v, r = R();
+          const sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, '#8fd3ff'); sky.addColorStop(1, '#fff3d6');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+          emo(ctx, '☁️', W * 0.18 + Math.sin(clock * 0.15) * 30, H * 0.3, 54); emo(ctx, '☁️', W * 0.78, H * 0.52, 44); emo(ctx, '🎪', W * 0.5, H - 40, 70);
+          for (const o of list) {
+            const x = o.x * W + Math.sin(clock * 2 + o.ph) * 10 + Math.sin(o.wob * 24) * o.wob * 8;
+            ctx.strokeStyle = 'rgba(80, 80, 110, .5)'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(x, o.y + r * 1.2); ctx.quadraticCurveTo(x + 8, o.y + r * 1.8, x - 3, o.y + r * 2.4); ctx.stroke();
+            ctx.fillStyle = o.h.c; ctx.beginPath(); ctx.ellipse(x, o.y, r, r * 1.18, 0, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(x - r * 0.14, o.y + r * 1.14); ctx.lineTo(x + r * 0.14, o.y + r * 1.14); ctx.lineTo(x, o.y + r * 1.34); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, .45)'; ctx.beginPath(); ctx.ellipse(x - r * 0.35, o.y - r * 0.45, r * 0.2, r * 0.32, -0.5, 0, TAU); ctx.fill();
+          }
+          for (const q of puffs) {
+            ctx.strokeStyle = q.c; ctx.lineWidth = 4; ctx.globalAlpha = 1 - q.t;
+            for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; ctx.beginPath(); ctx.moveTo(q.x + Math.cos(a) * r * (0.5 + q.t), q.y + Math.sin(a) * r * (0.5 + q.t)); ctx.lineTo(q.x + Math.cos(a) * r * (0.9 + q.t * 1.2), q.y + Math.sin(a) * r * (0.9 + q.t * 1.2)); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+          }
+          pop(ctx, banner, W / 2, H * 0.48, Math.min(66, H * 0.16));
+        },
+      });
+      hud('');
+      intro(box, GAMES.balloon, SAY.balloonHow, reset);
+      return st.stop;
+    },
+  });
+
+  // 승부차기: 공을 골대 쪽으로 밀어서 찬다. 골키퍼(단짝)가 따라와 막는다. 다섯 번.
+  reg({
+    id: 'kick', name: '승부차기', icon: '⚽', color: '#3aa655', desc: '골키퍼를 피해 골인!',
+    note: () => (rec().kick ? `최고 ${rec().kick}골` : '다섯 번 차요'),
+    start(box) {
+      const KICKS = 5;
+      const info = api.Pet.info(), EP = api.EP;
+      const keeper = { src: !info.none && info.born ? info.src : (EP.pet_choco_2 || EP.npc_choco || {}).src, x: 0, tx: 0 };
+      let V = { W: 1, H: 1 }, G = { x: 0, y: 0, w: 1, h: 1 }, ball = null, grab = null, marks = [], state = 'intro', banner = null, clock = 0, idle = 0;
+      const home = () => ({ x: V.W / 2, y: V.H - Math.max(48, V.H * 0.14) }), BR = () => clamp(V.H * 0.06, 18, 30);
+      const board = () => hud(`<span class="pg-score">${Array.from({ length: KICKS }, (_, i) => `<i class="kk-dot${marks[i] == null ? '' : marks[i] ? ' in' : ' no'}"></i>`).join('')}</span>`);
+      const goals = () => marks.filter(Boolean).length;
+      function place() { const h = home(); ball = { x: h.x, y: h.y, vx: 0, vy: 0, fly: false, s: 1, spin: 0 }; grab = null; idle = 0; state = 'aim'; }
+      function reset() { marks = []; banner = null; keeper.x = 0; board(); place(); }
+      function judge() {
+        const inGoal = Math.abs(ball.x - (G.x + G.w / 2)) < G.w / 2 - BR() * 0.5;
+        const kx = G.x + G.w / 2 + keeper.x * G.w * 0.5;
+        const saved = inGoal && Math.abs(ball.x - kx) < G.w * 0.13;
+        const ok = inGoal && !saved, text = ok ? SAY.kickGoal : saved ? SAY.kickSaved : SAY.kickOut;
+        marks.push(ok ? 1 : 0);
+        state = 'wait';
+        ball.vx = saved ? -ball.vx * 0.3 : ball.vx * 0.15; ball.vy = saved ? Math.abs(ball.vy) * 0.25 : ball.vy * 0.15;
+        if (ok) { api.S.sfx('fanfare'); api.confetti(30); } else api.S.sfx('nope');
+        banner = { text, color: ok ? '#ffe45c' : '#fff', t: 0, life: 1.3 };
+        board();
+        if (marks.length < KICKS) { say(text); after(1500, place); } else after(1500, finish);
+      }
+      function finish() {
+        state = 'end';
+        const n = goals(), r = rec(), best = r.kick || 0;
+        if (n > best) r.kick = n;
+        const stars = prize('kick');
+        api.persist();
+        api.S.sfx('fanfare'); api.confetti(36);
+        say(SAY.kickEnd, stars && PRIZE_SAY);
+        result({ icon: n === KICKS ? '🏆' : '⚽', title: `${n}골을 넣었어요!`, sub: n === KICKS ? '다섯 번 모두 골인!' : `최고 기록 ${Math.max(n, best)}골`, again: reset, stars });
+      }
+      function shoot() {
+        const s = grab.s, b = s[s.length - 1], a = s.find((q) => b.t - q.t <= 140) || b;
+        grab = null;
+        const dt = (b.t - a.t) / 1000;
+        const h = home();
+        if (dt < 0.012 || b.y - a.y > -12) { ball.x = h.x; ball.y = h.y; return; } // 위로 밀어야 찬다
+        const ang = clamp(Math.atan2(b.x - a.x, a.y - b.y), -0.75, 0.75), sp = V.H * 1.5;
+        ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.fly = true;
+        state = 'fly';
+        // 골키퍼는 공이 가는 쪽으로 뛰지만 구석까지는 못 간다
+        const t = (h.y - (G.y + G.h)) / (Math.cos(ang) * sp), aimX = h.x + ball.vx * t;
+        keeper.tx = clamp((aimX - (G.x + G.w / 2)) / (G.w * 0.5), -1, 1) * rnd(0.35, 0.95);
+        api.S.sfx('whoosh');
+      }
+      const st = stage(box, {
+        layout(v) {
+          V = v;
+          const w = Math.min(v.W * 0.62, v.H * 1.15), h = w * 0.3;
+          G = { x: (v.W - w) / 2, y: TOP + 6, w, h };
+          if (ball && state === 'aim' && !grab) { const o = home(); ball.x = o.x; ball.y = o.y; }
+        },
+        down(p) { if (state === 'aim' && Math.hypot(p.x - ball.x, p.y - ball.y) < BR() * 3.2) { grab = { s: [p] }; idle = 0; api.S.sfx('tap'); } },
+        move(p) {
+          if (!grab || state !== 'aim') return;
+          grab.s.push(p);
+          while (grab.s.length > 2 && p.t - grab.s[0].t > 220) grab.s.shift();
+          const h = home();
+          ball.x = clamp(p.x, h.x - V.W * 0.2, h.x + V.W * 0.2); ball.y = clamp(p.y, h.y - V.H * 0.16, h.y + 20);
+          if (p.y < h.y - V.H * 0.15) shoot();
+        },
+        up(p) { if (grab && state === 'aim') { grab.s.push(p); shoot(); } },
+        update(dt) {
+          clock += dt;
+          banner = tick(banner, dt);
+          if (state === 'intro') return;
+          if (state === 'aim') { if (!grab) idle += dt; keeper.tx = Math.sin(clock * 1.6) * 0.45; keeper.x += (keeper.tx - keeper.x) * Math.min(1, dt * 4); return; }
+          keeper.x += clamp(keeper.tx - keeper.x, -2.6 * dt, 2.6 * dt);
+          if (!ball) return;
+          ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.spin += dt * 12;
+          const far = clamp((home().y - ball.y) / (home().y - G.y - G.h), 0, 1);
+          ball.s = 1 - far * 0.42;
+          if (state === 'fly' && ball.y <= G.y + G.h * 0.8) judge();
+        },
+        draw(ctx, v) {
+          const { W, H } = v, br = BR();
+          const sky = ctx.createLinearGradient(0, 0, 0, G.y + G.h);
+          sky.addColorStop(0, '#8fd0ff'); sky.addColorStop(1, '#d9f2ff');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, G.y + G.h);
+          for (let i = 0; i < 12; i++) emo(ctx, ['🙂', '😄', '🥳', '😀'][i % 4], ((i + 0.5) / 12) * W, TOP - 30 + (i % 2) * 8 + Math.abs(Math.sin(clock * 3 + i)) * -4, 24);
+          const gy = G.y + G.h;
+          for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? '#4cb35a' : '#57c267'; ctx.fillRect(0, gy + ((H - gy) / 7) * i, W, (H - gy) / 7 + 1); }
+          ctx.strokeStyle = 'rgba(255, 255, 255, .8)'; ctx.lineWidth = 4;
+          ctx.strokeRect(G.x - G.w * 0.16, gy, G.w * 1.32, (H - gy) * 0.5);
+          ctx.beginPath(); ctx.arc(home().x, home().y, 5, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
+          // 골대와 그물
+          ctx.fillStyle = 'rgba(255, 255, 255, .25)'; ctx.fillRect(G.x, G.y, G.w, G.h);
+          ctx.strokeStyle = 'rgba(255, 255, 255, .55)'; ctx.lineWidth = 1;
+          for (let x = G.x; x <= G.x + G.w + 1; x += G.w / 16) { ctx.beginPath(); ctx.moveTo(x, G.y); ctx.lineTo(x, gy); ctx.stroke(); }
+          for (let y = G.y; y <= gy + 1; y += G.h / 5) { ctx.beginPath(); ctx.moveTo(G.x, y); ctx.lineTo(G.x + G.w, y); ctx.stroke(); }
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(G.x, gy); ctx.lineTo(G.x, G.y); ctx.lineTo(G.x + G.w, G.y); ctx.lineTo(G.x + G.w, gy); ctx.stroke();
+          // 골키퍼
+          const kx = G.x + G.w / 2 + keeper.x * G.w * 0.5, kim = img(keeper.src), kh = G.h * 0.95;
+          ctx.fillStyle = 'rgba(30, 80, 40, .25)'; ctx.beginPath(); ctx.ellipse(kx, gy + 2, kh * 0.32, kh * 0.07, 0, 0, TAU); ctx.fill();
+          if (kim) { const kw = kh * (kim.naturalWidth / kim.naturalHeight); ctx.drawImage(kim, kx - kw / 2, gy - kh + 4, kw, kh); }
+          else emo(ctx, '🧤', kx, gy - kh * 0.4, kh * 0.7);
+          // 공
+          if (ball && state !== 'intro') {
+            const r = br * ball.s;
+            ctx.fillStyle = 'rgba(30, 80, 40, .3)'; ctx.beginPath(); ctx.ellipse(ball.x + 3, ball.y + r * 0.8, r, r * 0.4, 0, 0, TAU); ctx.fill();
+            emo(ctx, '⚽', ball.x, ball.y, r * 2.1, ball.fly ? ball.spin : 0);
+            if (state === 'aim' && !grab && idle > 1.2) {
+              const k = (clock % 1.4) / 1.4;
+              ctx.globalAlpha = k < 0.75 ? 1 : (1 - k) * 4;
+              emo(ctx, '👆', ball.x + br * 0.2, ball.y + br * 1.2 - Math.min(k / 0.75, 1) * H * 0.2, br * 1.5);
+              ctx.globalAlpha = 1;
+            }
+          }
+          pop(ctx, banner, W / 2, H * 0.55, Math.min(70, H * 0.17));
+        },
+      });
+      board();
+      intro(box, GAMES.kick, SAY.kickHow, reset);
+      return st.stop;
+    },
+  });
+
+  // 두더지 잡기: 구멍에서 쏙 올라오는 두더지를 누른다. 30초, 갈수록 빨라진다.
+  reg({
+    id: 'mole', name: '두더지 잡기', icon: '🔨', color: '#a9713b', desc: '쏙 올라오면 톡!',
+    note: () => (rec().mole ? `최고 ${rec().mole}마리` : '빠르게 눌러요'),
+    start(box) {
+      const TIME = 30, COLS = 3, ROWS = 2;
+      let V = { W: 1, H: 1 }, holes = [], got = 0, time = TIME, next = 0, state = 'intro', banner = null, clock = 0, shown = -1, bonk = null;
+      const board = () => hud(`<span class="pg-score"><span>🔨</span><b>${got}</b><i>⏱ ${Math.ceil(time)}</i></span>`);
+      const cell = () => ({ w: V.W / COLS, h: (V.H - TOP) / ROWS });
+      const at = (i) => { const c = cell(); return { x: (i % COLS + 0.5) * c.w, y: TOP + (Math.floor(i / COLS) + 0.72) * c.h, r: Math.min(c.w * 0.3, c.h * 0.36) }; };
+      function reset() { holes = Array.from({ length: COLS * ROWS }, () => ({ up: 0, stay: 0, hit: 0 })); got = 0; time = TIME; next = 0.5; banner = null; shown = -1; state = 'play'; board(); say(SAY.moleGo); }
+      function finish() {
+        const r = rec(), best = r.mole || 0;
+        if (got > best) r.mole = got;
+        const stars = prize('mole');
+        api.persist();
+        api.S.sfx('fanfare'); api.confetti(36);
+        say(SAY.moleEnd, stars && PRIZE_SAY);
+        result({ icon: '🔨', title: `두더지 ${got}마리를 잡았어요!`, sub: got > best && best ? '새 기록이에요!' : `최고 기록 ${Math.max(got, best)}마리`, again: reset, stars });
+      }
+      const st = stage(box, {
+        layout(v) { V = v; },
+        down(p) {
+          if (state !== 'play') return;
+          bonk = { x: p.x, y: p.y, t: 0 };
+          const i = holes.findIndex((h, k) => { const a = at(k); return h.up > 0.35 && !h.hit && Math.abs(p.x - a.x) < a.r * 1.15 && p.y > a.y - a.r * 2.1 && p.y < a.y + a.r * 0.5; });
+          if (i < 0) { api.S.sfx('step'); return; }
+          holes[i].hit = 1; holes[i].stay = 0.25;
+          got++; api.S.sfx('pop'); board();
+        },
+        update(dt) {
+          clock += dt;
+          banner = tick(banner, dt);
+          if (bonk && (bonk.t += dt * 5) > 1) bonk = null;
+          for (const h of holes) {
+            if (h.stay > 0) { h.stay -= dt; h.up = Math.min(1, h.up + dt * 7); }
+            else { h.up = Math.max(0, h.up - dt * (h.hit ? 9 : 5)); if (!h.up) h.hit = 0; }
+          }
+          if (state !== 'play') return;
+          time -= dt;
+          if (Math.ceil(time) !== shown) { shown = Math.ceil(time); board(); }
+          if (time <= 0) { state = 'end'; time = 0; board(); banner = { text: SAY.timeUp, color: '#fff', t: 0, life: 1.1 }; api.S.sfx('win'); after(1100, finish); return; }
+          const k = 1 - time / TIME;
+          if ((next -= dt) <= 0) {
+            next = rnd(0.5, 0.85) - k * 0.25;
+            const free = holes.filter((h) => !h.up && h.stay <= 0);
+            if (free.length) pick(free).stay = 1.25 - k * 0.5;
+          }
+        },
+        draw(ctx, v) {
+          const { W, H } = v;
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, '#b9e88a'); bg.addColorStop(1, '#7cc95a');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          for (let i = 0; i < 10; i++) emo(ctx, i % 3 ? '🌱' : '🌼', ((i * 0.37) % 1) * W + 20, TOP + ((i * 0.61) % 1) * (H - TOP - 20), 20);
+          holes.forEach((h, i) => {
+            const a = at(i), r = a.r;
+            ctx.fillStyle = '#6b4423'; ctx.beginPath(); ctx.ellipse(a.x, a.y, r * 1.25, r * 0.42, 0, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#3d2412'; ctx.beginPath(); ctx.ellipse(a.x, a.y, r * 1.05, r * 0.32, 0, 0, TAU); ctx.fill();
+            if (h.up > 0) {
+              ctx.save();
+              ctx.beginPath(); ctx.rect(a.x - r * 1.5, a.y - r * 3, r * 3, r * 3); ctx.ellipse(a.x, a.y, r * 1.05, r * 0.32, 0, 0, Math.PI); ctx.clip();
+              const y = a.y + r * 0.2 - h.up * r * 1.75;
+              ctx.fillStyle = '#9a6a3f'; rr(ctx, a.x - r * 0.82, y, r * 1.64, r * 2.4, r * 0.8); ctx.fill();
+              ctx.fillStyle = '#e9c9a0'; ctx.beginPath(); ctx.ellipse(a.x, y + r * 0.95, r * 0.5, r * 0.4, 0, 0, TAU); ctx.fill();
+              ctx.fillStyle = '#ff8fa6'; ctx.beginPath(); ctx.ellipse(a.x, y + r * 0.78, r * 0.17, r * 0.12, 0, 0, TAU); ctx.fill();
+              ctx.strokeStyle = '#2b1a0e'; ctx.fillStyle = '#2b1a0e'; ctx.lineWidth = Math.max(2, r * 0.07); ctx.lineCap = 'round';
+              for (const sx of [-1, 1]) {
+                const ex = a.x + sx * r * 0.36, ey = y + r * 0.5;
+                if (h.hit) { ctx.beginPath(); ctx.moveTo(ex - r * 0.1, ey - r * 0.1); ctx.lineTo(ex + r * 0.1, ey + r * 0.1); ctx.moveTo(ex + r * 0.1, ey - r * 0.1); ctx.lineTo(ex - r * 0.1, ey + r * 0.1); ctx.stroke(); }
+                else { ctx.beginPath(); ctx.arc(ex, ey, r * 0.09, 0, TAU); ctx.fill(); }
+              }
+              ctx.fillStyle = '#fff'; ctx.fillRect(a.x - r * 0.12, y + r * 1.02, r * 0.11, r * 0.16); ctx.fillRect(a.x + r * 0.01, y + r * 1.02, r * 0.11, r * 0.16);
+              ctx.restore();
+              if (h.hit) emo(ctx, '💫', a.x + r * 0.6, a.y - r * 1.9, r * 0.7, clock * 4);
+            }
+            ctx.fillStyle = '#6b4423'; ctx.beginPath(); ctx.ellipse(a.x, a.y, r * 1.25, r * 0.42, 0, 0, Math.PI); ctx.ellipse(a.x, a.y, r * 1.05, r * 0.32, 0, Math.PI, 0, true); ctx.fill();
+          });
+          if (bonk) emo(ctx, '🔨', bonk.x + 18, bonk.y - 18, 46, -0.9 + bonk.t * 0.9);
+          pop(ctx, banner, W / 2, H * 0.5, Math.min(64, H * 0.15));
+        },
+      });
+      board();
+      intro(box, GAMES.mole, SAY.moleHow, reset);
+      return st.stop;
+    },
+  });
+
+  // 짝 맞추기: 카드 12장(6쌍)을 두 장씩 뒤집어 같은 그림을 찾는다. 그림판이 아니라 단추로 만든다.
+  reg({
+    id: 'pair', name: '짝 맞추기', icon: '🃏', color: '#7a6ff0', desc: '같은 그림을 찾아요',
+    note: () => (rec().pair ? `가장 적게 ${rec().pair}번` : '카드 12장'),
+    start(box) {
+      const FACES = ['🐶', '🐱', '🐰', '🐻', '🐼', '🦊', '🐸', '🐵', '🦁', '🐷', '🐯', '🐨'], PAIRS = 6;
+      let open = [], tries = 0, found = 0, lock = false;
+      const mine = run;
+      const board = () => hud(`<span class="pg-score"><span>🃏</span><b>${found}</b><i>/ ${PAIRS}</i><span>· ${tries}번</span></span>`);
+      function reset() {
+        const deck = shuffle(shuffle(FACES.slice()).slice(0, PAIRS).flatMap((f) => [f, f]));
+        open = []; tries = 0; found = 0; lock = false;
+        box.innerHTML = `<div class="pr-wrap"><div class="pr-grid">${deck.map((f) => `<button class="pr-card" data-f="${f}"><span class="pr-in"><i class="pr-back">⭐</i><i class="pr-face">${f}</i></span></button>`).join('')}</div></div>`;
+        board();
+      }
+      function finish() {
+        const r = rec(), best = r.pair || 0;
+        if (!best || tries < best) r.pair = tries;
+        const stars = prize('pair');
+        api.persist();
+        api.S.sfx('fanfare'); api.confetti(40);
+        say(SAY.pairEnd, stars && PRIZE_SAY);
+        result({ icon: '🃏', title: '짝을 모두 찾았어요!', sub: best && tries < best ? `${tries}번 만에! 새 기록이에요!` : `${tries}번 뒤집었어요 · 가장 적게 ${best ? Math.min(best, tries) : tries}번`, again: reset, stars });
+      }
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('.pr-card');
+        if (!b || lock || b.classList.contains('on') || b.classList.contains('ok')) return;
+        b.classList.add('on');
+        api.S.sfx('tap');
+        open.push(b);
+        if (open.length < 2) return;
+        const [a, c] = open;
+        open = []; tries++;
+        if (a.dataset.f === c.dataset.f) {
+          found++;
+          a.classList.add('ok'); c.classList.add('ok');
+          api.S.sfx('good');
+          board();
+          if (found === PAIRS) after(700, () => { if (mine === run) finish(); });
+          else say(SAY.pairGot);
+          return;
+        }
+        lock = true;
+        board();
+        after(850, () => { a.classList.remove('on'); c.classList.remove('on'); lock = false; });
+      });
+      box.innerHTML = '';
+      board();
+      intro(box, GAMES.pair, SAY.pairHow, reset);
+    },
+  });
+
   window.Play = {
     init(a) {
       api = a;
