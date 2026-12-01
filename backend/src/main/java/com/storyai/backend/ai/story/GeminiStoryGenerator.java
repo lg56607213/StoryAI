@@ -43,8 +43,8 @@ public class GeminiStoryGenerator implements StoryGenerator {
     }
 
     @Override
-    public BookTranslation translatePages(List<String> koreanTexts, String title, AgeGroup ageGroup) {
-        return PageTranslator.translate(koreanTexts, title, ageGroup, gemini::generateJson);
+    public BookTranslation translatePages(List<List<String>> koreanPages, String title, AgeGroup ageGroup) {
+        return PageTranslator.translate(koreanPages, title, ageGroup, gemini::generateJson);
     }
 
     /** 일시적 실패(네트워크·5xx 등)로 스토리가 더미로 폴백되는 것을 줄이기 위해 최대 3회 재시도. */

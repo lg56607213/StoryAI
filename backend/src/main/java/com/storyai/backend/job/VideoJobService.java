@@ -5,6 +5,8 @@ import com.storyai.backend.domain.media.MediaAssetRepository;
 import com.storyai.backend.domain.media.MediaType;
 import com.storyai.backend.domain.storycharacter.StoryCharacter;
 import com.storyai.backend.domain.storycharacter.StoryCharacterRepository;
+import com.storyai.backend.domain.videojob.BookLanguage;
+import com.storyai.backend.domain.videojob.NarrationLanguage;
 import com.storyai.backend.domain.videojob.BookPhase;
 import com.storyai.backend.domain.videojob.JobStatus;
 import com.storyai.backend.domain.videojob.OutputType;
@@ -87,6 +89,8 @@ public class VideoJobService {
                 .storyDirection(blankToNull(request.storyDirection()))
                 .bookStyle(isBook ? request.bookStyle() : null)
                 .bookPages(isBook ? request.bookPages() : null)
+                .bookLanguage(isBook && request.bookLanguage() == BookLanguage.KO_EN
+                        ? BookLanguage.KO_EN : BookLanguage.KO)
                 .physicalBookRequested(isBook && request.physicalBookRequested())
                 .videoStyle(isBook ? null : request.videoStyle())
                 .videoDurationSec(isBook ? null : request.videoDurationSec())
@@ -146,6 +150,7 @@ public class VideoJobService {
         boolean video = purchaseType != null && purchaseType.contains("VIDEO");
         job.setPhysicalBookRequested(physical);
         job.setVideoIncluded(video);
+        job.setNarrationLanguage(resolveNarrationLanguage(job, video, request.narrationLanguage()));
         // 실물 책 배송 정보(책자 구매 시).
         job.setRecipientName(blankToNull(request.recipientName()));
         job.setRecipientPhone(blankToNull(request.recipientPhone()));
@@ -172,6 +177,24 @@ public class VideoJobService {
         videoJobRepository.save(job);
         workflowEngine.start(job.getId());
         return job;
+    }
+
+    /**
+     * 낭독 언어 결정. 영어·둘 다는 "한글·영어 책 + 영상 포함 구매"에서만 고를 수 있다(위반 시 400).
+     * 영상이 없거나 한글 단독 책이면 한국어.
+     */
+    static NarrationLanguage resolveNarrationLanguage(VideoJob job, boolean videoIncluded, String requested) {
+        NarrationLanguage lang = NarrationLanguage.parse(requested);
+        if (lang == NarrationLanguage.KO) {
+            return NarrationLanguage.KO;
+        }
+        if (!job.isBilingualBook()) {
+            throw new IllegalArgumentException("영어 낭독은 한글·영어 책에서만 선택할 수 있습니다.");
+        }
+        if (!videoIncluded) {
+            throw new IllegalArgumentException("낭독 언어는 영상이 포함된 구매에서만 선택할 수 있습니다.");
+        }
+        return lang;
     }
 
     /**

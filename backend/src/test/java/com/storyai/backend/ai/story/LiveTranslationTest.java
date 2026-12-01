@@ -47,6 +47,19 @@ class LiveTranslationTest {
             "\"고마워, 소영아! 고마워, 콩이야!\" 별이 하늘에서 반짝반짝 인사했어요. 소영이의 마음이 따뜻해졌어요.",
             "집으로 돌아온 소영이는 콩이를 꼭 안고 창밖을 보았어요. \"잘 자, 작은 별아.\" 별이 윙크하듯 반짝였어요.");
 
+    /** "대사"와 그 사이 서술을 조각으로 나눈다. */
+    private static List<String> splitParts(String page) {
+        List<String> parts = new ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"[^\"]*\"|[^\"]+").matcher(page);
+        while (m.find()) {
+            String s = m.group().strip();
+            if (!s.isEmpty()) {
+                parts.add(s);
+            }
+        }
+        return parts;
+    }
+
     @Test
     void translatesARealBookWithGemini() {
         String key = System.getenv("GEMINI_API_KEY");
@@ -67,7 +80,9 @@ class LiveTranslationTest {
         };
 
         long t0 = System.nanoTime();
-        BookTranslation t = new GeminiStoryGenerator(client).translatePages(KO, TITLE, AgeGroup.AGE_5_6);
+        // 실제 책처럼 서술/대사 조각으로 나눠 넘긴다(따옴표 기준).
+        List<List<String>> parts = KO.stream().map(LiveTranslationTest::splitParts).toList();
+        BookTranslation t = new GeminiStoryGenerator(client).translatePages(parts, TITLE, AgeGroup.AGE_5_6);
         long totalMs = (System.nanoTime() - t0) / 1_000_000;
 
         StringBuilder out = new StringBuilder();
@@ -75,9 +90,11 @@ class LiveTranslationTest {
                 .append(" llmCalls=").append(callMillis.size()).append(" callMs=").append(callMillis).append('\n');
         out.append("LIVE title: ").append(t.titleEn()).append('\n');
         for (int i = 0; i < t.pages().size(); i++) {
-            out.append("LIVE p").append(i + 1).append(": ").append(t.pages().get(i)).append('\n');
+            out.append("LIVE p").append(i + 1).append(" [").append(t.pages().get(i).size()).append('/')
+                    .append(parts.get(i).size()).append(" parts]: ").append(t.text(i)).append('\n');
         }
-        long nonAscii = t.pages().stream().flatMapToInt(String::chars).filter(c -> c > 126).count();
+        long nonAscii = t.pages().stream().flatMap(List::stream).flatMapToInt(String::chars)
+                .filter(c -> c > 126).count();
         out.append("LIVE nonAsciiChars=").append(nonAscii).append('\n');
         System.out.print(out);
 

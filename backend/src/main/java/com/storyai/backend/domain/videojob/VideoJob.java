@@ -170,9 +170,22 @@ public class VideoJob {
     @Setter
     private String generatedTitle;
 
-    /** 영어 제목(한글·영어 마주보기 책용). 번역 전·실패 시 null. */
+    /** 영어 제목(한글·영어 마주보기 책용). 번역 전이면 null. */
     @Setter
     private String generatedTitleEn;
+
+    /** 책 언어(고객 선택). null(옛 주문)·KO = 한글 단독, KO_EN = 한글·영어 마주보기(쪽수 2배). */
+    @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+    @Column(length = 10)
+    private BookLanguage bookLanguage;
+
+    /** 낭독 영상 언어(구매 확정 때 선택). null·KO = 한국어. EN/BOTH는 한글·영어 책에서만 쓸 수 있다. */
+    @Setter
+    @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+    @Column(length = 10)
+    private NarrationLanguage narrationLanguage;
 
     @Setter
     @Column(columnDefinition = "TEXT")
@@ -255,6 +268,16 @@ public class VideoJob {
     @OneToMany(mappedBy = "videoJob", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<MediaAsset> mediaAssets = new ArrayList<>();
+
+    /** 한글·영어 마주보기 책인지(옛 주문·미선택은 한글 단독). */
+    public boolean isBilingualBook() {
+        return bookLanguage == BookLanguage.KO_EN;
+    }
+
+    /** 실제로 적용할 낭독 언어: 한글·영어 책이 아니면 무엇이 저장돼 있든 한국어. */
+    public NarrationLanguage effectiveNarrationLanguage() {
+        return isBilingualBook() && narrationLanguage != null ? narrationLanguage : NarrationLanguage.KO;
+    }
 
     public void markRunning() {
         this.status = JobStatus.RUNNING;

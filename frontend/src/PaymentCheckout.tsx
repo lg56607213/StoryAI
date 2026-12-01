@@ -135,7 +135,7 @@ export default function PaymentCheckout({
           <b>
             {tierLabel}
             {job.bookPages
-              ? job.generatedTitleEn
+              ? job.bookLanguage === 'KO_EN'
                 ? ` · ${job.bookPages}장면 · ${job.bookPages * 2}쪽 (왼쪽 한글, 오른쪽 영어)`
                 : ` · ${job.bookPages}페이지`
               : ''}

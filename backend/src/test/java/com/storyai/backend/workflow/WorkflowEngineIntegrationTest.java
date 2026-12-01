@@ -53,6 +53,7 @@ class WorkflowEngineIntegrationTest {
                 null,               // storyDirection
                 null,               // bookStyle
                 null,               // bookPages
+                null,               // bookLanguage
                 false,
                 VideoStyle.ANIM_2D,
                 120,

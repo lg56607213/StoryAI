@@ -2,7 +2,9 @@ package com.storyai.backend.job.dto;
 
 import com.storyai.backend.domain.storycharacter.StoryCharacter;
 import com.storyai.backend.domain.videojob.AgeGroup;
+import com.storyai.backend.domain.videojob.BookLanguage;
 import com.storyai.backend.domain.videojob.BookPhase;
+import com.storyai.backend.domain.videojob.NarrationLanguage;
 import com.storyai.backend.domain.videojob.BookStyle;
 import com.storyai.backend.domain.videojob.JobStatus;
 import com.storyai.backend.domain.videojob.OutputType;
@@ -36,6 +38,8 @@ public record VideoJobResponse(
         WorkflowStep currentStep,
         String generatedTitle,
         String generatedTitleEn,
+        BookLanguage bookLanguage,
+        NarrationLanguage narrationLanguage,
         String synopsis,
         String outlineFeedback,
         Integer priceKrw,
@@ -78,6 +82,8 @@ public record VideoJobResponse(
                 job.getCurrentStep(),
                 job.getGeneratedTitle(),
                 job.getGeneratedTitleEn(),
+                job.isBilingualBook() ? BookLanguage.KO_EN : BookLanguage.KO,
+                job.effectiveNarrationLanguage(),
                 job.getSynopsis(),
                 job.getOutlineFeedback(),
                 Pricing.priceKrw(job),

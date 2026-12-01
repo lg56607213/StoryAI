@@ -48,6 +48,32 @@ public class CloudTtsClient {
             "fairy", new Voice("ko-KR-Neural2-B", 2.0, 1.0)
     );
 
+    /**
+     * 영어 낭독용 en-US 음성. 한국어 표와 같은 역할·성별·나이 느낌이 나도록 골랐다
+     * (여성: C·F·G·H, 남성: D·I·J / 아이·작은 동물은 피치를 올리고, 큰 동물·어른은 내린다).
+     * 영어는 아이가 따라 듣기 쉽게 한국어보다 조금 천천히 읽는다.
+     */
+    private static final Map<String, Voice> VOICES_EN = Map.of(
+            "narrator", new Voice("en-US-Neural2-F", 0.0, 0.92),    // 따뜻한 여성 서술
+            "hero", new Voice("en-US-Neural2-F", 3.0, 0.98),         // 주인공(밝은 아이 톤)
+            "child_girl", new Voice("en-US-Neural2-H", 4.0, 1.0),
+            "child_boy", new Voice("en-US-Neural2-I", 4.0, 1.0),
+            "small_animal", new Voice("en-US-Neural2-G", 6.0, 1.03),
+            "big_animal", new Voice("en-US-Neural2-D", -5.0, 0.90),
+            "elder", new Voice("en-US-Neural2-J", -2.0, 0.88),
+            "fairy", new Voice("en-US-Neural2-C", 2.0, 0.96)
+    );
+
+    /** 목소리 코드와 언어에 해당하는 음성 이름(테스트·진단용). */
+    public static String voiceName(String voiceCode, boolean english) {
+        return pick(voiceCode, english).name();
+    }
+
+    private static Voice pick(String voiceCode, boolean english) {
+        Map<String, Voice> table = english ? VOICES_EN : VOICES;
+        return table.getOrDefault(voiceCode == null ? "narrator" : voiceCode, table.get("narrator"));
+    }
+
     public CloudTtsClient(@Value("${storyai.ai.cloud-tts.api-key:${storyai.ai.gemini.api-key:}}") String apiKey,
                           @Value("${storyai.ai.cloud-tts.enabled:true}") boolean enabled,
                           ObjectMapper mapper) {
@@ -65,12 +91,17 @@ public class CloudTtsClient {
      * voiceCode가 매핑에 없으면 narrator로 대체한다.
      */
     public byte[] synthesize(String text, String voiceCode) {
-        Voice v = VOICES.getOrDefault(voiceCode == null ? "narrator" : voiceCode, VOICES.get("narrator"));
+        return synthesize(text, voiceCode, false);
+    }
+
+    /** english=true면 같은 목소리 코드를 en-US 음성으로 읽는다(영어 낭독). */
+    public byte[] synthesize(String text, String voiceCode, boolean english) {
+        Voice v = pick(voiceCode, english);
 
         ObjectNode body = mapper.createObjectNode();
         body.putObject("input").put("text", text);
         ObjectNode voice = body.putObject("voice");
-        voice.put("languageCode", "ko-KR");
+        voice.put("languageCode", english ? "en-US" : "ko-KR");
         voice.put("name", v.name());
         ObjectNode audio = body.putObject("audioConfig");
         audio.put("audioEncoding", "LINEAR16");

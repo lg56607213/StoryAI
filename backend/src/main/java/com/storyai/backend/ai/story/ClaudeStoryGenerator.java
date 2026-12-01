@@ -67,19 +67,19 @@ public class ClaudeStoryGenerator implements StoryGenerator {
     }
 
     @Override
-    public BookTranslation translatePages(List<String> koreanTexts, String title, AgeGroup ageGroup) {
+    public BookTranslation translatePages(List<List<String>> koreanPages, String title, AgeGroup ageGroup) {
         if (!claude.isConfigured()) {
-            return gemini.translatePages(koreanTexts, title, ageGroup);
+            return gemini.translatePages(koreanPages, title, ageGroup);
         }
         try {
-            return PageTranslator.translate(koreanTexts, title, ageGroup,
+            return PageTranslator.translate(koreanPages, title, ageGroup,
                     prompt -> claude.generateJson(StoryPrompts.TRANSLATE_SYSTEM, prompt));
         } catch (RuntimeException e) {
             if (!gemini.isAvailable()) {
                 throw e;
             }
             log.warn("Claude 영어 번역 실패 → Gemini 폴백: {}", e.getMessage());
-            return gemini.translatePages(koreanTexts, title, ageGroup);
+            return gemini.translatePages(koreanPages, title, ageGroup);
         }
     }
 }

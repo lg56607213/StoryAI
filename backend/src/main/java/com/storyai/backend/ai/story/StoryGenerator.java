@@ -26,9 +26,9 @@ public interface StoryGenerator {
                              StoryOutline outline, int pageCount);
 
     /**
-     * 한국어 페이지 문구를 영어로 옮긴다(한글·영어 마주보기 책의 오른쪽 페이지용).
-     * 결과의 pages는 koreanTexts와 개수·순서가 정확히 같다. 실패하면 예외를 던지고,
-     * 호출부는 영어 없이(한글 단독 책) 계속 진행한다.
+     * 한국어 페이지를 영어로 옮긴다(한글·영어 마주보기 책의 오른쪽 페이지 + 영어 낭독용).
+     * koreanPages는 페이지별 낭독 조각(서술/대사) 문구 목록이고, 결과도 같은 페이지 수·순서로 돌아온다.
+     * 실패하면 예외를 던진다.
      */
-    BookTranslation translatePages(List<String> koreanTexts, String title, AgeGroup ageGroup);
+    BookTranslation translatePages(List<List<String>> koreanPages, String title, AgeGroup ageGroup);
 }

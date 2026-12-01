@@ -106,6 +106,10 @@ function App() {
   const [storyDirection, setStoryDirection] = useState('')
   const [bookStyle, setBookStyle] = useState('')
   const [bookPages, setBookPages] = useState<number | null>(null)
+  // "영어도 함께": 한글·영어 책(왼쪽 한글·오른쪽 영어, 쪽수 2배). 기본은 꺼짐(한글만).
+  const [withEnglish, setWithEnglish] = useState(false)
+  // 읽어주는 영상 언어(한글·영어 책 + 영상 포함 구매에서만 고른다).
+  const [narrationLanguage, setNarrationLanguage] = useState<'KO' | 'EN' | 'BOTH'>('KO')
   const [physical, setPhysical] = useState(false)
   const [videoStyle, setVideoStyle] = useState('')
   const [videoDuration, setVideoDuration] = useState<number | null>(null)
@@ -474,6 +478,7 @@ function App() {
         physicalBookRequested: isBook ? physical : false,
         bookStyle: isBook ? bookStyle : null,
         bookPages: isBook ? bookPages : null,
+        bookLanguage: isBook && withEnglish ? 'KO_EN' : 'KO',
         videoStyle: isBook ? null : videoStyle,
         videoDurationSec: isBook ? null : videoDuration,
         characters: chars,
@@ -515,6 +520,7 @@ function App() {
       const updated = await confirmProject(job.id, {
         purchaseType,
         deliveryEmail: email.trim() || undefined,
+        ...(job.bookLanguage === 'KO_EN' && purchaseType !== 'PDF' ? { narrationLanguage } : {}),
         ...(purchaseType === 'PDF_VIDEO_BOOK'
           ? {
               recipientName: recipientName.trim(),
@@ -806,6 +812,31 @@ function App() {
                 })}
               </div>
               <p className="muted small center">모든 금액 VAT 포함 · 영상은 "읽어주는 동화 영상"으로 함께 제공</p>
+              {job.bookLanguage === 'KO_EN' && purchaseType !== 'PDF' && (
+                <>
+                  <label className="field-label">영상은 어떤 말로 읽어 드릴까요?</label>
+                  <div className="chips">
+                    {(
+                      [
+                        ['KO', '한국어'],
+                        ['EN', '영어'],
+                        ['BOTH', '둘 다'],
+                      ] as const
+                    ).map(([code, label]) => (
+                      <button
+                        key={code}
+                        className={`chip ${narrationLanguage === code ? 'on' : ''}`}
+                        onClick={() => setNarrationLanguage(code)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {narrationLanguage === 'BOTH' && (
+                    <p className="muted small">장면마다 한국어로 읽은 뒤 영어로 한 번 더 읽어요. 영상이 두 배쯤 길어져요.</p>
+                  )}
+                </>
+              )}
               <label className="field-label">완성본 받을 이메일 (필수)</label>
               <input
                 className="text"
@@ -1086,7 +1117,7 @@ function App() {
                 )
               })}
             </div>
-            <label className="field-label">장면 수 <span className="muted small">— 한글·영어 책이에요. 펼치면 왼쪽은 한글, 오른쪽은 영어라 쪽수는 2배예요</span></label>
+            <label className="field-label">페이지 수</label>
             <div className="chips">
               {options.bookPageOptions.map((p) => (
                 <button
@@ -1094,10 +1125,18 @@ function App() {
                   className={`chip ${bookPages === p ? 'on' : ''}`}
                   onClick={() => setBookPages(p)}
                 >
-                  {p}장면 · {p * 2}쪽
+                  {withEnglish ? `${p}장면 · ${p * 2}쪽` : `${p}페이지`}
                 </button>
               ))}
             </div>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={withEnglish}
+                onChange={(e) => setWithEnglish(e.target.checked)}
+              />
+              영어도 함께 (왼쪽 한글 · 오른쪽 영어, 쪽수 2배)
+            </label>
             <label className="check-row">
               <input
                 type="checkbox"

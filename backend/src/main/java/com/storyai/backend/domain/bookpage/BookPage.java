@@ -73,4 +73,12 @@ public class BookPage {
     @Setter
     @Column(columnDefinition = "TEXT")
     private String narrationJson;
+
+    /**
+     * 영어 낭독용 세그먼트 JSON(한글·영어 책). narrationJson과 조각 수·순서·화자·목소리가 같고 문구만 영어다.
+     * 없으면(조각 수가 안 맞았던 페이지 등) 영어 낭독은 textEn 전체를 내레이터가 읽는다.
+     */
+    @Setter
+    @Column(columnDefinition = "TEXT")
+    private String narrationJsonEn;
 }

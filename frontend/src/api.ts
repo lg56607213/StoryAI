@@ -69,11 +69,18 @@ export interface CreateRequest {
   mood?: string
   bookStyle?: string | null
   bookPages?: number | null
+  /** 'KO_EN'이면 한글·영어 책(왼쪽 한글·오른쪽 영어, 쪽수 2배). 없으면 한글만. */
+  bookLanguage?: BookLanguage
   physicalBookRequested: boolean
   videoStyle?: string | null
   videoDurationSec?: number | null
   characters: CharacterInput[]
 }
+
+/** 책 언어: 한글만(기본) / 한글·영어 마주보기. */
+export type BookLanguage = 'KO' | 'KO_EN'
+/** 읽어주는 영상 언어: 한국어 / 영어 / 둘 다(한국어 다음 영어). 영어·둘 다는 한글·영어 책에서만. */
+export type NarrationLanguage = 'KO' | 'EN' | 'BOTH'
 
 export interface JobResponse {
   id: number
@@ -90,8 +97,11 @@ export interface JobResponse {
   status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED'
   currentStep: string
   generatedTitle: string | null
-  /** 영어 제목. 값이 있으면 한글·영어 마주보기 책(쪽수 = 장면 수 × 2). */
+  /** 영어 제목(한글·영어 책에서 번역이 끝나면 채워진다). */
   generatedTitleEn?: string | null
+  /** 'KO_EN'이면 한글·영어 책(쪽수 = 장면 수 × 2). */
+  bookLanguage?: BookLanguage
+  narrationLanguage?: NarrationLanguage
   synopsis: string | null
   outlineFeedback: string | null
   confirmed: boolean
@@ -278,6 +288,8 @@ export function confirmProject(
     postalCode?: string
     shippingAddress?: string
     shippingAddressDetail?: string
+    /** 한글·영어 책 + 영상 포함 구매일 때만 보낸다. */
+    narrationLanguage?: NarrationLanguage
   },
 ): Promise<JobResponse> {
   return fetch(apiUrl(`/api/video-jobs/${id}/confirm`), {

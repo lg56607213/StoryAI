@@ -23,8 +23,10 @@ class PageTranslatorTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final Pattern RANGE = Pattern.compile("Pages (\\d+) to (\\d+):");
 
-    private static List<String> korean(int n) {
-        return IntStream.rangeClosed(1, n).mapToObj(i -> "소영이가 " + i + "번째 별을 찾았어요.").toList();
+    /** 페이지마다 서술 1개 + 대사 1개. */
+    private static List<List<String>> korean(int n) {
+        return IntStream.rangeClosed(1, n)
+                .mapToObj(i -> List.of("소영이가 " + i + "번째 별을 찾았어요.", "\"찾았다!\"")).toList();
     }
 
     /** 프롬프트의 "Pages a to b"를 읽어 그 번호대로 번역을 돌려주는 가짜 LLM. */
@@ -37,13 +39,14 @@ class PageTranslatorTest {
         root.putObject("names").put("소영", "Soyoung");
         ArrayNode pages = root.putArray("pages");
         for (int n = from; n <= to - dropLast; n++) {
-            pages.addObject().put("n", n).put("text", "Soyoung found star number " + n + ".");
+            ObjectNode p = pages.addObject().put("n", n);
+            p.putArray("segments").add("Soyoung found star number " + n + ".").add("\"Found it!\"");
         }
         return root;
     }
 
     @Test
-    void translatesThirtySixPagesInChunksKeepingOrderAndNames() {
+    void translatesThirtySixPagesInChunksKeepingOrderSegmentsAndNames() {
         List<String> prompts = new ArrayList<>();
         Function<String, JsonNode> llm = p -> {
             prompts.add(p);
@@ -54,13 +57,13 @@ class PageTranslatorTest {
 
         assertThat(t.titleEn()).isEqualTo("Soyoung and the Stars");
         assertThat(t.pages()).hasSize(36);
-        assertThat(t.pages().get(0)).isEqualTo("Soyoung found star number 1.");
-        assertThat(t.pages().get(35)).isEqualTo("Soyoung found star number 36.");
+        assertThat(t.pages().get(0)).containsExactly("Soyoung found star number 1.", "\"Found it!\"");
+        assertThat(t.text(35)).isEqualTo("Soyoung found star number 36. \"Found it!\"");
         assertThat(prompts).hasSize(3); // 12쪽씩 3묶음
         // 둘째 묶음부터는 앞에서 정한 이름 표기를 넘겨 통일한다.
         assertThat(prompts.get(0)).doesNotContain("소영 = Soyoung");
         assertThat(prompts.get(1)).contains("소영 = Soyoung");
-        assertThat(prompts.get(2)).contains("[25] ").contains("[36] ");
+        assertThat(prompts.get(2)).contains("[25.1] ").contains("[36.2] \"찾았다!\"");
     }
 
     @Test
@@ -88,15 +91,35 @@ class PageTranslatorTest {
     }
 
     @Test
+    void aMissingTitleCountsAsAFailedAttempt() throws Exception {
+        JsonNode noTitle = MAPPER.readTree("{\"pages\":[{\"n\":1,\"segments\":[\"Hello.\"]}]}");
+        assertThatThrownBy(() -> PageTranslator.translate(List.of(List.of("안녕.")), "제목", null, p -> noTitle))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void mergedSegmentsCollapseToOneInsteadOfFailing() throws Exception {
+        // 한국어는 조각 2개인데 모델이 1개로 합쳐 돌려준 경우: 본문은 살리고 조각은 통짜 1개로.
+        JsonNode merged = MAPPER.readTree("{\"pages\":[{\"n\":1,\"segments\":[\"Soyoung smiled. \\\"Hi!\\\"\"]},"
+                + "{\"n\":2,\"text\":\"Kongi barked.\"}]}");
+        List<List<String>> out = PageTranslator.parseChunk(merged, 1,
+                List.of(List.of("소영이가 웃었어요.", "\"안녕!\""), List.of("콩이가 짖었어요.")));
+        assertThat(out.get(0)).containsExactly("Soyoung smiled. \"Hi!\"");
+        assertThat(out.get(1)).containsExactly("Kongi barked.");
+    }
+
+    @Test
     void rejectsShiftedNumbersEmptyTextAndLeftoverKorean() throws Exception {
-        JsonNode shifted = MAPPER.readTree("{\"pages\":[{\"n\":2,\"text\":\"a\"},{\"n\":3,\"text\":\"b\"}]}");
-        assertThatThrownBy(() -> PageTranslator.parseChunk(shifted, 1, 2)).isInstanceOf(IllegalStateException.class);
+        List<List<String>> two = List.of(List.of("가"), List.of("나"));
+        List<List<String>> one = List.of(List.of("가"));
+        JsonNode shifted = MAPPER.readTree("{\"pages\":[{\"n\":2,\"segments\":[\"a\"]},{\"n\":3,\"segments\":[\"b\"]}]}");
+        assertThatThrownBy(() -> PageTranslator.parseChunk(shifted, 1, two)).isInstanceOf(IllegalStateException.class);
 
-        JsonNode empty = MAPPER.readTree("{\"pages\":[{\"n\":1,\"text\":\" \"}]}");
-        assertThatThrownBy(() -> PageTranslator.parseChunk(empty, 1, 1)).isInstanceOf(IllegalStateException.class);
+        JsonNode empty = MAPPER.readTree("{\"pages\":[{\"n\":1,\"segments\":[\" \"]}]}");
+        assertThatThrownBy(() -> PageTranslator.parseChunk(empty, 1, one)).isInstanceOf(IllegalStateException.class);
 
-        JsonNode hangul = MAPPER.readTree("{\"pages\":[{\"n\":1,\"text\":\"Hello 소영\"}]}");
-        assertThatThrownBy(() -> PageTranslator.parseChunk(hangul, 1, 1)).isInstanceOf(IllegalStateException.class);
+        JsonNode hangul = MAPPER.readTree("{\"pages\":[{\"n\":1,\"segments\":[\"Hello 소영\"]}]}");
+        assertThatThrownBy(() -> PageTranslator.parseChunk(hangul, 1, one)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -107,9 +130,11 @@ class PageTranslatorTest {
     }
 
     @Test
-    void promptNumbersPagesAndAsksForJsonOnly() {
-        String p = StoryPrompts.translate(List.of("첫 장.", "둘째\n장."), 13, "제목", AgeGroup.AGE_7_8, "");
-        assertThat(p).contains("[13] 첫 장.").contains("[14] 둘째 장.").contains("Pages 13 to 14:")
-                .contains("exactly 2 entries").contains("7~8세");
+    void promptNumbersPagesAndPartsAndAsksForJsonOnly() {
+        String p = StoryPrompts.translate(List.of(List.of("첫 장.", "\"안녕!\""), List.of("둘째\n장.")), 13, "제목",
+                AgeGroup.AGE_7_8, "");
+        assertThat(p).contains("[13.1] 첫 장.").contains("[13.2] \"안녕!\"").contains("[14.1] 둘째 장.")
+                .contains("Pages 13 to 14:").contains("exactly 2 entries").contains("7~8세")
+                .contains("\"segments\": [\"...\", \"\\\"...\\\"\"]");
     }
 }
