@@ -109,7 +109,7 @@ function App() {
   // "영어도 함께": 한글·영어 책(왼쪽 한글·오른쪽 영어, 쪽수 2배). 기본은 꺼짐(한글만).
   const [withEnglish, setWithEnglish] = useState(false)
   // 읽어주는 영상 언어(한글·영어 책 + 영상 포함 구매에서만 고른다).
-  const [narrationLanguage, setNarrationLanguage] = useState<'KO' | 'EN' | 'BOTH'>('KO')
+  const [narrationLanguage, setNarrationLanguage] = useState<'KO' | 'BOTH'>('KO')
   const [physical, setPhysical] = useState(false)
   const [videoStyle, setVideoStyle] = useState('')
   const [videoDuration, setVideoDuration] = useState<number | null>(null)
@@ -819,7 +819,6 @@ function App() {
                     {(
                       [
                         ['KO', '한국어'],
-                        ['EN', '영어'],
                         ['BOTH', '둘 다'],
                       ] as const
                     ).map(([code, label]) => (

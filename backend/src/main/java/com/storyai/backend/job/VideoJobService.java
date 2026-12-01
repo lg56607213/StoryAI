@@ -180,13 +180,16 @@ public class VideoJobService {
     }
 
     /**
-     * 낭독 언어 결정. 영어·둘 다는 "한글·영어 책 + 영상 포함 구매"에서만 고를 수 있다(위반 시 400).
-     * 영상이 없거나 한글 단독 책이면 한국어.
+     * 낭독 언어 결정. 고객이 고를 수 있는 것은 한국어와 둘 다(한국어→영어)뿐이다. 영어 단독은 팔지 않는다(400).
+     * 둘 다는 "한글·영어 책 + 영상 포함 구매"에서만 고를 수 있다(위반 시 400). 영상이 없거나 한글 단독 책이면 한국어.
      */
     static NarrationLanguage resolveNarrationLanguage(VideoJob job, boolean videoIncluded, String requested) {
         NarrationLanguage lang = NarrationLanguage.parse(requested);
         if (lang == NarrationLanguage.KO) {
             return NarrationLanguage.KO;
+        }
+        if (lang == NarrationLanguage.EN) {
+            throw new IllegalArgumentException("낭독 언어는 한국어 또는 둘 다(한국어·영어) 중에서 선택할 수 있습니다.");
         }
         if (!job.isBilingualBook()) {
             throw new IllegalArgumentException("영어 낭독은 한글·영어 책에서만 선택할 수 있습니다.");
