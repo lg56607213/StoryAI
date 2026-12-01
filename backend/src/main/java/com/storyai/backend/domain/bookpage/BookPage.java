@@ -44,6 +44,14 @@ public class BookPage {
     @Column(columnDefinition = "TEXT")
     private String text;
 
+    /**
+     * 영어 번역 문구(한글·영어 마주보기 책의 오른쪽 페이지). 번역 실패·구버전 책이면 null →
+     * PDF는 한글 단독 조판으로 폴백한다.
+     */
+    @Setter
+    @Column(columnDefinition = "TEXT")
+    private String textEn;
+
     /** 삽화 생성을 위한 장면 설명(영문 프롬프트용). */
     @Setter
     @Column(columnDefinition = "TEXT")

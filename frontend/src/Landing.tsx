@@ -105,7 +105,7 @@ export default function Landing({
             <div className="lp-hub-body">
               <span className="lp-hub-num">1</span>
               <h2>동화책 만들기</h2>
-              <p>아이를 닮은 캐릭터가 모든 페이지에 나오는 동화책. PDF, 읽어주는 영상, 실물 하드커버로 받아요.</p>
+              <p>아이를 닮은 캐릭터가 모든 페이지에 나오는 한글·영어 동화책. PDF, 읽어주는 영상, 실물 하드커버로 받아요.</p>
               <div className="lp-hub-actions">
                 <button className="btn primary" onClick={onStart}>아이책 만들기</button>
                 <a className="lp-more" href="#book">자세히 보기</a>
@@ -265,8 +265,8 @@ export default function Landing({
             <h3>PDF 소장</h3>
             <div className="lp-price-num">9,900원~</div>
             <ul>
-              <li>24페이지 9,900원</li>
-              <li>36페이지 13,200원</li>
+              <li>24장면 · 48쪽 9,900원</li>
+              <li>36장면 · 72쪽 13,200원</li>
               <li>이메일로 바로 발송 · 미리보기 무료</li>
             </ul>
             <button className="btn ghost" onClick={onStart}>만들기</button>
@@ -276,8 +276,8 @@ export default function Landing({
             <h3>PDF + 읽어주는 영상</h3>
             <div className="lp-price-num">15,400원~</div>
             <ul>
-              <li>24페이지 15,400원</li>
-              <li>36페이지 20,900원</li>
+              <li>24장면 · 48쪽 15,400원</li>
+              <li>36장면 · 72쪽 20,900원</li>
               <li>인물마다 목소리가 다른 <b>낭독 영상</b></li>
               <li>PDF 파일도 함께 제공</li>
             </ul>
@@ -287,14 +287,15 @@ export default function Landing({
             <h3>실물책 (PDF+영상 포함)</h3>
             <div className="lp-price-num">48,400원~</div>
             <ul>
-              <li>24페이지 48,400원</li>
-              <li>36페이지 53,900원</li>
+              <li>24장면 · 48쪽 48,400원</li>
+              <li>36장면 · 72쪽 53,900원</li>
               <li>양장 하드커버 실물 배송</li>
               <li><b>PDF·영상도 함께 제공</b></li>
             </ul>
             <button className="btn ghost" onClick={onStart}>만들기</button>
           </div>
         </div>
+        <p className="muted small center">* 모든 책은 <b>한글·영어 책</b>이에요. 펼치면 왼쪽은 한글, 오른쪽은 영어라 쪽수는 장면 수의 2배예요.</p>
         <p className="muted small center">* 표시된 금액은 모두 <b>VAT 포함가</b>예요. 미리보기 이후 결제 단계에서 확인됩니다.</p>
       </section>
 
@@ -309,6 +310,7 @@ export default function Landing({
         <div className="lp-faq">
           <details><summary>사진은 몇 장 필요한가요?</summary><p>정면 얼굴이 잘 보이는 사진 1장이면 돼요. 여러 장이면 더 정확하게 표현됩니다.</p></details>
           <details><summary>우리 아이랑 안 닮으면요?</summary><p>완성 전 미리보기로 먼저 확인하실 수 있어요. 마음에 들지 않으면 다시 만들어드립니다.</p></details>
+          <details><summary>영어도 같이 들어가나요?</summary><p>네. 모든 책은 한글·영어 책이에요. 펼치면 왼쪽은 한글, 오른쪽은 같은 장면의 영어예요. 그래서 24장면은 48쪽, 36장면은 72쪽이에요. 읽어주는 영상은 한글로 읽어드려요.</p></details>
           <details><summary>하드커버 배송은 얼마나 걸려요?</summary><p>주문 확정 후 제작·배송됩니다(예상 약 7~10일). 정확한 일정은 주문 시 안내드려요.</p></details>
           <details><summary>형제·자매도 함께 넣을 수 있나요?</summary><p>네, 여러 명을 주인공·친구로 함께 등장시킬 수 있어요.</p></details>
           <details><summary>사진은 안전하게 관리되나요?</summary><p>동화 제작 목적으로만 사용하며 안전하게 관리합니다. 개인정보처리방침을 따릅니다.</p></details>

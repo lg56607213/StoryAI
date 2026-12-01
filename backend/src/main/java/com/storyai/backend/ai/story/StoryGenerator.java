@@ -24,4 +24,11 @@ public interface StoryGenerator {
     /** 개요를 정확히 pageCount개의 페이지(문구 + 삽화 장면)로 확장. 연령에 맞춰 텍스트 분량/의성어 조절. */
     List<BookPageDraft> pages(StoryTheme theme, String themeLabel, String characters, AgeGroup ageGroup,
                              StoryOutline outline, int pageCount);
+
+    /**
+     * 한국어 페이지 문구를 영어로 옮긴다(한글·영어 마주보기 책의 오른쪽 페이지용).
+     * 결과의 pages는 koreanTexts와 개수·순서가 정확히 같다. 실패하면 예외를 던지고,
+     * 호출부는 영어 없이(한글 단독 책) 계속 진행한다.
+     */
+    BookTranslation translatePages(List<String> koreanTexts, String title, AgeGroup ageGroup);
 }

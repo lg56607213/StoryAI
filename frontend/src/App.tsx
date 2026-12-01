@@ -1086,7 +1086,7 @@ function App() {
                 )
               })}
             </div>
-            <label className="field-label">페이지 수</label>
+            <label className="field-label">장면 수 <span className="muted small">— 한글·영어 책이에요. 펼치면 왼쪽은 한글, 오른쪽은 영어라 쪽수는 2배예요</span></label>
             <div className="chips">
               {options.bookPageOptions.map((p) => (
                 <button
@@ -1094,7 +1094,7 @@ function App() {
                   className={`chip ${bookPages === p ? 'on' : ''}`}
                   onClick={() => setBookPages(p)}
                 >
-                  {p}페이지
+                  {p}장면 · {p * 2}쪽
                 </button>
               ))}
             </div>

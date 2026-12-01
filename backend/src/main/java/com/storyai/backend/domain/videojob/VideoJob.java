@@ -170,6 +170,10 @@ public class VideoJob {
     @Setter
     private String generatedTitle;
 
+    /** 영어 제목(한글·영어 마주보기 책용). 번역 전·실패 시 null. */
+    @Setter
+    private String generatedTitleEn;
+
     @Setter
     @Column(columnDefinition = "TEXT")
     private String synopsis;

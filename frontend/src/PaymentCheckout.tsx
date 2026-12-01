@@ -132,7 +132,14 @@ export default function PaymentCheckout({
         </div>
         <div className="pay-row">
           <span>구성</span>
-          <b>{tierLabel}{job.bookPages ? ` · ${job.bookPages}페이지` : ''}</b>
+          <b>
+            {tierLabel}
+            {job.bookPages
+              ? job.generatedTitleEn
+                ? ` · ${job.bookPages}장면 · ${job.bookPages * 2}쪽 (왼쪽 한글, 오른쪽 영어)`
+                : ` · ${job.bookPages}페이지`
+              : ''}
+          </b>
         </div>
         {job.physicalBookRequested && (
           <div className="pay-row">

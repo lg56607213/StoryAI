@@ -90,6 +90,8 @@ export interface JobResponse {
   status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED'
   currentStep: string
   generatedTitle: string | null
+  /** 영어 제목. 값이 있으면 한글·영어 마주보기 책(쪽수 = 장면 수 × 2). */
+  generatedTitleEn?: string | null
   synopsis: string | null
   outlineFeedback: string | null
   confirmed: boolean

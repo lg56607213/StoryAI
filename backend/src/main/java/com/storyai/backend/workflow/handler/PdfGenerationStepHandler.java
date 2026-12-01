@@ -54,6 +54,8 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
     private static final Color INK = new Color(90, 74, 84);
     private static final Color ACCENT = new Color(225, 116, 155);
     private static final Color SUBTLE = new Color(150, 140, 150);
+    /** 영어 본문 잉크색(크림 종이 위에서 또렷하게 읽히도록 INK보다 진하게). */
+    private static final Color INK_DARK = new Color(62, 48, 58);
     private static final Color[] DECO = {
             new Color(244, 198, 216, 70), new Color(240, 220, 150, 60),
             new Color(207, 192, 236, 55), new Color(195, 230, 212, 55)
@@ -136,14 +138,24 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
         byte[] pdfBytes;
         try (PDDocument doc = new PDDocument()) {
             String title = job.getGeneratedTitle() != null ? job.getGeneratedTitle() : "이야기책";
-            addPage(doc, composeCover(title, coverImage(job), jua, gaegu));
             byte[] dedicationPhoto = localStorage.loadByUrl(job.getDedicationPhotoUrl());
             boolean hasDedText = job.getDedication() != null && !job.getDedication().isBlank();
-            if (hasDedText || dedicationPhoto != null) {
-                addPage(doc, composeDedication(job.getDedication(), dedicationPhoto, gaegu, jua));
-            }
-            for (int i = 0; i < pages.size(); i++) {
-                addPage(doc, composePage(i, pages.size(), pages.get(i), gaegu, jua));
+            boolean dedication = hasDedText || dedicationPhoto != null;
+            // 담을 페이지 전부에 영어 문구가 있을 때만 한글·영어 마주보기로 조판(하나라도 없으면 예전 한글 단독).
+            boolean bilingual = isBilingual(pages);
+            String titleEn = bilingual ? englishText(job.getGeneratedTitleEn(), gaegu) : "";
+            for (BookLayout.Slot slot : BookLayout.plan(dedication, pages.size(), bilingual)) {
+                BufferedImage img = switch (slot.kind()) {
+                    case COVER -> composeCover(title, titleEn, coverImage(job), jua, gaegu);
+                    case DEDICATION -> composeDedication(job.getDedication(), dedicationPhoto, gaegu, jua);
+                    case TITLE -> composeTitlePage(title, titleEn, jua, gaegu);
+                    case STORY_KO -> composePage(slot.storyIndex(), pages.size(), pages.get(slot.storyIndex()),
+                            bilingual ? slot.printedNumber() : pages.get(slot.storyIndex()).getPageNumber(),
+                            gaegu, jua);
+                    case STORY_EN -> composeEnglishPage(pages.get(slot.storyIndex()), slot.printedNumber(),
+                            gaegu, jua);
+                };
+                addPage(doc, img);
             }
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             doc.save(baos);
@@ -169,7 +181,7 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
 
     // ---------- 페이지 합성 ----------
 
-    private BufferedImage composeCover(String title, byte[] imgBytes, Font jua, Font gaegu) {
+    private BufferedImage composeCover(String title, String titleEn, byte[] imgBytes, Font jua, Font gaegu) {
         BufferedImage bmp = canvas();
         Graphics2D g = graphics(bmp);
         // 표지 = 장면 풀블리드 + 하단 제목 밴드 (서점 책 표지 느낌).
@@ -180,8 +192,15 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
         g.fill(new RoundRectangle2D.Float(bandM + 5, by + 8, W - 2 * bandM, bandH, 56, 56));
         g.setColor(new Color(255, 252, 247, 236));
         g.fill(new RoundRectangle2D.Float(bandM, by, W - 2 * bandM, bandH, 56, 56));
-        drawParagraph(g, title, jua.deriveFont(60f), ACCENT, bandM + 55, by + 50, W - 2 * bandM - 110, 190);
-        drawParagraph(g, BYLINE, gaegu.deriveFont(28f), SUBTLE, bandM + 55, by + bandH - 90, W - 2 * bandM - 110, 60);
+        int tx = bandM + 55, tw = W - 2 * bandM - 110;
+        if (coverEnglishFits(g, title, jua.deriveFont(60f), titleEn, gaegu.deriveFont(34f), tw)) {
+            // 한글 제목(최대 2줄) 아래에 영어 제목 한 줄. 자리가 안 되면(긴 제목) 영어는 속표지에만 둔다.
+            drawParagraph(g, title, jua.deriveFont(60f), ACCENT, tx, by + 28, tw, 176);
+            drawParagraph(g, titleEn, gaegu.deriveFont(34f), INK, tx, by + 208, tw, 50);
+        } else {
+            drawParagraph(g, title, jua.deriveFont(60f), ACCENT, tx, by + 50, tw, 190);
+        }
+        drawParagraph(g, BYLINE, gaegu.deriveFont(28f), SUBTLE, tx, by + bandH - 90, tw, 60);
         g.translate(-b(), -b());
         drawCropMarks(g);
         g.dispose();
@@ -225,7 +244,7 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
         drawImageFit(g, photo, x + pad, y + pad, w - 2 * pad, h - 2 * pad);
     }
 
-    private BufferedImage composePage(int i, int total, BookPage page, Font gaegu, Font jua) {
+    private BufferedImage composePage(int i, int total, BookPage page, int printedNumber, Font gaegu, Font jua) {
         BufferedImage bmp = canvas();
         Graphics2D g = graphics(bmp);
         BufferedImage img = image(localStorage.loadByUrl(page.getImageUrl()));
@@ -239,12 +258,187 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
         if (!text.isBlank()) {
             // 페이지마다 아래/위 번갈아 배치해 단조롭지 않게(틀에 갇힌 느낌 제거).
             boolean bottom = (i % 2 == 0);
-            drawStoryText(g, text, page.getPageNumber(), bottom, body, pn);
+            drawStoryText(g, text, printedNumber, bottom, body, pn);
         }
         g.translate(-b(), -b());
         drawCropMarks(g);
         g.dispose();
         return bmp;
+    }
+
+    // ---------- 한글·영어 마주보기: 영어 페이지 / 속표지 ----------
+
+    /** 담을 페이지 전부에 영어 문구가 있으면 마주보기(한글 왼쪽·영어 오른쪽)로 조판한다. */
+    static boolean isBilingual(List<BookPage> pages) {
+        if (pages == null || pages.isEmpty()) {
+            return false;
+        }
+        for (BookPage p : pages) {
+            if (p.getTextEn() == null || p.getTextEn().isBlank()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 영어 페이지(펼친 면의 오른쪽). 왼쪽 한글 페이지와 같은 그림을 쓰되 꽉 채우지 않고
+     * 크림색 종이 위에 둥근 액자로 넣어 두 쪽이 복사본처럼 보이지 않게 한다. 글은 그림 아래 진한 잉크색.
+     * 배경이 크림 단색이라 재단여백(실물책)도 같은 색으로 채워진다.
+     */
+    private BufferedImage composeEnglishPage(BookPage page, int printedNumber, Font gaegu, Font jua) {
+        BufferedImage bmp = canvas(); // 재단여백까지 크림으로 채워짐
+        Graphics2D g = graphics(bmp);
+        g.translate(b(), b()); // (0,0)=트림
+        BufferedImage img = image(localStorage.loadByUrl(page.getImageUrl()));
+
+        // 그림 액자: 위쪽 정사각형(좌우 여백 120px=20mm). 흰 테두리 + 옅은 그림자.
+        int fx = EN_MARGIN, fy = 112, fw = W - 2 * EN_MARGIN, fh = fw;
+        g.setColor(new Color(60, 50, 55, 26));
+        g.fill(new RoundRectangle2D.Float(fx + 8, fy + 12, fw, fh, 64, 64));
+        g.setColor(Color.WHITE);
+        g.fill(new RoundRectangle2D.Float(fx, fy, fw, fh, 64, 64));
+        int mat = 14;
+        drawImageCover(g, img, fx + mat, fy + mat, fw - 2 * mat, fh - 2 * mat);
+        // 클립 가장자리(계단 현상)를 흰 테두리 선으로 덮어 매끈하게.
+        g.setColor(Color.WHITE);
+        g.setStroke(new BasicStroke(6f));
+        g.draw(new RoundRectangle2D.Float(fx + mat, fy + mat, fw - 2 * mat, fh - 2 * mat, 60, 60));
+        g.setStroke(new BasicStroke(1f));
+
+        // 글 영역: 액자 아래 ~ 쪽 번호 위. 단어 단위 줄바꿈, 넘치면 글자 크기를 줄여 맞춘다.
+        int textTop = fy + fh + 52, textBottom = H - 118;
+        String text = englishText(page.getTextEn(), gaegu);
+        drawEnglishBody(g, text, gaegu, fx + 6, textTop, fw - 12, textBottom - textTop);
+
+        if (printedNumber > 0) {
+            g.setFont(jua.deriveFont(24f));
+            g.setColor(SUBTLE);
+            FontMetrics pfm = g.getFontMetrics();
+            String p = String.valueOf(printedNumber);
+            g.drawString(p, (W - pfm.stringWidth(p)) / 2f, H - 52);
+        }
+        g.translate(-b(), -b());
+        drawCropMarks(g);
+        g.dispose();
+        return bmp;
+    }
+
+    /** 영어 페이지 좌우 여백(px, 6px/mm → 20mm). 제본 쪽에서도 글이 묻히지 않게 넉넉히. */
+    private static final int EN_MARGIN = 120;
+    /** 영어 본문 글자 크기: 기본 → 넘치면 2pt씩 줄여 최소까지. */
+    private static final float EN_FONT_MAX = 46f, EN_FONT_MIN = 24f;
+
+    /** 영어 본문을 상자 안에 가운데 정렬로 그린다. 상자를 넘치면 글자를 줄이고, 최소 크기에서도 넘치면 위에서부터 채운다. */
+    private void drawEnglishBody(Graphics2D g, String text, Font base, int rx, int ry, int rw, int rh) {
+        if (text.isBlank()) {
+            return;
+        }
+        float size = EN_FONT_MAX;
+        List<String> lines;
+        FontMetrics fm;
+        int lineH;
+        while (true) {
+            g.setFont(base.deriveFont(size));
+            fm = g.getFontMetrics();
+            lines = wrapWords(fm, text, rw);
+            lineH = (int) (fm.getHeight() * 1.16);
+            if (lines.size() * lineH <= rh || size <= EN_FONT_MIN) {
+                break;
+            }
+            size -= 2f;
+        }
+        g.setColor(INK_DARK);
+        int totalH = lines.size() * lineH;
+        int startY = ry + Math.max(0, (rh - totalH) / 2) + fm.getAscent();
+        for (int k = 0; k < lines.size(); k++) {
+            String line = lines.get(k);
+            g.drawString(line, rx + (rw - fm.stringWidth(line)) / 2f, startY + k * lineH);
+        }
+    }
+
+    /**
+     * 속표지(헌정 페이지 맞은편, 3쪽). 헌정이 있을 때 첫 한글 페이지를 왼쪽(짝수 쪽)에 놓기 위한 페이지로,
+     * 영어 페이지와 같은 크림 종이에 한글 제목 + 영어 제목을 담는다.
+     */
+    private BufferedImage composeTitlePage(String title, String titleEn, Font jua, Font gaegu) {
+        BufferedImage bmp = canvas();
+        Graphics2D g = graphics(bmp);
+        g.translate(b(), b());
+        scatter(g, 60, 60, W - 120, H - 120, 12, 23);
+        int x = 130, w = W - 260;
+        drawParagraph(g, title, jua.deriveFont(68f), ACCENT, x, 400, w, 300);
+        drawParagraph(g, "♡", jua.deriveFont(54f), ACCENT, W / 2 - 100, 720, 200, 80);
+        if (titleEn != null && !titleEn.isBlank()) {
+            Font en = gaegu.deriveFont(48f);
+            g.setFont(en);
+            drawLines(g, wrapWords(g.getFontMetrics(), titleEn, w), en, INK, x, 820, w, 220);
+        }
+        drawParagraph(g, BYLINE, gaegu.deriveFont(28f), SUBTLE, x, H - 230, w, 60);
+        g.translate(-b(), -b());
+        drawCropMarks(g);
+        g.dispose();
+        return bmp;
+    }
+
+    /** 표지 제목 밴드에 영어 제목 한 줄을 넣을 자리가 되는지: 한글 제목이 2줄 이하이고 영어가 한 줄에 들어갈 때만. */
+    private boolean coverEnglishFits(Graphics2D g, String title, Font titleFont, String titleEn, Font enFont, int width) {
+        if (titleEn == null || titleEn.isBlank()) {
+            return false;
+        }
+        return wrap(g.getFontMetrics(titleFont), title, width).size() <= 2
+                && g.getFontMetrics(enFont).stringWidth(titleEn) <= width;
+    }
+
+    /**
+     * 영어 문구를 인쇄 가능한 글자로 정리한다: 긴 줄표·말줄임표·둥근 따옴표·백틱 등을 ASCII로 바꾸고,
+     * 그래도 폰트에 없는 글자(이모지 등)는 빼서 빈 네모(두부)가 찍히지 않게 한다.
+     */
+    static String englishText(String raw, Font font) {
+        String t = com.storyai.backend.ai.story.PageTranslator.clean(raw);
+        StringBuilder sb = new StringBuilder(t.length());
+        t.codePoints().forEach(cp -> {
+            if (cp == ' ' || font.canDisplay(cp)) {
+                sb.appendCodePoint(cp);
+            }
+        });
+        return sb.toString().replaceAll(" {2,}", " ").strip();
+    }
+
+    /** 라틴 문장용 줄바꿈: 단어 사이(공백)에서만 끊는다. 한 단어가 줄보다 길 때만 글자 단위로 자른다. */
+    static List<String> wrapWords(FontMetrics fm, String text, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        for (String para : text.replace("\r", "").split("\n", -1)) {
+            StringBuilder cur = new StringBuilder();
+            for (String word : para.strip().split(" +")) {
+                if (word.isEmpty()) {
+                    continue;
+                }
+                String candidate = cur.length() == 0 ? word : cur + " " + word;
+                if (fm.stringWidth(candidate) <= maxWidth) {
+                    cur.setLength(0);
+                    cur.append(candidate);
+                    continue;
+                }
+                if (cur.length() > 0) {
+                    lines.add(cur.toString());
+                    cur.setLength(0);
+                }
+                // 단어 하나가 줄 폭을 넘으면 글자 단위로 잘라 넣는다(아주 드문 경우).
+                for (int i = 0; i < word.length(); i++) {
+                    char c = word.charAt(i);
+                    if (cur.length() > 0 && fm.stringWidth(cur.toString() + c) > maxWidth) {
+                        lines.add(cur.toString());
+                        cur.setLength(0);
+                    }
+                    cur.append(c);
+                }
+            }
+            if (cur.length() > 0) {
+                lines.add(cur.toString());
+            }
+        }
+        return lines;
     }
 
     /**
@@ -395,9 +589,14 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
     /** 사각형 안에 자동 줄바꿈 + 가운데 정렬로 텍스트를 그린다. */
     private void drawParagraph(Graphics2D g, String text, Font font, Color color, int rx, int ry, int rw, int rh) {
         g.setFont(font);
+        drawLines(g, wrap(g.getFontMetrics(), text, rw), font, color, rx, ry, rw, rh);
+    }
+
+    /** 이미 줄바꿈된 줄들을 사각형 안에 가운데 정렬로 그린다. */
+    private void drawLines(Graphics2D g, List<String> lines, Font font, Color color, int rx, int ry, int rw, int rh) {
+        g.setFont(font);
         g.setColor(color);
         FontMetrics fm = g.getFontMetrics();
-        List<String> lines = wrap(fm, text, rw);
         int lineH = (int) (fm.getHeight() * 1.15);
         int totalH = lines.size() * lineH;
         int startY = ry + Math.max(0, (rh - totalH) / 2) + fm.getAscent();
@@ -557,7 +756,14 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
         g.fill(new RoundRectangle2D.Float(bx + 5, by + 7, bw, bandH, 40, 40));
         g.setColor(new Color(255, 252, 247, 238));
         g.fill(new RoundRectangle2D.Float(bx, by, bw, bandH, 40, 40));
-        drawParagraph(g, title, jua.deriveFont(58f), ACCENT, bx + 44, by + 40, bw - 88, bandH - 130);
+        String titleEn = isBilingual(bookPageRepository.findByVideoJobIdOrderByPageNumberAsc(job.getId()))
+                ? englishText(job.getGeneratedTitleEn(), gaegu) : "";
+        if (coverEnglishFits(g, title, jua.deriveFont(58f), titleEn, gaegu.deriveFont(34f), bw - 88)) {
+            drawParagraph(g, title, jua.deriveFont(58f), ACCENT, bx + 44, by + 26, bw - 88, bandH - 160);
+            drawParagraph(g, titleEn, gaegu.deriveFont(34f), INK, bx + 44, by + bandH - 130, bw - 88, 50);
+        } else {
+            drawParagraph(g, title, jua.deriveFont(58f), ACCENT, bx + 44, by + 40, bw - 88, bandH - 130);
+        }
         drawParagraph(g, BYLINE, gaegu.deriveFont(26f), SUBTLE, bx + 44, by + bandH - 74, bw - 88, 54);
 
         // 책등: 단색 띠(액센트). 12mm 이상이면 세로 제목.
@@ -601,10 +807,16 @@ public class PdfGenerationStepHandler implements WorkflowStepHandler {
         }
     }
 
-    /** 책 두께(책등) 추정: 보드 2장(≈4mm) + 내지 두께(장수/2 × 0.25mm). */
+    /**
+     * 책 두께(책등) 추정: 보드 2장(≈4mm) + 내지 두께(쪽수/2 장 × 0.25mm).
+     * 쪽수는 실제 내지 기준 — 마주보기 책이면 이야기 페이지의 2배, 헌정·속표지 포함.
+     */
     private float estimateSpineMm(VideoJob job) {
-        int pages = job.getBookPages() != null ? job.getBookPages() : 24;
-        return Math.max(6f, 4f + (pages / 2f) * 0.25f);
+        List<BookPage> pages = bookPageRepository.findByVideoJobIdOrderByPageNumberAsc(job.getId());
+        int story = job.getBookPages() != null ? job.getBookPages() : (pages.isEmpty() ? 24 : pages.size());
+        boolean dedication = (job.getDedication() != null && !job.getDedication().isBlank())
+                || localStorage.loadByUrl(job.getDedicationPhotoUrl()) != null;
+        return BookLayout.spineMm(BookLayout.interiorPageCount(dedication, story, isBilingual(pages)));
     }
 
     /** 이미지를 지정 사각형에 cover-fit(비율 유지, 꽉 채움, 넘치면 클립)로 그린다. */
