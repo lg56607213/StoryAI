@@ -303,6 +303,26 @@ for sid, (wear, skey) in SUITS.items():
         f'Anything worn on the head (hood, hat, helmet, crown) stays on the head. Front view, facing the camera. {sprite(skey)}',
         [f'hero_suit_{sid}'], h=330, key=skey)
 
+# ── 놀이 > 요리 학원: 다 만든 요리 (dish_<요리>) ──
+DISHES = {
+    'bibimbap': 'a Korean bibimbap in a round black stone bowl: white rice topped with neat colorful sections of orange carrot strips, '
+                'green spinach and brown mushrooms, a sunny-side-up fried egg in the middle and a dab of red gochujang sauce',
+    'pancake': 'a tall stack of three fluffy golden pancakes on a white plate, a square pat of butter on top and amber syrup dripping down the sides',
+    'chocomilk': 'a tall clear glass of brown chocolate milk with ice cubes and a red-and-white striped straw',
+    'gimbap': 'a row of sliced Korean gimbap rolls on a wooden board: white rice wrapped in dark seaweed with orange carrot, green cucumber and yellow egg in the center',
+    'sandwich': 'a triangle-cut sandwich on a white plate: golden toasted bread with green lettuce, red tomato slices, yellow cheese and ham layers clearly visible',
+    'pizza': 'a whole round pizza on a wooden board with melted cheese, red tomato sauce, mushrooms and yellow corn, one slice slightly pulled out with stretchy cheese',
+    'egg': 'a sunny-side-up fried egg on a white plate, with a bright round yellow yolk and a tiny sprinkle of salt',
+    'tteok': 'Korean tteokbokki in a shallow white bowl: chewy white cylinder rice cakes and triangle fish cakes in glossy bright red-orange sauce, '
+             'with a halved boiled egg and chopped green onion on top',
+    'juice': 'a tall clear glass of creamy pale-yellow banana milk smoothie with a banana slice on the rim and a blue striped straw',
+    'cookie': 'a white plate of round golden chocolate chip cookies, one of them with a bite taken out',
+}
+for did, what in DISHES.items():
+    add(f'dish_{did}', 'sprite',
+        f'{STYLE} Game item icon of food for a kids cooking game: {what}. Seen from a 3/4 top view, appetizing, glossy and cute, drawn big. '
+        f'No people, no hands, no faces on the food. {sprite("magenta")}', h=200, key='magenta')
+
 # ── 단짝 키우기: 알에서 깨어나 아기 → 유아 → 어린이 → 어른으로 자란다 (pet_<친구>_<egg|1|2|3|4>) ──
 PETS = {
     'byeol': (BYEOL, 'green', 'a pearly white eggshell with soft pastel rainbow swirls (pink, mint, lavender) and a few tiny golden stars',

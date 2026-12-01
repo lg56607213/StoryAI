@@ -296,7 +296,7 @@
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', math: 'write', pet: 'write', study: 'town', swrite: 'write' };
+  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', math: 'write', pet: 'write', study: 'town', swrite: 'write', play: 'town' };
   let rpgMusic = 'town', heroesFrom = 'title';
   const taleMode = (id = save.mode) => TALES.some((m) => m.id === id);
   // 로그인 대답(계정의 캐릭터)은 놀이를 끊지 않는 화면에서만 반영한다. 놀이 중에 오면 pendingMe 에 두었다가 나올 때 반영한다.
@@ -312,6 +312,7 @@
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
     if (screen === 'pet' && name !== 'pet') Pet.leave();
     if (screen === 'swrite' && name !== 'swrite') Study.stop();
+    if (screen === 'play' && name !== 'play') Play.stop();
     screen = name;
     document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === name));
     RPG.active(name === 'rpg');
@@ -324,6 +325,7 @@
     if (name === 'map') renderMap();
     if (name === 'pet') Pet.enter();
     if (name === 'study') Study.enter();
+    if (name === 'play') Play.enter();
     if (name === 'swrite') Study.write();
     if (name === 'world') { renderScene(); guide(); if (save.lvPending) setTimeout(levelUp, 600); }
   }
@@ -840,7 +842,7 @@
   function modeProgress(m) {
     return { done: m.worlds.filter((w) => save.done[w.id]).length, total: m.worlds.length };
   }
-  // 대기실 오른쪽은 두 쪽이다: 기초 공부(낱자부터 따라 쓰기) · 모험. 아직 아무 모험도 안 한 아이는 기초 공부부터 보여 준다.
+  // 대기실 오른쪽은 세 쪽이다: 기초 공부(낱자부터 따라 쓰기) · 모험 · 놀이(play.js). 아직 아무 모험도 안 한 아이는 기초 공부부터 보여 준다.
   const lobbyTab = () => save.tab || (Object.keys(save.done).length || Object.keys(save.words).length ? 'adv' : 'study');
   function renderModes() {
     const pet = Pet.info(), tab = lobbyTab();
@@ -858,7 +860,8 @@
     $('#modesName').textContent = heroName();
     $('#modesLv').textContent = `Lv.${save.lv}`;
     $('#modesStars').textContent = save.stars;
-    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : MODES.map((m) => {
+    $('#modeCards').dataset.tab = tab;
+    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'play' ? Play.cards() : MODES.map((m) => {
       const pr = modeProgress(m);
       return `<button class="mode-card" data-mode="${m.id}" style="--mc:${m.color}">
         <span class="mc-icon">${m.icon}</span>
@@ -885,6 +888,8 @@
   $('#modeCards').addEventListener('click', (e) => {
     const st = e.target.closest('[data-study]');
     if (st) { S.sfx('good'); Study.open(st.dataset.study); return; }
+    const pl = e.target.closest('[data-play]');
+    if (pl) { S.sfx('good'); Play.open(pl.dataset.play); return; }
     const b = e.target.closest('[data-mode]');
     if (!b) return;
     S.sfx('good');
@@ -2340,6 +2345,7 @@
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, persist, hush, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
+  Play.init({ save: () => save, persist, hush, S, FX, EP, Pet, openModal, closeModal, confetti, go, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
   window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
   applyArt();

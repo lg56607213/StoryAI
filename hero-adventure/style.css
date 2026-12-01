@@ -697,7 +697,7 @@ p { margin: 0; }
 .me-hero svg { width: 100%; display: block; }
 .me-card b { font-weight: 400; font-size: 20px; display: block; }
 .lv-chip { font-size: 13px; color: var(--gold); background: var(--navy); border-radius: 6px; padding: 0 8px; }
-.lobby-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; padding: 2px 4px 0; flex: none; }
+.lobby-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; padding: 2px 4px 0; flex: none; }
 .lobby-tab {
   position: relative; min-height: 50px; border-radius: 18px; font-size: clamp(19px, 2.5vw, 27px); white-space: nowrap;
   color: #fff; background: rgba(42, 111, 184, .5); border: 3px solid rgba(255, 255, 255, .75); text-shadow: 0 2px 0 rgba(0, 0, 0, .2); transition: transform .1s;

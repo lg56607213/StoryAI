@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="mascots/byeol.jpg">
   <title>히어로 탐험대</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="play.css">
 </head>
 <body>
 
@@ -111,6 +112,7 @@
         <div id="lobbyTabs" class="lobby-tabs" role="tablist" aria-label="무엇을 할까?">
           <button class="lobby-tab" data-tab="study" role="tab">✏️ 기초 공부<i class="lobby-new" hidden>NEW</i></button>
           <button class="lobby-tab" data-tab="adv" role="tab">🗺️ 모험</button>
+          <button class="lobby-tab" data-tab="play" role="tab">🎮 놀이</button>
         </div>
         <div id="modeCards" class="mode-cards"></div>
       </div>
@@ -129,6 +131,13 @@
   </main>
 
   <!-- 기초 공부: 쓰는 화면 -->
+  <!-- 놀이: 볼링 · 탁구 · 요리 학원 · 운전 (play.js 가 #playBody 에 그린다) -->
+  <main id="play" class="screen">
+    <div id="playBody" class="play-body"></div>
+    <button id="playBack" class="round-btn play-back" aria-label="돌아가기">←</button>
+    <div id="playTitle" class="play-title" hidden></div>
+  </main>
+
   <main id="swrite" class="screen">
     <button class="round-btn sw-back" data-go="study" aria-label="돌아가기">←</button>
     <span class="star-pill sw-stars"><i>⭐</i><b id="swStars">0</b></span>
@@ -358,6 +367,7 @@
   <script src="rpg.js"></script>
   <script src="pet.js"></script>
   <script src="study.js"></script>
+  <script src="play.js"></script>
   <script src="account.js"></script>
   <script src="game.js"></script>
   <script>

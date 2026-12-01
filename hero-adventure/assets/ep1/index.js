@@ -635,6 +635,56 @@ window.EP1_ART = {
 "w": 376,
 "h": 660
 },
+"dish_bibimbap": {
+"src": "assets/ep1/dish_bibimbap.webp",
+"w": 463,
+"h": 400
+},
+"dish_pancake": {
+"src": "assets/ep1/dish_pancake.webp",
+"w": 472,
+"h": 400
+},
+"dish_chocomilk": {
+"src": "assets/ep1/dish_chocomilk.webp",
+"w": 236,
+"h": 400
+},
+"dish_gimbap": {
+"src": "assets/ep1/dish_gimbap.webp",
+"w": 556,
+"h": 400
+},
+"dish_sandwich": {
+"src": "assets/ep1/dish_sandwich.webp",
+"w": 481,
+"h": 400
+},
+"dish_pizza": {
+"src": "assets/ep1/dish_pizza.webp",
+"w": 528,
+"h": 400
+},
+"dish_egg": {
+"src": "assets/ep1/dish_egg.webp",
+"w": 450,
+"h": 400
+},
+"dish_tteok": {
+"src": "assets/ep1/dish_tteok.webp",
+"w": 522,
+"h": 400
+},
+"dish_juice": {
+"src": "assets/ep1/dish_juice.webp",
+"w": 216,
+"h": 400
+},
+"dish_cookie": {
+"src": "assets/ep1/dish_cookie.webp",
+"w": 592,
+"h": 400
+},
 "pet_byeol_egg": {
 "src": "assets/ep1/pet_byeol_egg.webp",
 "w": 336,
