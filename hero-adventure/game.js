@@ -2345,7 +2345,7 @@
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, persist, hush, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  Play.init({ save: () => save, persist, hush, S, FX, EP, Pet, openModal, closeModal, confetti, go, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
+  Play.init({ save: () => save, persist, hush, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
   window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
   applyArt();

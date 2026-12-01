@@ -1,6 +1,6 @@
 /* 놀이 — 대기실의 세 번째 쪽(기초 공부 · 모험 · 놀이). 손으로 하는 놀이를 모아 둔다: 볼링 · 탁구 · 요리 학원 · 운전.
    놀이는 reg({ id, name, icon, color, desc, note(), start(box) }) 로 하나씩 보탠다 — start 는 그만둘 때 부를 함수를 돌려준다(없어도 된다).
-   별은 주지 않는다(별 살림과 따로 논다). 말은 기기 TTS 로 한다. 기록은 save.play 에 둔다.
+   끝까지 하면 별을 준다 — 놀이마다 하루 한 번만(prize). 말은 기기 TTS 로 한다. 기록은 save.play 에 둔다.
    window.Play.init(api) · cards() · open(id) · enter() · stop() */
 (function () {
   'use strict';
@@ -14,6 +14,20 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
   const rec = () => { const s = api.save(); return s.play || (s.play = {}); };
+
+  // 놀이를 끝까지 하면 받는 별. 같은 놀이만 되풀이해 별을 모으지 못하게 놀이마다 하루 한 번만 준다(요리는 어떤 요리든 그날 처음 완성한 것).
+  const PRIZE = 5, PRIZE_SAY = '별 다섯 개를 받았어요!'; // PRIZE 를 바꾸면 이 말도 고친다
+  const prized = (id) => { const r = rec(); return r.day === api.today() && !!(r.got || {})[id]; };
+  /** 별을 준다. 받은 별 수를 돌려준다(오늘 이미 받았으면 0). 저장은 부른 쪽에서 한다 */
+  function prize(id) {
+    if (prized(id)) return 0;
+    const r = rec(), day = api.today();
+    if (r.day !== day) { r.day = day; r.got = {}; }
+    r.got[id] = 1;
+    api.save().stars += PRIZE;
+    return PRIZE;
+  }
+  const prizeHtml = (n) => (n ? `<p class="play-prize">⭐ 별 ${n}개를 받았어요!</p>` : '<p class="play-prize got">오늘 별은 벌써 받았어요. 내일 또 받아요!</p>');
 
   function say(text) {
     api.hush();
@@ -39,7 +53,7 @@
       return `<button class="mode-card play-card" data-play="${id}" style="--mc:${g.color}">
         <span class="mc-icon">${g.icon}</span>
         <b>${g.name}</b><small>${g.desc}</small>
-        <em>${g.note()}</em>
+        <em>${g.note()}</em>${prized(id) ? '' : `<i class="play-star">⭐ ${PRIZE}</i>`}
       </button>`;
     }).join('');
   }
@@ -75,8 +89,8 @@
     $('button', el).addEventListener('click', () => { api.S.sfx('good'); api.hush(); el.remove(); go(); });
   }
   /** 끝났을 때: 한 번 더 · 그만하기 */
-  function result({ icon, title, sub, again }) {
-    api.openModal(`<div class="rays"></div><div class="big-em">${icon}</div><h2>${title}</h2><p class="sub">${sub}</p>
+  function result({ icon, title, sub, again, stars }) {
+    api.openModal(`<div class="rays"></div><div class="big-em">${icon}</div><h2>${title}</h2><p class="sub">${sub}</p>${prizeHtml(stars)}
       <div class="play-btns"><button class="big-btn go" data-act="again">한 번 더</button><button class="big-btn ghost" data-act="quit">그만하기</button></div>`, {
       again: () => { api.closeModal(); again(); },
       quit: () => { api.closeModal(); api.go('modes'); },
@@ -256,11 +270,12 @@
         const sum = total(), r = rec(), best = r.bowl || 0;
         if (sum > best) r.bowl = sum;
         r.bowlN = (r.bowlN || 0) + 1;
+        const stars = prize('bowl');
         api.persist();
         api.S.sfx('fanfare'); api.confetti(36);
-        say(`핀 ${sum}개를 쓰러뜨렸어요!`);
+        say(`핀 ${sum}개를 쓰러뜨렸어요!${stars ? ` ${PRIZE_SAY}` : ''}`);
         const bits = [strikes && `스트라이크 ${strikes}번`, spares && `스페어 ${spares}번`, sum > best && best ? '새 기록이에요!' : `최고 기록 ${Math.max(sum, best)}개`].filter(Boolean);
-        result({ icon: '🎳', title: `핀 ${sum}개를 쓰러뜨렸어요!`, sub: bits.join(' · '), again: reset });
+        result({ icon: '🎳', title: `핀 ${sum}개를 쓰러뜨렸어요!`, sub: bits.join(' · '), again: reset, stars });
       }
 
       // 손가락: 공을 잡고(레인 앞쪽 어디를 눌러도 공이 손가락으로 온다) 앞으로 밀다가 놓으면 그 빠르기로 굴러간다
@@ -469,10 +484,12 @@
       }
       function finish(won) {
         state = 'end';
-        if (won) { const r = rec(); r.pong = (r.pong || 0) + 1; api.persist(); api.S.sfx('fanfare'); api.confetti(40); }
+        const stars = prize('pong'); // 져도 끝까지 했으면 준다
+        if (won) { const r = rec(); r.pong = (r.pong || 0) + 1; api.S.sfx('fanfare'); api.confetti(40); }
+        api.persist();
         const name = esc(opp.name), title = won ? '이겼어요!' : `${name}${josa(opp.name, '이', '가')} 이겼어요`;
-        say(won ? '이겼어요!' : `${opp.name}${josa(opp.name, '이', '가')} 이겼어요. 한 판 더 해 볼까요?`);
-        result({ icon: won ? '🏆' : '🏓', title, sub: `${me.score} : ${pet.score}${won ? '' : '<br>한 판 더 해 볼까요?'}`, again: reset });
+        say(`${won ? '이겼어요!' : `${opp.name}${josa(opp.name, '이', '가')} 이겼어요. 한 판 더 해 볼까요?`}${stars ? ` ${PRIZE_SAY}` : ''}`);
+        result({ icon: won ? '🏆' : '🏓', title, sub: `${me.score} : ${pet.score}${won ? '' : '<br>한 판 더 해 볼까요?'}`, again: reset, stars });
       }
       const st = stage(box, {
         layout(v) {
@@ -1203,14 +1220,15 @@
           const m = made()[d.id] || (made()[d.id] = { n: 0 });
           m.n++;
           if (!miss) m.crown = 1;
+          const stars = prize('cook');
           api.persist();
           pot.classList.add('fin');
           const fin = $('.ck-final', pot);
           if (fin) fin.hidden = false;
           api.S.sfx('fanfare'); api.confetti(40);
-          say(`${d.name} 완성! 맛있겠다!`);
+          say(`${d.name} 완성! 맛있겠다!${stars ? ` ${PRIZE_SAY}` : ''}`);
           $('.ck-right', box).innerHTML = `<div class="ck-fin"><h2>${d.name} 완성!</h2>
-            <p>${miss ? '차례대로 끝까지 잘 만들었어요.' : '한 번도 안 틀리고 만들었어요! 👑'}</p>
+            <p>${miss ? '차례대로 끝까지 잘 만들었어요.' : '한 번도 안 틀리고 만들었어요! 👑'}</p>${prizeHtml(stars)}
             <div class="play-btns"><button class="big-btn go" data-ck="menu">다른 요리</button><button class="big-btn ghost" data-ck="again">한 번 더</button></div></div>`;
           $('[data-ck="menu"]', box).addEventListener('click', () => { api.S.sfx('tap'); menu(); });
           $('[data-ck="again"]', box).addEventListener('click', () => { api.S.sfx('tap'); kitchen(d); });
@@ -1326,10 +1344,11 @@
         d.n++;
         const safe = !pen && !bumps;
         if (safe) d.crown = 1;
+        const stars = prize('drive');
         api.persist();
         api.S.sfx('fanfare'); api.confetti(40);
-        say(safe ? '카페에 도착! 안전 운전 왕이에요!' : '카페에 도착했어요!');
-        result({ icon: safe ? '👑' : '☕', title: '카페에 도착!', sub: safe ? '신호도 잘 지키고 한 번도 안 부딪혔어요.<br><b>안전 운전 왕!</b>' : `벌점 <b>${pen}점</b> · 쿵 <b>${bumps}번</b><br>다음에는 더 안전하게 가 봐요.`, again: reset });
+        say(`${safe ? '카페에 도착! 안전 운전 왕이에요!' : '카페에 도착했어요!'}${stars ? ` ${PRIZE_SAY}` : ''}`);
+        result({ icon: safe ? '👑' : '☕', title: '카페에 도착!', sub: safe ? '신호도 잘 지키고 한 번도 안 부딪혔어요.<br><b>안전 운전 왕!</b>' : `벌점 <b>${pen}점</b> · 쿵 <b>${bumps}번</b><br>다음에는 더 안전하게 가 봐요.`, again: reset, stars });
       }
 
       const st = stage(box, {

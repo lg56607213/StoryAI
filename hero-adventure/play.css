@@ -22,6 +22,10 @@
 .pi-card p { font-size: 18px; line-height: 1.4; color: var(--ink-soft); margin-bottom: 8px; }
 .pi-card .big-btn { min-width: 180px; }
 .play-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+/* 놀이 별: 대기실 칸의 '오늘 받을 별' 딱지 · 끝났을 때 받은 별 */
+.play-star { position: absolute !important; right: 8px; top: 8px; font-style: normal; font-size: 14px; line-height: 1.5; padding: 0 9px; border-radius: 99px; background: #fff6cf; color: #9a6200; border: 2px solid #ffd766; }
+.play-prize { font-size: clamp(18px, 2.2vw, 24px); color: #b97a00; animation: play-pop .45s .25s backwards; }
+.play-prize.got { font-size: 15px; color: var(--ink-soft); animation: none; }
 
 /* 대기실 놀이 쪽: 넷일 때는 두 줄로 둘씩, 더 늘면 셋씩 */
 #modes .mode-cards[data-tab="play"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
