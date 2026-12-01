@@ -74,6 +74,10 @@ public class NarrationVideoService {
     @Value("${storyai.video.gap-ms:350}")
     private int gapMs;
 
+    /** "둘 다" 낭독에서 한국어를 읽은 뒤 영어로 넘어가기 전의 쉼(밀리초). */
+    @Value("${storyai.video.language-gap-ms:900}")
+    private int languageGapMs;
+
     /** TTS 호출 사이 대기(ms) — 분당 요청 한도(속도제한) 회피용 스로틀. */
     @Value("${storyai.video.tts-throttle-ms:1500}")
     private int ttsThrottleMs;
@@ -250,21 +254,50 @@ public class NarrationVideoService {
     }
 
     /**
-     * 페이지의 세그먼트를 각각 TTS로 합성해 하나의 WAV로 이어붙인다(세그먼트 사이 쉼 포함).
-     * 서술(narrator)은 부모 목소리가 준비돼 있으면 ElevenLabs로, 아니면 Gemini 기본 내레이터로 읽는다.
-     * 등장인물 대사는 항상 캐릭터별 Gemini 목소리를 쓴다.
+     * 페이지 낭독 오디오. 낭독 언어에 따라 한국어만 / 영어만 / 한국어 다음 영어(같은 그림 위에서 이어서)를 만든다.
+     * 한글·영어 책이 아니면 언제나 한국어.
      */
     private byte[] buildPageAudio(BookPage page, VideoJob job) {
-        List<NarrationSegment> segments = segmentsOf(page);
-        if (segments.isEmpty()) {
+        ByteArrayOutputStream pcm = new ByteArrayOutputStream();
+        int rate = 24000;
+        boolean first = true;
+        for (boolean english : job.effectiveNarrationLanguage().englishPasses()) {
+            List<NarrationSegment> segments = segmentsFor(page, english);
+            if (segments.isEmpty()) {
+                continue;
+            }
+            int before = pcm.size();
+            if (!first && before > 0) {
+                pcm.writeBytes(silence(rate, languageGapMs)); // 언어가 바뀔 때 한 박자 쉰다
+            }
+            rate = synthesizeSegments(pcm, rate, segments, english, page, job);
+            first = false;
+        }
+        if (pcm.size() == 0 && job.effectiveNarrationLanguage() == com.storyai.backend.domain.videojob.NarrationLanguage.EN) {
+            // 영어 문구가 없는 페이지가 있더라도(예외적) 그 장면이 영상에서 빠지지 않게 한국어로 읽는다.
+            List<NarrationSegment> korean = segmentsFor(page, false);
+            if (!korean.isEmpty()) {
+                rate = synthesizeSegments(pcm, rate, korean, false, page, job);
+            }
+        }
+        byte[] all = pcm.toByteArray();
+        if (all.length == 0) {
             return null;
         }
+        return WavAudio.pcm16ToWav(all, rate, 1);
+    }
+
+    /**
+     * 세그먼트를 각각 TTS로 합성해 pcm에 이어붙인다(세그먼트 사이 쉼 포함). 마지막으로 쓴 샘플레이트를 돌려준다.
+     * 서술(narrator)은 부모 목소리가 준비돼 있으면 ElevenLabs로(다국어 모델이라 같은 목소리로 영어도 읽는다),
+     * 아니면 기본 내레이터로 읽는다. 등장인물 대사는 항상 캐릭터별 목소리를 쓴다.
+     */
+    private int synthesizeSegments(ByteArrayOutputStream pcm, int rate, List<NarrationSegment> segments,
+                                   boolean english, BookPage page, VideoJob job) {
         String protagonist = job.getProtagonistDescription();
         String parentVoiceId = job.getParentVoiceId();
         boolean useParent = parentVoiceId != null && !parentVoiceId.isBlank() && elevenLabs.isConfigured();
 
-        ByteArrayOutputStream pcm = new ByteArrayOutputStream();
-        int rate = 24000;
         for (NarrationSegment seg : segments) {
             if (seg.text() == null || seg.text().isBlank()) {
                 continue;
@@ -276,8 +309,8 @@ public class NarrationVideoService {
                 try {
                     byte[] raw = elevenLabs.textToSpeechPcm(seg.text(), parentVoiceId);
                     rate = com.storyai.backend.ai.voice.ElevenLabsClient.SAMPLE_RATE;
-                    pcm.write(raw);
-                    pcm.write(silence(rate, gapMs));
+                    pcm.writeBytes(raw);
+                    pcm.writeBytes(silence(rate, gapMs));
                     continue;
                 } catch (Exception e) {
                     log.warn("부모 목소리 낭독 실패(page {}) → 기본 내레이터로 폴백: {}",
@@ -290,35 +323,36 @@ public class NarrationVideoService {
                 byte[] wav;
                 if (cloudTts.isConfigured()) {
                     try {
-                        wav = cloudTts.synthesize(seg.text(), seg.voice());
+                        wav = cloudTts.synthesize(seg.text(), seg.voice(), english);
                     } catch (Exception ce) {
                         log.warn("Cloud TTS 실패 → Gemini 폴백(page {}): {}", page.getPageNumber(), ce.getMessage());
-                        VoiceStyle vs = casting.resolve(seg.voice(), protagonist);
+                        VoiceStyle vs = casting.resolve(seg.voice(), protagonist, english);
                         wav = geminiSpeechWithRetry(seg.text(), vs.voiceName(), vs.style(), page.getPageNumber());
                     }
                 } else {
-                    VoiceStyle vs = casting.resolve(seg.voice(), protagonist);
+                    VoiceStyle vs = casting.resolve(seg.voice(), protagonist, english);
                     wav = geminiSpeechWithRetry(seg.text(), vs.voiceName(), vs.style(), page.getPageNumber());
                 }
                 rate = readWavRate(wav);
                 pcm.write(wav, 44, wav.length - 44);      // WAV 헤더(44B) 제외한 PCM
-                pcm.write(silence(rate, gapMs));           // 세그먼트 사이 쉼
+                pcm.writeBytes(silence(rate, gapMs));      // 세그먼트 사이 쉼
             } catch (Exception e) {
                 log.warn("세그먼트 TTS 최종 실패(page {} voice {}): {}", page.getPageNumber(), seg.voice(), e.getMessage());
             }
             // Cloud TTS는 한도가 넉넉해 스로틀 불필요. Gemini 프리뷰 폴백일 때만 간격을 둔다.
             sleepMs(cloudTts.isConfigured() ? 0 : ttsThrottleMs);
         }
-        byte[] all = pcm.toByteArray();
-        if (all.length == 0) {
-            return null;
-        }
-        return WavAudio.pcm16ToWav(all, rate, 1);
+        return rate;
     }
 
-    /** 페이지 낭독 세그먼트. narrationJson 있으면 파싱, 없으면 전체 text를 내레이터 1개로 폴백. */
-    private List<NarrationSegment> segmentsOf(BookPage page) {
-        String json = page.getNarrationJson();
+    /**
+     * 한 언어로 읽을 낭독 세그먼트.
+     * - 한국어: narrationJson, 없으면 text 전체를 내레이터 1개로.
+     * - 영어: narrationJsonEn(한국어와 같은 화자·목소리, 문구만 영어), 없으면 textEn 전체를 내레이터 1개로.
+     *   영어 본문이 아예 없으면 빈 목록(그 언어는 건너뛴다).
+     */
+    List<NarrationSegment> segmentsFor(BookPage page, boolean english) {
+        String json = english ? page.getNarrationJsonEn() : page.getNarrationJson();
         if (json != null && !json.isBlank()) {
             try {
                 List<NarrationSegment> segs = objectMapper.readValue(json, new TypeReference<>() {
@@ -327,10 +361,11 @@ public class NarrationVideoService {
                     return segs;
                 }
             } catch (Exception e) {
-                log.warn("narrationJson 파싱 실패(page {}): {}", page.getPageNumber(), e.getMessage());
+                log.warn("{} 파싱 실패(page {}): {}", english ? "narrationJsonEn" : "narrationJson",
+                        page.getPageNumber(), e.getMessage());
             }
         }
-        String text = page.getText();
+        String text = english ? page.getTextEn() : page.getText();
         if (text == null || text.isBlank()) {
             return List.of();
         }

@@ -42,6 +42,11 @@ public class GeminiStoryGenerator implements StoryGenerator {
         return PageDraftParser.parse(json, pageCount);
     }
 
+    @Override
+    public BookTranslation translatePages(List<List<String>> koreanPages, String title, AgeGroup ageGroup) {
+        return PageTranslator.translate(koreanPages, title, ageGroup, gemini::generateJson);
+    }
+
     /** 일시적 실패(네트워크·5xx 등)로 스토리가 더미로 폴백되는 것을 줄이기 위해 최대 3회 재시도. */
     private JsonNode generateJsonRetry(String prompt) {
         RuntimeException last = null;

@@ -2,6 +2,7 @@ package com.storyai.backend.job.dto;
 
 import com.storyai.backend.domain.storycharacter.CharacterRole;
 import com.storyai.backend.domain.videojob.AgeGroup;
+import com.storyai.backend.domain.videojob.BookLanguage;
 import com.storyai.backend.domain.videojob.BookStyle;
 import com.storyai.backend.domain.videojob.OutputType;
 import com.storyai.backend.domain.videojob.StoryTheme;
@@ -35,6 +36,8 @@ public record CreateVideoJobRequest(
         // 책 옵션
         BookStyle bookStyle,
         Integer bookPages,
+        // 책 언어(선택): KO_EN이면 한글·영어 마주보기(왼쪽 한글·오른쪽 영어, 쪽수 2배). 없으면 한글 단독.
+        BookLanguage bookLanguage,
         boolean physicalBookRequested,
 
         // 영상 옵션

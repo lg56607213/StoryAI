@@ -203,6 +203,10 @@ public class GeminiClient {
                 log.warn("Gemini {} 일시 오류 (시도 {}/{}) → 재시도", sc, attempt, maxAttempts);
             } catch (IllegalStateException e) {
                 throw e; // 재시도 불가(4xx)
+            } catch (InterruptedException ie) {
+                // 호출부가 시간 초과로 중단시킨 경우: 재시도하지 않고 바로 끝낸다(인터럽트 상태 유지).
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Gemini 호출이 중단되었습니다.", ie);
             } catch (Exception e) {
                 last = new IllegalStateException("Gemini 호출 실패: " + e.getMessage(), e);
                 log.warn("Gemini 네트워크 오류 (시도 {}/{}): {}", attempt, maxAttempts, e.getMessage());

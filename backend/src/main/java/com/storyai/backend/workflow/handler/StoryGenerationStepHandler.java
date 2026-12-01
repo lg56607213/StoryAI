@@ -25,6 +25,7 @@ public class StoryGenerationStepHandler implements WorkflowStepHandler {
     public void execute(VideoJob job) {
         StoryOutline outline = generateOutline(job);
         job.setGeneratedTitle(outline.title());
+        job.setGeneratedTitleEn(null); // 제목이 바뀌었으니 옛 영어 제목은 지운다(페이지 구성 단계에서 다시 번역).
         job.setSynopsis(outline.synopsis());
     }
 

@@ -31,6 +31,28 @@ public class VoiceCasting {
         };
     }
 
+    /**
+     * 영어 낭독이면 같은 보이스(Gemini 프리빌트 보이스는 다국어)에 말투 지시만 영어로 준다.
+     * 한국어 지시를 영어 문장 앞에 붙이면 지시문까지 읽어 버릴 위험이 있어 언어를 맞춘다.
+     */
+    public VoiceStyle resolve(String voiceHint, String protagonistDescription, boolean english) {
+        VoiceStyle ko = resolve(voiceHint, protagonistDescription);
+        if (!english) {
+            return ko;
+        }
+        String style = switch (VoiceCast.from(voiceHint)) {
+            case NARRATOR -> "Read warmly and gently, like a bedtime story, at a slow pace";
+            case HERO -> "Say this as a bright, brave young child";
+            case CHILD_GIRL -> "Say this as a cute, cheerful little girl";
+            case CHILD_BOY -> "Say this as a playful, bright little boy";
+            case SMALL_ANIMAL -> "Say this as a small cute animal, high and lively";
+            case BIG_ANIMAL -> "Say this as a big strong animal, deep and booming";
+            case ELDER -> "Say this as a wise elder, calm and low";
+            case FAIRY -> "Say this as a fairy, clear and soft";
+        };
+        return new VoiceStyle(ko.voiceName(), style);
+    }
+
     /** 주인공 대사: 설명에 남아 힌트가 있으면 남자아이, 아니면 밝은 여자아이(기본)로 캐스팅. */
     private VoiceStyle heroVoice(String protagonistDescription) {
         String d = protagonistDescription == null ? "" : protagonistDescription.toLowerCase();

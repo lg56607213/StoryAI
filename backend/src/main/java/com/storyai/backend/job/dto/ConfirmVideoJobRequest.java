@@ -12,6 +12,8 @@ public record ConfirmVideoJobRequest(
         String recipientPhone,
         String postalCode,
         String shippingAddress,
-        String shippingAddressDetail
+        String shippingAddressDetail,
+        // 낭독 영상 언어(선택): "KO" | "EN" | "BOTH". 한글·영어 책에서 영상 포함 구매일 때만 EN/BOTH 가능.
+        String narrationLanguage
 ) {
 }

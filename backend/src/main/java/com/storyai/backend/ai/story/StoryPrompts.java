@@ -17,6 +17,68 @@ public final class StoryPrompts {
             "너는 따뜻하고 안전한 한국어 그림동화 작가야. 반드시 유효한 JSON만 출력해 — "
                     + "마크다운, 코드펜스(```), 부연 설명을 절대 붙이지 마.";
 
+    /** 영어 번역용 시스템 지시문. */
+    public static final String TRANSLATE_SYSTEM =
+            "You are a translator of Korean children's picture books into English. "
+                    + "Output valid JSON only - no markdown, no code fences, no commentary.";
+
+    /**
+     * 한국어 페이지 → 영어 번역 프롬프트(한글·영어 마주보기 책).
+     * 페이지는 firstNumber부터 번호를 붙이고, 페이지 안의 낭독 조각(서술/대사)은 "13.1", "13.2"처럼 번호를 붙여 넘긴다.
+     * 같은 번호·같은 조각 수로 돌려받아 개수·순서를 검증한다(영어 낭독에서 인물별 목소리를 유지하기 위함).
+     * names(선택)는 앞 묶음에서 이미 정한 "한글 이름 = 로마자 표기" 목록 — 묶음 사이 표기를 통일한다.
+     */
+    public static String translate(java.util.List<java.util.List<String>> koreanPages, int firstNumber, String title,
+                                   AgeGroup ag, String names) {
+        StringBuilder pages = new StringBuilder();
+        for (int i = 0; i < koreanPages.size(); i++) {
+            java.util.List<String> parts = koreanPages.get(i);
+            for (int k = 0; k < parts.size(); k++) {
+                String t = parts.get(k) == null ? "" : parts.get(k).replaceAll("\\s+", " ").strip();
+                pages.append('[').append(firstNumber + i).append('.').append(k + 1).append("] ").append(t).append('\n');
+            }
+        }
+        String nameRule = (names == null || names.isBlank())
+                ? "Romanize each Korean name once (for example \"소영\" -> \"Soyoung\") "
+                + "and use exactly the same spelling on every page."
+                : "Use exactly these spellings for names already chosen earlier in this book: " + names
+                + ". Romanize any new name the same way and keep it consistent.";
+        int last = firstNumber + koreanPages.size() - 1;
+        return """
+                Translate this Korean children's picture book into English. The book is printed with the
+                Korean text on the left page and your English text on the right page of the same spread,
+                and the English is also read aloud with a different voice for each character.
+
+                Reader age: %s. Book title (Korean): %s
+
+                Input format: each line is one part of a page, numbered [page.part]. A part is either
+                narration or one character's spoken line (in quotes).
+
+                Rules:
+                - Natural, warm picture-book English that a parent reads aloud to a child of this age.
+                  Short, simple sentences and easy words. Do not translate word for word.
+                - Translate part by part. For every page, "segments" must contain exactly one English
+                  string per Korean part, in the same order. Never merge, split, drop or reorder parts,
+                  and never move words from one part into another (each part is read by a different voice).
+                - Same meaning and similar length. Do not add anything that is not in the Korean.
+                - Keep every character name. %s
+                  Do not translate names into meanings. A named animal friend keeps its name.
+                - Korean sound words (반짝반짝, 폴짝폴짝...) become natural English sound or action words
+                  (twinkle twinkle, hop hop). Never leave Korean letters in the English text.
+                - A spoken line stays a spoken line, wrapped in straight double quotes.
+                - Plain ASCII punctuation only: straight quotes (" and '), hyphen, comma, period, ! and ?.
+                  No em dash, no ellipsis character, no curly quotes, no backticks, no emoji.
+                - "title": an English title for the book, at most 8 words, in Title Case.
+                - "names": every name you romanized, as {"Korean name": "English spelling"}.
+
+                Pages %d to %d:
+                %s
+                Output JSON only, with exactly %d entries in "pages", numbered %d to %d:
+                {"title": "...", "names": {"소영": "Soyoung"}, "pages": [{"n": %d, "segments": ["...", "\\"...\\""]}, ...]}
+                """.formatted(ag.getLabel(), safe(title), nameRule, firstNumber, last, pages,
+                koreanPages.size(), firstNumber, last, firstNumber);
+    }
+
     public static String outline(StoryTheme theme, String themeLabel, String characters,
                                  AgeGroup ag, String storyDirection) {
         String direction = (storyDirection == null || storyDirection.isBlank())

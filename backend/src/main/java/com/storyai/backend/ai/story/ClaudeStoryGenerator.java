@@ -65,4 +65,21 @@ public class ClaudeStoryGenerator implements StoryGenerator {
             return gemini.pages(theme, themeLabel, characters, ageGroup, outline, pageCount);
         }
     }
+
+    @Override
+    public BookTranslation translatePages(List<List<String>> koreanPages, String title, AgeGroup ageGroup) {
+        if (!claude.isConfigured()) {
+            return gemini.translatePages(koreanPages, title, ageGroup);
+        }
+        try {
+            return PageTranslator.translate(koreanPages, title, ageGroup,
+                    prompt -> claude.generateJson(StoryPrompts.TRANSLATE_SYSTEM, prompt));
+        } catch (RuntimeException e) {
+            if (!gemini.isAvailable()) {
+                throw e;
+            }
+            log.warn("Claude 영어 번역 실패 → Gemini 폴백: {}", e.getMessage());
+            return gemini.translatePages(koreanPages, title, ageGroup);
+        }
+    }
 }

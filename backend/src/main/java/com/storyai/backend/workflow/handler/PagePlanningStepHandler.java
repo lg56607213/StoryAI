@@ -26,6 +26,7 @@ public class PagePlanningStepHandler implements WorkflowStepHandler {
     private final BookPageRepository bookPageRepository;
     private final StoryGenerator storyGenerator;
     private final ObjectMapper objectMapper;
+    private final BookTranslationService bookTranslationService;
 
     @Override
     public WorkflowStep getStep() {
@@ -45,19 +46,27 @@ public class PagePlanningStepHandler implements WorkflowStepHandler {
         }
 
         List<BookPageDraft> drafts = generateDrafts(job, pages);
-
+        List<BookPage> built = new java.util.ArrayList<>(pages);
         for (int i = 0; i < pages; i++) {
             BookPageDraft d = drafts.get(i);
-            BookPage page = BookPage.builder()
+            built.add(BookPage.builder()
                     .videoJob(job)
                     .pageNumber(i + 1)
                     .text(d.text())
                     .sceneDescription(d.scene())
                     .outfit(d.outfit())
                     .narrationJson(serializeSegments(d, i + 1))
-                    .build();
-            bookPageRepository.save(page);
+                    .build());
         }
+
+        // 영어는 고객이 고른 옵션(한글·영어 책)일 때만 번역한다. 고르지 않았으면 번역 호출 없이 예전과 똑같은 책.
+        // 고른 책에서 번역이 끝내 실패하면 한글만 내보내지 않고 이 단계를 실패시킨다(예외 → 고객 화면에 사유 표시).
+        if (job.isBilingualBook()) {
+            bookTranslationService.translateInto(job, built);
+        } else {
+            job.setGeneratedTitleEn(null);
+        }
+        bookPageRepository.saveAll(built);
     }
 
     /** 낭독 세그먼트를 JSON 문자열로 직렬화(없으면 null). 실패해도 페이지 저장은 계속된다. */

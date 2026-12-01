@@ -45,23 +45,27 @@ class WorkflowEngineIntegrationTest {
         var request = new CreateVideoJobRequest(
                 OutputType.VIDEO,
                 StoryTheme.SPACE,
+                null,               // customTheme
                 AgeGroup.AGE_5_6,
                 "신나는",
-                null,
-                null,
-                null,
-                null,
+                null,               // dedication
+                null,               // dedicationPhotoUrl
+                null,               // storyDirection
+                null,               // bookStyle
+                null,               // bookPages
+                null,               // bookLanguage
                 false,
                 VideoStyle.ANIM_2D,
                 120,
                 List.of(new CreateVideoJobRequest.CharacterInput(
                         "지우",
                         CharacterRole.MAIN,
+                        null,
                         List.of("https://example.com/photo1.jpg", "https://example.com/photo2.jpg")
                 ))
         );
 
-        VideoJob created = videoJobService.createJob(request);
+        VideoJob created = videoJobService.createJob(request, null);
 
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
             VideoJob job = videoJobRepository.findById(created.getId()).orElseThrow();
