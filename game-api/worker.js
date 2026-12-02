@@ -356,6 +356,16 @@ async function draw(req, env, ctx, user) {
   return new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-via': via } });
 }
 
+// 홈페이지 관리자 화면(todayhero.co.kr/admin)이 서버끼리 읽어 가는 집계.
+// 비밀 값 ADMIN_TOKEN 을 아는 쪽만 볼 수 있고, 값을 넣지 않았으면 닫혀 있다:  npx wrangler secret put ADMIN_TOKEN
+async function adminSummary(req, env) {
+  const want = env.ADMIN_TOKEN, got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!want || !got || (await sha(got)) !== (await sha(want))) return fail(404, 'none', '없는 주소예요.');
+  const tot = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM heroes) AS heroes, (SELECT COUNT(*) FROM users WHERE premium = 1) AS premium, (SELECT COALESCE(SUM(sheets), 0) FROM users) AS sheets').first();
+  const { results } = await env.DB.prepare('SELECT u.login, u.created, u.premium, u.sheets, u.gen_total, (SELECT COUNT(*) FROM heroes h WHERE h.user_id = u.id) AS heroes, (SELECT MAX(h.updated) FROM heroes h WHERE h.user_id = u.id) AS played FROM users u ORDER BY u.created DESC LIMIT 2000').all();
+  return json({ ...tot, list: results });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, ''), m = req.method;
@@ -365,6 +375,7 @@ export default {
         const origin = req.headers.get('origin');
         if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
       }
+      if (path === '/api/admin/summary' && m === 'GET') return await adminSummary(req, env);
       if (path === '/api/signup' && m === 'POST') return await signup(req, env);
       if (path === '/api/login' && m === 'POST') return await login(req, env);
       if (path === '/api/logout' && m === 'POST') return await logout(req, env);
