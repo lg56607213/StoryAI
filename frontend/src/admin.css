@@ -1,0 +1,141 @@
+/* 관리자 페이지(/admin). 고객 화면과 섞이지 않게 모두 .ad- 로 시작한다. */
+.ad-root {
+  --ad-bg: #f6f5f3;
+  --ad-surface: #ffffff;
+  --ad-line: #e6e3de;
+  --ad-text: #1f1d1b;
+  --ad-text2: #6b6660;
+  --ad-accent: #d1541f;
+  --ad-s1: #257de0; /* 계열 1: 홈페이지 · 금액 */
+  --ad-s2: #f47230; /* 계열 2: 게임 */
+  min-height: 100dvh;
+  background: var(--ad-bg);
+  color: var(--ad-text);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+.ad-root button { font-family: inherit; cursor: pointer; }
+.ad-muted { color: var(--ad-text2); font-size: 13px; }
+.ad-center { text-align: center; padding: 80px 16px; }
+.ad-error { color: #b3261e; }
+.ad-warn { color: #7a4b00; background: #fff6e0; border-color: #f0dba8; }
+.ad-link { background: none; border: 0; color: var(--ad-text2); font-size: 13px; text-decoration: underline; padding: 4px; }
+.ad-link:hover { color: var(--ad-text); }
+
+/* 위쪽 줄 */
+.ad-top {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 24px; background: var(--ad-surface); border-bottom: 1px solid var(--ad-line);
+}
+.ad-brand { font-weight: 800; font-size: 16px; color: var(--ad-text); text-decoration: none; }
+.ad-brand span { color: var(--ad-accent); margin-left: 2px; }
+.ad-tabs { display: flex; gap: 4px; flex: 1; }
+.ad-tabs button {
+  border: 0; background: none; padding: 8px 14px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; color: var(--ad-text2); white-space: nowrap;
+}
+.ad-tabs button:hover { background: var(--ad-bg); }
+.ad-tabs button.on { background: #fdeee5; color: var(--ad-accent); }
+
+.ad-body { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; display: flex; flex-direction: column; gap: 16px; }
+.ad-body.ad-loading { opacity: 0.6; transition: opacity 0.15s; }
+.ad-root .app.admin { max-width: 1200px; padding-top: 8px; }
+.ad-root .app.admin > .login-bar, .ad-root .app.admin > .hero { display: none; }
+
+.ad-filter { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ad-seg { display: inline-flex; border: 1px solid var(--ad-line); border-radius: 8px; overflow: hidden; background: var(--ad-surface); }
+.ad-seg button { border: 0; background: none; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--ad-text2); }
+.ad-seg button + button { border-left: 1px solid var(--ad-line); }
+.ad-seg button.on { background: var(--ad-text); color: #fff; }
+
+/* 숫자 카드 */
+.ad-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ad-tile {
+  background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+}
+.ad-tile-label { font-size: 13px; font-weight: 600; color: var(--ad-text2); }
+.ad-tile-value { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ad-tile-value small { font-size: 15px; font-weight: 600; margin-left: 3px; color: var(--ad-text2); }
+.ad-tile-sub { font-size: 13px; color: var(--ad-text); }
+.ad-tile-foot { font-size: 12px; color: var(--ad-text2); margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--ad-line); }
+
+.ad-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ad-panel { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.ad-panel h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; }
+.ad-panel h3 { font-size: 13px; font-weight: 700; color: var(--ad-text2); margin: 18px 0 8px; }
+.ad-panel > summary { font-size: 14px; font-weight: 700; cursor: pointer; }
+.ad-panel[open] > summary { margin-bottom: 12px; }
+.ad-count { font-size: 13px; font-weight: 600; color: var(--ad-text2); margin-left: 6px; }
+.ad-note { font-size: 12px; color: var(--ad-text2); margin: 10px 0 0; }
+
+/* 막대 그래프 */
+.ad-chart { position: relative; }
+.ad-chart svg { display: block; width: 100%; height: auto; }
+.ad-gridline { stroke: var(--ad-line); stroke-width: 1; }
+.ad-axis { font-size: 11px; fill: var(--ad-text2); font-variant-numeric: tabular-nums; }
+.ad-legend { display: flex; gap: 14px; font-size: 12px; color: var(--ad-text2); margin-bottom: 4px; }
+.ad-legend i, .ad-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.ad-chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 13px; color: var(--ad-text2); pointer-events: none; }
+.ad-tip {
+  position: absolute; top: 4px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  background: var(--ad-text); color: #fff; border-radius: 8px; padding: 7px 10px; font-size: 12px;
+  display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums;
+}
+.ad-tip b { font-weight: 700; }
+
+/* 순위 막대 */
+.ad-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ad-rank li { display: grid; grid-template-columns: minmax(110px, 1.1fr) 1.4fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.ad-rank-label { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-rank-label em { font-style: normal; font-weight: 500; font-size: 11px; color: var(--ad-text2); margin-left: 6px; }
+.ad-rank-bar { height: 10px; background: var(--ad-bg); border-radius: 0 4px 4px 0; }
+.ad-rank-bar i { display: block; height: 100%; min-width: 2px; background: var(--ad-s1); border-radius: 0 4px 4px 0; }
+.ad-rank.quiet .ad-rank-bar i { background: #9fb4cc; }
+.ad-rank-text { color: var(--ad-text2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.ad-facts { margin: 0; display: flex; flex-direction: column; }
+.ad-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--ad-line); font-size: 13px; }
+.ad-facts div:last-child { border-bottom: 0; }
+.ad-facts dt { color: var(--ad-text2); }
+.ad-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 표 */
+.ad-table-wrap { overflow-x: auto; }
+.ad-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ad-table th, .ad-table td { padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--ad-line); }
+.ad-table th { font-size: 12px; font-weight: 700; color: var(--ad-text2); background: var(--ad-bg); }
+.ad-table .r { text-align: right; font-variant-numeric: tabular-nums; }
+.ad-table .strong { font-weight: 700; }
+.ad-table .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ad-text2); }
+.ad-table tr.dim td { color: #b9b4ad; }
+
+/* 로그인 */
+.ad-login-wrap { display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ad-login {
+  width: 100%; max-width: 360px; background: var(--ad-surface); border: 1px solid var(--ad-line);
+  border-radius: 14px; padding: 28px 24px; display: flex; flex-direction: column; gap: 6px;
+}
+.ad-login h1 { font-size: 20px; margin: 0; }
+.ad-login label { font-size: 13px; font-weight: 600; margin-top: 10px; }
+.ad-login input { border: 1px solid var(--ad-line); border-radius: 8px; padding: 10px 12px; font-size: 15px; font-family: inherit; }
+.ad-login input:focus-visible, .ad-root button:focus-visible { outline: 2px solid var(--ad-s1); outline-offset: 1px; }
+.ad-primary { margin-top: 16px; border: 0; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 700; background: var(--ad-text); color: #fff; }
+.ad-primary:disabled { opacity: 0.45; cursor: default; }
+
+@media (max-width: 900px) {
+  .ad-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .ad-top { padding: 8px 16px; gap: 4px 8px; }
+  .ad-tabs { order: 3; flex-basis: 100%; }
+  .ad-brand { flex: 1; }
+  .ad-body { padding: 16px 16px 48px; }
+  .ad-tiles { grid-template-columns: minmax(0, 1fr); }
+  .ad-tile-value { font-size: 26px; }
+  .ad-rank li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ad-rank-bar { grid-column: 1 / -1; order: 3; }
+}

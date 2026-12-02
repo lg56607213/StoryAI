@@ -545,3 +545,92 @@ export function createReview(input: {
     handle<Review>(r),
   )
 }
+
+// ---- 관리자 페이지(/admin) ----
+
+/** 관리자 아이디·비밀번호 로그인. 성공 시 관리자 세션 쿠키가 설정됨. */
+export async function adminLogin(username: string, password: string): Promise<void> {
+  const res = await fetch(apiUrl('/api/admin/login'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+    ...withCreds,
+  })
+  await handle<unknown>(res)
+}
+
+export interface DashGameUser {
+  login: string
+  createdAt: string | null
+  heroes: number
+  photoCharacters: number
+  drawn: number
+  premium: boolean
+  lastPlayedAt: string | null
+}
+export interface DashPayment {
+  at: string | null
+  orderNo: string
+  amount: number
+  status: 'PAID' | 'CANCELED'
+  card: string | null
+  coupon: string | null
+  buyer: string | null
+  title: string | null
+  theme: string | null
+  product: string | null
+}
+export interface DashDaily {
+  date: string
+  siteSignups: number
+  gameSignups: number
+  books: number
+  payCount: number
+  payAmount: number
+}
+export interface AdminDashboardData {
+  days: number
+  from: string
+  to: string
+  generatedAt: string
+  site: { total: number; period: number; today: number; byProvider: { provider: string; count: number }[] }
+  game: {
+    available: boolean
+    error?: string
+    total?: number
+    period?: number
+    today?: number
+    characters?: number
+    photoCharacters?: number
+    premium?: number
+    list: DashGameUser[]
+  }
+  payments: {
+    paidCount: number
+    paidAmount: number
+    periodCount: number
+    periodAmount: number
+    todayCount: number
+    todayAmount: number
+    canceledCount: number
+    canceledAmount: number
+    readyCount: number
+    failedCount: number
+    recent: DashPayment[]
+  }
+  books: {
+    total: number
+    period: number
+    today: number
+    completed: number
+    failed: number
+    soldCount: number
+    soldAmount: number
+  }
+  themes: { label: string; group: string; created: number; sold: number; amount: number }[]
+  products: { label: string; sold: number; amount: number }[]
+  daily: DashDaily[]
+}
+export function getAdminDashboard(days = 30): Promise<AdminDashboardData> {
+  return fetch(apiUrl(`/api/admin/dashboard?days=${days}`), withCreds).then((r) => handle<AdminDashboardData>(r))
+}

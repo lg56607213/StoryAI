@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * 관리자 대시보드 API. 관리자(ADMIN_EMAILS)만 접근 가능.
+ * 관리자 대시보드 API. 관리자 페이지(/admin)에서 로그인한 관리자만 접근 가능.
  * - GET /api/admin/stats?days=30 : 일자별 미리보기/구매요청 수 + 예상 원가
  * - GET /api/admin/purchases     : 구매요청(확정) 목록(누가·무엇·얼마)
  */

@@ -103,6 +103,14 @@ storyai:
       password: ${TEST_LOGIN_PW:}
       email: ${TEST_LOGIN_EMAIL:tester@todayhero.co.kr}
       name: ${TEST_LOGIN_NAME:심사 테스터}
+    # 관리자 페이지(/admin) 로그인. ID·PW 둘 다 설정해야 열린다. 미설정이면 아무도 관리자가 될 수 없다.
+    admin:
+      username: ${ADMIN_LOGIN_ID:}
+      password: ${ADMIN_LOGIN_PW:}
+  # 게임(game.todayhero.co.kr) 회원·캐릭터 집계를 읽는 서버 간 연결. 게임 쪽 ADMIN_TOKEN 과 같은 값.
+  game:
+    base-url: ${GAME_BASE_URL:https://game.todayhero.co.kr}
+    admin-token: ${GAME_ADMIN_TOKEN:}
   # 낭독 영상(mp4) 합성. ffmpeg는 배포 이미지(Dockerfile)에 설치돼 있어야 함.
   video:
     ffmpeg-path: ${FFMPEG_PATH:ffmpeg}
