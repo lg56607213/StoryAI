@@ -24,14 +24,23 @@
 .play-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
 /* 놀이 별: 대기실 칸의 '오늘 받을 별' 딱지 · 끝났을 때 받은 별 */
 .play-star { position: absolute !important; right: 8px; top: 8px; font-style: normal; font-size: 14px; line-height: 1.5; padding: 0 9px; border-radius: 99px; background: #fff6cf; color: #9a6200; border: 2px solid #ffd766; }
-#modes .mode-cards[data-tab="play"]:has(> :nth-child(9)) .play-star { right: 4px; top: 4px; font-size: 11px; padding: 0 5px; border-width: 1.5px; }
 .play-prize { font-size: clamp(18px, 2.2vw, 24px); color: #b97a00; animation: play-pop .45s .25s backwards; }
 .play-prize.got { font-size: 15px; color: var(--ink-soft); animation: none; }
 
 /* 대기실 놀이 쪽: 넷일 때는 두 줄로 둘씩, 더 늘면 셋씩 */
 #modes .mode-cards[data-tab="play"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #modes .mode-cards[data-tab="play"]:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-#modes .mode-cards[data-tab="play"]:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* 놀이가 많아지면 한 줄에 넷씩 놓고 아래로 내리며 본다(탭과 위쪽 줄은 그대로 있고 목록만 움직인다). 줄 높이는 두 줄 반쯤이 보이게 잡아 아래에 더 있음을 알린다 */
+#modes .mode-cards[data-tab="play"]:has(> :nth-child(9)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; grid-auto-rows: max(100px, calc((100vh - 150px) / 2.45));
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(42, 111, 184, .55) transparent;
+  padding: 6px 6px 22px; margin-top: 2px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+#modes .mode-cards[data-tab="play"]:has(> :nth-child(9)) .mode-card { justify-content: center; }
+@media (orientation: landscape) and (max-height: 460px) {
+  #modes .mode-cards[data-tab="play"]:has(> :nth-child(9)) .play-star { right: 3px; top: 3px; font-size: 11px; padding: 0 5px; border-width: 1.5px; }
+}
 
 /* ── 볼링: 점수판 ── */
 .bw-board { display: flex; align-items: stretch; gap: 5px; }
@@ -259,3 +268,32 @@
   .ck-menu { padding-top: 56px; }
 }
 .play-card small { word-break: keep-all; }
+
+/* ── 색칠하기 ── */
+.pb-color { background: linear-gradient(#ffe6f1, #fff3d6); }
+.cl-wrap { position: absolute; inset: 64px 12px 10px; display: flex; gap: clamp(10px, 2vw, 24px); align-items: center; justify-content: center; }
+.cl-pal { display: grid; grid-template-columns: repeat(3, auto); gap: clamp(6px, 1.6vh, 12px); flex: none; }
+.cl-c { width: clamp(38px, 11vh, 64px); aspect-ratio: 1; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); cursor: pointer; transition: transform .1s; }
+.cl-c.on { transform: scale(1.14); box-shadow: 0 0 0 4px #3a3350, 0 4px 0 rgba(0, 0, 0, .2); }
+.cl-svg { height: min(100%, calc((100vw - 280px) * 2 / 3)); aspect-ratio: 3 / 2; flex: none; background: #fff; border: 5px solid #fff; border-radius: 20px; box-shadow: 0 6px 0 rgba(0, 0, 0, .15); touch-action: manipulation; }
+.cl-r { fill: #fff; stroke: #3a3350; stroke-width: 3; stroke-linejoin: round; cursor: pointer; }
+.cl-deco { pointer-events: none; fill: #3a3350; }
+
+/* ── 퍼즐 맞추기 ── */
+.pb-puzzle { background: linear-gradient(#d6f3ee, #e6ecff); }
+.pz-wrap { position: absolute; inset: 64px 12px 10px; display: flex; gap: clamp(10px, 2vw, 24px); align-items: center; justify-content: center; }
+.pz-ref { flex: none; width: clamp(96px, 17vw, 200px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pz-ref img { width: 100%; border: 4px solid #fff; border-radius: 12px; box-shadow: 0 4px 0 rgba(0, 0, 0, .15); }
+.pz-ref small { font-size: 14px; color: var(--ink-soft); }
+.pz-grid { flex: none; height: min(100%, calc((100vw - 60px - clamp(96px, 17vw, 200px)) * 2 / 3)); aspect-ratio: 3 / 2; display: grid; grid-template-columns: repeat(var(--c), 1fr); gap: 5px; transition: gap .4s; }
+.pz-p { padding: 0; border: 3px solid #fff; border-radius: 10px; background-repeat: no-repeat; cursor: pointer; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); transition: transform .12s, border-radius .4s; }
+.pz-p.ok { border-color: #6fd08c; }
+.pz-p.on { transform: scale(.92); border-color: #ffb400; box-shadow: 0 0 0 4px #ffb400; z-index: 1; }
+.pz-grid.done { gap: 0; }
+.pz-grid.done .pz-p { border-radius: 0; border-color: transparent; box-shadow: none; }
+
+/* ── 숨은 그림 찾기: 찾을 그림 ── */
+.fd-hud { display: flex; align-items: center; gap: 6px; font-size: 26px; line-height: 1.15; }
+.fd-hud i { font-style: normal; padding: 0 3px; border-radius: 10px; background: #fff3c9; }
+.fd-hud i.ok { opacity: .35; background: #d8f5df; }
+.fd-hud em { font-style: normal; font-size: 17px; color: var(--ink-soft); margin-left: 4px; }
