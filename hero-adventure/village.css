@@ -444,3 +444,28 @@ div.vl-ani { cursor: default; }
 .vp-works img { width: 100%; border-radius: 6px; display: block; } .vp-works figcaption { display: flex; flex-direction: column; font-size: 12px; margin-top: 4px; } .vp-works b { font-size: 14px; }
 .vp-list > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(0,0,0,.07); font-size: 14px; }
 .vp-list dt { font-weight: 800; } .vp-list dd { margin: 0; }
+
+/* 방마다 놓는 가구: 바닥에 까는 것은 눕혀 그린다 · 자리 단추는 방의 자리 수만큼 */
+.vl-furn.flat { transform: translate(-50%, -100%) scaleY(.55); transform-origin: 50% 100%; }
+.vl-furn.flat .vl-art { filter: none; }
+.vl-slots.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .vl-slots.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 560px) and (orientation: portrait) { .vl-slots.n5, .vl-slots.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) and (min-height: 700px) { .vl-room { width: min(100%, 840px) !important; } }
+/* 걸어 다니는 화면의 제목: 흰 바탕 위라 짙은 글씨로 */
+#town.walk .bar-title { color: var(--ink); text-shadow: none; }
+/* 걸어 다니는 화면의 단추: 어린 손가락에 맞게 더 크게 */
+.vw-chip, .vw-btn { min-height: 44px; display: inline-flex; align-items: center; }
+.vw-chip { gap: 4px; }
+/* 집: 방 고르는 단추와 물감 단추를 손가락에 맞게 */
+.vl-roomtab { min-height: 44px; padding: 6px 16px; font-size: 16px; }
+.vl-ink { width: 40px; height: 40px; }
+@media (orientation: landscape) and (max-height: 460px) {
+  /* 가로로 든 휴대전화: 방 그림은 왼쪽, 가구 자리는 오른쪽 — 내려 보지 않아도 한눈에 */
+  .town-body.v-room { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 10px; row-gap: 6px; align-items: start; align-content: start; }
+  .town-body.v-room > .vl-rooms { grid-column: 1 / -1; margin: 0; }
+  .town-body.v-room > .vl-room { grid-column: 1; grid-row: 2 / span 6; width: 100% !important; }
+  .town-body.v-room > :not(.vl-rooms):not(.vl-room) { grid-column: 2; }
+  .town-body.v-room .vl-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .town-body.v-room .vl-slots.n5, .town-body.v-room .vl-slots.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vl-roomtab { min-height: 40px; }
+}

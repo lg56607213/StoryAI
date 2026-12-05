@@ -184,7 +184,7 @@ wprop('bld_post', 'a small cute village post office cottage with a red roof, a b
 wprop('bld_fire', 'a small cute village fire station with a red garage door, a brass bell on top and a coiled hose on the wall, no writing', 'green', 310)
 wprop('bld_clinic', 'a small friendly village clinic cottage with white walls, a mint green roof and a round sign with a simple green heart and leaf, no writing, no cross symbol', 'magenta', 300)
 wprop('bld_museum', 'a small village museum with cream stone walls, four little columns, a triangular roof and a round window, a dinosaur bone decoration above the door, no writing', 'green', 330)
-wprop('bld_juice', 'a small cheerful apple juice workshop building with a wooden press, a big apple shaped sign with no writing, crates of red apples and glass bottles by the door', 'green', 310)
+wprop('bld_juice', 'a small cheerful apple juice workshop building with a red tiled roof and a stone chimney, a wooden fruit press beside the door, a big wooden apple shaped sign with no writing, crates of red apples and glass bottles of juice by the door. Building and objects only: absolutely no people, no children, no characters, no animals', 'green', 310)
 wprop('bld_windmill', 'a tall cute countryside windmill with white stone walls, a red cap roof and four big wooden sails, a small door and sacks of flour beside it', 'green', 420)
 wprop('bld_depot', 'a small wooden delivery depot shed with a horse cart loaded with crates parked in front, a wooden sign shaped like a wheel, no writing', 'green', 290)
 wprop('bld_power', 'a small eco power station: a wooden hut with three blue solar panels on the roof and a small white wind turbine beside it, flowers around', 'green', 330)
@@ -223,6 +223,49 @@ add('bg_living', 'cut', ROOM + 'A family living room: a flat warm peach back wal
 add('bg_art', 'cut', ROOM + 'A bright art studio: a flat white back wall on the upper two thirds with a few faint cheerful paint splashes, a pale wooden floor on the lower third with a few paint drops, soft daylight. No furniture, no objects.', aspect='16:9', size='2K')
 add('bg_petroom', 'cut', ROOM + 'A playful pet room: a flat soft mint green back wall on the upper two thirds with a pattern of tiny paw prints, a soft cream carpet floor on the lower third, soft daylight. No furniture, no objects.', aspect='16:9', size='2K')
 add('bg_yard', 'cut', f'{STYLE} Front view of an EMPTY small home garden for a decorating game: a wooden picket fence and blue sky with soft clouds on the upper half, a neat green lawn on the lower half, soft daylight. Flat straight-on view. No plants, no objects, no characters, no letters or numbers.', aspect='16:9', size='2K')
+
+# ── 3차: 방마다 놓는 가구(거실·정원·미술방·단짝 방), 계절·잔치 소품 ──
+for _id, _d, _k, _h in [
+    ('l_clock', 'a wooden cuckoo wall clock with a little bird door, clock face with simple marks and no numbers', 'green', 110),
+    ('l_sofa', 'a cozy two-seat sofa in soft sage color with two cream cushions', 'magenta', 150),
+    ('l_sofa_cloud', 'a dreamy fluffy white sofa shaped like a cloud with pastel star cushions', 'green', 150),
+    ('l_light', 'a tall wooden floor lamp with a cream fabric shade', 'green', 170),
+    ('l_light_star', 'a tall floor lamp whose shade is a glowing yellow star, thin brass stand', 'green', 170),
+    ('l_table', 'a low round wooden tea table with a teapot and two cups on it', 'green', 110),
+    ('l_shelf', 'a wooden display cabinet with glass doors, plates and a small vase inside', 'green', 170),
+    ('l_shelf_toy', 'a colorful display shelf filled with toys: a teddy bear, building blocks, a toy train and a ball', 'green', 170),
+    ('l_rug', 'a soft oval brown and cream woven rug, seen from the front lying flat', 'green', 70),
+    ('l_rug_flower', 'a round soft pink rug with a big simple flower pattern, seen from the front lying flat', 'green', 70),
+    ('y_tree', 'a small round apple tree with red apples and a brown trunk', 'magenta', 190),
+    ('y_tree_cherry', 'a small cherry blossom tree full of pink blossoms with a brown trunk', 'green', 190),
+    ('y_bird', 'a little wooden birdhouse on a tall post with a small blue bird sitting on the roof', 'green', 150),
+    ('y_bench', 'a wooden garden bench with two small cushions', 'green', 120),
+    ('y_swing', 'a wooden garden swing set with a single red seat hanging from ropes', 'green', 170),
+    ('y_sandbox', 'a square wooden sandbox filled with sand, a small red bucket and a yellow spade', 'green', 110),
+    ('y_pond', 'a small round garden pond with blue water, two lily pads with pink flowers and gray stones around the edge, seen from the front lying flat', 'magenta', 90),
+    ('y_stones', 'a short curved path of five flat round gray stepping stones, seen from the front lying flat', 'green', 70),
+    ('y_gate', 'a wooden garden arch covered with climbing red roses', 'magenta', 190),
+    ('a_frame', 'an empty simple wooden picture frame with a plain cream canvas inside', 'green', 110),
+    ('a_frame_gold', 'an empty ornate golden picture frame with a plain cream canvas inside', 'green', 110),
+    ('a_shelf', 'a low wooden shelf holding jars of paint in many colors, brushes in a cup and rolled paper', 'green', 140),
+    ('a_table', 'a child sized wooden craft table with scissors, crayons, colored paper and glue on it', 'green', 120),
+    ('a_light', 'a tall studio spotlight lamp on a tripod with a warm glowing round head', 'green', 170),
+    ('a_rug', 'a round canvas floor mat covered with cheerful rainbow paint splashes, seen from the front lying flat', 'green', 70),
+    ('p_house', 'a cute small wooden pet house with a red roof and a round door, a paw print carved above the door', 'green', 170),
+    ('p_bed', 'a round soft pet cushion bed in warm orange with a raised cream rim', 'green', 90),
+    ('p_bed_cloud', 'a fluffy white cloud shaped pet bed with a small blue blanket', 'green', 90),
+    ('p_bowl', 'a small blue pet food bowl with a paw print on it, filled with round kibble', 'green', 60),
+    ('p_toy', 'a wicker basket full of pet toys: colorful balls, a rope toy and a squeaky bone', 'green', 90),
+    ('p_tower', 'a tall pet play tower with three carpeted platforms, a hanging ball and a small ramp', 'green', 190),
+    ('p_rug', 'a round soft cream rug with brown paw prints, seen from the front lying flat', 'green', 70),
+    ('p_rug_star', 'a soft yellow star shaped rug, seen from the front lying flat', 'green', 70)]:
+    furn(_id, _d, _k, _h)
+wprop('prop_cherry', 'a cherry blossom tree in full pink bloom with a brown trunk and a few petals falling', 'green', 330)
+wprop('prop_sunflowers', 'a cheerful clump of five tall sunflowers with big yellow heads', 'magenta', 220)
+wprop('prop_fest_spring', 'a spring flower festival decoration: a wooden arch covered in pink, yellow and white flowers with paper ribbons and two big flower pots, no writing', 'magenta', 300)
+wprop('prop_fest_summer', 'a summer water festival decoration: a round blue paddling pool with a striped beach parasol, a rubber duck, a beach ball and a water sprinkler, no writing', 'green', 280)
+wprop('prop_fest_fall', 'an autumn harvest festival decoration: a wooden cart heaped with pumpkins, corn, apples and sheaves of golden wheat, with paper lanterns, no writing', 'green', 290)
+wprop('prop_fest_winter', 'a winter lantern festival decoration: a wooden frame hung with many glowing warm paper lanterns in red, yellow and orange, a little snow on top, no writing', 'green', 300)
 
 BY_ID = {p['id']: p for p in P}
 

@@ -22,12 +22,21 @@
 
   // ── 그림 ──
   const pics = {};
+  // 작은 화면(휴대전화·보통 모니터)에서는 가로세로 55%로 줄여 둔 그림(s/)을 받는다. 없으면 원래 그림으로 돌아간다(tools/village_small.py 가 만든다)
+  const SMALL = /^(assets\/village\/|assets\/ep1\/)((?!bg_|tale_|furn_)[^/]+\.webp)$/;
+  const lite = () => { const w = W || window.innerWidth || 0, h = H || window.innerHeight || 0; return Math.sqrt((w * h) / (1320 * 800)) * Math.min(window.devicePixelRatio || 1, 2) <= 1.8; };
   function pic(src) {
     if (!src) return null;
     let im = pics[src];
-    if (!im) { im = pics[src] = new Image(); im.decoding = 'async'; im.src = src; }
+    if (!im) {
+      im = pics[src] = new Image(); im.decoding = 'async';
+      const m = lite() && SMALL.exec(src);
+      if (m && (m[1] === 'assets/village/' || m[2].startsWith('prop_'))) { im.onerror = () => { im.onerror = null; im.src = src; }; im.src = `${m[1]}s/${m[2]}`; } else im.src = src;
+    }
     return im.complete && im.naturalWidth ? im : null;
   }
+  /** 마을에 들어가기 전에 처음 보일 그림을 미리 받아 둔다 */
+  const warm = (list) => list.forEach((s) => pic(s));
   const heroArt = (id) => { const a = hooks.art && hooks.art(id); return a ? pic(a.src) : null; };
 
   // 같은 씨앗이면 늘 같은 숫자 (땅이 매번 똑같이 그려지게)
@@ -46,6 +55,10 @@
     grass: ['#8fd16a', '#84c95f', '#9bd977'], meadow: ['#a5d86f', '#99cf63', '#b3e07f'], sand: ['#f0dba0', '#e8cf8e', '#f6e5b4'], forest: ['#6fb85a', '#62ab4e', '#7cc467'],
     snowy: ['#e6f1ec', '#dcebe4', '#f3f9f6'], autumn: ['#c2cc68', '#b6c15c', '#cfd878'], // 겨울 · 가을의 땅
   };
+  // 봄은 연하고 노란빛이 도는 새 풀, 여름은 짙고 푸른 풀
+  const SEASON_TONE = { spring: [14, 12, 18], summer: [-26, -6, -22] };
+  const tone = (hex, d) => '#' + [1, 3, 5].map((i, n) => Math.max(0, Math.min(255, parseInt(hex.slice(i, i + 2), 16) + d[n])).toString(16).padStart(2, '0')).join('');
+  const BLOOM = { spring: ['#ffd0e4', '#fff7c0', '#ffffff', '#e6d2ff', '#ffb8cf'], fall: ['#e8843a', '#d9a02e', '#c9542e', '#e8b04a', '#b8672e'] };
   function prep(area) {
     if (area._prep) return;
     area._prep = 1;
@@ -72,7 +85,8 @@
   }
   function paintTile(area, tx, ty, q) {
     const cvs = document.createElement('canvas'); cvs.width = cvs.height = Math.ceil(TILE * q);
-    const x = cvs.getContext('2d'), g = area.ground || {}, col = GROUND[g.base] || GROUND.grass;
+    const x = cvs.getContext('2d'), g = area.ground || {}, sn = g.base === 'sand' ? '' : g.season || '';
+    const col = (SEASON_TONE[sn] && g.base !== 'sand' ? (GROUND[g.base] || GROUND.grass).map((h) => tone(h, SEASON_TONE[sn])) : GROUND[g.base]) || GROUND.grass;
     const x0 = tx * TILE, y0 = ty * TILE, x1 = x0 + TILE, y1 = y0 + TILE;
     x.scale(q, q); x.translate(-x0, -y0);
     x.fillStyle = col[0]; x.fillRect(x0, y0, TILE, TILE);
@@ -134,7 +148,15 @@
     // 풀포기 · 작은 꽃
     area._tufts.forEach((t) => {
       if (!hit(t.x, t.y, 20)) return;
-      if (t.k < 3) { x.strokeStyle = 'rgba(70,140,60,.55)'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); for (let i = -1; i <= 1; i++) { x.moveTo(t.x + i * 5, t.y); x.lineTo(t.x + i * 9, t.y - 12 * t.s); } x.stroke(); }
+      if (sn === 'spring' && t.k > 0) { // 봄: 풀밭 가득 작은 꽃
+        x.fillStyle = BLOOM.spring[(t.k + Math.round(t.x)) % 5]; for (let i = 0; i < 5; i++) { const a = i * 1.257; x.beginPath(); x.arc(t.x + Math.cos(a) * 5 * t.s, t.y + Math.sin(a) * 5 * t.s, 3.4 * t.s, 0, 7); x.fill(); } x.fillStyle = '#ffb347'; x.beginPath(); x.arc(t.x, t.y, 2.8 * t.s, 0, 7); x.fill();
+      } else if (sn === 'fall' && t.k > 1) { // 가을: 떨어진 잎
+        x.fillStyle = BLOOM.fall[(t.k + Math.round(t.x)) % 5]; x.beginPath(); x.ellipse(t.x, t.y, 8 * t.s, 4.4 * t.s, (t.x % 6), 0, 7); x.fill();
+      } else if (sn === 'winter') { // 겨울: 눈 덮인 풀포기
+        x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.ellipse(t.x, t.y - 3, 11 * t.s, 6 * t.s, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(170,196,206,.45)'; x.beginPath(); x.ellipse(t.x, t.y + 1, 10 * t.s, 2.6 * t.s, 0, 0, 7); x.fill();
+      } else if (sn === 'summer' && t.k < 4) { // 여름: 키 큰 풀
+        x.strokeStyle = 'rgba(40,120,44,.62)'; x.lineWidth = 3.4; x.lineCap = 'round'; x.beginPath(); for (let i = -2; i <= 2; i++) { x.moveTo(t.x + i * 4, t.y); x.lineTo(t.x + i * 8, t.y - (17 - Math.abs(i) * 3) * t.s); } x.stroke();
+      } else if (t.k < 3) { x.strokeStyle = 'rgba(70,140,60,.55)'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); for (let i = -1; i <= 1; i++) { x.moveTo(t.x + i * 5, t.y); x.lineTo(t.x + i * 9, t.y - 12 * t.s); } x.stroke(); }
       else { x.fillStyle = t.k === 3 ? '#fff7c0' : '#ffd0e4'; for (let i = 0; i < 5; i++) { const a = i * 1.257; x.beginPath(); x.arc(t.x + Math.cos(a) * 5, t.y + Math.sin(a) * 5, 3.4, 0, 7); x.fill(); } x.fillStyle = '#ffb347'; x.beginPath(); x.arc(t.x, t.y, 3, 0, 7); x.fill(); }
     });
     // 울타리
@@ -275,6 +297,7 @@
       if (wx > e.x - w / 2 - 16 && wx < e.x + w / 2 + 16 && wy > top - 20 && wy < e.y + 26 && (!hit || e.y > hit.y)) hit = e;
     });
     if (hooks.sfx) hooks.sfx('tap');
+    S.hero.chase = 0;
     if (hit) return goTo(hit);
     S.goal = null; S.dest = [wx, wy]; S.path = findPath(wx, wy); S.tap = { x: wx, y: wy, t: 0 }; S.hero.stuck = 0; S.hero.retry = 0;
   }
@@ -356,7 +379,7 @@
       if (S.stick) { mx = S.stick.x; my = S.stick.y; }
       if (!mx && !my && S.path && S.path.length) {
         const [px, py] = S.path[0], dx = px - h.x, dy = py - h.y, L = Math.hypot(dx, dy);
-        if (L < 10) { S.path.shift(); if (!S.path.length) { S.path = null; if (S.goal) { const g = S.goal; S.goal = null; if (inReach(g)) interact(g); } } }
+        if (L < 10) { S.path.shift(); if (!S.path.length) { S.path = null; if (S.goal) { const g = S.goal; S.goal = null; if (inReach(g)) interact(g); else if ((h.chase = (h.chase || 0) + 1) <= 3) goTo(g); } } } // 그사이 자리를 옮긴 주민은 다시 따라간다
         else { mx = dx / L; my = dy / L; }
         if (S.goal && inReach(S.goal) && S.path && S.path.length <= 1) { const g = S.goal; S.goal = null; S.path = null; mx = my = 0; interact(g); }
       }
@@ -379,6 +402,13 @@
     p.moving = pd > 26;
     if (p.moving) { const v = Math.min(pd, (pd > 240 ? SPEED * 1.6 : SPEED * 0.92) * dt); p.x += ((tx - p.x) / pd) * v; p.y += ((ty - p.y) / pd) * v; p.face = tx < p.x ? -1 : 1; p.bob += dt * 12; }
     if (pd > 900) { p.x = tx; p.y = ty; }
+    // 단짝의 몸짓: 내가 기뻐하면 같이 뛰고, 가만히 서 있으면 혼자 폴짝거리거나(밤에는) 존다
+    p.hopT = Math.max(0, (p.hopT || 0) - dt);
+    const hasPal = !!(hooks.pal && hooks.pal());
+    if (h.cheer > 0 && !p.cheered) { p.cheered = 1; p.hopT = 1.2; if (hasPal) floatText(p.x, p.y - 118, '♥', '#ff8fb4'); }
+    if (h.cheer <= 0) p.cheered = 0;
+    if (h.moving || S.busy) p.idle = 0;
+    else { p.idle = (p.idle || 0) + dt; if (p.idle > 8) { p.idle = -5 - Math.random() * 6; const night = hooks.sky && (hooks.sky() || {}).part === 3; if (!night) p.hopT = 0.7; if (hasPal) floatText(p.x, p.y - 118, night ? 'z z' : '♪', '#fff'); } }
     // 주민·동물이 어슬렁거린다
     S.ents.forEach((e) => {
       if (e.hop > 0) e.hop -= dt;
@@ -386,7 +416,7 @@
       if (near && e.hi && T - (e.hiT || -99) > 45) { e.hiT = T; floatText(e.x, e.y - e.h - 16, e.hi, '#fff'); if (hooks.hello) hooks.hello(e); }
       if (near && !e.fixed) e.face = h.x < e.x ? -1 : 1;
       if (!e.wander) return;
-      if (near) { e.wm = false; return; }
+      if (near || S.goal === e) { e.wm = false; return; } // 내가 찾아가는 주민은 그 자리에서 기다린다
       e.wt -= dt;
       if (e.wt <= 0) {
         if (e.wm) { e.wm = false; e.wt = 1.5 + Math.random() * 4; }
@@ -437,19 +467,22 @@
     c.fillText(ch, 0, -h * 0.1);
     c.restore();
   }
+  // 작은 화면(휴대전화)에서는 땅이 작게 보이므로 이름표와 알림 동그라미를 그만큼 키운다
+  const big = () => Math.min(1.6, Math.max(1, 0.82 / scale));
   function label(text, x, y, bg, fg, size) {
-    size = size || 22;
+    size = (size || 22) * big();
     c.font = `800 ${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
     const w = c.measureText(text).width + size * 0.9, hh = size * 1.5;
     c.fillStyle = bg || 'rgba(255,255,255,.88)'; rr(c, x - w / 2, y - hh / 2, w, hh, hh / 2); c.fill();
     c.fillStyle = fg || '#4a3424'; c.fillText(text, x, y + 1);
   }
   function badge(ch, x, y) {
-    const b = Math.sin(T * 4) * 5;
-    c.fillStyle = '#fff'; c.strokeStyle = '#ffb02e'; c.lineWidth = 4;
-    c.beginPath(); c.arc(x, y + b, 24, 0, 7); c.fill(); c.stroke();
-    if (ch === '!') { c.font = `900 32px ${FONT}`; c.fillStyle = '#ff7a1a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', x, y + b + 2); }
-    else { c.font = `26px ${EMOJI}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ch, x, y + b + 2); }
+    const b = Math.sin(T * 4) * 5, k = big();
+    y -= (k - 1) * 22;
+    c.fillStyle = '#fff'; c.strokeStyle = '#ffb02e'; c.lineWidth = 4 * k;
+    c.beginPath(); c.arc(x, y + b, 24 * k, 0, 7); c.fill(); c.stroke();
+    if (ch === '!') { c.font = `900 ${32 * k}px ${FONT}`; c.fillStyle = '#ff7a1a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', x, y + b + 2); }
+    else { c.font = `${26 * k}px ${EMOJI}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ch, x, y + b + 2); }
   }
   /** 밭 한 칸: 풀밭(잠김) · 잡초 · 갈아 놓은 흙 · 심은 밭(마름/젖음) + 자라는 모습 */
   function drawPlot(e) {
@@ -529,11 +562,76 @@
   function drawPal() {
     const k = hooks.pal && hooks.pal();
     if (!k) return;
-    const p = S.pal, im = pic(k.src), lift = k.fly ? 34 + Math.sin(T * 3) * 8 : p.moving ? Math.abs(Math.sin(p.bob)) * 18 : 0;
+    const p = S.pal, im = pic(k.src), lift = (k.fly ? 34 + Math.sin(T * 3) * 8 : p.moving ? Math.abs(Math.sin(p.bob)) * 18 : 0) + (p.hopT > 0 ? Math.abs(Math.sin(p.hopT * 9)) * 22 : 0);
     shadow(p.x, p.y, 28, 0.18);
     if (im) sprite(im, p.x, p.y - lift, k.h || 96, (p.face === -1) !== !!k.right);
     else emoji(k.emoji || '🐣', p.x, p.y - lift, k.h || 90, p.face === 1);
     p.top = p.y - lift - (k.h || 96) - 12; p.name = k.name;
+  }
+  /** 물결: 개울·바다·연못이 살아 움직인다(다리 위에는 그리지 않는다) */
+  function drawWater(cx, cy, vw, vh) {
+    const g = S.area.ground || {};
+    if (!(g.rivers || g.ponds)) return;
+    c.save(); c.beginPath(); c.rect(cx, cy, vw, vh); (g.bridges || []).forEach((b) => c.rect(b.x - 12, b.y - 12, b.w + 24, b.h + 24)); c.clip('evenodd');
+    (g.rivers || []).forEach((r) => {
+      c.setLineDash([26, 84]); c.lineDashOffset = -T * 38; stroke(c, r.pts.map(([px, py]) => [px, py + r.w * 0.14]), 5, 'rgba(255,255,255,.55)');
+      c.setLineDash([14, 96]); c.lineDashOffset = -T * 56 - 40; stroke(c, r.pts.map(([px, py]) => [px, py - r.w * 0.04]), 4, 'rgba(255,255,255,.4)');
+      c.setLineDash([]);
+      if (r.w > 300) { // 바다: 모래밭으로 밀려왔다 나가는 물결
+        const top = r.pts[0][1] - r.w / 2, sw = Math.sin(T * 1.1) * 12, x0 = Math.max(r.pts[0][0], Math.floor(cx / 40) * 40), x1 = Math.min(r.pts[r.pts.length - 1][0], cx + vw + 40);
+        [[8, 9, 0.8], [46, 6, 0.45]].forEach(([off, lw, al], n) => {
+          c.beginPath(); for (let px = x0; px <= x1; px += 40) { const py = top + off + sw * (n ? 0.6 : 1) + Math.sin(px * 0.02 + T * 1.6 + n) * 7; if (px === x0) c.moveTo(px, py); else c.lineTo(px, py); }
+          c.lineWidth = lw; c.strokeStyle = `rgba(255,255,255,${al})`; c.lineCap = 'round'; c.stroke();
+        });
+      }
+    });
+    (g.ponds || []).forEach((p) => { for (let i = 0; i < 2; i++) { const t = (T * 0.35 + i * 0.5) % 1; c.beginPath(); c.ellipse(p.x + (i ? p.rx * 0.3 : -p.rx * 0.25), p.y + (i ? p.ry * 0.2 : -p.ry * 0.1), p.rx * (0.1 + 0.3 * t), p.ry * (0.1 + 0.3 * t), 0, 0, 7); c.strokeStyle = `rgba(255,255,255,${0.55 * (1 - t)})`; c.lineWidth = 4; c.stroke(); } });
+    c.restore();
+  }
+  /** 오늘 할 일이 있는 곳: 화면 안이면 발밑에 노란 고리, 화면 밖이면 가장자리에 그쪽을 가리키는 화살표 */
+  function guideRing(g) {
+    const t = (T * 0.9) % 1, y = g.flat ? g.y - (g.d || 0) / 2 : g.y, r = 44 + t * 50;
+    c.strokeStyle = `rgba(255,208,48,${0.95 * (1 - t)})`; c.lineWidth = 7; c.beginPath(); c.ellipse(g.x, y, r, r * 0.5, 0, 0, 7); c.stroke();
+  }
+  function guideArrow(g, cx, cy) {
+    const sx = (g.x - cx) * scale, sy = (g.y - (g.flat ? (g.d || 0) / 2 : (g.h || 0) * 0.5) - cy) * scale;
+    const mT = 118, mB = 92, mL = 40, mR = 40;
+    if (sx > mL && sx < W - mR && sy > mT - 50 && sy < H - mB + 40) return;
+    const px = Math.max(mL, Math.min(W - mR, sx)), py = Math.max(mT, Math.min(H - mB, sy));
+    const ang = Math.atan2(sy - py, sx - px), bob = Math.sin(T * 5) * 7, k = 0.9 * big();
+    c.save(); c.translate(px + Math.cos(ang) * bob, py + Math.sin(ang) * bob); c.rotate(ang); c.scale(k, k);
+    c.beginPath(); c.moveTo(22, 0); c.lineTo(-12, -19); c.lineTo(-3, 0); c.lineTo(-12, 19); c.closePath();
+    c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 7; c.stroke(); c.fillStyle = '#ffc928'; c.fill(); c.strokeStyle = 'rgba(150,92,8,.6)'; c.lineWidth = 1.6; c.stroke();
+    c.restore();
+  }
+  /** 하늘을 가로지르는 새 떼(낮, 맑은 날) */
+  function drawBirds(sky) {
+    if (!sky.birds) { S.birds = null; return; }
+    if (S.birdT == null) S.birdT = 2 + Math.random() * 5;
+    if (!S.birds) { S.birdT -= 0.016; if (S.birdT > 0) return; const dir = Math.random() < 0.5 ? 1 : -1; S.birds = { x: dir > 0 ? -70 : W + 70, y: H * (0.2 + Math.random() * 0.3), dir, v: 80 + Math.random() * 50, n: 3 + Math.floor(Math.random() * 3) }; }
+    const b = S.birds; b.x += b.dir * b.v * 0.016;
+    c.lineCap = 'round'; c.lineWidth = 3.2; c.strokeStyle = 'rgba(58,48,70,.82)';
+    for (let i = 0; i < b.n; i++) {
+      const bx = b.x - b.dir * Math.ceil(i / 2) * 30, by = b.y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 15 + Math.sin(T * 2 + i) * 3, fl = Math.sin(T * 11 + i * 1.7) * 7;
+      c.beginPath(); c.moveTo(bx - 12, by - fl); c.quadraticCurveTo(bx - 5, by - 5 - fl * 0.3, bx, by); c.quadraticCurveTo(bx + 5, by - 5 - fl * 0.3, bx + 12, by - fl); c.stroke();
+    }
+    if (b.x < -160 || b.x > W + 160) { S.birds = null; S.birdT = 9 + Math.random() * 12; }
+  }
+  /** 풀밭 위의 나비(봄·여름 낮)와 반딧불이(밤) */
+  const WING = ['#ffd84a', '#ff9ec4', '#ffffff', '#9ad0ff', '#ffb86a'];
+  function drawFlutter(kind, cx, cy, vw, vh) {
+    if (!kind) { if (S.flies.length) S.flies = []; return; }
+    const fl = S.flies;
+    while (fl.length < 7) fl.push({ x: cx + Math.random() * vw, y: cy + Math.random() * vh, p: Math.random() * 6, k: fl.length });
+    fl.forEach((f) => {
+      f.p += 0.016; f.x += Math.cos(f.p * 0.9 + f.k) * 0.9 + Math.sin(f.p * 2.3) * 0.5; f.y += Math.sin(f.p * 0.7 + f.k * 2) * 0.7;
+      if (f.x < cx - 160 || f.x > cx + vw + 160 || f.y < cy - 160 || f.y > cy + vh + 160) { f.x = cx + Math.random() * vw; f.y = cy + Math.random() * vh; }
+      if (kind === 'firefly') { const a = 0.35 + 0.65 * Math.abs(Math.sin(f.p * 1.6 + f.k)); c.fillStyle = `rgba(255,244,150,${a * 0.35})`; c.beginPath(); c.arc(f.x, f.y, 14, 0, 7); c.fill(); c.fillStyle = `rgba(255,250,190,${a})`; c.beginPath(); c.arc(f.x, f.y, 4.5, 0, 7); c.fill(); return; }
+      const w = Math.abs(Math.sin(T * 13 + f.k * 2)) * 9 + 2;
+      c.fillStyle = WING[f.k % WING.length]; c.strokeStyle = 'rgba(90,60,40,.55)'; c.lineWidth = 1.2;
+      [-1, 1].forEach((s) => { c.beginPath(); c.ellipse(f.x + s * w * 0.5, f.y - 3, w * 0.55, 8, s * 0.35, 0, 7); c.fill(); c.stroke(); });
+      c.fillStyle = '#5a4030'; c.fillRect(f.x - 1, f.y - 9, 2, 12);
+    });
   }
   function render() {
     const a = S.area, k = dpr * scale;
@@ -546,6 +644,9 @@
       if (tx < 0 || ty < 0 || tx * TILE >= a.w || ty * TILE >= a.h) continue;
       c.drawImage(tile(tx, ty, q), tx * TILE, ty * TILE, TILE + 0.5, TILE + 0.5);
     }
+    drawWater(cx, cy, vw, vh);
+    const sky = (hooks.sky && hooks.sky()) || {}, gd = hooks.guide && !S.busy ? hooks.guide() : null;
+    if (gd) guideRing(gd);
     if (S.tap) { const t = S.tap.t / 0.6; c.strokeStyle = `rgba(255,255,255,${1 - t})`; c.lineWidth = 5; c.beginPath(); c.ellipse(S.tap.x, S.tap.y, 18 + t * 30, (18 + t * 30) * 0.5, 0, 0, 7); c.stroke(); }
     const pad = 420;
     const vis = S.ents.filter((e) => e.x > cx - pad && e.x < cx + vw + pad && e.y > cy - 40 && e.y < cy + vh + pad + (e.h || 0));
@@ -558,6 +659,7 @@
     if (S.pal.name) label(S.pal.name, S.pal.x, S.pal.top, 'rgba(255,255,255,.8)', '#4a3424', 18);
     const hn = hooks.heroName && hooks.heroName();
     if (hn) label(hn, S.hero.x, S.hero.y + 22, 'rgba(255,255,255,.85)', '#4a3424', 20);
+    drawFlutter(sky.flutter, cx, cy, vw, vh);
     // 반짝이 · 떠오르는 글자
     S.parts.forEach((p) => {
       const t = p.life / p.max;
@@ -565,8 +667,8 @@
       c.globalAlpha = p.dust ? (1 - t) * 0.8 : 1 - t; c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.size * (p.dust ? 1 + t * (p.grow ? p.grow / p.size : 1.2) : 1 - t * 0.5), 0, 7); c.fill(); c.globalAlpha = 1;
     });
     // 하루의 빛 · 날씨
-    const sky = (hooks.sky && hooks.sky()) || {};
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBirds(sky);
     if (sky.tint) { c.globalCompositeOperation = 'multiply'; c.fillStyle = sky.tint; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
     if (sky.lamp) {
       c.globalCompositeOperation = 'screen';
@@ -592,6 +694,15 @@
       fl.forEach((f) => { f.y += f.v * 0.016; f.p += 0.03; f.x += Math.sin(f.p) * 0.6; if (f.y > H + 6) { f.y = -8; f.x = Math.random() * W; } c.moveTo(f.x + f.r, f.y); c.arc(f.x, f.y, f.r, 0, 6.3); });
       c.fill();
     } else if (S.snowf && S.snowf.length) S.snowf = [];
+    if (sky.drift) { // 봄 꽃잎 · 가을 잎: 바람에 비스듬히 날린다
+      const fl = S.drift || (S.drift = []);
+      if (fl.length < 26) fl.push({ x: Math.random() * (W + 160), y: -10 - Math.random() * H * (fl.length ? 0 : 1), v: 34 + Math.random() * 40, r: 4 + Math.random() * 3, p: Math.random() * 6, k: Math.floor(Math.random() * sky.drift.length) });
+      fl.forEach((f) => {
+        f.y += f.v * 0.016; f.p += 0.045; f.x += Math.sin(f.p) * 0.9 - 0.5; if (f.y > H + 8) { f.y = -8; f.x = Math.random() * (W + 160); }
+        c.fillStyle = sky.drift[f.k % sky.drift.length]; c.beginPath(); c.ellipse(f.x, f.y, f.r, f.r * 0.55, f.p, 0, 6.3); c.fill();
+      });
+    } else if (S.drift && S.drift.length) S.drift = [];
+    if (gd) guideArrow(gd, cx, cy);
     if (S.fade > 0.01) { c.fillStyle = `rgba(255,250,235,${S.fade})`; c.fillRect(0, 0, W, H); }
   }
   function frame(now) {
@@ -646,10 +757,10 @@
   /** 다른 곳으로: 화면이 밝아졌다가 fn 이 새 곳을 연다 */
   function fadeOut(fn) { S.busy = true; S.fadeTo = 1; S.after = fn; }
   const ent = (id) => S.ents.find((e) => e.id === id);
-  function walkTo(id, look) { const e = ent(id); if (e && !S.busy) { goTo(e, look); return true; } return false; } // look: 가기만 하고 누르지는 않는다
+  function walkTo(id, look) { const e = ent(id); if (e && !S.busy) { S.hero.chase = 0; goTo(e, look); return true; } return false; } // look: 가기만 하고 누르지는 않는다
 
   window.World = {
-    init, load, setEnts, active, act, tool, fadeOut, walkTo, ent, fit,
+    init, load, setEnts, active, act, tool, fadeOut, walkTo, ent, fit, warm,
     burst: (x, y, n, colors) => burst(x, y, n, colors), float: floatText,
     cheer: (t) => { S.hero.cheer = t || 1.2; },
     hero: () => S.hero, pos: () => (S.area ? { area: S.area.id, x: Math.round(S.hero.x), y: Math.round(S.hero.y) } : null),

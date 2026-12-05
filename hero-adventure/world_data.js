@@ -77,12 +77,13 @@
     post: [560, 1046], fire: [430, 700], works: [1500, 856], podium: [1800, 968], school: [640, 2262], museum: [1060, 2262], juice: [1460, 2262], depot: [2800, 2262], clinic: [3160, 2262],
   };
   const FOLK = {
-    gran: { area: 'village', at: [1470, 1345], wander: 60, hi: '어서 와요!' },
-    gramp: { area: 'village', at: [2090, 1370], wander: 150, hi: '허허, 왔구나!' },
-    tori: { area: 'village', at: [800, 1640], wander: 170, hi: '안녕, 친구!' },
-    baker: { area: 'village', at: [2500, 730], wander: 50, hi: '빵 냄새 좋지요?' },
-    owl: { area: 'village', at: [3160, 730], wander: 40, hi: '부엉, 반가워요!' },
-    trader: { area: 'village', at: [2690, 1096], wander: 40, hi: '어서 오세요!' },
+    // by = 하루의 때에 따라 가 있는 곳(0 아침 · 2 저녁). 아침에는 물을 긷고 길을 쓸고, 저녁에는 광장에 모인다. 길과 광장 위라 나무에 가리지 않는다
+    gran: { area: 'village', at: [1470, 1345], wander: 60, hi: '어서 와요!', by: { 0: [1570, 1300], 2: [1640, 1330] } },
+    gramp: { area: 'village', at: [2090, 1370], wander: 150, hi: '허허, 왔구나!', by: { 0: [1100, 1150], 2: [1960, 1330] } },
+    tori: { area: 'village', at: [800, 1640], wander: 170, hi: '안녕, 친구!', by: { 0: [900, 1010], 2: [1800, 1420] } },
+    baker: { area: 'village', at: [2500, 730], wander: 50, hi: '빵 냄새 좋지요?', by: { 2: [2060, 1190] } },
+    owl: { area: 'village', at: [3160, 730], wander: 40, hi: '부엉, 반가워요!', by: { 2: [3000, 1000] } },
+    trader: { area: 'village', at: [2690, 1096], wander: 40, hi: '어서 오세요!', by: { 0: [2900, 1150] } },
     farmer: { area: 'farm', at: [1870, 770], wander: 110, hi: '오늘도 왔네요!' },
   };
   const RIVER = { pts: [[0, 1930], [600, 1900], [1200, 1944], [1800, 1920], [2400, 1950], [3000, 1910], [3600, 1940]], w: 150 };

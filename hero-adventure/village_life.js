@@ -46,7 +46,7 @@
         go('site_well', '🪣 물 긷기', '물을 가득 길었어요. 연습 불을 끄러 가요!', { tool: CAN, alt: spot('village', 1410, 1262, 'prop_pump', 130, '물 펌프', '🚰') }),
         go(spot('village', 2060, 1500, 'prop_firepit', 110, '연습 불', '🔥'), '💦 불 끄기', '치익! 연습 불을 껐어요.', { tool: CAN, take: 1 }),
         go('fire', '🚒 소방서로 돌아가기', '수고했어요, 소방관님!', { tool: HAND })] },
-    { id: 'doctor', g: 'habit', name: '의사', icon: '🩺', at: 'clinic', npc: 'gran', coins: 12, need: 'bridge', intro: '오늘은 의사가 되어 볼까요? 무릎이 까진 토리를 치료해 줘요.',
+    { id: 'doctor', g: 'habit', name: '의사', icon: '🩺', at: 'clinic', npc: 'tori', coins: 12, need: 'bridge', intro: '오늘은 의사가 되어 볼까요? 무릎이 까진 토리를 치료해 줘요.',
       done: '토리의 무릎이 금방 나을 거예요! 의사는 아픈 사람을 따뜻하게 돌봐요.',
       stages: [go('clinic', '🥼 의사 옷 입기', '하얀 옷을 입었어요. 치료할 준비가 됐어요.', { tool: HAND }),
         ask(C('치료하기 전에 가장 먼저 무엇을 할까요?', [['🧼', '손을 깨끗이 씻어요'], ['🍪', '과자를 먹어요']], '손을 씻어야 나쁜 균이 옮지 않아요.')),
@@ -190,9 +190,42 @@
     { id: 'bed', name: '침실', icon: '🛏️', bg: 'bg_room', lv: 1 }, { id: 'living', name: '거실', icon: '🛋️', bg: 'bg_living', lv: 2 },
     { id: 'yard', name: '정원', icon: '🌻', bg: 'bg_yard', lv: 2 }, { id: 'art', name: '미술방', icon: '🎨', bg: 'bg_art', lv: 3 }, { id: 'pet', name: '단짝 방', icon: '🐾', bg: 'bg_petroom', lv: 3 },
   ];
+  // 방마다 가구 자리: at = [왼쪽 %, 바닥이 닿는 높이 %, 키 %], flat = 바닥에 눕는 것(깔개·연못). 침실 자리는 village_data.js 의 SLOTS(그대로 둔다)
+  const ROOM_SLOTS = {
+    living: [{ id: 'l_clock', name: '벽시계', at: [7, 30, 15] }, { id: 'l_sofa', name: '소파', at: [20, 88, 38] }, { id: 'l_light', name: '등', at: [36, 82, 44] }, { id: 'l_table', name: '탁자', at: [64, 95, 22] }, { id: 'l_shelf', name: '장식장', at: [86, 84, 46] }, { id: 'l_rug', name: '깔개', at: [56, 100, 34], flat: 1 }],
+    yard: [{ id: 'y_tree', name: '나무', at: [12, 62, 56] }, { id: 'y_bird', name: '새집', at: [30, 52, 30] }, { id: 'y_bench', name: '긴 의자', at: [66, 64, 24] }, { id: 'y_swing', name: '놀이', at: [88, 66, 40] }, { id: 'y_pond', name: '연못', at: [27, 92, 26], flat: 1 }, { id: 'y_gate', name: '꽃문', at: [50, 50, 34] }],
+    art: [{ id: 'a_frame', name: '전시 액자', at: [12, 42, 24] }, { id: 'a_shelf', name: '물감 선반', at: [35, 47, 17] }, { id: 'a_table', name: '작업 탁자', at: [20, 93, 30] }, { id: 'a_light', name: '조명', at: [93, 87, 46] }, { id: 'a_rug', name: '깔개', at: [47, 100, 28], flat: 1 }],
+    pet: [{ id: 'p_house', name: '단짝 집', at: [14, 84, 46] }, { id: 'p_bed', name: '잠자리', at: [32, 85, 20] }, { id: 'p_bowl', name: '밥그릇', at: [28, 99, 11] }, { id: 'p_toy', name: '장난감', at: [78, 98, 18] }, { id: 'p_tower', name: '놀이 탑', at: [90, 84, 54] }, { id: 'p_rug', name: '깔개', at: [63, 100, 28], flat: 1 }],
+  };
+  // 방 가구(침실 가구는 village_data.js 의 FURN). 기본은 코인, 꾸밈은 별(가구·벽지 50~180 · 정원 100~300 · 단짝 가구 60~150)
+  const ROOM_FURN = [
+    { id: 'l_clock', slot: 'l_clock', name: '뻐꾸기 시계', icon: '🕰️', art: 'furn_l_clock', coin: 50 },
+    { id: 'l_sofa', slot: 'l_sofa', name: '초록 소파', icon: '🛋️', art: 'furn_l_sofa', coin: 110 }, { id: 'l_sofa_cloud', slot: 'l_sofa', name: '구름 소파', icon: '☁️', art: 'furn_l_sofa_cloud', star: 150 },
+    { id: 'l_light', slot: 'l_light', name: '키 큰 등', icon: '💡', art: 'furn_l_light', coin: 55 }, { id: 'l_light_star', slot: 'l_light', name: '별빛 등', icon: '🌟', art: 'furn_l_light_star', star: 90 },
+    { id: 'l_table', slot: 'l_table', name: '둥근 탁자', icon: '🍵', art: 'furn_l_table', coin: 70 },
+    { id: 'l_shelf', slot: 'l_shelf', name: '장식장', icon: '🗄️', art: 'furn_l_shelf', coin: 90 }, { id: 'l_shelf_toy', slot: 'l_shelf', name: '장난감 장식장', icon: '🧸', art: 'furn_l_shelf_toy', star: 120 },
+    { id: 'l_rug', slot: 'l_rug', name: '폭신한 깔개', icon: '🟤', art: 'furn_l_rug', coin: 45 }, { id: 'l_rug_flower', slot: 'l_rug', name: '꽃무늬 깔개', icon: '🌸', art: 'furn_l_rug_flower', star: 60 },
+    { id: 'y_tree', slot: 'y_tree', name: '사과나무', icon: '🌳', art: 'furn_y_tree', coin: 100 }, { id: 'y_tree_cherry', slot: 'y_tree', name: '벚꽃나무', icon: '🌸', art: 'furn_y_tree_cherry', star: 150 },
+    { id: 'y_bird', slot: 'y_bird', name: '새집', icon: '🐦', art: 'furn_y_bird', coin: 45 },
+    { id: 'y_bench', slot: 'y_bench', name: '나무 의자', icon: '🪑', art: 'furn_y_bench', coin: 80 },
+    { id: 'y_swing', slot: 'y_swing', name: '그네', icon: '🛝', art: 'furn_y_swing', star: 180 }, { id: 'y_sandbox', slot: 'y_swing', name: '모래 놀이터', icon: '🏖️', art: 'furn_y_sandbox', coin: 120 },
+    { id: 'y_pond', slot: 'y_pond', name: '작은 연못', icon: '💧', art: 'furn_y_pond', star: 200 }, { id: 'y_stones', slot: 'y_pond', name: '디딤돌', icon: '🪨', art: 'furn_y_stones', coin: 60 },
+    { id: 'y_gate', slot: 'y_gate', name: '장미 꽃문', icon: '🌹', art: 'furn_y_gate', star: 120 },
+    { id: 'a_frame', slot: 'a_frame', name: '나무 액자', icon: '🖼️', art: 'furn_a_frame', coin: 50 }, { id: 'a_frame_gold', slot: 'a_frame', name: '금빛 액자', icon: '✨', art: 'furn_a_frame_gold', star: 100 },
+    { id: 'a_shelf', slot: 'a_shelf', name: '물감 선반', icon: '🎨', art: 'furn_a_shelf', coin: 70 },
+    { id: 'a_table', slot: 'a_table', name: '작업 탁자', icon: '✂️', art: 'furn_a_table', coin: 80 },
+    { id: 'a_light', slot: 'a_light', name: '그림 조명', icon: '🔦', art: 'furn_a_light', star: 80 },
+    { id: 'a_rug', slot: 'a_rug', name: '물감 깔개', icon: '🌈', art: 'furn_a_rug', coin: 40 },
+    { id: 'p_house', slot: 'p_house', name: '나무 집', icon: '🏠', art: 'furn_p_house', star: 130 },
+    { id: 'p_bed', slot: 'p_bed', name: '폭신 방석', icon: '🛏️', art: 'furn_p_bed', coin: 70 }, { id: 'p_bed_cloud', slot: 'p_bed', name: '구름 잠자리', icon: '☁️', art: 'furn_p_bed_cloud', star: 120 },
+    { id: 'p_bowl', slot: 'p_bowl', name: '밥그릇', icon: '🥣', art: 'furn_p_bowl', coin: 30 },
+    { id: 'p_toy', slot: 'p_toy', name: '공 바구니', icon: '🧺', art: 'furn_p_toy', coin: 50 },
+    { id: 'p_tower', slot: 'p_tower', name: '놀이 탑', icon: '🗼', art: 'furn_p_tower', star: 150 },
+    { id: 'p_rug', slot: 'p_rug', name: '발자국 깔개', icon: '🐾', art: 'furn_p_rug', coin: 40 }, { id: 'p_rug_star', slot: 'p_rug', name: '별 깔개', icon: '⭐', art: 'furn_p_rug_star', star: 60 },
+  ];
   // 작품 이름(아이는 글을 못 쓸 수 있으니 고른다) — 두 낱말을 골라 이름을 짓는다
   const WORK_WORDS = [['행복한', '신나는', '반짝이는', '포근한', '씩씩한', '알록달록'], ['우리 집', '무지개', '단짝', '꽃밭', '바다', '우주', '공룡', '마을']];
   const WORK_ABOUT = ['가족을 생각하며 그렸어요', '단짝과 논 날을 그렸어요', '내가 좋아하는 것을 그렸어요', '꿈에서 본 것을 그렸어요', '오늘 마을에서 본 것을 그렸어요'];
 
-  window.VillageLife = { JOBS, STORIES, MEETING, FRIEND, FIRMS, GOODS, CONTRACTS, COLLECT, EXHIBITS, SEASONS, FESTIVALS, ROOMS, WORK_WORDS, WORK_ABOUT };
+  window.VillageLife = { JOBS, STORIES, MEETING, FRIEND, FIRMS, GOODS, CONTRACTS, COLLECT, EXHIBITS, SEASONS, FESTIVALS, ROOMS, ROOM_SLOTS, ROOM_FURN, WORK_WORDS, WORK_ABOUT };
 })();
