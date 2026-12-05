@@ -250,13 +250,47 @@
   const altLine = (html) => { for (const [real, alt] of altLines) if (html.includes(real)) return html.replace(real, alt); return ''; };
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
   const worldIcon = (w) => w.icon || WORLD_ICON[w.id] || THEME_ICON[w.theme] || '⭐';
-  // 결제를 붙이기 전까지는 모든 모험이 무료다 (사용자 결정). false 로 돌리면 모드마다 첫 번째만 무료.
-  const FREE_ALL = true;
+  // 돈과 이어지는 스위치는 flags.js 에 모여 있다. STORY_LOCK 을 켜기 전까지는 모든 모험이 무료다 (사용자 결정).
+  // 켜면: 모험마다 처음 두 편은 무료, 나머지는 구독(계정의 premium)하거나 별 200개로 한 편씩 연다.
+  // 별로 연 이야기(save.storyOwn)와 이미 끝낸 이야기는 구독이 끝나도 그대로 열려 있다.
+  const FLAGS = window.HERO_FLAGS || {};
+  const FREE_ALL = !FLAGS.STORY_LOCK, FREE_N = 2, STORY_PRICE = 200;
+  const subscribed = () => AC.state === 'in' && !!AC.user && !!AC.user.premium;
+  const storyPaid = (w) => FREE_ALL || w.idx < FREE_N || subscribed() || !!(save.storyOwn && save.storyOwn[w.id]) || !!save.done[w.id];
   function unlockState(w) {
+    if (!storyPaid(w)) return 'premium';
     if (w.free || save.unlockAll) return 'open';
-    if (!FREE_ALL && !save.premium && !(AC.user && AC.user.premium)) return 'premium';
     const prev = w.modeObj.worlds[w.idx - 1];
     return !prev || w.modeObj.anyOrder || save.done[prev.id] ? 'open' : 'locked';
+  }
+
+  // ── 별 ──────────────────────────────────────────────────
+  // 놀아서 모은 별(save.stars)과 충전한 별(서버 장부 → AC.user.paid)을 합쳐 아이에게는 하나로 보여 준다.
+  // 쓸 때는 모은 별부터 쓰고, 모자란 만큼만 서버에서 충전 별을 뺀다. 모은 별로 다 되면 서버를 부르지 않는다.
+  const paidN = () => (AC.state === 'in' && AC.user && AC.user.paid > 0 ? AC.user.paid : 0);
+  const starN = () => (save.stars || 0) + paidN();
+  let spending = false;
+  /** 별 n개 쓰기. done(true) 가 불리면 다 빠진 것이고, 부른 쪽이 산 것을 적고 persist 한다. done(false) 면 아무것도 빠지지 않았다.
+      서버 대답을 못 받고 끊긴 주문은 열쇠를 저장에 남겨 두었다가, 같은 것을 다시 살 때 그 열쇠로 보낸다 (두 번 빠지지 않게). */
+  function spendStars(n, what, done) {
+    if (spending) return;
+    let hold = save.spendKey && save.spendKey.what === what ? save.spendKey : null;
+    if (hold && (hold.n > n || save.stars < n - hold.n)) hold = null;
+    if (!hold && save.stars >= n) { save.stars -= n; return done(true); }
+    const need = hold ? hold.n : n - save.stars;
+    if (!hold && paidN() < need) return done(false);
+    const key = hold ? hold.key : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    save.spendKey = { what, n: need, key }; persist();
+    spending = true;
+    AC.spendStars(need, key, what).then(() => {
+      spending = false;
+      save.stars -= n - need; delete save.spendKey;
+      done(true);
+    }, (e) => {
+      spending = false;
+      if (e.code === 'short' || e.status === 400) { delete save.spendKey; persist(); } // 서버가 빼지 않았다고 분명히 답한 때
+      done(false, e);
+    });
   }
 
   // ── 말하기 (한국어·영어·여행지 말) ─────────────────────────
@@ -462,7 +496,7 @@
     $('#btnNew').hidden = !n || guest;
     const doneN = Object.keys(save.done).length;
     $('#titleProg').textContent = guest ? '회원가입하면 내 캐릭터로 모험을 떠나요!' : n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
-      : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${save.stars} · 끝낸 월드 ${doneN}` : '';
+      : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${starN()} · 끝낸 월드 ${doneN}` : '';
     const chip = $('#btnAccount');
     chip.hidden = AC.state !== 'in' && AC.state !== 'out';
     chip.textContent = AC.state === 'in' ? `👤 ${AC.user.login}` : '👤 로그인 · 회원가입';
@@ -861,7 +895,7 @@
         <p class="sub">${save.days}번째 출석이에요. 내일도 또 만나요!</p>
         <div class="reward-row"><div class="reward-star">⭐<b>+${STAR.attend}</b></div></div>
         <div class="btns"><button class="big-btn go" data-act="ok">고마워!</button></div>`, { ok: () => { closeModal(); hush(); } }, 'reward');
-      $('#modesStars').textContent = save.stars;
+      $('#modesStars').textContent = starN();
       speak(ATTEND);
     }, 500);
   }
@@ -887,7 +921,7 @@
     artNote();
     $('#modesName').textContent = heroName();
     $('#modesLv').textContent = `Lv.${save.lv}`;
-    $('#modesStars').textContent = save.stars;
+    $('#modesStars').textContent = starN();
     $('#modeCards').dataset.tab = tab;
     $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'play' ? Play.cards() : tab === 'town' ? Village.cards() : MODES.map((m) => {
       const pr = modeProgress(m);
@@ -896,7 +930,7 @@
         <b>${m.name}</b><small>${m.desc}</small>
         <span class="mc-prog"><i style="width:${(pr.done / pr.total) * 100}%"></i></span>
         <em>${m.unit} ${pr.done}/${pr.total}</em>
-        <span class="mc-free">${FREE_ALL ? '지금 무료' : m.worlds[0].tale ? '첫 이야기 무료' : '첫 월드 무료'}</span>
+        <span class="mc-free">${FREE_ALL ? '지금 무료' : subscribed() ? '모두 열림' : '처음 두 편 무료'}</span>
       </button>`;
     }).join('') + `<button class="mode-card pet-card" data-mode="pet" style="--mc:#ff7fa8">
         <span class="mc-icon">${imgTag(pet.src, 'mc-pet')}</span>
@@ -975,7 +1009,7 @@
   function renderMap() {
     const m = MODES.find((v) => v.id === save.mode) || MODES[0];
     $('#mapTitle').textContent = `${m.icon} ${m.name}`;
-    $('#mapStars').textContent = save.stars;
+    $('#mapStars').textContent = starN();
     const tale = taleMode(m.id);
     $('#mapPal').hidden = !tale;
     if (tale) setAvatar($('#mapPal .avatar'), speakerOf('pal').face);
@@ -1002,24 +1036,35 @@
           : m.id === 'history' ? '포탈을 타고 옛날 우리나라로 떠나 볼까? 고조선부터 차례로 가 보자!'
             : '비행기를 타고 세계 여행을 떠나 볼까? 가고 싶은 나라를 골라 봐!', [], 'map');
   }
+  /** 아직 열지 않은 이야기 (STORY_LOCK 을 켰을 때만 나온다). 아이 화면이라 돈 이야기는 없다: 별로 열거나, 부모님을 부른다. */
+  function storyLock(w) {
+    S.sfx('nope');
+    const lack = STORY_PRICE - starN();
+    openModal(`<div class="big-em">🗝️</div><h2>${w.name}</h2>
+      <p class="sub">처음 두 이야기는 그냥 볼 수 있어요.<br>이 이야기는 <b>별 ${STORY_PRICE}개</b>로 열어요. 한 번 열면 계속 볼 수 있어요.</p>
+      <div class="star-pill big">⭐ <b>${starN()}</b></div>
+      <div class="btns">${lack > 0 ? `<button class="big-btn" disabled>별 ${lack}개 더 모으면 열 수 있어요</button>` : `<button class="big-btn go" data-act="open">⭐ ${STORY_PRICE}개로 열기</button>`}
+        <button class="big-btn ghost hold small" data-act="parent">부모님 확인 (꾹 누르기)</button><button class="big-btn ghost" data-act="close">닫기</button></div>`, {
+      open: (e) => spendStars(STORY_PRICE, `story:${w.id}`, (ok) => {
+        if (!ok) { S.sfx('nope'); if (e && e.currentTarget) FX.shake(e.currentTarget); return; }
+        (save.storyOwn || (save.storyOwn = {}))[w.id] = 1; persist();
+        S.sfx('buy'); closeModal(); confetti(30);
+        if (screen === 'map') renderMap();
+      }),
+      parent: openParent, close: closeModal,
+    }, 'has-back');
+  }
   $('#mapPath').addEventListener('click', (e) => {
     const b = e.target.closest('[data-world]');
     if (!b) return;
     const w = WORLDS[b.dataset.world], st = unlockState(w);
     if (w.tale) {
       if (st === 'locked') { S.sfx('nope'); FX.shake(b); return say('pal', '앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.', [], 'map'); }
-      if (st !== 'open') { S.sfx('nope'); return openModal(`<div class="big-em">👑</div><h2>${w.name}</h2><p class="sub">구독하면 열리는 이야기예요.</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }); }
+      if (st !== 'open') return storyLock(w);
       S.sfx('portal');
       return startStory(w);
     }
-    if (st === 'premium') {
-      S.sfx('nope');
-      return openModal(`<div class="big-em">👑</div><h2>${w.name}</h2>
-        <p class="sub">이 월드는 <b>구독</b>하면 열리는 모험이에요.<br>무료로는 모드마다 첫 번째 월드를 할 수 있어요.</p>
-        <div class="premium-list">${MODES.map((v) => `<span>${v.icon} ${v.name} ${v.worlds.length}개 월드</span>`).join('')}</div>
-        <div class="btns"><button class="big-btn ghost hold small" data-act="parent">부모님 확인 (꾹 누르기)</button><button class="big-btn" data-act="close">닫기</button></div>`,
-      { parent: openParent, close: closeModal });
-    }
+    if (st === 'premium') return storyLock(w);
     if (st === 'locked') { S.sfx('nope'); FX.shake(b); return say(w.guide, '앞 단계를 먼저 끝내면 열려! 하나씩 해 보자.', [], 'map'); }
     S.sfx('portal');
     save.world = w.id; persist();
@@ -1216,7 +1261,7 @@
       if (!c.got && Math.abs(c.x - h.x) < h.w * 0.6 && h.y + h.h * 0.8 > c.y && h.y < c.y + sh * 0.05) {
         c.got = true; c.el.remove();
         S.sfx('coin'); earn(1, 'pick'); gainExp(2); persist();
-        $('#stars').textContent = save.stars;
+        $('#stars').textContent = starN();
         FX.floatAt(els.hero, '+1', 'gold');
       }
     });
@@ -1332,7 +1377,7 @@
     if (d.kind === 'star') {
       S.sfx('coin');
       earn(1, 'pick'); persist();
-      FX.fly('⭐', from, $('#starPill'), { dur: 500, size: 26, arc: 60 }).then(() => { $('#stars').textContent = save.stars; FX.shake($('#starPill'), 'pulse'); });
+      FX.fly('⭐', from, $('#starPill'), { dur: 500, size: 26, arc: 60 }).then(() => { $('#stars').textContent = starN(); FX.shake($('#starPill'), 'pulse'); });
     } else {
       S.sfx('pop');
       save.jamo[d.val] = (save.jamo[d.val] || 0) + 1; persist();
@@ -1414,7 +1459,7 @@
     const q = quest(), w = world(), p = P();
     if (w.story) {
       const { ch, step, i } = w.story;
-      $('#stars').textContent = save.stars;
+      $('#stars').textContent = starN();
       $('#questIco').textContent = '📖';
       $('#questText').textContent = step.goal;
       const bag = save.bag[ch.id] || [];
@@ -1422,7 +1467,7 @@
       if (pulse) FX.shake($('#questCard'), 'pulse');
       return;
     }
-    $('#stars').textContent = save.stars;
+    $('#stars').textContent = starN();
     $('#questIco').textContent = allDone() ? '🏆' : p.step === 2 ? q.item : q.icon;
     $('#questText').textContent = allDone() ? `${w.name} 완료!` : p.step === 2 ? `${q.npc}에게 ${q.item} 주기` : `${q.npc} 만나기`;
     $('#questProg').innerHTML = w.quests.map((v, i) => `<i class="${i < p.q ? 'ok' : i === p.q ? 'now' : ''}"></i>`).join('')
@@ -1667,7 +1712,7 @@
     setTimeout(() => confetti(40), 900);
     const next = w.modeObj.worlds[w.idx + 1];
     const nextLine = !next ? `${w.modeObj.name}의 모든 단계를 끝냈어요! 🎓`
-      : unlockState(next) === 'premium' ? `다음 단계 <b>${next.name}</b>은(는) 구독하면 열려요.` : `다음 단계 <b>${next.name}</b>이(가) 열렸어요!`;
+      : unlockState(next) === 'premium' ? `다음 단계 <b>${next.name}</b>은(는) 별 ${STORY_PRICE}개로 열 수 있어요.` : `다음 단계 <b>${next.name}</b>이(가) 열렸어요!`;
     openModal(`
       <div class="ribbon gold">${w.modeObj.unit} ${w.step} 완료!</div>
       <div class="rays gold"></div>
@@ -1766,7 +1811,7 @@
   }
   function renderRpgHud(pulse) {
     const { ch, i } = storyState, s = ch.steps[i] || {};
-    $('#rpgStars').textContent = save.stars;
+    $('#rpgStars').textContent = starN();
     $('#rpgIco').textContent = s.icon || '📖';
     $('#rpgGoal').textContent = s.goal || '';
     const bag = save.bag[ch.id] || [];
@@ -2243,7 +2288,7 @@
     openModal(`
       <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}${SUITS.filter((c) => c.id === save.suit && !drawn(c)).map(emTag).join('')}</div>
         <p class="wr-goal" id="wrGoal" hidden></p>
-        <div class="star-pill big">⭐ <b>${save.stars}</b></div>
+        <div class="star-pill big">⭐ <b>${starN()}</b></div>
         <button class="big-btn small" data-act="close">다 입었어!</button></div>
       <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet has-back');
     const grid = sheet.querySelector('.suit-grid');
@@ -2253,25 +2298,34 @@
       if (!b) return;
       const c = SUITS.find((v) => v.id === b.dataset.suit);
       if (!save.suits.includes(c.id)) {
-        if (save.stars < c.price) { // 아직 못 사는 옷은 크게 보여 준다 — 별을 모을 목표가 되게
-          S.sfx('nope'); FX.shake(b); FX.floatAt(b, `별 ${c.price - save.stars}개 더!`, 'warn');
+        if (starN() < c.price) { // 아직 못 사는 옷은 크게 보여 준다 — 별을 모을 목표가 되게
+          S.sfx('nope'); FX.shake(b); FX.floatAt(b, `별 ${c.price - starN()}개 더!`, 'warn');
           grid.querySelectorAll('.want').forEach((el) => el.classList.remove('want'));
           b.classList.add('want');
           $('#wrPreview').innerHTML = pic(c);
-          $('#wrGoal').innerHTML = `<b>${c.name}</b>⭐ ${c.price - save.stars}개 더 모으면 입어요`;
+          $('#wrGoal').innerHTML = `<b>${c.name}</b>⭐ ${c.price - starN()}개 더 모으면 입어요`;
           $('#wrGoal').hidden = false;
           speak(SUIT_WANT);
           return;
         }
         const q = AC.quota; // 새 옷을 그릴 몫이 남아 있어야 살 수 있다
         if (mine && (artStop || (q && q.total >= q.totalMax))) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, '지금은 새 옷을 그릴 수 없어요', 'warn'); return; }
-        save.stars -= c.price; save.suits.push(c.id);
-        S.sfx('buy'); FX.burstAt(b, { n: 14 });
-      } else S.sfx('pop');
+        return spendStars(c.price, `suit:${c.id}`, (ok) => {
+          if (!ok) { S.sfx('nope'); FX.shake(b); FX.floatAt(b, '지금은 살 수 없어요. 조금 뒤에 다시 해 봐요', 'warn'); return; }
+          save.suits.push(c.id);
+          S.sfx('buy'); FX.burstAt(b, { n: 14 });
+          wear(c);
+        });
+      }
+      S.sfx('pop');
+      wear(c);
+    });
+    function wear(c) {
       save.suit = c.id; persist(); pumpArt();
+      if (!sheet.querySelector('.suit-grid')) return; // 별을 쓰는 사이에 옷장을 닫았다
       openWardrobe();
       FX.burstAt($('#wrPreview'), { n: 10, bits: ['✨', '⭐'] });
-    });
+    }
   }
 
   function openBook(tab = save.mode) {
@@ -2329,9 +2383,10 @@
       <h2>보호자 화면</h2>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
-      <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 구독하면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : '결제는 준비 중이에요. 지금은 모드마다 첫 번째가 무료예요.'}</div>
+      <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 구독하면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : `모험마다 처음 두 편은 무료예요. 나머지는 구독하거나 별 ${STORY_PRICE}개로 한 편씩 열 수 있어요.`}</div>
       <div class="btns">
         <button class="big-btn go small" data-act="edu">🎯 교육 목표 · 놀이 시간 · 마을 기록</button>
+        <button class="big-btn ghost small" data-act="store">⭐ 별 충전 · 구독</button>
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
@@ -2342,6 +2397,7 @@
         <button class="big-btn" data-act="close">닫기</button>
       </div>`, {
       edu: () => { closeModal(); Village.parent(); },
+      store: openStore,
       sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
       unlock: () => { save.unlockAll = !save.unlockAll; persist(); closeModal(); if (screen === 'map') renderMap(); if (screen === 'modes') renderModes(); },
       heroes: () => { closeModal(); go('heroes'); },
@@ -2362,7 +2418,38 @@
       },
       close: closeModal,
     }, 'has-back');
-    $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${save.stars}`;
+    $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${starN()}`;
+  }
+
+  // ── 별 충전 · 구독 (보호자 화면 안에서만 열린다) ──────────────
+  // 값은 여기 한 곳에만 적는다. 아이가 보는 화면에는 값도, 사는 단추도 두지 않는다.
+  // 실제 결제는 아직 붙지 않았다: flags.js 의 PAY_ENABLED 가 꺼져 있는 동안 단추는 모두 '준비 중'이다.
+  const STAR_PACKS = [{ n: 100, won: 3000, on: true }, { n: 300, won: 9000 }, { n: 500, won: 15000 }, { n: 1000, won: 30000 }];
+  const SUB_WON = 4900;
+  function openStore() {
+    const won = (v) => `${v.toLocaleString('ko-KR')}원`;
+    const inAcc = AC.state === 'in' && !!AC.user, live = !!FLAGS.PAY_ENABLED && inAcc;
+    const buy = (item, on) => (live && on ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
+    openModal(`
+      <h2>⭐ 별 충전 · 구독</h2>
+      <dl class="list"><dt>지금 가진 별</dt><dd>놀아서 모은 별 <b>${save.stars}</b>개 · 충전한 별 <b>${paidN()}</b>개</dd>
+        <dt>구독</dt><dd>${subscribed() ? '👑 구독 중 · 이야기 전체 이용' : '구독하지 않았어요'}</dd></dl>
+      <div class="store">
+        <h3>별 충전</h3>
+        ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span><b>${won(p.won)}</b>${buy(`stars${p.n}`, p.on)}</div>`).join('')}
+        <p class="store-note">별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
+        <h3>구독</h3>
+        <div class="store-row"><span>📖 이야기 전체 이용<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편</small></span><b>월 ${won(SUB_WON)}</b>${buy('sub', true)}</div>
+        <p class="store-note">${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요. 구독은 준비 중이에요.' : '구독하지 않아도 모험마다 처음 두 편은 무료예요.'}</p>
+      </div>
+      <div class="soon"><b>환불 안내</b>쓰지 않은 충전 별은 결제한 날부터 7일 안에 모두 환불받을 수 있어요. 일부를 쓴 뒤에는 쓰지 않고 남은 충전 별만큼 환불돼요.
+        놀아서 모은 별은 환불 대상이 아니에요. 구독은 언제든 해지할 수 있고, 별로 연 이야기는 구독이 끝나도 계속 볼 수 있어요.</div>
+      ${inAcc ? '' : '<p class="store-note">충전한 별과 구독은 로그인한 계정에 담겨요.</p>'}
+      <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, {
+      // 결제 창을 여는 자리. 결제 서버가 주문을 받고, 결제가 끝나면 /api/admin/stars/credit 로 별을 적는다 (아직 없음).
+      pay: (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = '준비 중'; },
+      close: openParent,
+    }, 'has-back');
   }
 
   function refreshMusicBtn() { document.querySelectorAll('.btn-music').forEach((b) => { b.textContent = save.music !== false ? '🎵' : '🔕'; }); }
@@ -2373,13 +2460,13 @@
   refreshMusicBtn();
 
   // ── 시작 ──────────────────────────────────────────────────
-  Pet.init({ save: () => save, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite,
+  Pet.init({ save: () => save, stars: starN, spendStars, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite,
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
-  Study.init({ save: () => save, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  Village.init({ save: () => save, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold });
+  Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
+  Village.init({ save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold });
   Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
-  window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
+  window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
   applyArt();
   if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면

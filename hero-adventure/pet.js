@@ -34,33 +34,34 @@
   ];
   const FAV = { byeol: 'apple', buri: 'meat', kkamnyang: 'cookie', pado: 'fish', choco: 'banana' };
   // 선물: 사 주면 방에 놓인다. at 은 방 안 자리(왼쪽 %, 바닥에서 %)
+  // 단짝이 서 있는 가운데(40~60%)는 비워 둔다. 바닥 맨 앞줄(0)은 단짝보다 앞에 그려져 가려지지 않는다(.pet-toy.front)
   const GIFTS = [
-    { id: 'ball', icon: '⚽', name: '공', price: 30, at: [27, 0] },
-    { id: 'balloon', icon: '🎈', name: '풍선', price: 40, at: [23, 46] },
-    { id: 'plant', icon: '🪴', name: '화분', price: 50, at: [94, 13] },
-    { id: 'bear', icon: '🧸', name: '곰 인형', price: 80, at: [17, 14] },
-    { id: 'car', icon: '🚗', name: '장난감 차', price: 100, at: [11, 0] },
-    { id: 'drum', icon: '🥁', name: '북', price: 120, at: [5, 15] },
-    { id: 'rocket', icon: '🚀', name: '로켓', price: 150, at: [76, 0] },
-    { id: 'guitar', icon: '🎸', name: '기타', price: 200, at: [84, 15] },
-    { id: 'castle', icon: '🏰', name: '성 장난감', price: 250, at: [72, 14] },
-    { id: 'crown', icon: '👑', name: '왕관', price: 300, at: [90, 0] },
+    { id: 'ball', icon: '⚽', name: '공', price: 30, at: [24, 0] },
+    { id: 'balloon', icon: '🎈', name: '풍선', price: 40, at: [26, 46] },
+    { id: 'plant', icon: '🪴', name: '화분', price: 50, at: [97, 13] },
+    { id: 'bear', icon: '🧸', name: '곰 인형', price: 80, at: [12.5, 14] },
+    { id: 'car', icon: '🚗', name: '장난감 차', price: 100, at: [5, 0] },
+    { id: 'drum', icon: '🥁', name: '북', price: 120, at: [4, 15] },
+    { id: 'rocket', icon: '🚀', name: '로켓', price: 150, at: [88, 0] },
+    { id: 'guitar', icon: '🎸', name: '기타', price: 200, at: [90.5, 15] },
+    { id: 'castle', icon: '🏰', name: '성 장난감', price: 250, at: [83.5, 14] },
+    { id: 'crown', icon: '👑', name: '왕관', price: 300, at: [96, 0] },
     // 2026-12 에 늘린 선물 — 장난감 30~80, 가구 90~150, 집(텐트) 180. 벽에 거는 것은 바닥에서 58% 위쪽에 둔다
-    { id: 'yoyo', icon: '🪀', name: '요요', price: 30, at: [36, 0] },
-    { id: 'kite', icon: '🪁', name: '연', price: 40, at: [28, 66] },
-    { id: 'ribbon', icon: '🎀', name: '리본 장식', price: 40, at: [50, 66] },
-    { id: 'puzzle', icon: '🧩', name: '퍼즐', price: 50, at: [19, 0] },
-    { id: 'duck', icon: '🦆', name: '오리 인형', price: 60, at: [57, 0] },
-    { id: 'book', icon: '📚', name: '그림책', price: 60, at: [66, 0] },
-    { id: 'paint', icon: '🎨', name: '그림 도구', price: 70, at: [30, 14] },
-    { id: 'lantern', icon: '🏮', name: '등불', price: 70, at: [77, 58] },
-    { id: 'clock', icon: '🕰️', name: '시계', price: 80, at: [63, 60] },
+    { id: 'yoyo', icon: '🪀', name: '요요', price: 30, at: [33, 0] },
+    { id: 'kite', icon: '🪁', name: '연', price: 40, at: [20, 68] },
+    { id: 'ribbon', icon: '🎀', name: '리본 장식', price: 40, at: [30, 72] },
+    { id: 'puzzle', icon: '🧩', name: '퍼즐', price: 50, at: [14.5, 0] },
+    { id: 'duck', icon: '🦆', name: '오리 인형', price: 60, at: [64, 0] },
+    { id: 'book', icon: '📚', name: '그림책', price: 60, at: [72, 0] },
+    { id: 'paint', icon: '🎨', name: '그림 도구', price: 70, at: [21, 14] },
+    { id: 'lantern', icon: '🏮', name: '등불', price: 70, at: [78, 58] },
+    { id: 'clock', icon: '🕰️', name: '시계', price: 80, at: [69.5, 60] },
     { id: 'rainbow', icon: '🌈', name: '무지개 장식', price: 80, at: [91, 58] },
-    { id: 'board', icon: '🛹', name: '스케이트보드', price: 80, at: [46, 0] },
-    { id: 'frame', icon: '🖼️', name: '액자', price: 90, at: [37, 60] },
-    { id: 'sofa', icon: '🛋️', name: '폭신한 소파', price: 120, at: [55, 15] },
-    { id: 'bed', icon: '🛏️', name: '단짝 침대', price: 150, at: [42, 15] },
-    { id: 'tent', icon: '⛺', name: '놀이 텐트', price: 180, at: [64, 14] },
+    { id: 'board', icon: '🛹', name: '스케이트보드', price: 80, at: [80, 0] },
+    { id: 'frame', icon: '🖼️', name: '액자', price: 90, at: [36, 56] },
+    { id: 'sofa', icon: '🛋️', name: '폭신한 소파', price: 120, at: [67, 15] },
+    { id: 'bed', icon: '🛏️', name: '단짝 침대', price: 150, at: [30, 15] },
+    { id: 'tent', icon: '⛺', name: '놀이 텐트', price: 180, at: [75.5, 14] },
   ];
   const SAY = {
     pick: '어떤 알을 키워 볼까요? 마음에 드는 알을 골라 보세요!',
@@ -207,7 +208,7 @@
 
   function render() {
     const p = update();
-    $('#petStars').textContent = api.save().stars;
+    $('#petStars').textContent = api.stars();
     $('#pet').classList.toggle('night', !!(p && p.asleep));
     $('#pet').classList.toggle('picking', !p);
     $('#petChip').hidden = !(p && p.born);
@@ -271,7 +272,7 @@
   // 방
   function renderRoom() {
     const p = P();
-    const toys = GIFTS.filter((g) => p.gifts.includes(g.id)).map((g) => `<button class="pet-toy" data-toy="${g.id}" style="left:${g.at[0]}%;bottom:${g.at[1]}%">${g.icon}</button>`).join('');
+    const toys = GIFTS.filter((g) => p.gifts.includes(g.id)).map((g) => `<button class="pet-toy${g.at[1] ? '' : ' front'}" data-toy="${g.id}" style="left:${g.at[0]}%;bottom:${g.at[1]}%">${g.icon}</button>`).join('');
     $('#petStage').innerHTML = `${toys}<div class="pet-floor" id="petFloor"></div><div class="pet-floor" id="petFinds"></div>
       <div class="pet-me" id="petMe" style="--tall:${TALL[p.stage]};--face:${face};left:${pos}%"><span class="pet-shadow"></span><img src="${artOf(p.kind, p.stage)}" alt="" draggable="false"><span class="pet-talk" id="petTalk" hidden></span><span class="pet-bubble" id="petBubble" hidden></span><span class="pet-mark" id="petMark"></span></div>`;
     itch = null;
@@ -285,7 +286,7 @@
   function refresh(first) {
     const p = P(), me = $('#petMe');
     if (!p || !p.born || !me) return;
-    $('#petStars').textContent = api.save().stars;
+    $('#petStars').textContent = api.stars();
     $('#petName').textContent = petName(p);
     if (itch && !free(p)) endItch();
     refreshGrow();
@@ -591,7 +592,7 @@
   function stars(n) {
     const sv = api.save(), pill = $('#pet .star-pill');
     sv.stars += n;
-    FX().starsTo($('#petMe'), pill, n, () => S().sfx('coin')).then(() => { $('#petStars').textContent = sv.stars; });
+    FX().starsTo($('#petMe'), pill, n, () => S().sfx('coin')).then(() => { $('#petStars').textContent = api.stars(); });
   }
   function back() { mode = 'idle'; job = null; cancelAnimationFrame(raf); document.querySelectorAll('.pet-ball, .pet-foam, .pet-drop').forEach((e) => e.remove()); said = ''; caption(''); api.persist(); refresh(); }
 
@@ -861,7 +862,7 @@
     api.persist();
     S().sfx('coin');
     FX().burstAt(el, { n: 5, bits: ['✨'], spread: 50 });
-    FX().fly('⭐', el, $('#pet .star-pill'), { size: 34, arc: 90, dur: 500 }).then(() => { $('#petStars').textContent = sv.stars; });
+    FX().fly('⭐', el, $('#pet .star-pill'), { size: 34, arc: 90, dur: 500 }).then(() => { $('#petStars').textContent = api.stars(); });
     el.remove();
     if (!p.found && said === 'found') { said = ''; caption(''); }
   }
@@ -887,7 +888,7 @@
       return `<button class="hat-card gift-card ${own ? 'on' : ''}" data-gift="${g.id}"><span class="gift-pic">${g.icon}</span><b>${g.name}</b>${own ? '<em class="on">선물했어요</em>' : `<em class="price">⭐ ${g.price}</em>`}</button>`;
     }).join('');
     api.openModal(`<h2>🎁 선물 가게</h2>
-      <div class="gift-top"><span class="sub">모은 별로 ${esc(petName(p))}에게 선물을 사 줘요</span><div class="star-pill big">⭐ <b>${sv.stars}</b></div></div>
+      <div class="gift-top"><span class="sub">모은 별로 ${esc(petName(p))}에게 선물을 사 줘요</span><div class="star-pill big">⭐ <b>${api.stars()}</b></div></div>
       <div class="hat-grid gift-grid">${cards}</div>
       <div class="btns"><button class="big-btn" data-act="close">다 골랐어!</button></div>`, { close: () => { api.closeModal(); refresh(); } }, 'wide has-back');
     $('#sheet .gift-grid').addEventListener('click', (e) => {
@@ -895,21 +896,24 @@
       if (!b) return;
       const g = GIFTS.find((x) => x.id === b.dataset.gift);
       if (p.gifts.includes(g.id)) { S().sfx('pop'); return; }
-      if (sv.stars < g.price) { S().sfx('nope'); FX().shake(b); FX().floatAt(b, `별 ${g.price - sv.stars}개 더!`, 'warn'); return; }
-      sv.stars -= g.price;
-      p.gifts.push(g.id);
-      p.st.fun = Math.min(100, p.st.fun + 40);
-      care(6);
-      api.persist();
-      S().sfx('buy');
-      api.closeModal();
-      renderRoom();
-      const toy = $(`.pet-toy[data-toy="${g.id}"]`);
-      FX().fly('🎁', $('#pet .star-pill'), toy, { size: 46, arc: 120, dur: 700 }).then(() => {
-        FX().burstAt(toy, { n: 14, spread: 110 });
-        toy.classList.add('new');
-        joy('고마워!', 14);
-        caption('gift');
+      if (api.stars() < g.price) { S().sfx('nope'); FX().shake(b); FX().floatAt(b, `별 ${g.price - api.stars()}개 더!`, 'warn'); return; }
+      api.spendStars(g.price, `gift:${g.id}`, (ok) => {
+        if (!ok) { S().sfx('nope'); FX().shake(b); FX().floatAt(b, '지금은 살 수 없어요. 조금 뒤에 다시 해 봐요', 'warn'); return; }
+        if (p.gifts.includes(g.id)) return;
+        p.gifts.push(g.id);
+        p.st.fun = Math.min(100, p.st.fun + 40);
+        care(6);
+        api.persist();
+        S().sfx('buy');
+        if ($('#sheet .gift-grid')) api.closeModal();
+        renderRoom();
+        const toy = $(`.pet-toy[data-toy="${g.id}"]`);
+        FX().fly('🎁', $('#pet .star-pill'), toy, { size: 46, arc: 120, dur: 700 }).then(() => {
+          FX().burstAt(toy, { n: 14, spread: 110 });
+          toy.classList.add('new');
+          joy('고마워!', 14);
+          caption('gift');
+        });
       });
     });
   }

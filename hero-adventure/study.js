@@ -146,7 +146,7 @@
     const k = kind(), g = k.groups[cur.group];
     $('#study').style.setProperty('--kc', k.color);
     $('#studyTitle').textContent = k.name;
-    $('#studyStars').textContent = api.save().stars;
+    $('#studyStars').textContent = api.stars();
     const tabs = $('#studyTabs');
     tabs.hidden = k.groups.length < 2;
     tabs.style.setProperty('--n', k.groups.length);
@@ -192,7 +192,7 @@
   function startItem() {
     const it = item(), k = kind();
     cur.unit = 0;
-    $('#swStars').textContent = api.save().stars;
+    $('#swStars').textContent = api.stars();
     $('#swPic').textContent = it.pic || it.label;
     $('#swPic').className = `sw-pic${it.pic ? ' em' : ''}${k.en ? ' en' : ''}`;
     $('#swLabel').textContent = it.pic ? it.label : (it.sub || '');
@@ -224,7 +224,7 @@
     const dot = $('#swDots').children[cur.idx];
     if (dot) dot.className = 'ok';
     if (reward(it)) {
-      FX().starsTo(board, $('#swrite .star-pill'), 1, () => S().sfx('coin')).then(() => { $('#swStars').textContent = api.save().stars; });
+      FX().starsTo(board, $('#swrite .star-pill'), 1, () => S().sfx('coin')).then(() => { $('#swStars').textContent = api.stars(); });
     } else FX().floatAt(board, '참 잘했어요!', 'praise');
     later(whole ? 2300 : 1600, nextItem);
   }

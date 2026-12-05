@@ -175,7 +175,7 @@
     const title = (view === 'quest' || view === 'task' || view === 'tale') && cur ? cur.title : view === 'mail' ? '📬 우편함' : pl ? `${pl.icon} ${pl.name}` : '';
     $('#townTitle').textContent = title;
     $('#townCoins').textContent = coins();
-    $('#townStars').textContent = api.save().stars;
+    $('#townStars').textContent = api.stars();
   }
   const VIEWS = () => ({ home: drawHome, farm: drawFarm, ranch: drawRanch, craft: drawCraft, market: drawMarket, bank: drawBank, jobs: drawJobs, quest: drawQuest, task: drawTask, mail: drawMail, room: drawRoom, book: drawBook, tales: drawTales, tale: drawTale, card: drawCard });
   function show(v, arg) {
@@ -637,9 +637,12 @@
         if (coins() < f.coin) { S().sfx('nope'); FX().shake(b); return say(`코인이 ${f.coin - coins()}개 더 있어야 해요. 조금 더 모아서 다시 와요.`); }
         spend(f.coin); t.own[f.id] = 1; t.room[sid] = f.id; S().sfx('buy'); say(`${eul(f.name)} 놓았어요! 방이 더 멋져졌어요.`);
       } else {
-        const sv = api.save();
-        if (sv.stars < f.star) { S().sfx('nope'); FX().shake(b); return say(`별이 ${f.star - sv.stars}개 더 있어야 해요. 공부하고 놀면 별이 모여요.`); }
-        sv.stars -= f.star; t.own[f.id] = 1; t.room[sid] = f.id; S().sfx('buy'); say(`${eul(f.name)} 놓았어요! 방이 더 멋져졌어요.`);
+        if (api.stars() < f.star) { S().sfx('nope'); FX().shake(b); return say(`별이 ${f.star - api.stars()}개 더 있어야 해요. 공부하고 놀면 별이 모여요.`); }
+        return api.spendStars(f.star, `furn:${f.id}`, (ok) => {
+          if (!ok) { S().sfx('nope'); FX().shake(b); return say('지금은 살 수 없어요. 조금 뒤에 다시 해 봐요.'); }
+          t.own[f.id] = 1; t.room[sid] = f.id; S().sfx('buy'); say(`${eul(f.name)} 놓았어요! 방이 더 멋져졌어요.`);
+          api.persist(); closeOverlay(); drawRoom(); hud();
+        });
       }
       api.persist(); closeOverlay(); drawRoom(); hud();
     });

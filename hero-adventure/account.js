@@ -253,6 +253,11 @@
     login: (login, pw) => enter('/api/login', login, pw),
     async logout() { await api('POST', '/api/logout').catch(() => {}); st.state = 'out'; st.user = null; st.quota = null; st.me = null; parts.clear(); },
     refresh: () => api('GET', '/api/me').then(set),
+    // 충전한 별 쓰기. 같은 key 로 다시 보내면 서버가 또 빼지 않는다. 대답에 남은 충전 별이 온다.
+    spendStars: (amount, key, what) => api('POST', '/api/stars/spend', { amount, key, what }).then((r) => { if (st.user) st.user.paid = r.paid; return r; }, async (e) => {
+      if (e.code === 'short') { const r = await api('GET', '/api/stars').catch(() => null); if (r && st.user) st.user.paid = r.paid; } // 다른 기기에서 이미 쓴 때
+      throw e;
+    }),
     // 사진은 올리지 않는다 (서버도 받지 않는다)
     putHero: (id, s, keepalive) => api('PUT', `/api/hero/${id}`, JSON.stringify(s, (k, v) => (k === 'photo' ? undefined : v)), keepalive ? { keepalive: true } : null),
     delHero: (id) => api('DELETE', `/api/hero/${id}`),

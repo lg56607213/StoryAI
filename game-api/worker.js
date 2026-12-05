@@ -67,7 +67,74 @@ async function me(env, user, headers) {
   if (!user) return json({ user: null }, 200, headers);
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
-  return json(`{"user":{"login":${JSON.stringify(user.login)},"premium":${!!user.premium},"sheets":${user.sheets || 0}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+}
+
+// ── 충전한 별 (star_ledger) ──
+// 돈을 내고 받은 별만 적는 장부. 한 줄이 한 번의 일이고 고치거나 지우지 않는다. 남은 별은 그 계정의 amount 합이다.
+// 놀아서 모은 별은 게임 저장 안에 그대로 있고, 게임은 모은 별을 먼저 쓰고 모자란 만큼만 여기서 쓴다.
+// 표가 아직 없는 DB(migrations/0002 적용 전)에서는 충전 별이 0 인 것으로 보고, 쓰기·충전은 'off' 로 답한다.
+const STAR_MAX = 100000;
+const KEY = /^[A-Za-z0-9_.:-]{6,80}$/;
+const noTable = (e) => /no such table/i.test(String(e && e.message || e));
+async function paidOf(env, userId) {
+  try {
+    const row = await env.DB.prepare('SELECT COALESCE(SUM(amount), 0) AS n FROM star_ledger WHERE user_id = ?1').bind(userId).first();
+    return row ? row.n : 0;
+  } catch (e) {
+    if (noTable(e)) return 0;
+    throw e;
+  }
+}
+const starsOff = () => fail(503, 'off', '별 충전이 아직 준비되지 않았어요.');
+/** 충전 별 쓰기. 남은 별을 보는 것과 적는 것을 한 문장으로 해서, 한꺼번에 여러 번 눌러도 0 아래로 내려가지 않는다.
+    같은 열쇠(key)로 다시 오면 또 빼지 않고 처음 결과를 그대로 답한다 (연결이 끊겨 다시 보낸 때). */
+async function spendStars(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const amount = b.amount, key = String(b.key || ''), what = String(b.what || '').slice(0, 60);
+  if (!Number.isInteger(amount) || amount < 1 || amount > STAR_MAX || !KEY.test(key)) return fail(400, 'bad', '주문을 읽을 수 없어요.');
+  const idem = `${user.id}:${key}`;
+  try {
+    const r = await env.DB.prepare('INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) '
+      + "SELECT ?1, -?2, 'spend', ?3, ?4, ?5 WHERE (SELECT COALESCE(SUM(amount), 0) FROM star_ledger WHERE user_id = ?1) >= ?2 ON CONFLICT(idem) DO NOTHING")
+      .bind(user.id, amount, what, idem, Date.now()).run();
+    const paid = await paidOf(env, user.id);
+    if (r.meta.changes) return json({ ok: true, spent: amount, paid });
+    const old = await env.DB.prepare("SELECT amount FROM star_ledger WHERE idem = ?1 AND user_id = ?2 AND kind = 'spend'").bind(idem, user.id).first();
+    if (old) return json({ ok: true, spent: -old.amount, paid, again: true });
+    return json({ error: 'short', message: '별이 모자라요.', paid }, 409);
+  } catch (e) {
+    if (noTable(e)) return starsOff();
+    throw e;
+  }
+}
+/** 충전·환불 적기 — 결제 서버만 부른다(ADMIN_TOKEN). 주문 번호 하나에 한 번만 적힌다.
+    { login, amount, order, kind: 'credit'(기본) | 'refund' }  환불은 쓰지 않고 남은 별까지만 뺄 수 있다. */
+async function adminCredit(req, env) {
+  const want = env.ADMIN_TOKEN, got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!want || !got || (await sha(got)) !== (await sha(want))) return fail(404, 'none', '없는 주소예요.');
+  const b = await req.json().catch(() => ({}));
+  const kind = b.kind === 'refund' ? 'refund' : 'credit', amount = b.amount, order = String(b.order || '');
+  if (!Number.isInteger(amount) || amount < 1 || amount > STAR_MAX || !KEY.test(order)) return fail(400, 'bad', '주문을 읽을 수 없어요.');
+  const user = await env.DB.prepare('SELECT id FROM users WHERE login = ?1').bind(String(b.login || '').toLowerCase()).first();
+  if (!user) return fail(400, 'user', '없는 계정이에요.');
+  const idem = `${kind === 'refund' ? 'refund' : 'order'}:${order}`, t = Date.now();
+  try {
+    const r = kind === 'credit'
+      ? await env.DB.prepare("INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) VALUES (?1, ?2, 'credit', ?3, ?4, ?5) ON CONFLICT(idem) DO NOTHING")
+        .bind(user.id, amount, order, idem, t).run()
+      : await env.DB.prepare('INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) '
+        + "SELECT ?1, -?2, 'refund', ?3, ?4, ?5 WHERE (SELECT COALESCE(SUM(amount), 0) FROM star_ledger WHERE user_id = ?1) >= ?2 ON CONFLICT(idem) DO NOTHING")
+        .bind(user.id, amount, order, idem, t).run();
+    const paid = await paidOf(env, user.id);
+    if (r.meta.changes) return json({ ok: true, done: true, paid });
+    const old = await env.DB.prepare('SELECT user_id, amount FROM star_ledger WHERE idem = ?1').bind(idem).first();
+    if (old) return json({ ok: true, done: false, again: true, same: old.user_id === user.id && Math.abs(old.amount) === amount, paid }); // 이미 적은 주문
+    return json({ error: 'short', message: '남은 충전 별보다 많이 환불할 수 없어요.', paid }, 409);
+  } catch (e) {
+    if (noTable(e)) return starsOff();
+    throw e;
+  }
 }
 
 const LOGIN = /^[a-z0-9_]{4,20}$/, HASH = /^[0-9a-f]{64}$/;
@@ -371,6 +438,8 @@ export default {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, ''), m = req.method;
     if (!path.startsWith('/api')) return env.ASSETS.fetch(req);
     try {
+      // 결제 서버가 부르는 주소. 브라우저가 아니라서 x-hero 확인보다 앞에 두고, 값이 틀리면 없는 주소처럼 답한다.
+      if (path === '/api/admin/stars/credit' && m === 'POST') return await adminCredit(req, env);
       if (m !== 'GET') { // 다른 사이트가 몰래 보내는 요청을 막는다
         const origin = req.headers.get('origin');
         if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
@@ -383,6 +452,8 @@ export default {
       if (path === '/api/me' && m === 'GET') return await me(env, user);
       if (!user) return fail(401, 'login', '로그인이 필요해요.');
       if (path === '/api/art' && m === 'POST') return await draw(req, env, ctx, user);
+      if (path === '/api/stars' && m === 'GET') return json({ paid: await paidOf(env, user.id) });
+      if (path === '/api/stars/spend' && m === 'POST') return await spendStars(req, env, user);
       const p = path.split('/'); // ['', 'api', 'hero'|'art', hero, art id]
       if (!HERO_ID.test(p[3] || '')) return fail(404, 'none', '없는 주소예요.');
       if (p[2] === 'hero' && p.length === 4) {
