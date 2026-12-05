@@ -322,7 +322,7 @@
       el.className = 'vl-over pg-over';
       el.innerHTML = `<div class="vl-sheet pg-quiz"><button class="round-btn vl-x" data-pgx aria-label="돌아가기">←</button><h2>${o.title}</h2>${o.items ? `<div class="pg-items">${o.items}</div>` : ''}<p class="pg-q">${o.ask}</p>
         <div class="pg-opts${o.num ? ' num' : ''}">${order.map((i) => `<button class="pg-opt" data-o="${i}"><i>${o.opts[i][0]}</i><b>${o.opts[i][1]}</b></button>`).join('')}</div>
-        <div class="pg-why" hidden><span>${C.pic('npc_guard', '🧑‍🏫')}</span><p><b>${o.who || '지킴이 선생님'}</b><em></em></p></div></div>`;
+        <div class="pg-why" hidden><span>${o.whoPic || C.pic('npc_guard', '🧑‍🏫')}</span><p><b>${o.who || '지킴이 선생님'}</b><em></em></p></div></div>`;
       el.addEventListener('click', (e) => {
         if (e.target.closest('[data-pgx]')) { C.sfx('tap'); C.api.hush(); return closeQuiz({ skip: 1, miss }); }
         const b = e.target.closest('[data-o]');
@@ -923,6 +923,6 @@
     C = ctx; resetOcc();
     window.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && sess && !quizEl && barEl && !barEl.hidden && barEl.onTap && !document.querySelector('#town .vl-over')) { e.preventDefault(); barEl.onTap(); } });
   }
-  window.Playground = { init, ents, enter, arrived, leave, leaving, back, chips, chipTap, mapSpots, parentHtml, bookHtml, lines, use, mission, wanted, SAFE, MORAL, KIDS, EQ, BADGES, SAYP,
+  window.Playground = { quiz, init, ents, enter, arrived, leave, leaving, back, chips, chipTap, mapSpots, parentHtml, bookHtml, lines, use, mission, wanted, SAFE, MORAL, KIDS, EQ, BADGES, SAYP,
     get busy() { return !!sess; }, _st: () => ({ kids, occ, sess, pend, ev, band, hold, quiz: !!quizEl }), _ask: ask, _kidTalk: (id) => kids[id] && kidTalk(kids[id]), _ev: (k, v) => { ev[k] = v; }, _pg: pg, _solo: solo, _quit: quit };
 })();

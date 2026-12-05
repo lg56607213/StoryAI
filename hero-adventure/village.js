@@ -18,6 +18,7 @@
   const { EDU, AGES, NPCS, CROPS, ANIMALS, PRODUCTS, RECIPES, GOALS, SITES, LEVELS, SLOTS, FURN, REQUESTS, QUESTS, TALES } = D;
   const LF = window.VillageLife;
   const PGM = window.Playground; // 놀이터(playground.js)
+  const HM = window.HomeLife;    // 우리 집(home.js): 걸어 다니는 집 안 · 꾸미기 · 집 밖
   const { JOBS, STORIES, MEETING, FRIEND, FIRMS, GOODS, CONTRACTS, COLLECT, EXHIBITS, SEASONS, FESTIVALS, ROOMS, ROOM_SLOTS, ROOM_FURN, WORK_WORDS, WORK_ABOUT } = LF;
   const $ = (s) => document.querySelector(s);
   let api = null; // game.js 가 넘겨주는 것: save() persist() hush() speak() S FX confetti go today() name() screen() bindHold()
@@ -220,7 +221,7 @@
     $('#townTitle').textContent = title;
     $('#townStars').textContent = api.stars();
   }
-  const VIEWS = () => ({ home: drawHome, works: drawWorks, museum: drawMuseum, firm: drawFirm, store: drawStore, ranch: drawRanch, craft: drawCraft, market: drawMarket, bank: drawBank, jobs: drawJobs, quest: drawQuest, task: drawTask, mail: drawMail, room: drawRoom, book: drawBook, tales: drawTales, tale: drawTale, card: drawCard });
+  const VIEWS = () => ({ home: drawHome, works: drawWorks, museum: drawMuseum, firm: drawFirm, store: drawStore, ranch: drawRanch, craft: drawCraft, market: drawMarket, bank: drawBank, jobs: drawJobs, quest: drawQuest, task: drawTask, mail: drawMail, room: () => { show('home'); if (area !== 'home') travel('home'); }, book: drawBook, tales: drawTales, tale: drawTale, card: drawCard });
   function show(v, arg) {
     const pl = PLACES.find((p) => p.id === v);
     if (pl && pl.lv && level() < pl.lv) { S().sfx('pop'); return say(`${pl.name}${batchim(pl.name) ? '은' : '는'} 마을이 ${pl.lv}단계가 되면 열려요. 주민의 부탁을 들어주면 마을이 자라요.`); }
@@ -244,8 +245,8 @@
   const WD = window.WorldData, W = () => window.World;
   const vsrc = WD.V, esrc = WD.EP;
   let area = 'village', curArea = null, loaded = ''; // 지금 있는 곳 · 그 땅 · 그려 둔 모습(다리·목장 문이 바뀌면 다시 그린다)
-  const START = { village: [900, 812], farm: [2740, 850], forest: [200, 900], river: [200, 640], hill: [2200, 800], beach: [200, 640], playground: [230, 790] };
-  const sig = () => `${area}|${hasBuilt('bridge') ? 1 : 0}|${level()}|${season().id}`;
+  const START = { village: [900, 812], farm: [2740, 850], forest: [200, 900], river: [200, 640], hill: [2200, 800], beach: [200, 640], playground: [230, 790], home: [1200, 1600] };
+  const sig = () => `${area}|${hasBuilt('bridge') ? 1 : 0}|${level()}|${season().id}|${area === 'home' ? HM.rev() : ''}`;
   let partShown = -1; // 주민을 세워 둔 때(아침·낮·저녁·밤). 때가 바뀌면 다시 세운다
   const rainToday = () => rainy(dayNo(today()));
   /** 하루의 빛과 날씨: 기기의 시계로 아침·낮·저녁·밤, 날짜로 비 */
@@ -288,9 +289,7 @@
     const t = T(), L = WD.LOTS, lv = level(), out = [], st = reqState(), reqBy = {};
     todaysRequests().forEach((r) => { if (!st.done.includes(r.id) && !reqBy[r.npc]) reqBy[r.npc] = r; });
     // 우리 집: 처음에는 작은 초가집, 마을이 자라면 집도 커진다
-    const big = lv >= 5 ? ['bld_house3', 350] : lv >= 3 ? ['bld_house2', 310] : null;
-    const house = big ? box(art(big[0], L.house[0], L.house[1], big[1])) : { x: L.house[0], y: L.house[1], h: 250, w: 260, src: esrc('prop_house_a'), col: { box: [196, 62] } };
-    out.push(Object.assign(house, { id: 'house', name: '우리 집', label: '🚪 집에 들어가기', act: () => goIn('room'), glow: 210, glowY: 0.42 }, partShown === 0 || partShown === 2 ? { fxk: 'smoke', fxx: 30 } : null));
+    HM.villageEnts(L.house, Object.assign({ label: '🚪 집에 들어가기', act: () => { S().sfx('good'); travel('home'); } }, (T().home && T().home.ext && T().home.ext.chim) || partShown === 0 || partShown === 2 ? { fxk: 'smoke' } : null)).forEach((e) => out.push(e));
     out.push(art('prop_mailbox', L.house[0] + 176, L.house[1] + 30, 100, { id: 'mail', col: { r: 16 }, label: '📬 우편함 열기', badge: mailNew() ? '💌' : null, act: () => goIn('mail') }));
     out.push(box(art('bld_bank', L.bank[0], L.bank[1], 330, { id: 'bank', name: '저금통 은행', label: '🐷 저금하러 들어가기', act: () => goIn('bank'), glow: 200, glowY: 0.4 })));
     out.push(box(art('bld_market', L.market[0], L.market[1], 290, { id: 'market', name: '시장', label: '🧺 시장에서 팔기', badge: carryCount() ? '⭐' : null, act: () => goIn('market') }), 0.8, 0.2));
@@ -325,7 +324,8 @@
     }
     villageExtra(out);
     folk(out, reqBy);
-    return out.concat(curArea.deco);
+    const yr = HM.yardClear(L.house); // 마당을 꾸몄으면 그 안에 자라던 나무·덤불은 치운다
+    return out.concat(yr ? curArea.deco.filter((e) => e.glow || !(e.x > yr[0] && e.x < yr[2] && e.y > yr[1] && e.y < yr[3])) : curArea.deco);
   }
   /** 그곳에 사는 주민들: 오늘 부탁이 있으면 머리 위에 느낌표가 뜬다 */
   function folk(out, reqBy) {
@@ -371,11 +371,12 @@
     return out.concat(curArea.deco);
   }
   const buildEnts = () => { partShown = sky0().part; return buildEnts0(); };
-  const buildEnts0 = () => applyErrand(({ village: villageEnts, farm: farmEnts, forest: forestEnts, river: riverEnts, hill: hillEnts, beach: beachEnts, playground: () => PGM.ents().concat(curArea.deco) })[area]());
+  const buildEnts0 = () => applyErrand(({ village: villageEnts, farm: farmEnts, forest: forestEnts, river: riverEnts, hill: hillEnts, beach: beachEnts, playground: () => PGM.ents().concat(curArea.deco), home: () => HM.ents() })[area]());
   function loadArea(id, x, y) {
     area = id;
     const sn = season().id;
-    curArea = WD.AREAS[id]({ bridge: hasBuilt('bridge'), ranch: level() >= 2, lv: level(), season: sn });
+    curArea = id === 'home' ? HM.area() : WD.AREAS[id]({ bridge: hasBuilt('bridge'), ranch: level() >= 2, lv: level(), season: sn });
+    if (id === 'home') HM.enter(); else HM.leave(); // 집 안: 단짝이 제자리에 머물고, 꾸미던 것은 마무리한다
     if (curArea.ground) curArea.ground.season = sn;
     if (id === 'playground') PGM.enter(); else PGM.leave(); // 놀이터에 들어서면 친구들이 놀고 있다
     loaded = sig();
@@ -407,7 +408,7 @@
       did = 1; going = null;
       loadArea(to, at && at[0], at && at[1]); chips(); hud();
       if (r !== run) return; // 그사이 다른 화면으로 갔으면 말은 하지 않는다
-      if (then) later(500, then); else if (to === 'playground') later(450, PGM.arrived); else later(350, () => (SAY[to] ? tell(SAY[to]) : say(to === 'farm' ? '농장에 왔어요.' : '마을에 왔어요.')));
+      if (then) later(500, then); else if (to === 'playground') later(450, PGM.arrived); else if (to === 'home') later(450, HM.arrived); else later(350, () => (SAY[to] ? tell(SAY[to]) : say(to === 'farm' ? '농장에 왔어요.' : '마을에 왔어요.')));
     };
     W().fadeOut(arrive);
     setTimeout(arrive, 1500); // 화면이 쉬고 있어 그림이 멈춰도(다른 창·느린 기기) 반드시 도착한다
@@ -638,12 +639,15 @@
     const est = erStage();
     $('#vwChips').innerHTML = `${est ? `<button class="vw-chip er" data-wc="er">⭐ ${est.k === 'go' ? est.label.replace(/^\S+\s/, '') : '이어서 하기'} <i>▶</i></button>` : ''}${!est && !left && area === 'village' && W()._s.ents.some((x) => x.badge === '💛') ? '<button class="vw-chip hot" data-wc="story">💛 오늘의 이야기</button>' : ''}<button class="vw-chip${left && !est ? ' hot' : ''}" data-wc="req">${left ? `📋 오늘의 부탁 <b>${left}</b>` : '✅ 오늘의 부탁 끝!'}</button><button class="vw-chip" data-wc="bag">🧺 <b>${cc}</b></button>${area === 'farm' ? `<button class="vw-chip" data-wc="can">💧 <b>${t.can}/${CAN_MAX}</b></button>` : ''}<button class="vw-chip" data-wc="sky">${sk.icon}</button>`;
     if (area === 'playground') $('#vwChips').insertAdjacentHTML('beforeend', PGM.chips());
+    if (area === 'home') $('#vwChips').insertAdjacentHTML('beforeend', `${HM.chips()}<button class="vw-chip" data-wc="hbook">📒 도감</button><button class="vw-chip" data-wc="hcard">🏅 자랑 카드</button>`);
     $('#vwGo').innerHTML = area !== 'village' ? '<i>🏡</i><b>마을 가기</b>' : '<i>🌱</i><b>농장 가기</b>';
   }
   function chipTap(k) {
     const t = T();
     S().sfx('tap');
     if (k.startsWith('pg')) return PGM.chipTap(k);
+    if (k === 'hbook' || k === 'hcard') return show(k.slice(1));
+    if (k.startsWith('hm')) return HM.chipTap(k);
     if (k === 'er') {
       const st = erStage();
       if (!st) return;
@@ -675,6 +679,7 @@
     if (area === 'hill') return [['firm_mill', '🌬️', '풍차 방앗간'], ['power', '🔋', '발전소'], go('farm'), go('village')];
     if (area === 'beach') return [go('river'), go('village')];
     if (area === 'playground') return PGM.mapSpots().concat([go('village')]);
+    if (area === 'home') return HM.mapSpots().concat([go('village')]);
     return [['house', '🏠', '우리 집'], ['site_fountain', '⛲', '분수대'], ['site_well', '🪣', '우물'], ['bank', '🐷', '저금통 은행'], ['market', '🧺', '시장'], ['bakery', '🍞', '빵집'], ['board', '🔨', '마을 일'], ['works', '👔', '직업 체험'], ['post', '📮', '우체국'], ['fire', '🚒', '소방서'], ['podium', '🔔', '마을 회의'], ['wisetree', '🦉', '지혜 나무']]
       .concat(br ? [['museum', '🏛️', '박물관'], ['clinic', '🏥', '병원'], ['school', '🏫', '학교']] : [], [go('playground'), go('farm')], gate('forest') ? [go('forest')] : [], br && gate('river') ? [go('river')] : []);
   }
@@ -1234,8 +1239,8 @@
   // ── 고르기 판(씨앗 고르기 · 낱말 고르기 · 세기) ────────────
   // ══ 마을 생활 2: 마을 밖(숲·강가·언덕·바닷가) · 모으기 · 박물관 · 마을기업 · 납품 계약 · 계절과 잔치 · 집의 방들 · 작품 ══
   // 내용은 village_life.js, 땅은 world_data.js. 여기서는 그것을 세우고 돌린다. 고정된 말은 SAY 에 모아 둔다(녹음 목록에 실린다).
-  const AREA_NAME = { village: '마을', farm: '농장', forest: '숲', river: '강가', hill: '언덕', beach: '바닷가', playground: '놀이터' };
-  const AREA_ICON = { village: '🏡', farm: '🌱', forest: '🌲', river: '🎣', hill: '🌬️', beach: '🏖️', playground: '🛝' };
+  const AREA_NAME = { home: '우리 집', village: '마을', farm: '농장', forest: '숲', river: '강가', hill: '언덕', beach: '바닷가', playground: '놀이터' };
+  const AREA_ICON = { home: '🏠', village: '🏡', farm: '🌱', forest: '🌲', river: '🎣', hill: '🌬️', beach: '🏖️', playground: '🛝' };
   const SAY = {
     forest: '숲에 왔어요. 곤충과 꽃을 찾아볼까요?', river: '강가에 왔어요. 나루터에서 낚시를 할 수 있어요.', hill: '언덕에 왔어요. 바람이 시원하게 불어요.', beach: '바닷가에 왔어요. 모래밭에서 조개를 찾아볼까요?',
     again: '또 만났어요. 도감에 벌써 있어요.', fishRest: '오늘은 물고기들이 쉬고 있어요. 내일 또 와요.', fishWait: '낚싯대를 드리우고 조용히 기다려요.',
@@ -1514,7 +1519,7 @@
         t.works.push({ d: today(), name: `${a} ${b}`, about: WORK_ABOUT[+k.dataset.about], img });
         while (t.works.length > 8) t.works.shift();
         t.stat.works = (t.stat.works || 0) + 1; mon().works = (mon().works || 0) + 1;
-        api.persist(); closeOverlay(); S().sfx('fanfare'); api.confetti(30); drawRoom('art'); say(SAY.paintDone);
+        api.persist(); closeOverlay(); S().sfx('fanfare'); api.confetti(30); refreshWorld(); tell(SAY.paintDone);
       });
       later(300, () => say(SAY.paintAbout));
     };
@@ -1594,6 +1599,7 @@
         <section><h3>마을 생활 <em>(직접 걸어가서 한 일)</em></h3><dl class="vp-facts"><div><dt>밭 갈기</dt><dd>${t.stat.till || 0}번</dd></div><div><dt>물 주기</dt><dd>${t.stat.water || 0}번</dd></div><div><dt>거두고 모은 것</dt><dd>${sum(t.stat.harvest)}개</dd></div><div><dt>동물 먹이 주기</dt><dd>${t.stat.feed || 0}번</dd></div><div><dt>주민에게 먼저 인사</dt><dd>${t.stat.greet || 0}번</dd></div><div><dt>창고에 둔 것</dt><dd>${sum(t.bag)}개</dd></div></dl>
           <p class="vp-note">농사는 밭 갈기 → 씨앗 심기 → 물 주기 → 기다리기 → 거두기 → 창고 → 시장의 차례로 합니다. 물이 마르면 자라기를 멈추고 기다릴 뿐, 시들거나 잃지 않습니다.</p></section>
         ${PGM.parentHtml()}
+        ${HM.parentHtml()}
         ${monthHtml()}
         <section><h3>오늘 아이와 나눌 이야기</h3><ul class="vp-talk">${talkList().map((q) => `<li>${q}</li>`).join('')}</ul></section>
         <div class="vp-foot"><button class="big-btn" data-px>닫기</button></div></div>`;
@@ -1679,6 +1685,7 @@
     WORK_WORDS.forEach((l) => l.forEach(add)); WORK_ABOUT.forEach(add); GOODS.forEach((x) => add(x.name));
     NUM.forEach(add);
     PGM.lines().forEach(add);
+    HM.lines().forEach(add);
     ['맞아요!', '다시 들어 봐요.', '딱 맞아요!', '모두 몇 개일까요?', '같이 세어 볼까요?', '천천히 다시 생각해 봐요.', '다시 생각해 볼까요?', '무엇을 가장 먼저 할까요? 다시 생각해 봐요.', '그건 조금 뒤에 해요. 그다음에는 무엇을 할까요?',
       ...FIRST_HI, '화면을 누르면 그곳으로 걸어가요.', '마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.',
       '오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.', '농장에 왔어요.', '마을에 왔어요.', '도움이 필요하면 꼭 말할게요.', '지난번에 도와줘서 고마웠어요.', '차곡차곡 저금해서 짓는 곳이에요. 저금통 은행에 가 볼까요?',
@@ -1694,10 +1701,11 @@
 
   function open() { api.go('town'); }
   function enter() { T(); show('home'); }
-  function stop() { run++; PGM.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
+  function stop() { run++; PGM.leave(); HM.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
   function back() {
     S().sfx('tap'); api.hush();
     if (PGM.back()) return; // 놀이터: 고르는 판을 닫거나 타던 것을 그만둔다
+    if (HM.back()) return;  // 우리 집: 꾸미기를 마친다
     if ($('#town .vl-over')) { run++; return closeOverlay(); }
     if ((view === 'quest' || view === 'task' || view === 'tale') && cur) return show(cur.back);
     if (view === 'book' || view === 'card') return show('room');
@@ -1709,9 +1717,11 @@
     api = a;
     setInterval(tick, 5000);
     PGM.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, later, overlay, closeOverlay, pic, art, sign, travel, refresh: refreshWorld, today, dayNo, hash, rain: rainToday, addCoins, gstat, wk, weekState, friendOf, FRIEND, hasBuilt, checkLevel, NUM });
+    HM.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, later, overlay, closeOverlay, pic, ipic, npic, art, vsrc, esrc, item, ITEMS, NPCS, FOLK: WD.FOLK, COLLECT, ALL_FURN, travel, refresh: refreshWorld, today, dayNo, hash, rain: rainToday, sky0: sky, level, stars: coins, pay, payFail, hud,
+      gstat, wk, mon, learned, friendOf, FRIEND, NUM, batchim, quiz: PGM.quiz, pick, paint, reqDone: () => reqState().done.length });
     W().init($('#vwCanvas'), {
       art: (id) => (window.EP1_ART || {})[id], suit: () => api.save().suit || 'hero', heroName: () => (api.save().hero && api.save().hero.name) || '',
-      pal: () => api.pal(), sky, sfx: (n) => S().sfx(n),
+      pal: () => api.pal(), sky: () => (area === 'home' ? HM.sky() : sky()), sfx: (n) => S().sfx(n),
       guide: todo,
       carry: () => (errand && errand.hold ? { src: ART()[errand.hold] ? vsrc(errand.hold) : '' } : carryCount() ? { src: vsrc('tool_basket') } : null),
       typing: () => view !== 'home' || !!$('#town .vl-over'),
@@ -1780,5 +1790,5 @@
     });
   }
 
-  window.Village = { init, open, enter, stop, lobby, summary, parent, rest, lines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show };
+  window.Village = { init, open, enter, stop, lobby, summary, parent, rest, lines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at) };
 })();

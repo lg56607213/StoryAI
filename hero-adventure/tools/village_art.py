@@ -382,6 +382,145 @@ def write_index():
     return len(idx)
 
 
+# ── 우리 집(걸어 다니는 집 안): 붙박이 살림 · 새 가구 · 집 밖 꾸밈 ──
+for _id, _d, _k, _h in [
+    ('home_stove', 'a low kitchen counter with a two-burner stove on top, one small steel kettle sitting on a burner, and a cute oven door below, cream and warm wood colors', 'green', 170),
+    ('home_sink', 'a kitchen sink counter with a steel faucet, a dish rack with two plates, and wooden cabinet doors below, cream and warm wood colors', 'green', 170),
+    ('home_fridge', 'a cute pale yellow refrigerator with two doors and a few round colorful magnets', 'green', 220),
+    ('home_table', 'a wooden dining table with a red checkered tablecloth and two small wooden chairs, the table top is empty', 'green', 150),
+    ('home_bath', 'a white bathtub full of soap bubbles with a steel faucet and a yellow rubber duck', 'green', 140),
+    ('home_basin', 'a child-height bathroom washbasin with a round mirror above it, a cup with two toothbrushes and a bar of soap', 'green', 210),
+    ('home_toybox', 'an open wooden toy chest painted sky blue with yellow stars, the lid open, empty inside', 'green', 110),
+    ('home_yo', 'a Korean floor mattress bed (yo) with a neatly spread pastel yellow quilt blanket and a small white pillow, lying on the floor, seen from the front and slightly above', 'green', 90),
+    ('home_toy_bear', 'a small brown teddy bear toy sitting', 'green', 60),
+    ('home_toy_car', 'a small red wooden toy car', 'green', 50),
+    ('home_toy_ball', 'a small striped rubber ball toy, blue and yellow', 'green', 50),
+    ('home_phone', 'a cute retro yellow rotary home telephone on a small round wooden side table', 'green', 120),
+    ('home_books', 'a low wooden bookcase with two shelves of colorful picture books and a round reading cushion beside it', 'green', 140),
+    ('home_plantpot', 'a leafy green houseplant in a terracotta pot', 'magenta', 120),
+]:
+    wprop(_id, _d, _k, _h)
+for _id, _d, _k, _h in [
+    ('f_bed', 'a child bed with a headboard shaped like a big green leaf and a blanket with a little red mushroom pattern', 'magenta', 170),
+    ('f_chair', 'an armchair shaped like a tree stump with a soft moss-green cushion', 'magenta', 130),
+    ('f_lamp', 'a floor lamp shaped like a tall red mushroom with white dots, glowing warm', 'green', 170),
+    ('f_rug', 'a rug shaped like one big green leaf, seen from the front lying flat', 'magenta', 70),
+    ('s_bed', 'a child bed shaped like a little wooden rowing boat with a blue and white striped blanket', 'green', 170),
+    ('s_chair', 'an armchair shaped like a big open peach-colored seashell', 'green', 130),
+    ('s_lamp', 'a floor lamp shaped like a red and white lighthouse with a glowing top', 'green', 170),
+    ('s_rug', 'a round blue rug with a white wave pattern, seen from the front lying flat', 'green', 70),
+    ('u_bed', 'a child bed shaped like a white and red toy rocket lying down with a navy starry blanket', 'green', 170),
+    ('u_chair', 'a yellow crescent-moon-shaped rocking chair with a small star cushion', 'green', 130),
+    ('u_lamp', 'a floor lamp whose shade is a glowing orange ringed planet', 'green', 170),
+    ('u_rug', 'a star-shaped navy blue rug with small yellow stars, seen from the front lying flat', 'green', 70),
+    ('h_bed', 'a low traditional Korean wooden bed with a rainbow saekdong striped silk quilt and a round bolster pillow', 'green', 150),
+    ('h_table', 'a small round traditional Korean wooden tea table (soban) with a white teapot and two cups on it', 'green', 100),
+    ('h_lamp', 'a traditional Korean standing lantern lamp with a red and blue silk shade (cheongsachorong) on a wooden stand, glowing warm', 'green', 170),
+    ('h_chest', 'a traditional Korean wooden chest (bandaji) with brass butterfly-shaped fittings and a folded quilt on top', 'green', 130),
+    ('h_rug', 'a square traditional Korean silk floor cushion mat in red with a gold border, seen from the front lying flat', 'green', 60),
+    ('k_cupboard', 'a kitchen dish cupboard with glass doors showing colorful bowls and cups', 'green', 190),
+    ('k_fruit', 'a wicker fruit basket full of apples, oranges and bananas on a small wooden stool', 'green', 110),
+    ('b_towel', 'a wooden towel rack with two fluffy towels, one blue and one yellow', 'green', 150),
+    ('b_mat', 'a fluffy white bath mat shaped like a cloud, seen from the front lying flat', 'green', 60),
+    ('b_laundry', 'a wicker laundry basket with a striped cloth liner', 'green', 110),
+    ('w_map', 'a wooden framed picture of a colorful simple world map with no writing', 'green', 110),
+    ('w_flower', 'a white picture frame with a painting of red and yellow flowers in a blue vase', 'green', 110),
+    ('w_stars', 'a framed navy poster of simple star constellations joined by thin lines, no writing', 'green', 110),
+    ('w_clock', 'a wall clock shaped like a cute brown owl with a plain round clock face on its tummy, two clock hands, no numbers', 'green', 110),
+    ('x_plant', 'a big monstera plant in a woven basket pot', 'magenta', 170),
+    ('x_cactus', 'a cute round cactus with one pink flower in a yellow pot', 'magenta', 100),
+    ('x_piano', 'a small upright toy piano painted red with black and white keys and a little stool', 'green', 140),
+    ('x_fish', 'a small fish tank on a wooden stand with two orange goldfish and green water plants', 'magenta', 150),
+    ('x_globe', 'a globe of the earth on a wooden stand', 'magenta', 120),
+    ('x_tent', 'an indoor play teepee tent for children made of cream cloth with colorful bunting flags and a cushion inside', 'green', 190),
+    ('p_tunnel', 'a pet play tunnel made of striped orange and blue fabric', 'green', 90),
+    ('p_heart', 'a soft heart-shaped red pet cushion bed', 'green', 70),
+]:
+    furn(_id, _d, _k, _h)
+add('bld_house4', 'sprite', f'{STYLE} ' + E.PROP.format(d='the same Korean hanok house as in the reference picture, drawn from the same three-quarter angle and in the same style, but grown into a cozy TWO-storey family house: two floors with white plaster walls and brown wooden beams, round lattice windows on both floors, a small wooden balcony on the upper floor, a dark grey tiled curved roof, a wooden porch deck in front, no people', s=E.sprite('green')), refs=['bld_house3'], key='green', h=420)
+for _id, _d, _k, _h in [
+    ('ext_chimney_brick', 'one short red brick chimney with a clay cap, just the chimney piece alone', 'green', 80),
+    ('ext_chimney_stone', 'one short grey stone chimney with a little metal hat, just the chimney piece alone', 'green', 80),
+    ('ext_flowerbox', 'a small wooden window flower box full of red, yellow and pink flowers, just the box alone', 'green', 50),
+    ('ext_lantern', 'one small hanging paper lantern in warm orange with a tassel, glowing', 'green', 60),
+    ('ext_wreath', 'a round door wreath made of green leaves, red berries and a yellow ribbon', 'magenta', 60),
+    ('yard_flowerbed', 'a small garden flower bed edged with round stones, full of tulips, daisies and cosmos flowers', 'green', 90),
+    ('yard_pyeongsang', 'a low wide traditional Korean wooden outdoor platform bench (pyeongsang) with a straw mat and a small tray of sliced watermelon on it', 'green', 110),
+    ('yard_swing', 'a small wooden garden swing seat for two hanging from a wooden A-frame, with a striped cushion', 'green', 200),
+]:
+    wprop(_id, _d, _k, _h)
+
+# ── 큰 숲: 숲 지킴이 아저씨 · 숲길에 서는 것 · 동물 · 버섯·열매·나물·잎 ──
+npc('ranger', 'a kind middle-aged forest ranger man with a khaki bucket hat, a green vest with pockets over a beige shirt, brown hiking boots and binoculars around his neck', 'magenta', 180)
+for _id, _d, _k, _h in [
+    ('fo_gate', 'a rustic forest trail entrance gate: two thick log posts and a log crossbeam on top decorated with pine cones and green garlands, with a small blank wooden plank hanging from it, no writing', 'magenta', 300),
+    ('fo_deck', 'a wooden mountain-top observation deck with a safety railing and one brass telescope on a stand', 'green', 220),
+    ('fo_tent', 'an orange and cream camping dome tent with its door flap open', 'green', 200),
+    ('fo_fire', 'a cozy campfire burning inside a neat ring of round stones, bright orange flames', 'green', 110),
+    ('fo_fire_off', 'an unlit campfire: a neat ring of round stones with a small stack of dry logs inside, no flames', 'green', 80),
+    ('fo_bucket', 'a metal bucket full of water', 'green', 60),
+    ('fo_sign', 'a wooden trail signpost with two blank arrow-shaped boards pointing left and right, no writing', 'green', 150),
+    ('fo_hive', 'a round wild beehive hanging from a tree branch with a few bees flying around it', 'green', 150),
+    ('fo_snake', 'a small green snake coiled on a rock with its head raised, clearly a snake but drawn in a gentle not-scary cartoon way', 'magenta', 70),
+    ('fo_nest', 'a bird nest made of twigs with three pale blue eggs, resting in the fork of a branch', 'green', 80),
+    ('fo_sapling_1', 'a tiny tree seedling with two leaves growing from a small mound of dark soil', 'magenta', 60),
+    ('fo_sapling_2', 'a young sapling tree about knee high with a thin stem and a dozen fresh green leaves, tied to a small wooden support stake', 'magenta', 120),
+    ('fo_sapling_3', 'a small young tree with a slender trunk and a round crown of fresh green leaves', 'magenta', 210),
+    ('fo_rings', 'a wide cut tree stump seen from the front and slightly above, the flat top clearly showing concentric growth rings', 'green', 90),
+    ('fo_litter', 'a small pile of litter on the ground: one crumpled soda can, one plastic bottle and a snack wrapper, no writing', 'green', 50),
+    ('fo_bin', 'a wooden park recycling bin with a round hole and a green lid, no writing', 'magenta', 110),
+    ('fo_bench', 'a rustic bench made from a split log', 'green', 80),
+    ('fo_logbridge', 'a bridge made of one huge fallen tree log with a flattened top and a rope handrail on wooden posts, seen exactly from the side', 'green', 130),
+    ('tr_pine', 'a tall Korean red pine tree with a reddish curved trunk and layered dark green needle clouds', 'magenta', 330),
+    ('tr_maple', 'a maple tree with a brown trunk and a round crown of bright red and orange maple leaves', 'green', 300),
+    ('tr_ginkgo', 'a ginkgo tree with a brown trunk and a tall crown of bright yellow fan-shaped leaves', 'green', 320),
+    ('tr_oak', 'a big old oak tree with a thick trunk, a wide round green crown and a few acorns', 'magenta', 320),
+]:
+    wprop(_id, _d, _k, _h)
+for _id, _d, _k, _h in [
+    ('fo_squirrel', 'a cute brown squirrel with a big fluffy tail holding an acorn', 'green', 80),
+    ('fo_deer', 'a gentle young roe deer with big eyes and small antlers, standing', 'green', 170),
+    ('fo_woodpecker', 'a cute woodpecker with a red cap, black and white wings, clinging to a short piece of tree trunk', 'green', 120),
+    ('fo_owl', 'a round sleepy wild brown owl perched on a short branch', 'green', 110),
+    ('fo_rabbit', 'a cute wild brown rabbit sitting up with long ears', 'green', 80),
+]:
+    add(_id, 'sprite', f'{STYLE} Adorable wild forest animal sprite for a cozy kids nature game, chubby round body, big sparkling eyes, side-front view: {_d}. {E.sprite(_k)}', key=_k, h=_h)
+for _id, _d, _k in [
+    ('mu_pyogo', 'one shiitake mushroom with a wide brown cracked cap and a short pale stem', 'green'),
+    ('mu_songi', 'one pine mushroom (matsutake) with a thick pale stem and a light brown rounded cap', 'green'),
+    ('mu_neutari', 'a cluster of grey oyster mushrooms growing in layers', 'green'),
+    ('mu_fly', 'one bright red toadstool mushroom with white dots on the cap (fly agaric), pretty but poisonous-looking', 'green'),
+    ('mu_white', 'one pure white tall slender mushroom with a ring on the stem and a bulb at the base (a poisonous death-cap-like mushroom)', 'green'),
+    ('mu_glow', 'a cluster of yellow-orange mushrooms that glow faintly green (a poisonous moonlight mushroom)', 'magenta'),
+    ('mu_odd', 'one strange purple mushroom with a wavy cap and blue spots that nobody recognizes', 'green'),
+    ('nu_sanddalgi', 'a small handful of bright red wild raspberries with two green leaves', 'green'),
+    ('nu_bam', 'two shiny brown chestnuts next to an open spiky green chestnut burr', 'magenta'),
+    ('nu_dotori', 'three brown acorns with their little caps', 'green'),
+    ('nu_jat', 'one brown pine cone with a few pine nuts beside it', 'green'),
+    ('nu_odd', 'a small sprig of shiny dark purple-black unknown wild berries with pointed leaves', 'green'),
+    ('na_ssuk', 'a small bunch of fresh mugwort leaves (ssuk), soft grey-green feathery leaves', 'magenta'),
+    ('na_naengi', 'a shepherd\'s purse spring herb (naengi) with a flat rosette of jagged green leaves and a thin white root', 'magenta'),
+    ('na_gosari', 'three young bracken fern shoots (gosari) with curled fiddlehead tops, brownish green', 'magenta'),
+    ('na_dallae', 'a small bunch of wild chives (dallae) with thin green leaves and tiny white bulbs', 'magenta'),
+    ('st_gajae', 'a cute small brown freshwater crayfish with two claws', 'green'),
+    ('st_dasulgi', 'three small dark spiral freshwater snails (dasulgi) on a wet pebble', 'green'),
+    ('lf_oak', 'one green oak leaf with wavy lobed edges', 'magenta'),
+    ('lf_maple', 'one bright red maple leaf with five pointed lobes', 'green'),
+    ('lf_ginkgo', 'one bright yellow fan-shaped ginkgo leaf', 'green'),
+    ('lf_pine', 'a small sprig of green pine needles in pairs', 'magenta'),
+    ('meal_egg', 'a white plate with one sunny-side-up fried egg', 'green'),
+    ('meal_soup', 'a bowl of warm orange carrot soup with a spoon', 'green'),
+    ('meal_salad', 'a bowl of fresh salad with tomato slices, carrot sticks and lettuce', 'magenta'),
+    ('meal_jeon', 'a plate with three round golden potato pancakes', 'green'),
+    ('meal_toast', 'a plate with a slice of golden toast drizzled with honey', 'green'),
+    ('meal_shake', 'a tall glass of pink strawberry milk with a straw', 'green'),
+    ('meal_bibim', 'a bowl of mixed rice with colorful wild vegetables and a fried egg on top (bibimbap)', 'green'),
+    ('meal_mushsoup', 'a bowl of creamy mushroom soup with sliced mushrooms on top', 'green'),
+]:
+    item(_id, _d, _k, 96)
+BY_ID.update({p['id']: p for p in P})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only')

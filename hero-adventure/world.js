@@ -90,6 +90,7 @@
     const x0 = tx * TILE, y0 = ty * TILE, x1 = x0 + TILE, y1 = y0 + TILE;
     x.scale(q, q); x.translate(-x0, -y0);
     x.fillStyle = col[0]; x.fillRect(x0, y0, TILE, TILE);
+    if (g.paint) { g.paint(x, x0, y0, x1, y1); return cvs; } // 집 안처럼 제 손으로 그리는 땅(벽·바닥)
     const hit = (px, py, r) => px + r > x0 && px - r < x1 && py + r > y0 && py - r < y1;
     area._blots.forEach((b) => {
       if (!hit(b.x, b.y, b.r)) return;
@@ -341,7 +342,7 @@
   }
   function centerCam(snap) {
     const vw = W / scale, vh = H / scale, a = S.area, h = S.hero;
-    const tx = Math.max(0, Math.min(a.w - vw, h.x - vw / 2)), ty = Math.max(0, Math.min(a.h - vh, h.y - HERO_H * 0.45 - vh / 2));
+    const f = S.camFree, tx = Math.max(0, Math.min(a.w - vw, (f ? f.x : h.x) - vw / 2)), ty = Math.max(0, Math.min(a.h - vh, (f ? f.y : h.y - HERO_H * 0.45) - vh / 2)); // camFree: 꾸미기 중에는 손으로 화면을 옮긴다
     if (snap) { S.cam.x = tx; S.cam.y = ty; } else { S.cam.x += (tx - S.cam.x) * 0.12; S.cam.y += (ty - S.cam.y) * 0.12; }
   }
   function tryMove(dx, dy) {
@@ -399,10 +400,10 @@
     } else h.moving = false;
     // 단짝이 뒤따라온다
     const p = S.pal, back = h.dir === 'left' ? [70, 8] : h.dir === 'right' ? [-70, 8] : h.dir === 'up' ? [46, 50] : [-56, -34];
-    const tx = h.x + back[0], ty = h.y + back[1], pd = Math.hypot(tx - p.x, ty - p.y);
+    const st = p.stay, tx = st ? st.x : h.x + back[0], ty = st ? st.y : h.y + back[1], pd = Math.hypot(tx - p.x, ty - p.y); // stay: 집 안에서 제 자리에 머문다(밤에는 잠자리)
     p.moving = pd > 26;
     if (p.moving) { const v = Math.min(pd, (pd > 240 ? SPEED * 1.6 : SPEED * 0.92) * dt); p.x += ((tx - p.x) / pd) * v; p.y += ((ty - p.y) / pd) * v; p.face = tx < p.x ? -1 : 1; p.bob += dt * 12; }
-    if (pd > 900) { p.x = tx; p.y = ty; }
+    if (pd > 900 && !st) { p.x = tx; p.y = ty; }
     // 단짝의 몸짓: 내가 기뻐하면 같이 뛰고, 가만히 서 있으면 혼자 폴짝거리거나(밤에는) 존다
     p.hopT = Math.max(0, (p.hopT || 0) - dt);
     const hasPal = !!(hooks.pal && hooks.pal());
@@ -649,7 +650,7 @@
     const a = S.area, k = dpr * scale;
     const cx = Math.round(S.cam.x * k) / k, cy = Math.round(S.cam.y * k) / k, vw = W / scale, vh = H / scale;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.fillStyle = '#8fd16a'; c.fillRect(0, 0, W, H);
+    c.fillStyle = a.bg || '#8fd16a'; c.fillRect(0, 0, W, H);
     c.setTransform(k, 0, 0, k, -cx * k, -cy * k);
     const q = Math.min(2, Math.max(0.75, Math.round(k * 4) / 4));
     for (let ty = Math.floor(cy / TILE); ty * TILE < cy + vh; ty++) for (let tx = Math.floor(cx / TILE); tx * TILE < cx + vw; tx++) {
@@ -782,6 +783,7 @@
     hero: () => S.hero, pos: () => (S.area ? { area: S.area.id, x: Math.round(S.hero.x), y: Math.round(S.hero.y) } : null),
     get busy() { return S.busy; }, set busy(v) { S.busy = !!v; },
     get on() { return on; },
+    toWorld: (px, py) => toWorld(px, py), camAt: (x, y) => { S.camFree = x == null ? null : { x, y }; }, palStay: (o) => { S.pal.stay = o || null; }, view: () => ({ scale, W, H, cx: S.cam.x, cy: S.cam.y }),
     _s: S, _tap: tap, _findPath: findPath, _blocked: blocked, _view: () => ({ scale, W, H, dpr }),
   };
 })();
