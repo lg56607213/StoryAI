@@ -45,6 +45,22 @@
     { id: 'guitar', icon: '🎸', name: '기타', price: 200, at: [84, 15] },
     { id: 'castle', icon: '🏰', name: '성 장난감', price: 250, at: [72, 14] },
     { id: 'crown', icon: '👑', name: '왕관', price: 300, at: [90, 0] },
+    // 2026-12 에 늘린 선물 — 장난감 30~80, 가구 90~150, 집(텐트) 180. 벽에 거는 것은 바닥에서 58% 위쪽에 둔다
+    { id: 'yoyo', icon: '🪀', name: '요요', price: 30, at: [36, 0] },
+    { id: 'kite', icon: '🪁', name: '연', price: 40, at: [28, 66] },
+    { id: 'ribbon', icon: '🎀', name: '리본 장식', price: 40, at: [50, 66] },
+    { id: 'puzzle', icon: '🧩', name: '퍼즐', price: 50, at: [19, 0] },
+    { id: 'duck', icon: '🦆', name: '오리 인형', price: 60, at: [57, 0] },
+    { id: 'book', icon: '📚', name: '그림책', price: 60, at: [66, 0] },
+    { id: 'paint', icon: '🎨', name: '그림 도구', price: 70, at: [30, 14] },
+    { id: 'lantern', icon: '🏮', name: '등불', price: 70, at: [77, 58] },
+    { id: 'clock', icon: '🕰️', name: '시계', price: 80, at: [63, 60] },
+    { id: 'rainbow', icon: '🌈', name: '무지개 장식', price: 80, at: [91, 58] },
+    { id: 'board', icon: '🛹', name: '스케이트보드', price: 80, at: [46, 0] },
+    { id: 'frame', icon: '🖼️', name: '액자', price: 90, at: [37, 60] },
+    { id: 'sofa', icon: '🛋️', name: '폭신한 소파', price: 120, at: [55, 15] },
+    { id: 'bed', icon: '🛏️', name: '단짝 침대', price: 150, at: [42, 15] },
+    { id: 'tent', icon: '⛺', name: '놀이 텐트', price: 180, at: [64, 14] },
   ];
   const SAY = {
     pick: '어떤 알을 키워 볼까요? 마음에 드는 알을 골라 보세요!',
