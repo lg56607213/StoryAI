@@ -36,6 +36,7 @@ public class PaymentService {
     private final VideoJobRepository videoJobRepository;
     private final WorkflowEngine workflowEngine;
     private final CouponService couponService;
+    private final com.storyai.backend.game.GamePayService gamePayService;
 
     /** 결제 성공 후 고객이 돌아올 프론트 주소(성공/실패/취소). */
     @Value("${storyai.frontend-url:http://localhost:5173}")
@@ -134,6 +135,10 @@ public class PaymentService {
         if (orderNo == null || orderNo.isBlank()) {
             log.warn("결제 통지에 ORDERNO 없음: {}", params.keySet());
             return false;
+        }
+        // 게임 결제(별 충전 GS… · 이야기 이용권 GP…)는 같은 통지 주소로 오므로 주문번호로 갈라 넘긴다.
+        if (com.storyai.backend.game.GamePayService.isGameOrder(orderNo)) {
+            return gamePayService.handleNotify(params);
         }
         Payment payment = paymentRepository.findByOrderNo(orderNo).orElse(null);
         if (payment == null) {

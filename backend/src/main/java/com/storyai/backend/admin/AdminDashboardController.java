@@ -52,6 +52,7 @@ public class AdminDashboardController {
     private final PaymentRepository paymentRepository;
     private final VideoJobRepository videoJobRepository;
     private final GameAdminClient gameAdminClient;
+    private final com.storyai.backend.domain.gamepay.GamePaymentRepository gamePaymentRepository;
 
     @GetMapping("/dashboard")
     public Map<String, Object> dashboard(@RequestParam(defaultValue = "30") int days, Authentication auth) {
@@ -128,6 +129,9 @@ public class AdminDashboardController {
                 m.put("photoCharacters", n.path("sheets").asInt(0));
                 m.put("drawn", n.path("gen_total").asInt(0));
                 m.put("premium", n.path("premium").asInt(0) == 1);
+                m.put("paidStars", n.path("paid").asInt(0));
+                LocalDateTime pass = fromMillis(n.path("pass").asLong(0));
+                m.put("passUntil", pass == null ? null : pass.format(DT));
                 m.put("lastPlayedAt", played == null ? null : played.format(DT));
                 list.add(m);
             }
@@ -302,11 +306,53 @@ public class AdminDashboardController {
         res.put("site", site);
         res.put("game", game);
         res.put("payments", pay);
+        res.put("gamePayments", gamePayments(from, today));
         res.put("books", books);
         res.put("themes", themes);
         res.put("products", products);
         res.put("daily", daily);
         return res;
+    }
+
+    /** 게임 결제(별 충전 · 이야기 이용권). 책 결제와 따로 센다. 금액은 결제액에서 환불액을 뺀 값. */
+    private Map<String, Object> gamePayments(LocalDate from, LocalDate today) {
+        long paidCount = 0, paidAmount = 0, periodCount = 0, periodAmount = 0, refundedCount = 0, refundedAmount = 0, ungranted = 0;
+        List<Map<String, Object>> recent = new ArrayList<>();
+        List<com.storyai.backend.domain.gamepay.GamePayment> all = new ArrayList<>(gamePaymentRepository.findAll());
+        all.sort(Comparator.comparing(com.storyai.backend.domain.gamepay.GamePayment::getId).reversed());
+        for (com.storyai.backend.domain.gamepay.GamePayment p : all) {
+            var st = p.getStatus();
+            if (st != com.storyai.backend.domain.gamepay.GamePayStatus.PAID
+                    && st != com.storyai.backend.domain.gamepay.GamePayStatus.REFUNDED) {
+                continue;
+            }
+            long net = p.getAmount() - p.refunded();
+            paidCount++;
+            paidAmount += net;
+            if (p.getPaidAt() != null && !p.getPaidAt().toLocalDate().isBefore(from)) {
+                periodCount++;
+                periodAmount += net;
+            }
+            if (st == com.storyai.backend.domain.gamepay.GamePayStatus.REFUNDED) {
+                refundedCount++;
+                refundedAmount += p.refunded();
+            } else if (p.getGrantedAt() == null) {
+                ungranted++;
+            }
+            if (recent.size() < 100) {
+                recent.add(com.storyai.backend.game.GamePayController.view(p));
+            }
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("paidCount", paidCount);
+        m.put("paidAmount", paidAmount);
+        m.put("periodCount", periodCount);
+        m.put("periodAmount", periodAmount);
+        m.put("refundedCount", refundedCount);
+        m.put("refundedAmount", refundedAmount);
+        m.put("ungranted", ungranted);
+        m.put("recent", recent);
+        return m;
     }
 
     // ---------- 도우미 ----------

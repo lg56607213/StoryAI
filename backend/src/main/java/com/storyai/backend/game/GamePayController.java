@@ -1,0 +1,131 @@
+package com.storyai.backend.game;
+
+import com.storyai.backend.admin.GameAdminClient;
+import com.storyai.backend.auth.AdminGuard;
+import com.storyai.backend.domain.gamepay.GamePayStatus;
+import com.storyai.backend.domain.gamepay.GamePayment;
+import com.storyai.backend.domain.gamepay.GamePaymentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 게임 결제 주소.
+ * - POST /api/game/pay/prepare : 게임 서버만 부른다(서버끼리 쓰는 비밀 값). 값이 틀리면 없는 주소처럼 404.
+ * - /api/admin/game-payments…  : 관리자 화면의 게임 결제 목록 · 다시 지급 · 환불.
+ */
+@RestController
+@RequiredArgsConstructor
+public class GamePayController {
+
+    private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
+
+    private final GamePayService service;
+    private final GamePaymentRepository repo;
+    private final GameAdminClient gameAdminClient;
+    private final AdminGuard adminGuard;
+
+    public record PrepareRequest(String orderNo, String login, String product, Integer amount, String name, String type) {
+    }
+
+    @PostMapping("/api/game/pay/prepare")
+    public ResponseEntity<Map<String, Object>> prepare(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @RequestBody PrepareRequest req) {
+        String bearer = authorization == null ? null : authorization.replaceFirst("(?i)^Bearer\\s+", "");
+        if (!gameAdminClient.tokenMatches(bearer)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "none"));
+        }
+        try {
+            return ResponseEntity.ok(service.prepare(req.orderNo(), req.login(), req.product(),
+                    req.amount() == null ? -1 : req.amount(), req.type()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "bad", "message", e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", "off", "message", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/api/admin/game-payments")
+    public List<Map<String, Object>> list(Authentication auth) {
+        adminGuard.require(auth);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (GamePayment p : repo.findAll(PageRequest.of(0, 200, Sort.by(Sort.Direction.DESC, "id")))) {
+            if (p.getStatus() != GamePayStatus.READY) { // 결제창만 열고 끝내지 않은 주문은 목록에서 뺀다
+                out.add(view(p));
+            }
+        }
+        return out;
+    }
+
+    @PostMapping("/api/admin/game-payments/{id}/grant")
+    public Map<String, Object> grant(@PathVariable Long id, Authentication auth) {
+        adminGuard.require(auth);
+        return act(() -> service.regrant(id));
+    }
+
+    @GetMapping("/api/admin/game-payments/{id}/refund-quote")
+    public Map<String, Object> quote(@PathVariable Long id, Authentication auth) {
+        adminGuard.require(auth);
+        try {
+            return service.refundQuote(id);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    @PostMapping("/api/admin/game-payments/{id}/refund")
+    public Map<String, Object> refund(@PathVariable Long id, Authentication auth) {
+        adminGuard.require(auth);
+        return act(() -> service.refund(id));
+    }
+
+    @PostMapping("/api/admin/game-payments/{id}/refund-sync")
+    public Map<String, Object> refundSync(@PathVariable Long id, Authentication auth) {
+        adminGuard.require(auth);
+        return act(() -> service.resyncRefund(id));
+    }
+
+    private Map<String, Object> act(java.util.function.Supplier<GamePayment> job) {
+        try {
+            return view(job.get());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    public static Map<String, Object> view(GamePayment p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.getId());
+        m.put("orderNo", p.getOrderNo());
+        m.put("login", p.getLogin());
+        m.put("product", GameProduct.labelOf(p.getProduct()));
+        m.put("amount", p.getAmount());
+        m.put("status", p.getStatus().name());
+        m.put("paidAt", p.getPaidAt() == null ? null : p.getPaidAt().format(DT));
+        m.put("granted", p.getGrantedAt() != null);
+        m.put("refundedAmount", p.refunded());
+        m.put("refundedStars", p.getRefundedStars() == null ? 0 : p.getRefundedStars());
+        m.put("refundedAt", p.getRefundedAt() == null ? null : p.getRefundedAt().format(DT));
+        m.put("refundSynced", p.getStatus() != GamePayStatus.REFUNDED || p.getRefundSyncedAt() != null);
+        m.put("cardName", p.getCardName());
+        m.put("note", p.getSyncError() != null ? p.getSyncError() : p.getFailReason());
+        return m;
+    }
+}
