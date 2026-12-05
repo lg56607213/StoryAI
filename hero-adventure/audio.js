@@ -142,6 +142,8 @@
   window.Sound = {
     unlock,
     sfx(name) { if (muted || !ensure()) return; try { SFX[name] && SFX[name](); } catch (e) { /* 소리 없이 진행 */ } },
+    /** 악기 소리 하나(상점 거리의 실로폰·북·자전거 종) */
+    tone(freq, dur, opt) { if (muted || !ensure()) return; try { note(freq, dur, opt); } catch (e) { /* 소리 없이 진행 */ } },
     music,
     setMuted(v) { muted = !!v; if (master) master.gain.value = muted ? 0 : 1; },
     setMusic(v) { musicOn = !!v; if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 : 0, ctx.currentTime, 0.1); },

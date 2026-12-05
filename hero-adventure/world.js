@@ -391,7 +391,7 @@
     }
     const L = Math.hypot(mx, my);
     if (L > 0.05) {
-      const k = L > 1 ? 1 / L : 1, sp = SPEED * dt;
+      const k = L > 1 ? 1 / L : 1, sp = SPEED * (hooks.speedK ? hooks.speedK() : 1) * dt;
       const ok = tryMove(mx * k * sp, my * k * sp);
       h.moving = ok; h.walk += dt;
       if (Math.abs(mx) > Math.abs(my)) h.dir = mx < 0 ? 'left' : 'right'; else h.dir = my < 0 ? 'up' : 'down';
@@ -574,7 +574,7 @@
       if (t.dig && Math.random() < 0.25) S.parts.push({ x: tx + side * 26, y: h.y - 4, vx: (Math.random() - 0.5) * 120, vy: -120, g: 500, life: 0, max: 0.4, color: '#8a6238', size: 5 });
     } else if (carry) {
       const side = h.dir === 'left' ? -1 : 1, cim = pic(carry.src);
-      if (h.dir !== 'up') { if (cim) sprite(cim, h.x + side * 44, y - 30, 46, false); else emoji('🧺', h.x + side * 44, y - 30, 44); }
+      if (h.dir !== 'up') { if (cim) sprite(cim, h.x + side * (carry.dx == null ? 44 : carry.dx), y - (carry.dy == null ? 30 : carry.dy), carry.h || 46, false); else emoji('🧺', h.x + side * 44, y - 30, 44); }
     }
   }
   function drawPal() {
