@@ -18,6 +18,7 @@
   const { EDU, AGES, NPCS, CROPS, ANIMALS, PRODUCTS, RECIPES, GOALS, SITES, LEVELS, SLOTS, FURN, REQUESTS, QUESTS, TALES } = D;
   const LF = window.VillageLife;
   const PGM = window.Playground; // 놀이터(playground.js)
+  const G = window.Grow; // 나이대에 따른 깊이 · 할 일 수첩 · 프로젝트(grow.js)
   const FR = window.Forest;      // 큰 숲(forest.js): 숲길 · 버섯·열매·나물 · 동물 · 계곡 · 캠핑 · 숲 약속
   const BD = window.Buddy;       // 단짝 돌보기(buddy.js): 내 캐릭터가 직접 돌보기 · 본 대로 자라기 · 이웃이 된 단짝
   const HM = window.HomeLife;    // 우리 집(home.js): 걸어 다니는 집 안 · 꾸미기 · 집 밖
@@ -192,7 +193,8 @@
   /** 오늘의 부탁 셋: 날짜로 정해진다. 보호자가 목표를 골랐으면 그 가운데 둘은 목표 쪽에서 고른다 */
   function todaysRequests() {
     const t = T(), goals = t.edu.goals, d = today(), n = dayNo(d);
-    const pool = REQUESTS.filter((r) => r.age <= t.edu.age);
+    const lo = t.edu.age >= 4 ? t.edu.age : 0; // 초등 나이대에게는 그 나이대의 부탁만 나온다
+    const pool = REQUESTS.filter((r) => r.age <= t.edu.age && r.age >= lo);
     const picks = [];
     for (let i = 0; i < DAY_REQ; i++) {
       const free = pool.filter((r) => !picks.includes(r));
@@ -235,6 +237,7 @@
     b.scrollTop = 0;
     b.hidden = walk; if (walk) b.innerHTML = '';
     $('#town').classList.toggle('walk', walk);
+    $('#town').classList.toggle('grown', G.tier() > 0); // 초등 나이대: 글이 길어지므로 판을 조금 차분하게
     $('#townWorld').hidden = !walk;
     if (!walk) W().active(false);
     VIEWS()[v](arg);
@@ -249,7 +252,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   let area = 'village', curArea = null, loaded = ''; // 지금 있는 곳 · 그 땅 · 그려 둔 모습(다리·목장 문이 바뀌면 다시 그린다)
   const START = { village: [900, 812], farm: [2740, 850], forest: [200, 900], river: [200, 640], hill: [2200, 800], beach: [200, 640], playground: [230, 790], home: [1200, 1600], trail: [1100, 4120] };
-  const sig = () => `${area}|${hasBuilt('bridge') ? 1 : 0}|${level()}|${season().id}|${area === 'home' ? HM.rev() : ''}`;
+  const sig = () => `${area}|${hasBuilt('bridge') ? 1 : 0}|${level()}|${season().id}|${area === 'home' ? HM.rev() : ''}|${G.sig()}`;
   let partShown = -1; // 주민을 세워 둔 때(아침·낮·저녁·밤). 때가 바뀌면 다시 세운다
   const rainToday = () => rainy(dayNo(today()));
   /** 하루의 빛과 날씨: 기기의 시계로 아침·낮·저녁·밤, 날짜로 비 */
@@ -326,6 +329,7 @@
       out.push(box(art('bld_school', L.school[0], L.school[1], 310, { id: 'school', name: '마을 학교', emoji: '🏫', label: '✏️ 학교에서 공부하기', act: () => { S().sfx('good'); tell('학교에서는 글자와 숫자를 배워요. 공부하러 가 볼까요?'); later(1800, () => api.go('study')); } })));
     }
     villageExtra(out);
+    G.ents('village').forEach((e) => out.push(e));
     folk(out, reqBy);
     const yr = HM.yardClear(L.house); // 마당을 꾸몄으면 그 안에 자라던 나무·덤불은 치운다
     return out.concat(yr ? curArea.deco.filter((e) => e.glow || !(e.x > yr[0] && e.x < yr[2] && e.y > yr[1] && e.y < yr[3])) : curArea.deco);
@@ -378,7 +382,7 @@
   function loadArea(id, x, y) {
     area = id;
     const sn = season().id;
-    curArea = id === 'home' ? HM.area() : WD.AREAS[id]({ bridge: hasBuilt('bridge'), ranch: level() >= 2, lv: level(), season: sn });
+    curArea = id === 'home' ? HM.area() : G.patchArea(id, WD.AREAS[id]({ bridge: hasBuilt('bridge'), ranch: level() >= 2, lv: level(), season: sn }));
     if (id === 'home') HM.enter(); else HM.leave(); // 집 안: 단짝이 제자리에 머물고, 꾸미던 것은 마무리한다
     BD.enter(id); // 단짝: 반겨 주기 · 자는 자리 · 아침 인사 · 스스로 하는 일
     if (curArea.ground) curArea.ground.season = sn;
@@ -646,7 +650,7 @@
     if (area === 'playground') $('#vwChips').insertAdjacentHTML('beforeend', PGM.chips());
     if (area === 'trail') $('#vwChips').insertAdjacentHTML('beforeend', `${FR.chips()}<button class="vw-chip" data-wc="fbook">📒 숲 도감</button>`);
     if (area === 'home') $('#vwChips').insertAdjacentHTML('beforeend', `${HM.chips()}<button class="vw-chip" data-wc="hbook">📒 도감</button><button class="vw-chip" data-wc="hcard">🏅 자랑 카드</button>`);
-    $('#vwChips').insertAdjacentHTML('beforeend', BD.chips());
+    $('#vwChips').insertAdjacentHTML('beforeend', G.chips() + BD.chips());
     $('#vwGo').innerHTML = area !== 'village' ? '<i>🏡</i><b>마을 가기</b>' : '<i>🌱</i><b>농장 가기</b>';
   }
   function chipTap(k) {
@@ -654,6 +658,7 @@
     S().sfx('tap');
     if (k === 'bdalbum') return BD.albumOpen();
     if (k.startsWith('bd')) return BD.chipTap(k);
+    if (k.startsWith('gw')) return G.chipTap(k);
     if (k.startsWith('pg')) return PGM.chipTap(k);
     if (k === 'hbook' || k === 'hcard') return show(k.slice(1));
     if (k === 'fbook') return goIn('museum');
@@ -741,6 +746,7 @@
       pick({
         pic: ipic(c), title: `${c.name} 씨앗을 심어요`, ask: `어느 글자가 ${c.name}일까요?`, voice: [c.name, `어느 글자가 ${c.name}일까요?`],
         choices: shuffle([c.name, ...shuffle(CROPS.filter((x) => x.id !== c.id)).slice(0, 2).map((x) => x.name)]), ok: c.name, g: 'ko',
+        up: { kind: 'cropProfit', tpl: `${c.name} 씨앗은 별 {seed}개예요. 다 자라면 {n}개를 거두고, 한 개에 별 {price}개쯤 받아요. 모두 팔면 이익은 얼마쯤일까요?`, n: c.n, price: c.price, seed: c.seed },
         hint: (w) => `그건 ${w}${batchim(w) ? '이에요' : '예요'}. ${c.name} 글자를 다시 찾아볼까요?`,
         done: () => {
           if (!gift) return pay(c.seed, `seed:${c.id}`, (ok) => (ok ? planted() : payFail(b)));
@@ -765,7 +771,7 @@
   function countIn(c, n, title, voice, after) {
     const wrong = shuffle([n - 2, n - 1, n + 1, n + 2].filter((x) => x > 0)).slice(0, 2);
     pick({
-      title, ask: '모두 몇 개일까요?', voice, g: 'math',
+      title, ask: '모두 몇 개일까요?', voice, g: 'math', up: c.price ? { kind: 'total', tpl: `${c.name} {n}개를 한 개에 별 {each}개씩 팔면 모두 별 몇 개일까요?`, n, each: c.price } : null,
       items: Array.from({ length: n }, () => ipic(c)), choices: shuffle([n, ...wrong]).map(String), ok: String(n), num: true,
       hint: () => '같이 세어 볼까요?', count: n,
       done: () => {
@@ -871,10 +877,12 @@
       ${rows ? `<div class="vl-stalls">${rows}</div>` : `<div class="vl-empty"><i>🧺</i><p>${stored ? `바구니가 비었어요.<br>창고에 넣어 둔 것 ${stored}개를 바구니에 담아 와요.` : '팔 것이 아직 없어요.<br>농장에서 씨앗을 심고 거두어 와요.'}</p><button class="big-btn small go" data-vgo="farm">농장에 가요 ▶</button></div>`}`;
     if (have.length) { const c = have[0], p = todayPrice(c); later(400, () => say([`오늘 ${c.name} 값은 한 개에 별 ${p.price}개예요.`, `${p.why}.`])); }
   }
-  function sell(id, to, btn) {
+  function sell(id, to, btn, asked) {
     const t = T(), c = item(id), n = t.carry[id] || 0;
     if (!n) return;
     const each = to === 'bakery' ? c.price : todayPrice(c).price, got = each * n;
+    // 초등 나이대: 받을 값을 먼저 스스로 계산해 본다(장부를 맞추는 습관)
+    if (!asked && G.tier() && n > 1) return pick({ title: `${c.name} 팔기`, pic: ipic(c), ask: '', choices: [], ok: '', g: 'math', hint: () => '', up: { kind: 'total', tpl: `${c.name} {n}개를 한 개에 별 {each}개씩 팔아요. 받을 별은 모두 몇 개일까요?`, n, each }, done: () => { closeOverlay(); sell(id, to, btn, true); } });
     delete t.carry[id];
     addCoins(got);
     t.stat.sold = (t.stat.sold || 0) + n;
@@ -970,21 +978,24 @@
   }
   /** 단계 하나를 그린다. 틀리면 까닭이나 힌트를 주고 다시 — 벌은 없다. 한 번에 맞혔는지는 보호자 기록에 남는다 */
   function drawStep() {
-    const def = cur.def, st = def.steps[cur.i], g = Array.isArray(def.g) ? def.g[0] : def.g;
+    const def = cur.def, st = G.step(def.steps[cur.i], hash(`${today()}|${def.id || ''}|${cur.i}|${def.steps[cur.i].tpl || def.steps[cur.i].ask || ''}`)), g = Array.isArray(def.g) ? def.g[0] : def.g;
+    cur.st = st; // 지금 보이는 단계(나이대에 맞게 바뀐 것)
     const dots = def.steps.length > 1 ? `<div class="vl-dots">${def.steps.map((s, i) => `<i class="${i < cur.i ? 'ok' : i === cur.i ? 'now' : ''}"></i>`).join('')}</div>` : '';
     const b = body();
     let miss = 0;
     const bad = () => { miss++; };
     const next = () => {
       const gs = gstat(g); if (miss) { gs.hint++; wk().hint++; mon().hint++; } else { gs.ok++; wk().ok++; mon().ok++; }
+      G.mark(st, miss);
       S().sfx('letter'); FX().burstAt(b.querySelector('.vl-step'), { n: 12, spread: 140 });
       later(1100, () => { cur.i++; if (cur.i >= def.steps.length) cur.end(); else drawStep(); });
     };
+    if (st.t === 'pickv') return G.drawPick(b, st, dots, bad, next);
     if (st.t === 'word') {
       const hear = () => (st.en ? sayEn(st.word) : say(st.word));
-      b.innerHTML = `<div class="vl-step">${dots}<button class="vl-hear" data-hear aria-label="다시 듣기"><span class="vl-step-pic">${st.pic}</span><i>🔊</i></button><p>${st.ask}</p>
+      b.innerHTML = `<div class="vl-step">${dots}${st.cho ? '' : `<button class="vl-hear" data-hear aria-label="다시 듣기"><span class="vl-step-pic">${st.pic}</span><i>🔊</i></button>`}<p>${st.ask}</p>
         <div class="vl-choices">${shuffle([st.word, ...st.others]).map((w) => `<button class="vl-choice${st.en ? ' en' : ''}" data-w="${w}">${w}</button>`).join('')}</div></div>`;
-      later(350, hear);
+      later(350, st.cho ? () => say(st.ask) : hear);
       b.querySelector('.vl-step').onclick = (e) => {
         if (e.target.closest('[data-hear]')) { S().sfx('tap'); return hear(); }
         const c = e.target.closest('[data-w]');
@@ -1006,7 +1017,7 @@
       };
     } else if (st.t === 'choose') {
       const opts = shuffle(st.opts.map((o, i) => ({ o, i })));
-      b.innerHTML = `<div class="vl-step">${dots}${st.pic ? `<span class="vl-step-pic">${st.pic}</span>` : ''}<p>${st.ask}</p>
+      b.innerHTML = `<div class="vl-step${st.read ? ' gw-rd' : ''}">${dots}${st.pic ? `<span class="vl-step-pic">${st.pic}</span>` : ''}${st.read ? G.readHtml(st.read) : ''}<p>${st.ask}</p>
         <div class="vl-opts">${opts.map((x) => `<button class="vl-opt" data-c="${x.i}"><i>${x.o[0]}</i><b>${x.o[1]}</b></button>`).join('')}</div><p class="vl-whyp" hidden></p></div>`;
       later(350, () => say(st.ask));
       b.querySelector('.vl-step').onclick = (e) => {
@@ -1032,7 +1043,7 @@
       let k = 0;
       const cards = shuffle(st.cards.map((c, i) => ({ c, i })));
       b.innerHTML = `<div class="vl-step">${dots}<p>${st.ask}</p>
-        <div class="vl-order">${cards.map((x) => `<button class="vl-card" data-o="${x.i}"><i>${x.c[0]}</i><b>${x.c[1]}</b><u></u></button>`).join('')}</div></div>`;
+        <div class="vl-order${st.tiles ? ' gw-tiles' : ''}">${cards.map((x) => `<button class="vl-card" data-o="${x.i}"><i>${x.c[0]}</i><b>${x.c[1]}</b><u></u></button>`).join('')}</div></div>`;
       later(350, () => say(st.ask));
       b.querySelector('.vl-step').onclick = (e) => {
         const c = e.target.closest('[data-o]');
@@ -1569,12 +1580,13 @@
   const closeOverlay = () => { const o = $('#town .vl-over'); if (o) o.remove(); };
   /** 셋 중에 고른다. 틀리면 힌트를 주고 다시 — 벌은 없다. count 가 있으면 힌트로 하나씩 같이 센다. */
   function pick(o) {
+    o = G.pickUp(o); // 초등 나이대는 같은 자리에서 진짜 값으로 셈을 한다
     let miss = 0;
     overlay(`<h2>${o.title}</h2>${o.pic ? `<span class="vl-step-pic">${o.pic}</span>` : ''}${o.items ? `<div class="vl-items">${o.items.map((x) => `<i>${x}</i>`).join('')}</div>` : ''}
       <p>${o.ask}</p><div class="vl-choices">${o.choices.map((w) => `<button class="vl-choice${o.num ? ' num' : ''}" data-w="${w}">${w}</button>`).join('')}</div>`, (e) => {
       const c = e.target.closest('[data-w]');
       if (!c || $('#town .vl-over .vl-choice.ok')) return;
-      if (c.dataset.w === o.ok) { c.classList.add('ok'); S().sfx('letter'); if (o.g) { const gs = gstat(o.g); if (miss) { gs.hint++; wk().hint++; } else { gs.ok++; wk().ok++; } } later(700, o.done); return; }
+      if (c.dataset.w === o.ok) { c.classList.add('ok'); S().sfx('letter'); if (o.g) { const gs = gstat(o.g); if (miss) { gs.hint++; wk().hint++; } else { gs.ok++; wk().ok++; } G.mark(o, miss); } later(700, o.done); return; }
       miss++;
       c.classList.add('no'); S().sfx('nope'); FX().shake(c);
       say(o.hint(c.dataset.w));
@@ -1598,7 +1610,8 @@
       const goalRows = EDU.map((e) => { const s = t.stat.goal[e.id] || { req: 0, ok: 0, hint: 0 }, all = s.ok + s.hint; return `<tr class="${t.edu.goals.includes(e.id) ? 'on' : ''}"><th>${e.name}</th><td>${s.req}</td><td>${s.ok}</td><td>${s.hint}</td><td>${all ? `${Math.round((s.ok / all) * 100)}%` : '–'}</td></tr>`; }).join('');
       el.innerHTML = `<div class="vp-sheet"><button class="round-btn vp-x" data-px aria-label="돌아가기">←</button>
         <h2>교육 목표 · 마을 기록</h2>
-        <section><h3>아이 나이</h3><div class="vp-chips">${AGES.map((a, i) => `<button class="vp-chip${t.edu.age === i ? ' on' : ''}" data-age="${i}">${a}</button>`).join('')}</div><p class="vp-note">나이에 맞는 부탁만 나옵니다.</p></section>
+        <section><h3>아이 나이</h3><div class="vp-chips">${AGES.map((a, i) => `<button class="vp-chip${t.edu.age === i ? ' on' : ''}" data-age="${i}">${a}</button>`).join('')}</div><p class="vp-note">나이에 맞는 부탁만 나옵니다. 8~9세·10~12세를 고르면 부탁·직업 체험·농장과 시장의 셈·안전 약속이 초등 수준으로 바뀌고, 할 일 수첩과 마을 프로젝트가 열립니다. 예전에 고른 나이대는 그대로입니다.</p></section>
+        ${G.parentHtml()}
         <section><h3>교육 목표 <em>(셋까지 · ${t.edu.goals.length}/3)</em></h3><div class="vp-chips">${EDU.map((e) => `<button class="vp-chip goal${t.edu.goals.includes(e.id) ? ' on' : ''}" data-goal="${e.id}" style="--gc:${e.color}">${e.name}</button>`).join('')}</div>
           <p class="vp-note">고른 목표 쪽 부탁이 하루 세 가지 중 두 가지 이상 나오고, 마을 일과 주간 목표도 그쪽으로 맞춰집니다. 고르지 않으면 골고루 나옵니다.</p></section>
         <section><h3>하루 놀이 시간</h3><div class="vp-chips">${[0, 10, 15, 20].map((m) => `<button class="vp-chip${t.edu.limit === m ? ' on' : ''}" data-limit="${m}">${m ? `${m}분` : '정하지 않음'}</button>`).join('')}</div>
@@ -1704,6 +1717,7 @@
     HM.lines().forEach(add);
     BD.lines().forEach(add);
     FR.lines().forEach(add);
+    G.lines().forEach(add);
     ['맞아요!', '다시 들어 봐요.', '딱 맞아요!', '모두 몇 개일까요?', '같이 세어 볼까요?', '천천히 다시 생각해 봐요.', '다시 생각해 볼까요?', '무엇을 가장 먼저 할까요? 다시 생각해 봐요.', '그건 조금 뒤에 해요. 그다음에는 무엇을 할까요?',
       ...FIRST_HI, '화면을 누르면 그곳으로 걸어가요.', '마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.',
       '오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.', '농장에 왔어요.', '마을에 왔어요.', '도움이 필요하면 꼭 말할게요.', '지난번에 도와줘서 고마웠어요.', '차곡차곡 저금해서 짓는 곳이에요. 저금통 은행에 가 볼까요?',
@@ -1732,9 +1746,12 @@
     if (area !== 'village') return travel('village'); // 농장에서는 마을로, 마을에서는 대기실로
     api.go('modes');
   }
+  /** 다른 곳(프로젝트…)에서 배우는 단계 한 묶음을 돌린다: 주민의 말 → 단계들 → end() */
+  function runSteps(o) { cur = { kind: 'gw', title: o.title, def: { id: o.id, g: o.g, steps: o.steps }, i: -1, miss: 0, back: 'home', npc: o.npc, ask: o.ask, end: o.end }; show('task'); }
   function init(a) {
     api = a;
     setInterval(tick, 5000);
+    G.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, later, overlay, closeOverlay, pic, ipic, npic, art, item, NPCS, body, hud, refresh: refreshWorld, today, dayNo, hash, weekKey, addCoins, pay, payFail, stars: coins, checkLevel, batchim, runSteps });
     PGM.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, later, overlay, closeOverlay, pic, art, sign, travel, refresh: refreshWorld, today, dayNo, hash, rain: rainToday, addCoins, gstat, wk, weekState, friendOf, FRIEND, hasBuilt, checkLevel, NUM });
     FR.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, bubble, later, overlay, closeOverlay, pic, spic, art, vsrc, esrc, travel, refresh: refreshWorld, today, dayNo, hash, rain: rainToday, season: () => season().id, addStars: addCoins, hud, gstat, wk, mon, NUM, batchim, quiz: PGM.quiz,
       built: () => SITES.filter((s) => s.id !== 'house' && hasBuilt(s.id)) });

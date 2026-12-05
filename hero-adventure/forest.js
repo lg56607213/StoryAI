@@ -250,8 +250,8 @@
 
   // ── 약속 묻기 ──
   async function ask(id) {
-    const z = SAFEQ[id], f = fr();
-    const r = await C.quiz({ title: '🌲 숲 약속', ask: z.q, opts: [z.ok, z.no], ok: 0, why: z.why, good: SAYF.good, who: SAYF.who, whoPic: C.pic('npc_ranger', '🧑‍🌾') });
+    const z = window.Grow.z(SAFEQ[id], SAFE, 'fr'), f = fr();
+    const r = await C.quiz({ title: '🌲 숲 약속', ask: z.q, opts: z.opts || [z.ok, z.no], ok: 0, why: z.why, good: SAYF.good, who: SAYF.who, whoPic: C.pic('npc_ranger', '🧑‍🌾') });
     if (r.skip) return r;
     if (!f.safe[id]) f.safe[id] = [0, 0];
     f.safe[id][r.miss ? 1 : 0]++;

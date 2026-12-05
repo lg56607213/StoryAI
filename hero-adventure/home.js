@@ -416,8 +416,8 @@
 
   // ── 생활: 약속을 고르고(틀려도 벌 없이 까닭을 듣고 다시), 몸으로 해 본다 ──
   async function ask(id) {
-    const z = SAFEQ[id], h = hm();
-    const r = await C.quiz({ title: z.g === 'manner' ? '💛 예절 약속' : '🏠 생활 약속', ask: z.q, opts: [z.ok, z.no], ok: 0, why: z.why, good: '맞아요! 참 잘 알고 있어요.', who: SAYH.whoHome, whoPic: C.npic('gran') });
+    const z = window.Grow.z(SAFEQ[id], SAFE, 'hm'), h = hm();
+    const r = await C.quiz({ title: z.g === 'manner' ? '💛 예절 약속' : '🏠 생활 약속', ask: z.q, opts: z.opts || [z.ok, z.no], ok: 0, why: z.why, good: '맞아요! 참 잘 알고 있어요.', who: SAYH.whoHome, whoPic: C.npic('gran') });
     if (r.skip) return r;
     if (!h.safe[id]) h.safe[id] = [0, 0];
     h.safe[id][r.miss ? 1 : 0]++;

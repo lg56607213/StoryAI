@@ -339,8 +339,8 @@
   }
   /** 약속 하나를 묻고 적는다. 스스로 맞히면 [0], 까닭을 듣고 맞히면 [1] 이 오른다 */
   async function ask(id) {
-    const z = QZ[id], isSafe = SAFE.includes(z);
-    const r = await quiz({ title: isSafe ? `🛡️ 안전 약속` : '💛 마음 약속', ask: z.q, opts: [z.ok, z.no], ok: 0, why: z.why, good: isSafe ? SAYP.good : SAYP.good2 });
+    const isSafe = SAFE.includes(QZ[id]), z = window.Grow.z(QZ[id], isSafe ? SAFE : MORAL, 'pg'); // 초등 나이대는 더 깊은 물음이나 까닭 고르기
+    const r = await quiz({ title: isSafe ? `🛡️ 안전 약속` : '💛 마음 약속', ask: z.q, opts: z.opts || [z.ok, z.no], ok: 0, why: z.why, good: isSafe ? SAYP.good : SAYP.good2 });
     if (r.skip) return r;
     const d = pg(), book = isSafe ? d.safe : d.moral, was = solo(), gs = C.gstat(z.g);
     if (!book[id]) book[id] = [0, 0];
