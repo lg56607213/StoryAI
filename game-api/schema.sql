@@ -9,7 +9,23 @@ CREATE TABLE IF NOT EXISTS users (
   gen_total INTEGER NOT NULL DEFAULT 0,
   premium INTEGER NOT NULL DEFAULT 0,      -- 결제 회원(월 구독). 결제 연동 전까지는 손으로 켠다: UPDATE users SET premium = 1 WHERE login = '...'
   sheets INTEGER NOT NULL DEFAULT 0,       -- 사진으로 다 그린 캐릭터 수 (무료 회원은 1명까지)
-  sheet_tries INTEGER NOT NULL DEFAULT 0   -- 사진 캐릭터를 그려 본 횟수
+  sheet_tries INTEGER NOT NULL DEFAULT 0,  -- 사진 캐릭터를 그려 본 횟수
+  provider TEXT,                           -- 간편가입: google | kakao (아이디 계정은 비어 있다)
+  subject TEXT,                            -- 간편가입: 그쪽에서의 계정 번호
+  label TEXT,                              -- 간편가입: 화면에 보여 줄 가린 이름 (구글 · ab***@gmail.com)
+  verified_at INTEGER NOT NULL DEFAULT 0,  -- 본인인증을 마친 때 (0 = 안 함)
+  need_verify INTEGER NOT NULL DEFAULT 0,  -- 본인인증 스위치가 켜진 뒤 가입했는지 (1 이면 인증을 마쳐야 쓴다)
+  adult INTEGER NOT NULL DEFAULT 0         -- 본인인증에서 성인으로 확인됐는지
+);
+-- 간편가입 계정은 비밀번호가 없다 (hash = '-'). 이미 만든 DB 에는 migrations/0004_social_identity.sql
+CREATE UNIQUE INDEX IF NOT EXISTS users_social ON users (provider, subject) WHERE provider IS NOT NULL;
+-- 간편 로그인을 시작할 때 적어 두는 표 (10분, 한 번만)
+CREATE TABLE IF NOT EXISTS social_state (
+  state TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  user_id INTEGER,
+  agree INTEGER NOT NULL DEFAULT 0,
+  created INTEGER NOT NULL
 );
 -- 이미 만든 DB 에는: ALTER TABLE users ADD COLUMN premium INTEGER NOT NULL DEFAULT 0; (sheets, sheet_tries 도 같은 꼴로)
 CREATE TABLE IF NOT EXISTS sessions (

@@ -1355,6 +1355,16 @@ p { margin: 0; }
 .ac-err { margin: 0; width: 100%; padding: 6px 10px; border-radius: 12px; background: #fff1f3; color: #d63a50; font-size: 15px; line-height: 1.35; }
 .ac-note { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
 .ac-quota { margin: 0; padding: 6px 14px; border-radius: 99px; background: #fff; font-size: 15px; color: var(--ink); }
+.ac-social { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.ac-social[hidden] { display: none; }
+.social-btn { flex: 1 1 200px; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px; border-radius: 14px; border: 2px solid var(--line); background: #fff; color: #2b2b2b; font: inherit; font-size: 17px; cursor: pointer; }
+.social-btn.kakao { background: #fee500; border-color: #f2d800; color: #191600; }
+.social-btn:disabled { opacity: .6; }
+.social-btn .so-g { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #4285f4; color: #fff; font-family: Arial, sans-serif; font-weight: 700; font-size: 15px; }
+.ac-or { flex: 1 1 100%; margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-soft); }
+.ac-or::before, .ac-or::after { content: ''; flex: 1; height: 2px; background: var(--line); border-radius: 2px; }
+.link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; }
+.sheet.account.has-back > .tabs { width: calc(100% - 44px); margin-left: 44px; }
 .account .btns { flex-direction: row; }
 .account .btns .big-btn { flex: 1; min-width: 0; }
 
@@ -1387,6 +1397,8 @@ p { margin: 0; }
   .account-chip { min-height: 34px; font-size: 14px; padding: 0 12px 1px; }
   .sheet.account { max-width: 600px; gap: 5px; padding: 10px 14px; }
   .ac-form { gap: 5px; }
+  .social-btn { min-height: 38px; font-size: 15px; }
+  .ac-social { gap: 5px; }
   .ac-fields { gap: 6px; }
   .ac-fields label { font-size: 12px; gap: 1px; }
   .ac-fields input { height: 36px; font-size: 15px; }

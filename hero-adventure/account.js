@@ -243,6 +243,7 @@
     return out;
   }
 
+  let social = null; // 켜져 있는 간편 로그인 (한 번만 묻는다)
   const Account = {
     get state() { return st.state; },
     get user() { return st.user; },
@@ -259,7 +260,16 @@
       throw e;
     }),
     // 보호자 비밀번호(숫자 4자리) 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다.
-    setPin: async (pin, pw) => { const r = await api('POST', '/api/pin', { pin, hash: await stretch(st.user.login, pw) }); if (st.user) st.user.pin = true; return r; },
+    // 간편가입 계정(nopw)은 계정 비밀번호가 없어서, 방금 로그인한 때에만 서버가 받아 준다.
+    setPin: async (pin, pw) => { const r = await api('POST', '/api/pin', st.user.nopw ? { pin } : { pin, hash: await stretch(st.user.login, pw) }); if (st.user) st.user.pin = true; return r; },
+    // 간편가입(구글·카카오): 켜져 있는 것을 묻고, 시작하면 이 창이 로그인 화면으로 넘어갔다가 /?social=… 로 돌아온다.
+    providers: () => (social || (social = api('GET', '/api/social/providers').catch(() => { social = null; return { google: false, kakao: false }; }))),
+    socialStart(provider, agree) { location.href = `/api/social/start?provider=${encodeURIComponent(provider)}${agree ? '&agree=1' : ''}`; },
+    // 아이디·비밀번호 계정에 간편 로그인을 잇는다. 계정 비밀번호를 다시 적어야 하고, 대답으로 넘어갈 주소가 온다.
+    linkStart: async (provider, pw) => api('POST', '/api/social/link', { provider, hash: await stretch(st.user.login, pw) }),
+    // 본인인증: 켜져 있는지·인증 창에 쓸 값 / 인증 창이 준 번호를 서버에 확인받기
+    identityConfig: () => api('GET', '/api/identity/config'),
+    identityVerify: async (impUid) => { const r = await api('POST', '/api/identity/verify', { impUid }); await Account.refresh().catch(() => null); return r; },
     // 결제 시작: 서버가 보호자 비밀번호를 확인하고 결제창에 보낼 값을 돌려준다 ({ action, fields })
     payStart: (item, pin, type) => api('POST', '/api/pay/start', { item, pin, type }),
     payHistory: () => api('GET', '/api/pay/history'),

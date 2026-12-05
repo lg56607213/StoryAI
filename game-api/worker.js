@@ -44,7 +44,7 @@ const setCookie = (token, age) => `hs=${token}; Path=/; Max-Age=${age}; HttpOnly
 async function whoami(req, env) {
   const token = cookieOf(req);
   if (!token) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.login, u.gen_total, u.premium, u.sheets, u.sheet_tries, s.created FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1')
+  const row = await env.DB.prepare("SELECT u.id, u.login, u.gen_total, u.premium, u.sheets, u.sheet_tries, u.provider, u.label, u.verified_at, u.need_verify, (u.hash = '-') AS nopw, s.created FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?1")
     .bind(await sha(token)).first();
   if (!row || Date.now() - row.created > SESSION_DAYS * DAY) return null;
   return row;
@@ -62,13 +62,17 @@ async function quota(env, user) {
   const [mine, all] = await count(env, [`g:${user.id}:${d}`, `g:all:${d}`]);
   return { day: mine, dayMax: L.day, total: user.gen_total, totalMax: L.total, busy: all >= L.all };
 }
+// 본인인증 스위치 (wrangler.jsonc 의 IDENTITY_REQUIRED). 꺼져 있으면 아무것도 달라지지 않는다.
+// 켜면: 그 뒤에 가입한 계정(need_verify)은 본인인증을 마쳐야 쓸 수 있고, 그전에 가입한 계정은 놀이는 그대로 하되 결제 전에 인증한다.
+const idOn = (env) => env.IDENTITY_REQUIRED === '1';
+const idvOf = (env, user) => ({ required: idOn(env), verified: !!user.verified_at, must: idOn(env) && !!user.need_verify && !user.verified_at });
 /** 로그인한 사람의 계정·캐릭터·그림 한도 */
 async function me(env, user, headers) {
   if (!user) return json({ user: null }, 200, headers);
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
   const pay = await payRow(env, user.id);
-  return json(`{"user":{"login":${JSON.stringify(user.login)},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
 }
 
 // ── 충전한 별 (star_ledger) ──
@@ -168,13 +172,17 @@ async function payRow(env, userId) {
 async function setPin(req, env, user) {
   const b = await req.json().catch(() => ({}));
   if (!PIN.test(b.pin || '')) return fail(400, 'pin', '숫자 4자리로 적어 주세요.');
-  if (!HASH.test(b.hash || '')) return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
-  const k = `pw:${user.id}:${Math.floor(Date.now() / 900000)}`;
-  if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
-  const row = await env.DB.prepare('SELECT salt, hash FROM users WHERE id = ?1').bind(user.id).first();
-  if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
-    await bump(env, k, 3600000);
-    return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+  if (user.nopw) { // 간편가입 계정은 비밀번호가 없다 — 방금(15분 안에) 간편 로그인을 한 때에만 정할 수 있다
+    if (Date.now() - user.created > 900000) return fail(403, 'relogin', '로그아웃한 뒤 다시 로그인하고 15분 안에 정해 주세요.');
+  } else {
+    if (!HASH.test(b.hash || '')) return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+    const k = `pw:${user.id}:${Math.floor(Date.now() / 900000)}`;
+    if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
+    const row = await env.DB.prepare('SELECT salt, hash FROM users WHERE id = ?1').bind(user.id).first();
+    if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
+      await bump(env, k, 3600000);
+      return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+    }
   }
   const salt = rand(16);
   try {
@@ -201,6 +209,7 @@ async function checkPin(env, user, pin) {
 /** 결제 시작: 보호자 비밀번호를 확인하고, 주문을 적고, 결제 서버에서 결제창에 보낼 값을 받아 돌려준다. */
 async function payStart(req, env, user) {
   if (!payOn(env) || !env.ADMIN_TOKEN) return payOff();
+  if (idOn(env) && !user.verified_at) return fail(403, 'identity', '본인인증을 먼저 해 주세요.');
   const b = await req.json().catch(() => ({}));
   const item = String(b.item || ''), p = Object.prototype.hasOwnProperty.call(PRODUCTS, item) ? PRODUCTS[item] : null;
   if (!p) return fail(400, 'item', '살 수 없는 것이에요.');
@@ -348,9 +357,10 @@ async function signup(req, env) {
   const salt = rand(16);
   let row;
   try {
-    row = await env.DB.prepare('INSERT INTO users (login, salt, hash, created) VALUES (?1, ?2, ?3, ?4) RETURNING id, login, gen_total, premium, sheets, sheet_tries')
-      .bind(login, salt, await sha(`${salt}:${b.hash}`), Date.now()).first();
+    row = await env.DB.prepare('INSERT INTO users (login, salt, hash, created, need_verify) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id, login, gen_total, premium, sheets, sheet_tries, verified_at, need_verify')
+      .bind(login, salt, await sha(`${salt}:${b.hash}`), Date.now(), idOn(env) ? 1 : 0).first();
   } catch (e) {
+    if (/no such column/i.test(String(e && e.message || e))) throw e;
     return fail(409, 'taken', '이미 있는 아이디예요. 다른 아이디를 적어 주세요.');
   }
   await env.DB.prepare('DELETE FROM counters WHERE exp < ?1').bind(Date.now()).run();
@@ -362,7 +372,7 @@ async function login(req, env) {
   if (!LOGIN.test(id) || !HASH.test(b.hash || '')) return fail(401, 'wrong', '아이디나 비밀번호가 맞지 않아요.');
   const k = `lf:${id}:${Math.floor(Date.now() / 900000)}`;
   if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
-  const row = await env.DB.prepare('SELECT id, login, salt, hash, gen_total, premium, sheets, sheet_tries FROM users WHERE login = ?1').bind(id).first();
+  const row = await env.DB.prepare("SELECT id, login, salt, hash, gen_total, premium, sheets, sheet_tries, provider, label, verified_at, need_verify, (hash = '-') AS nopw FROM users WHERE login = ?1").bind(id).first();
   if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
     await bump(env, k, 3600000);
     return fail(401, 'wrong', '아이디나 비밀번호가 맞지 않아요.');
@@ -373,6 +383,160 @@ async function logout(req, env) {
   const token = cookieOf(req);
   if (token) await env.DB.prepare('DELETE FROM sessions WHERE token = ?1').bind(await sha(token)).run();
   return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
+}
+
+// ── 간편가입 (구글 · 카카오) ──
+// 홈페이지 서버(api.todayhero.co.kr)의 간편 로그인을 빌려 쓴다. 차례:
+//   ① /api/social/start   — 한 번 쓸 값(state)을 적고 쿠키에 넣은 뒤 홈페이지 서버의 로그인으로 보낸다
+//   ② 홈페이지 서버        — 구글·카카오 로그인을 마치면 짧은 코드(2분, 한 번)를 붙여 ③으로 돌려보낸다
+//   ③ /api/social/callback — 쿠키의 state 와 맞는지 보고, 비밀 값(ADMIN_TOKEN)으로 코드를 "누구인지"로 바꿔 와서 로그인시킨다
+// 처음 온 사람은 새 계정을 만든다(보호자 동의에 표시한 때에만). 계정 아이디는 안에서만 쓰는 값(g_…, k_…)이고 화면에는 가린 이름(label)을 보여 준다.
+const SOCIAL = { google: '구글', kakao: '카카오' };
+const STATE_MS = 600000;
+const backend = (env) => String(env.PAY_BACKEND || '').replace(/\/+$/, '');
+const stateCookie = (v, age) => `hss=${v}; Path=/api/social; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
+const stateOf = (req) => { const m = /(?:^|;\s*)hss=([0-9a-f]{48})/.exec(req.headers.get('cookie') || ''); return m ? m[1] : ''; };
+const goto = (to, cookies) => { const h = new Headers({ location: to, 'cache-control': 'no-store' }); (cookies || []).forEach((c) => h.append('set-cookie', c)); return new Response(null, { status: 302, headers: h }); };
+const maskMail = (email) => { const at = email.indexOf('@'); return at > 0 ? `${email.slice(0, Math.min(2, at))}***${email.slice(at)}` : ''; };
+const maskId = (login) => `${String(login).slice(0, 2)}***`;
+/** 화면에 보여 줄 가린 이름: 구글 · ab***@gmail.com / 카카오 · 김** */
+function labelOf(who) {
+  const mail = maskMail(String(who.email || '')), name = String(who.name || '').trim();
+  return `${SOCIAL[who.provider]} · ${mail || (name ? `${[...name][0]}**` : '회원')}`.slice(0, 80);
+}
+let provCache = { t: 0, v: null };
+/** 홈페이지 서버에 켜져 있는 간편 로그인. 5분쯤 기억한다. 서버끼리 쓰는 값이 없으면 모두 꺼진 것으로 본다. */
+async function providers(env) {
+  if (!env.ADMIN_TOKEN || !backend(env)) return { google: false, kakao: false };
+  if (provCache.v && Date.now() - provCache.t < 300000) return provCache.v;
+  let v = { google: false, kakao: false };
+  try {
+    const r = await fetch(`${backend(env)}/api/auth/providers`, { headers: { accept: 'application/json' } });
+    if (r.ok) { const d = await r.json(); v = { google: d.google === true, kakao: d.kakao === true }; provCache = { t: Date.now(), v }; }
+  } catch (e) { /* 못 읽으면 꺼진 것으로 */ }
+  return v;
+}
+async function newState(env, provider, userId, agree) {
+  const state = rand(24);
+  await env.DB.prepare('DELETE FROM social_state WHERE created < ?1').bind(Date.now() - STATE_MS).run();
+  await env.DB.prepare('INSERT INTO social_state (state, provider, user_id, agree, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(state, provider, userId || null, agree ? 1 : 0, Date.now()).run();
+  return state;
+}
+const startUrl = (env, provider, state) => `${backend(env)}/api/game/login/start?provider=${provider}&state=${state}`;
+/** ① 간편 로그인 시작 (브라우저가 이 주소로 넘어온다) */
+async function socialStart(req, env, url) {
+  const provider = url.searchParams.get('provider') || '';
+  if (!SOCIAL[provider] || !(await providers(env))[provider]) return goto('/?social=off');
+  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  if (await bump(env, `so:${ip}:${dayKey()}`, 2 * DAY) > 60) return goto('/?social=many');
+  const state = await newState(env, provider, null, url.searchParams.get('agree') === '1');
+  return goto(startUrl(env, provider, state), [stateCookie(state, STATE_MS / 1000)]);
+}
+/** 아이디·비밀번호 계정에 간편 로그인을 잇기: 계정 비밀번호를 다시 적으면 시작 주소를 돌려준다. 계정을 저절로 합치는 일은 없다. */
+async function socialLink(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const provider = String(b.provider || '');
+  if (!SOCIAL[provider] || !(await providers(env))[provider]) return fail(503, 'off', '지금은 이을 수 없어요.');
+  if (user.provider) return fail(409, 'linked', '이미 간편 로그인이 이어져 있어요.');
+  const k = `pw:${user.id}:${Math.floor(Date.now() / 900000)}`;
+  if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
+  const row = await env.DB.prepare('SELECT salt, hash FROM users WHERE id = ?1').bind(user.id).first();
+  if (!HASH.test(b.hash || '') || !row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
+    await bump(env, k, 3600000);
+    return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+  }
+  const state = await newState(env, provider, user.id, true);
+  return json({ url: startUrl(env, provider, state) }, 200, { 'set-cookie': stateCookie(state, STATE_MS / 1000) });
+}
+/** ③ 홈페이지 서버에서 돌아왔다 */
+async function socialCallback(req, env, url) {
+  const clear = stateCookie('', 0), state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
+  const back = (why, more) => goto(`/?social=${why}`, [clear].concat(more || []));
+  if (!/^[0-9a-f]{48}$/.test(state) || stateOf(req) !== state) return back('fail');
+  const row = await env.DB.prepare('DELETE FROM social_state WHERE state = ?1 RETURNING provider, user_id, agree, created').bind(state).first();
+  if (!row || Date.now() - row.created > STATE_MS) return back('fail');
+  if (url.searchParams.get('error') || !code) return back(url.searchParams.get('error') === 'off' ? 'off' : 'fail');
+  if (!env.ADMIN_TOKEN) return back('off');
+  let who = null;
+  try {
+    const r = await fetch(`${backend(env)}/api/game/login/exchange`, {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` }, body: JSON.stringify({ code, state }),
+    });
+    if (r.ok) who = await r.json();
+  } catch (e) { who = null; }
+  if (!who || who.provider !== row.provider || !SOCIAL[who.provider] || !/^[A-Za-z0-9_.:-]{1,120}$/.test(String(who.subject || ''))) return back('fail');
+  const subject = String(who.subject), label = labelOf(who);
+  const cols = "id, login, gen_total, premium, sheets, sheet_tries, provider, label, verified_at, need_verify, (hash = '-') AS nopw";
+  const found = await env.DB.prepare(`SELECT ${cols} FROM users WHERE provider = ?1 AND subject = ?2`).bind(who.provider, subject).first();
+  if (row.user_id) { // 로그인해 있는 계정에 잇기
+    const me0 = await whoami(req, env);
+    if (!me0 || me0.id !== row.user_id) return back('fail');
+    if (found) return back(found.id === me0.id ? 'linked' : 'taken');
+    if (me0.provider) return back('linked');
+    try { await env.DB.prepare('UPDATE users SET provider = ?1, subject = ?2, label = ?3 WHERE id = ?4 AND provider IS NULL').bind(who.provider, subject, label, me0.id).run(); }
+    catch (e) { return back('taken'); }
+    return back('linked');
+  }
+  if (found) {
+    if (found.label !== label && found.nopw) await env.DB.prepare('UPDATE users SET label = ?1 WHERE id = ?2').bind(label, found.id).run();
+    return back('in', [await openSession(env, found.id)]);
+  }
+  if (!row.agree) return back('agree'); // 처음 온 사람은 보호자 동의에 표시하고 다시
+  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  if (await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return back('many');
+  for (let i = 0; i < 4; i++) { // 안에서만 쓰는 아이디가 겹치면 다시 뽑는다
+    try {
+      const made = await env.DB.prepare('INSERT INTO users (login, salt, hash, created, provider, subject, label, need_verify) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id')
+        .bind(`${who.provider[0]}_${rand(6)}`, rand(16), '-', Date.now(), who.provider, subject, label, idOn(env) ? 1 : 0).first();
+      return back('new', [await openSession(env, made.id)]);
+    } catch (e) {
+      const again = await env.DB.prepare('SELECT id FROM users WHERE provider = ?1 AND subject = ?2').bind(who.provider, subject).first();
+      if (again) return back('in', [await openSession(env, again.id)]); // 두 번 눌러 동시에 온 때
+      if (!/unique/i.test(String(e && e.message || e))) throw e;
+    }
+  }
+  return back('fail');
+}
+
+// ── 본인인증 (포트원) ──
+// 인증 창은 브라우저가 띄우고, 끝나면 받은 번호(imp_uid)를 여기로 보낸다. 진짜인지는 홈페이지 서버가 포트원에 물어 확인하고,
+// 여기에는 "인증한 때·성인 여부"만 적는다. 이름·생일·전화번호는 이 서버에 오지 않는다.
+let idvCache = { t: 0, v: null };
+async function identityConfig(env) {
+  if (!idOn(env) || !backend(env)) return { required: false, configured: false, impCode: null };
+  if (idvCache.v && Date.now() - idvCache.t < 300000) return idvCache.v;
+  let v = { required: true, configured: false, impCode: null };
+  try {
+    const r = await fetch(`${backend(env)}/api/identity/config`, { headers: { accept: 'application/json' } });
+    if (r.ok) { const d = await r.json(); v = { required: true, configured: d.required === true && d.configured === true && !!d.impCode, impCode: d.impCode || null }; idvCache = { t: Date.now(), v }; }
+  } catch (e) { /* 못 읽으면 준비 중으로 */ }
+  return v;
+}
+async function identityVerify(req, env, user) {
+  if (!idOn(env) || !env.ADMIN_TOKEN) return fail(503, 'off', '본인인증이 아직 준비되지 않았어요.');
+  const b = await req.json().catch(() => ({}));
+  const impUid = String(b.impUid || '');
+  if (!/^[A-Za-z0-9_-]{4,80}$/.test(impUid)) return fail(400, 'bad', '본인인증을 다시 해 주세요.');
+  if (await bump(env, `iv:${user.id}:${dayKey()}`, 2 * DAY) > 10) return fail(429, 'many', '오늘은 더 할 수 없어요. 내일 다시 해 주세요.');
+  let r, d;
+  try {
+    r = await fetch(`${backend(env)}/api/game/identity/verify`, {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` }, body: JSON.stringify({ login: user.login, impUid }),
+    });
+    d = await r.json().catch(() => ({}));
+  } catch (e) { return fail(502, 'server', '본인인증 서버와 연결되지 않았어요. 잠시 뒤에 다시 해 주세요.'); }
+  if (r.ok && d.ok) {
+    await env.DB.prepare('UPDATE users SET verified_at = ?1, adult = ?2 WHERE id = ?3').bind(Date.now(), d.adult ? 1 : 0, user.id).run();
+    return json({ ok: true });
+  }
+  if (r.status === 409 && d.error === 'duplicate') { // 같은 사람이 이미 다른 계정으로 가입했다 — 그 계정을 가려서 알려 준다
+    const other = await env.DB.prepare('SELECT login, label, provider FROM users WHERE login = ?1').bind(String(d.existing || '')).first();
+    const hint = other ? (other.provider && other.label ? other.label : maskId(other.login)) : '';
+    return fail(409, 'duplicate', `이미 가입된 분입니다.${hint ? ` (가입한 계정: ${hint})` : ''}`);
+  }
+  if (r.status === 403 && d.error === 'under14') return fail(403, 'under14', '만 14세 미만은 가입할 수 없어요. 보호자가 본인인증을 해 주세요.');
+  if (r.status === 503 || r.status === 404) return fail(503, 'off', '본인인증이 아직 준비되지 않았어요.');
+  return fail(400, 'failed', '본인인증을 확인하지 못했어요. 다시 해 주세요.');
 }
 
 // ── 캐릭터 저장 ──
@@ -628,7 +792,7 @@ async function adminSummary(req, env) {
   const want = env.ADMIN_TOKEN, got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!want || !got || (await sha(got)) !== (await sha(want))) return fail(404, 'none', '없는 주소예요.');
   const tot = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM heroes) AS heroes, (SELECT COUNT(*) FROM users WHERE premium = 1) AS premium, (SELECT COALESCE(SUM(sheets), 0) FROM users) AS sheets').first();
-  const { results } = await env.DB.prepare('SELECT u.login, u.created, u.premium, u.sheets, u.gen_total, (SELECT COUNT(*) FROM heroes h WHERE h.user_id = u.id) AS heroes, (SELECT MAX(h.updated) FROM heroes h WHERE h.user_id = u.id) AS played FROM users u ORDER BY u.created DESC LIMIT 2000').all();
+  const { results } = await env.DB.prepare('SELECT u.login, u.label, u.provider, (u.verified_at > 0) AS verified, u.created, u.premium, u.sheets, u.gen_total, (SELECT COUNT(*) FROM heroes h WHERE h.user_id = u.id) AS heroes, (SELECT MAX(h.updated) FROM heroes h WHERE h.user_id = u.id) AS played FROM users u ORDER BY u.created DESC LIMIT 2000').all();
   try { // 충전 별·이용권 (표가 아직 없으면 건너뛴다)
     const paid = {}, pass = {};
     (await env.DB.prepare('SELECT u.login, SUM(l.amount) AS n FROM star_ledger l JOIN users u ON u.id = l.user_id GROUP BY l.user_id').all()).results.forEach((r) => { paid[r.login] = r.n; });
@@ -655,12 +819,19 @@ export default {
         if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
       }
       if (path === '/api/admin/summary' && m === 'GET') return await adminSummary(req, env);
+      if (path === '/api/social/providers' && m === 'GET') return json(await providers(env));
+      if (path === '/api/social/start' && m === 'GET') return await socialStart(req, env, url);
+      if (path === '/api/social/callback' && m === 'GET') return await socialCallback(req, env, url);
+      if (path === '/api/identity/config' && m === 'GET') return json(await identityConfig(env));
       if (path === '/api/signup' && m === 'POST') return await signup(req, env);
       if (path === '/api/login' && m === 'POST') return await login(req, env);
       if (path === '/api/logout' && m === 'POST') return await logout(req, env);
       const user = await whoami(req, env);
       if (path === '/api/me' && m === 'GET') return await me(env, user);
       if (!user) return fail(401, 'login', '로그인이 필요해요.');
+      if (path === '/api/identity/verify' && m === 'POST') return await identityVerify(req, env, user);
+      if (idvOf(env, user).must) return fail(403, 'identity', '본인인증을 먼저 해 주세요.'); // 스위치가 켜진 뒤 가입한 계정은 인증을 마쳐야 쓴다
+      if (path === '/api/social/link' && m === 'POST') return await socialLink(req, env, user);
       if (path === '/api/art' && m === 'POST') return await draw(req, env, ctx, user);
       if (path === '/api/stars' && m === 'GET') return json({ paid: await paidOf(env, user.id) });
       if (path === '/api/stars/spend' && m === 'POST') return await spendStars(req, env, user);

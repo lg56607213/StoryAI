@@ -504,7 +504,7 @@
       : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${starN()} · 끝낸 월드 ${doneN}` : '';
     const chip = $('#btnAccount');
     chip.hidden = AC.state !== 'in' && AC.state !== 'out';
-    chip.textContent = AC.state === 'in' ? `👤 ${AC.user.login}` : '👤 로그인 · 회원가입';
+    chip.textContent = AC.state === 'in' ? `👤 ${acName()}` : '👤 로그인 · 회원가입';
   }
   $('#btnAccount').addEventListener('click', () => { S.unlock(); S.sfx('tap'); openAccount(); });
   // 회원만 놀 수 있다. 서버가 없는 개발 서버(none)는 손님으로, 인터넷이 끊겼을 때는 이 기기에 로그인해 둔 회원만 들여보낸다.
@@ -685,11 +685,51 @@
     closeModal(); go('title');
   }
   /** 계정 창. after 는 로그인·가입을 마친 뒤에 이어서 할 일. */
-  function openAccount(after, tab = 'join', keepId = '') {
+  // 간편가입 계정은 안에서만 쓰는 아이디 대신 가린 이름(구글 · ab***@gmail.com)을 보여 준다
+  const acName = () => (AC.user && (AC.user.label || AC.user.login)) || '';
+  const SOCIAL = { google: ['구글', '<span class="so-g">G</span>'], kakao: ['카카오', '<span class="so-k">💬</span>'] };
+  /** 로그인 창 위쪽의 간편가입 단추. 서버에 켜져 있는 것만 보여 준다 (없으면 아무것도 안 보인다). */
+  function socialButtons(join, err) {
+    const box = $('#acSocial');
+    if (!box) return;
+    AC.providers().then((p) => {
+      const on = Object.keys(SOCIAL).filter((k) => p && p[k]);
+      if (!on.length || !box.isConnected) return;
+      box.innerHTML = `${on.map((k) => `<button type="button" class="social-btn ${k}" data-so="${k}">${SOCIAL[k][1]}${SOCIAL[k][0]}로 ${join ? '시작하기' : '로그인'}</button>`).join('')}<p class="ac-or"><span>또는 아이디로 ${join ? '가입' : '로그인'}</span></p>`;
+      box.hidden = false;
+      box.querySelectorAll('[data-so]').forEach((b) => b.addEventListener('click', () => {
+        S.sfx('tap');
+        if (join && !$('#acAgree').checked) return err('아래의 보호자 동의에 먼저 표시해 주세요.');
+        box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        persist();
+        AC.socialStart(b.dataset.so, join);
+      }));
+    });
+  }
+  /** 아이디·비밀번호 계정에 구글(카카오)을 잇기 — 계정 비밀번호를 다시 적은 뒤에만 */
+  function openLink(provider) {
+    openModal(`<h2>${SOCIAL[provider][0]} 계정 잇기</h2>
+      <p class="sub">이으면 아이디·비밀번호로도, ${SOCIAL[provider][0]}로도 이 계정에 로그인할 수 있어요.<br>계정 비밀번호를 한 번 더 적어 주세요.</p>
+      <div class="pin-form"><label class="pin-row">계정 비밀번호<input id="linkPw" class="pin-in wide" type="password" autocomplete="current-password"></label></div>
+      <p id="acErr" class="ac-err" hidden></p>
+      <div class="btns"><button class="big-btn ghost small" data-act="close">돌아가기</button><button class="big-btn go" data-act="ok">${SOCIAL[provider][0]}로 넘어가기</button></div>`, {
+      ok: async (e) => {
+        const pw = $('#linkPw').value, btn = e.currentTarget, el = $('#acErr');
+        const say = (t) => { el.hidden = false; el.textContent = t; };
+        if (!pw) return say('계정 비밀번호를 적어 주세요.');
+        btn.disabled = true;
+        try { const r = await AC.linkStart(provider, pw); await syncNow(); location.href = r.url; }
+        catch (err) { btn.disabled = false; say(err.code ? err.message : '이 브라우저에서는 할 수 없어요.'); }
+      },
+      close: () => openAccount(),
+    }, 'account has-back');
+  }
+  function openAccount(after, tab = 'join', keepId = '', note = '') {
     if (AC.state === 'in') {
       const q = AC.quota || {};
-      openModal(`<div class="big-em">👤</div><h2>${esc(AC.user.login)}</h2>
+      openModal(`<div class="big-em">👤</div><h2>${esc(acName())}</h2>
         <p class="sub">캐릭터와 모험이 이 계정에 저장돼요.<br>다른 기기에서도 로그인하면 이어서 놀 수 있어요.</p>
+        <p class="ac-quota" id="acLink" hidden></p>
         <p class="ac-quota">🙋 캐릭터 ${roster.ids.length}명 · 한 명 더 만들기는 준비 중이에요</p>
         <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진으로 다시 그릴 수 있어요' : `🎫 무료 회원 · 사진 캐릭터 ${Math.min(1, AC.user.sheets || 0)}/1명`}</p>
         <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
@@ -697,10 +737,20 @@
         <p id="acErr" class="ac-err" hidden></p>
         <div class="btns"><button class="big-btn ghost small" data-act="out">로그아웃</button><button class="big-btn" data-act="close">닫기</button></div>`,
       { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal }, 'account has-back');
+      const line = $('#acLink');
+      if (AC.user.social && SOCIAL[AC.user.social]) { line.hidden = false; line.textContent = AC.user.nopw ? `🔗 ${SOCIAL[AC.user.social][0]}로 로그인하는 계정이에요` : `🔗 ${AC.user.label || SOCIAL[AC.user.social][0]} 이어짐 · 아이디로도 로그인할 수 있어요`; }
+      else AC.providers().then((p) => { // 아직 잇지 않은 아이디 계정: 켜져 있는 간편 로그인을 이을 수 있다
+        const k = Object.keys(SOCIAL).find((x) => p && p[x]);
+        if (!k || !line.isConnected) return;
+        line.hidden = false;
+        line.innerHTML = `<button type="button" class="link-btn">🔗 ${SOCIAL[k][0]} 계정 잇기</button>`;
+        line.firstChild.addEventListener('click', () => { S.sfx('tap'); openLink(k); });
+      });
       return;
     }
     const join = tab === 'join';
     openModal(`<div class="tabs"><button class="tab ${join ? 'on' : ''}" data-act="join">회원가입</button><button class="tab ${join ? '' : 'on'}" data-act="login">로그인</button></div>
+      <div id="acSocial" class="ac-social" hidden></div>
       <form id="acForm" class="ac-form" novalidate>
         <div class="ac-fields">
           <label>아이디<input id="acId" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문 소문자·숫자 4~20자"></label>
@@ -713,10 +763,12 @@
         <p class="ac-note">${join ? '이메일을 받지 않아서 비밀번호를 잊으면 찾을 수 없어요. 꼭 적어 두세요.' : '아이디가 없으면 위의 회원가입을 눌러 주세요.'}</p>
       </form>`, {
       join: () => openAccount(after, 'join', $('#acId').value), login: () => openAccount(after, 'login', $('#acId').value), close: closeModal,
-    }, 'account');
+    }, 'account has-back');
     $('#acId').value = keepId;
     let sending = false;
     const err = (t) => { const el = $('#acErr'); el.hidden = false; el.textContent = t; S.sfx('nope'); FX.shake(el); };
+    if (note) { const el = $('#acErr'); el.hidden = false; el.textContent = note; }
+    socialButtons(join, err);
     $('#acForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
@@ -734,8 +786,72 @@
         return err(e2.code ? e2.message : '이 브라우저에서는 할 수 없어요. 다른 브라우저로 해 주세요.');
       }
       closeModal(); S.sfx('win');
+      if (idvGate(after)) return;
       if (after) after();
     });
+  }
+
+  // ── 본인인증 (포트원) ── 서버의 스위치(IDENTITY_REQUIRED)가 켜져 있을 때에만 쓰인다. 꺼져 있으면 이 창은 뜨지 않는다.
+  const idv = () => (AC.user && AC.user.idv) || {};
+  const loadScript = (src) => new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = () => rej(new Error('script')); document.head.appendChild(t); });
+  /** 인증 창을 띄우고, 끝나면 받은 번호(imp_uid)를 돌려준다. 그만두면 null. */
+  async function certify(impCode) {
+    if (window.__idv) return window.__idv(impCode); // 시험용
+    if (!window.IMP) await loadScript('https://cdn.iamport.kr/v1/iamport.js');
+    window.IMP.init(impCode);
+    return new Promise((res) => window.IMP.certification({ merchant_uid: `idv_${Date.now()}_${Math.floor(Math.random() * 1e6)}`, popup: true }, (r) => res(r && r.success && r.imp_uid ? r.imp_uid : null)));
+  }
+  /** 본인인증 창. must = 인증을 마쳐야 계정을 쓸 수 있는 때(새로 가입한 계정) — 돌아가기는 로그아웃이다. */
+  function openIdentity(next, must) {
+    const say = (t) => { const m = $('#idvMsg'); if (m) m.textContent = t || ''; };
+    openModal(`
+      <h2>🪪 보호자 본인인증</h2>
+      <p class="sub">${must ? '가입을 마치려면 보호자의 본인인증이 필요해요.' : '결제하기 전에 보호자의 본인인증이 필요해요.'}<br>휴대폰으로 한 번만 하면 돼요. 만 14세 이상인 보호자가 해 주세요.</p>
+      <p class="ac-note">인증한 때와 성인 여부만 보관하고, 이름·생년월일·전화번호는 보관하지 않아요.</p>
+      <p class="store-note" id="idvMsg"></p>
+      <div class="btns"><button class="big-btn go" data-act="ok">본인인증 하기</button><button class="big-btn ghost" data-act="close">${must ? '로그아웃' : '돌아가기'}</button></div>`, {
+      ok: async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true; say('준비하고 있어요…');
+        try {
+          const cfg = await AC.identityConfig();
+          if (!cfg.configured || !cfg.impCode) { btn.disabled = false; return say('본인인증은 준비 중이에요. 조금만 기다려 주세요.'); }
+          say('인증 창에서 본인인증을 해 주세요.');
+          const uid = await certify(cfg.impCode);
+          if (!uid) { btn.disabled = false; return say('본인인증을 마치지 못했어요. 다시 해 주세요.'); }
+          say('확인하고 있어요…');
+          await AC.identityVerify(uid);
+          closeModal(); S.sfx('win');
+          if (next) next();
+        } catch (err) { btn.disabled = false; say(err.code ? err.message : '본인인증 창을 열지 못했어요. 다시 해 주세요.'); }
+      },
+      close: must ? async () => { closeModal(); await logout(); go('title'); } : closeModal,
+    }, 'has-back');
+  }
+  /** 본인인증을 마쳐야 쓸 수 있는 계정이면 인증 창을 띄우고 true */
+  function idvGate(next) {
+    if (AC.state !== 'in' || !idv().must) return false;
+    openIdentity(next, true);
+    return true;
+  }
+  /** 간편 로그인에서 돌아왔을 때(?social=…): 주소를 정리하고 결과를 알린다. */
+  async function socialReturn() {
+    const m = /[?&]social=(in|new|linked|taken|agree|fail|off|many)\b/.exec(location.search);
+    await AC.ready;
+    if (!m) { idvGate(); return; }
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* 주소를 못 고쳐도 계속한다 */ }
+    const tell = (t) => openModal(`<h2>간편 로그인</h2><p class="sub">${t}</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal }, 'has-back');
+    const why = m[1];
+    if (why === 'in' || why === 'new') {
+      if (AC.state !== 'in') return tell('로그인을 마치지 못했어요. 다시 해 주세요.');
+      if (idvGate()) return;
+      if (why === 'new') tell(`가입이 끝났어요! <b>${esc(acName())}</b><br>다음에도 같은 단추로 들어오면 돼요.`);
+      return;
+    }
+    if (why === 'linked') return tell('계정이 이어졌어요. 이제 간편 로그인으로도 들어올 수 있어요.');
+    if (why === 'taken') return tell('이 간편 로그인은 이미 다른 게임 계정에 쓰이고 있어서 이을 수 없어요.');
+    if (why === 'agree') return openAccount(null, 'join', '', '처음 오셨네요! 아래의 보호자 동의에 표시한 뒤 다시 눌러 주세요.');
+    tell(why === 'off' ? '지금은 이 간편 로그인을 쓸 수 없어요. 아이디로 해 주세요.' : why === 'many' ? '오늘은 더 할 수 없어요. 내일 다시 해 주세요.' : '간편 로그인을 마치지 못했어요. 다시 해 주세요.');
   }
 
   // ── 내 캐릭터 그림 그리기 ──────────────────────────────────
@@ -2396,12 +2512,14 @@
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
         <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름·사진 바꾸기)</button>
-        ${AC.state === 'in' || AC.state === 'out' ? `<button class="big-btn ghost small" data-act="account">👤 ${AC.state === 'in' ? `계정 (${esc(AC.user.login)})` : '로그인 · 회원가입'}</button>` : ''}
+        ${AC.state === 'in' || AC.state === 'out' ? `<button class="big-btn ghost small" data-act="account">👤 ${AC.state === 'in' ? `계정 (${esc(acName())})` : '로그인 · 회원가입'}</button>` : ''}
+        ${AC.state === 'in' && idv().required && !idv().verified ? '<button class="big-btn ghost small" data-act="idv">🪪 보호자 본인인증</button>' : ''}
         <button class="big-btn ghost small" data-act="reset">이 캐릭터 모험 처음부터 다시</button>
         <button class="big-btn ghost small" data-act="del">이 캐릭터 지우기</button>
         <button class="big-btn" data-act="close">닫기</button>
       </div>`, {
       edu: () => { closeModal(); Village.parent(); },
+      idv: () => openIdentity(openParent, false),
       store: openStore,
       sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
       unlock: () => { save.unlockAll = !save.unlockAll; persist(); closeModal(); if (screen === 'map') renderMap(); if (screen === 'modes') renderModes(); },
@@ -2477,12 +2595,14 @@
       <div class="pin-form">
         ${pinField('pinNew', '새 보호자 비밀번호 (숫자 4자리)')}
         ${pinField('pinNew2', '한 번 더')}
-        <label class="pin-row">계정 비밀번호<input id="pinPw" class="pin-in wide" type="password" autocomplete="current-password"></label>
+        ${AC.user && AC.user.nopw ? '' : '<label class="pin-row">계정 비밀번호<input id="pinPw" class="pin-in wide" type="password" autocomplete="current-password"></label>'}
       </div>
+      ${AC.user && AC.user.nopw ? '<p class="ac-note">간편 로그인 계정은 로그인하고 15분 안에만 정할 수 있어요. 안 되면 로그아웃한 뒤 다시 로그인해 주세요.</p>' : ''}
       <p class="store-note" id="payMsg"></p>
       <div class="btns"><button class="big-btn go" data-act="ok">정하기</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
       ok: async (e) => {
-        const a = $('#pinNew').value, b = $('#pinNew2').value, pw = $('#pinPw').value, btn = e.currentTarget;
+        const nopw = !!(AC.user && AC.user.nopw);
+        const a = $('#pinNew').value, b = $('#pinNew2').value, pw = nopw ? '-' : $('#pinPw').value, btn = e.currentTarget;
         if (!/^\d{4}$/.test(a)) return payMsg('숫자 4자리로 적어 주세요.');
         if (a !== b) return payMsg('두 번 적은 숫자가 서로 달라요.');
         if (!pw) return payMsg('계정 비밀번호를 적어 주세요.');
@@ -2513,6 +2633,7 @@
         } catch (err) {
           btn.disabled = false; payMsg(err.message || '결제를 시작하지 못했어요.');
           if (err.code === 'nopin') openPinSetup(() => askPin(item));
+          if (err.code === 'identity') openIdentity(() => askPin(item), false);
         }
       },
       close: openStore,
@@ -2585,4 +2706,5 @@
   if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면
   go('title');
   payReturn();
+  socialReturn();
 })();
