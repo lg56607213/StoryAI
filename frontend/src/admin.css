@@ -112,6 +112,13 @@
 .ad-table .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ad-text2); }
 .ad-table tr.dim td { color: #b9b4ad; }
 
+.ad-btn { border: 1px solid var(--ad-line); background: var(--ad-surface); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; color: var(--ad-text); }
+.ad-btn:hover { background: var(--ad-bg); }
+.ad-btn:disabled { opacity: 0.45; cursor: default; }
+.ad-facts-row { flex-direction: row; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 10px; }
+.ad-facts-row div { border-bottom: 0; padding: 2px 0; gap: 8px; }
+.ad-strong { font-weight: 700; color: var(--ad-text); }
+
 /* 로그인 */
 .ad-login-wrap { display: flex; align-items: center; justify-content: center; padding: 16px; }
 .ad-login {

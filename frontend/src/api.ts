@@ -566,6 +566,8 @@ export interface DashGameUser {
   photoCharacters: number
   drawn: number
   premium: boolean
+  paidStars?: number
+  passUntil?: string | null
   lastPlayedAt: string | null
 }
 export interface DashPayment {
@@ -579,6 +581,28 @@ export interface DashPayment {
   title: string | null
   theme: string | null
   product: string | null
+}
+export interface DashGamePayment {
+  id: number
+  orderNo: string
+  login: string
+  product: string
+  amount: number
+  status: 'PAID' | 'REFUNDED' | 'FAILED' | 'READY'
+  paidAt: string | null
+  granted: boolean
+  refundedAmount: number
+  refundedStars: number
+  refundedAt: string | null
+  refundSynced: boolean
+  cardName: string | null
+  note: string | null
+}
+export interface GameRefundQuote {
+  paidWon: number
+  won: number
+  stars: number
+  reason: string
 }
 export interface DashDaily {
   date: string
@@ -618,6 +642,16 @@ export interface AdminDashboardData {
     failedCount: number
     recent: DashPayment[]
   }
+  gamePayments?: {
+    paidCount: number
+    paidAmount: number
+    periodCount: number
+    periodAmount: number
+    refundedCount: number
+    refundedAmount: number
+    ungranted: number
+    recent: DashGamePayment[]
+  }
   books: {
     total: number
     period: number
@@ -633,4 +667,15 @@ export interface AdminDashboardData {
 }
 export function getAdminDashboard(days = 30): Promise<AdminDashboardData> {
   return fetch(apiUrl(`/api/admin/dashboard?days=${days}`), withCreds).then((r) => handle<AdminDashboardData>(r))
+}
+
+/** 게임 결제: 지금 환불하면 얼마인지(게임 서버가 계산). */
+export function getGameRefundQuote(id: number): Promise<GameRefundQuote> {
+  return fetch(apiUrl(`/api/admin/game-payments/${id}/refund-quote`), withCreds).then((r) => handle<GameRefundQuote>(r))
+}
+/** 게임 결제: 다시 지급(grant) · 환불(refund) · 환불 다시 반영(refund-sync). */
+export function gamePaymentAction(id: number, action: 'grant' | 'refund' | 'refund-sync'): Promise<DashGamePayment> {
+  return fetch(apiUrl(`/api/admin/game-payments/${id}/${action}`), { method: 'POST', ...withCreds }).then((r) =>
+    handle<DashGamePayment>(r),
+  )
 }

@@ -4,7 +4,9 @@ import './admin.css'
 import AdminDashboard from './AdminDashboard'
 import {
   adminLogin,
+  gamePaymentAction,
   getAdminDashboard,
+  getGameRefundQuote,
   getMe,
   logout,
   type AdminDashboardData,
@@ -227,7 +229,7 @@ function Overview() {
               <thead>
                 <tr>
                   <th>아이디</th><th>가입일</th><th className="r">캐릭터</th><th className="r">사진 캐릭터</th>
-                  <th className="r">그린 그림</th><th>결제 회원</th><th>마지막으로 논 때</th>
+                  <th className="r">그린 그림</th><th className="r">충전 별</th><th>이야기 이용권</th><th>결제 회원</th><th>마지막으로 논 때</th>
                 </tr>
               </thead>
               <tbody>
@@ -238,6 +240,8 @@ function Overview() {
                     <td className="r">{num(u.heroes)}</td>
                     <td className="r">{num(u.photoCharacters)}</td>
                     <td className="r">{num(u.drawn)}</td>
+                    <td className="r">{num(u.paidStars ?? 0)}</td>
+                    <td>{u.passUntil ? `${u.passUntil}까지` : '-'}</td>
                     <td>{u.premium ? '결제 회원' : '무료'}</td>
                     <td>{u.lastPlayedAt ?? '-'}</td>
                   </tr>
@@ -246,8 +250,10 @@ function Overview() {
             </table>
           </div>
         )}
-        <p className="ad-note">게임은 아직 결제 연동이 없어 게임 결제 금액은 0원입니다. 결제 회원은 직접 켠 계정 수입니다.</p>
+        <p className="ad-note">충전 별은 돈을 내고 받아 아직 쓰지 않은 별입니다. 결제 회원은 직접 켠 계정이고, 이야기 이용권과는 따로입니다.</p>
       </div>
+
+      <GamePayPanel gp={data.gamePayments} onChanged={() => load(days)} />
 
       <div className="ad-panel">
         <h2>결제 내역 <span className="ad-count">최근 {num(data.payments.recent.length)}건</span></h2>
@@ -305,6 +311,98 @@ function Overview() {
         </div>
       </details>
     </section>
+  )
+}
+
+/** 게임 결제(별 충전 · 이야기 이용권): 건수·금액과 내역, 다시 지급·환불. */
+function GamePayPanel({ gp, onChanged }: { gp: AdminDashboardData['gamePayments']; onChanged: () => void }) {
+  const [busy, setBusy] = useState<number | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  if (!gp) return null
+
+  const run = async (id: number, action: 'grant' | 'refund' | 'refund-sync') => {
+    setBusy(id)
+    setMsg(null)
+    try {
+      if (action === 'refund') {
+        const q = await getGameRefundQuote(id)
+        if (q.won <= 0) {
+          setMsg(`환불할 수 없습니다: ${q.reason}`)
+          return
+        }
+        const ok = window.confirm(
+          `${won(q.won)}을 환불합니다 (결제 ${won(q.paidWon)}${q.stars ? `, 충전 별 ${num(q.stars)}개 회수` : ''}).\n${q.reason}\n\n카드 취소가 바로 진행됩니다. 계속할까요?`,
+        )
+        if (!ok) return
+      }
+      await gamePaymentAction(id, action)
+      setMsg(action === 'grant' ? '다시 지급했습니다.' : action === 'refund' ? '환불했습니다.' : '환불을 게임에 반영했습니다.')
+      onChanged()
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : '처리하지 못했습니다.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="ad-panel">
+      <h2>게임 결제 <span className="ad-count">{num(gp.paidCount)}건 · {won(gp.paidAmount)}</span></h2>
+      <dl className="ad-facts ad-facts-row">
+        <div><dt>기간 내</dt><dd>{num(gp.periodCount)}건 · {won(gp.periodAmount)}</dd></div>
+        <div><dt>환불</dt><dd>{num(gp.refundedCount)}건 · {won(gp.refundedAmount)}</dd></div>
+        <div><dt>결제됐는데 지급 안 됨</dt><dd className={gp.ungranted ? 'ad-error' : ''}>{num(gp.ungranted)}건</dd></div>
+      </dl>
+      {msg && <p className="ad-note ad-strong">{msg}</p>}
+      {gp.recent.length === 0 ? (
+        <p className="ad-muted">아직 게임 결제가 없습니다.</p>
+      ) : (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th>일시</th><th>아이디</th><th>상품</th><th className="r">금액</th><th>상태</th>
+                <th className="r">환불</th><th>카드</th><th>주문번호</th><th>처리</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gp.recent.map((p) => {
+                const state = p.status === 'FAILED' ? '실패'
+                  : p.status === 'REFUNDED' ? (p.refundSynced ? '환불' : '환불 (게임 반영 안 됨)')
+                  : p.granted ? '결제 완료' : '미지급'
+                return (
+                  <tr key={p.id}>
+                    <td>{p.paidAt ?? '-'}</td>
+                    <td className="strong">{p.login}</td>
+                    <td>{p.product}</td>
+                    <td className="r strong">{won(p.amount)}</td>
+                    <td title={p.note ?? undefined}>{state}</td>
+                    <td className="r">{p.refundedAmount ? won(p.refundedAmount) : '-'}</td>
+                    <td>{p.cardName ?? '-'}</td>
+                    <td className="mono">{p.orderNo}</td>
+                    <td>
+                      {p.status === 'PAID' && !p.granted && (
+                        <button className="ad-btn" disabled={busy === p.id} onClick={() => run(p.id, 'grant')}>다시 지급</button>
+                      )}
+                      {p.status === 'PAID' && p.granted && (
+                        <button className="ad-btn" disabled={busy === p.id} onClick={() => run(p.id, 'refund')}>환불</button>
+                      )}
+                      {p.status === 'REFUNDED' && !p.refundSynced && (
+                        <button className="ad-btn" disabled={busy === p.id} onClick={() => run(p.id, 'refund-sync')}>게임에 반영</button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="ad-note">
+        환불 기준 — 충전 별: 쓰지 않고 남은 충전 별만큼 환불(하나도 쓰지 않았으면 전액). 이야기 이용권: 결제 후 7일 안이고
+        이용권으로 연 이야기가 없을 때만 전액. 금액은 게임 서버가 계산하며 결제 금액을 넘지 않습니다.
+      </p>
+    </div>
   )
 }
 
