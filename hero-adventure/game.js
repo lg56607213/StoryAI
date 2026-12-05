@@ -347,7 +347,7 @@
     if (name === 'title') renderTitle();
     if (name === 'setup') renderSetup();
     if (name === 'heroes') renderHeroes();
-    if (name === 'modes') { renderModes(); attend(); }
+    if (name === 'modes') { renderModes(); if (!Village.rest()) attend(); } // 보호자가 정한 놀이 시간이 지났으면 쉬자고 알린다
     if (name === 'pals') renderPals();
     if (name === 'map') renderMap();
     if (name === 'pet') Pet.enter();
@@ -2331,6 +2331,7 @@
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
       <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 구독하면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : '결제는 준비 중이에요. 지금은 모드마다 첫 번째가 무료예요.'}</div>
       <div class="btns">
+        <button class="big-btn go small" data-act="edu">🎯 교육 목표 · 놀이 시간 · 마을 기록</button>
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
@@ -2340,6 +2341,7 @@
         <button class="big-btn ghost small" data-act="del">이 캐릭터 지우기</button>
         <button class="big-btn" data-act="close">닫기</button>
       </div>`, {
+      edu: () => { closeModal(); Village.parent(); },
       sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
       unlock: () => { save.unlockAll = !save.unlockAll; persist(); closeModal(); if (screen === 'map') renderMap(); if (screen === 'modes') renderModes(); },
       heroes: () => { closeModal(); go('heroes'); },
@@ -2375,7 +2377,7 @@
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  Village.init({ save: () => save, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName });
+  Village.init({ save: () => save, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold });
   Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
   window.__adv = { RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;

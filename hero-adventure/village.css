@@ -1,4 +1,4 @@
-/* 히어로 마을 (village.js) — #town 한 화면에 광장·농장·시장·저금통·마을 일·자랑 카드를 그린다 */
+/* 히어로 마을 (village.js) — #town 한 화면에 광장·농장·목장·공방·시장·저금통·마을 일·집·도감·이야기를 그린다 */
 #town { background: linear-gradient(#9bdcf5, #c8efc4 55%, #a9df8e); gap: 8px; }
 #town .bar-title { font-size: clamp(22px, 3.6vw, 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #town .hud-right { gap: 5px; }
@@ -137,6 +137,169 @@
 .vl-tag.word { border-color: #bfe4f7; background: #eef9ff; }
 .vl-askme { margin-top: 14px; padding: 10px 14px; border-radius: 16px; background: rgba(255, 255, 255, .8); font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
 .vl-askme b { font-weight: 400; color: var(--ink); font-size: 16px; }
+
+/* ── 2단계: 그림 · 부탁 · 목장 · 공방 · 집 · 도감 · 지혜 이야기 · 보호자 ── */
+/* 그린 그림은 글자 크기에 맞춘다(이모지 자리에 그대로 들어간다) */
+.vl-art { height: 1em; width: auto; max-width: none; vertical-align: -.16em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.vl-art.wide { height: auto; width: min(100%, 300px); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); vertical-align: middle; }
+.vl-emo { font-style: normal; }
+.vl-site.on .vl-site-pic .vl-art, .vl-job-pic .vl-art, .vl-built .vl-art, .vl-npc .vl-art, .vl-ani-pic .vl-art { filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .12)); }
+.vl-bagit { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; }
+
+/* 광장: 오늘의 부탁 */
+.vl-top { display: flex; flex-direction: column; gap: 10px; }
+.vl-top .vl-banner { height: clamp(90px, 30dvh, 270px); background-position: center 55%; }
+.vl-day { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-radius: 22px; background: rgba(255, 255, 255, .72); border: 3px solid #fff; }
+.vl-day h3, .vl-book h3 { margin: 0; font-weight: 400; font-size: clamp(17px, 2.4vw, 21px); color: #3d6b3a; }
+.vl-reqs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vl-req { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 18px; border: 4px solid #ffb84a; background: linear-gradient(#fff, #fff6e0); box-shadow: 0 5px 0 #c98a1e; transition: transform .1s; }
+.vl-req:active, .vl-ani:active, .vl-rec:active, .vl-opt:active, .vl-mail:active, .vl-slot:active, .vl-tale:active, .vl-chip.btn:active { transform: translateY(3px); }
+.vl-req.done { border-color: #3fbf8f; background: #eaf9f0; box-shadow: 0 5px 0 #2b9a70; }
+.vl-req-pic { grid-row: 1 / 4; font-size: clamp(44px, 7vw, 62px); line-height: 1; }
+.vl-req b { font-weight: 400; font-size: clamp(15px, 2.1vw, 19px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vl-req em, .vl-tags i { justify-self: start; font-style: normal; font-size: 12px; line-height: 1.5; padding: 0 8px; border-radius: 99px; color: #fff; background: var(--gc, #888); white-space: nowrap; }
+.vl-req small { font-size: 14px; color: #a66a00; white-space: nowrap; }
+.vl-chip.btn { border: 3px solid #ffb84a; }
+.vl-chip u { text-decoration: none; display: inline-block; min-width: 22px; padding: 0 5px; border-radius: 99px; background: #ff5d5d; color: #fff; font-size: 14px; text-align: center; }
+.vl-chip.week { flex: 1 1 260px; font-size: 15px; text-align: center; }
+.vl-chip.week b { font-weight: 400; color: #c2410c; }
+.vl-chip.week.done { background: #eaf9f0; }
+.vl-places { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.vl-place.lock { filter: grayscale(.7); opacity: .75; }
+.vl-place small { font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+.vl-sites { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.vl-site.on .vl-site-pic { font-size: clamp(44px, 7vw, 62px); }
+.vl-plot.lockp { background: rgba(138, 90, 52, .16); border-style: dashed; color: #6b4424; text-shadow: none; box-shadow: none; opacity: .8; }
+.vl-plot.lockp b { font-size: 13px; }
+
+/* 목장 · 공방 */
+.vl-anis, .vl-recs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.vl-ani, .vl-rec { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 20px; border: 4px solid #d99a4e; background: linear-gradient(#fffdf6, #fbeed6); box-shadow: 0 5px 0 #a8743f; text-align: center; transition: transform .1s; }
+.vl-ani.ready { border-color: #ffc93c; animation: pulse-btn 1s ease-in-out infinite; }
+.vl-ani.new { border-style: dashed; background: rgba(255, 255, 255, .6); box-shadow: none; }
+.vl-ani.lock { filter: grayscale(.8); opacity: .65; }
+.vl-ani-pic, .vl-rec-pic { font-size: clamp(54px, 9vw, 80px); line-height: 1.05; }
+.vl-ani b, .vl-rec b { font-weight: 400; font-size: clamp(17px, 2.4vw, 21px); }
+.vl-ani small { font-size: 14px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; justify-content: center; }
+.vl-ani small .vl-art, .vl-ani small .vl-emo { font-size: 20px; }
+.vl-ani em, .vl-rec em { font-style: normal; font-size: 13px; color: #a66a00; }
+.vl-rec { border-color: #e07a4a; box-shadow: 0 5px 0 #a8502a; }
+.vl-rec:not(.can) { opacity: .8; }
+.vl-rec.can { background: linear-gradient(#fff, #ffeedd); }
+.vl-needs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.vl-need { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 99px; background: #f1e6d4; font-size: 15px; color: #9a3b1c; }
+.vl-need.ok { background: #dff7ea; color: #1f7a55; }
+.vl-need .vl-art, .vl-need .vl-emo { font-size: 20px; }
+.town-body.v-task, .town-body.v-tale { justify-content: center; }
+.vl-who { font-weight: 400; font-size: 17px; color: var(--ink-soft); margin-top: -6px; }
+.vl-npc { font-size: clamp(64px, 12vw, 104px); } .vl-npc.small { font-size: 44px; }
+
+/* 고르는 단계(까닭이 따라온다) */
+.vl-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.vl-opt { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px 12px; border-radius: 18px; border: 4px solid #38b6e8; background: #fff; box-shadow: 0 5px 0 #2a8ab4; text-align: left; transition: transform .1s; }
+.vl-opt i { font-style: normal; font-size: clamp(30px, 5vw, 40px); line-height: 1; }
+.vl-opt b { font-weight: 400; font-size: clamp(16px, 2.3vw, 20px); line-height: 1.25; }
+.vl-opt.ok { border-color: #3fbf8f; background: #dff7ea; box-shadow: 0 5px 0 #2b9a70; }
+.vl-opt.no { opacity: .45; }
+.vl-step .vl-whyp { font-size: clamp(15px, 2.1vw, 18px); color: #1f7a55; background: #eaf9f0; border-radius: 14px; padding: 6px 12px; }
+.vl-show { font-size: clamp(28px, 5vw, 42px); line-height: 1.2; letter-spacing: 2px; }
+.vl-choice.en { font-size: clamp(20px, 3.2vw, 28px); font-family: system-ui, sans-serif; font-weight: 700; }
+.vl-step-pic .vl-art.wide { width: min(100%, 260px); }
+
+/* 우편함 */
+.vl-mails { display: flex; flex-direction: column; gap: 8px; }
+.vl-mail { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 18px; border: 4px solid #ffb84a; background: linear-gradient(#fff, #fff6e0); box-shadow: 0 5px 0 #c98a1e; text-align: left; transition: transform .1s; }
+.vl-mail.read { border-color: #e2d8c2; box-shadow: 0 4px 0 #cdbf9f; background: #fffdf6; }
+.vl-mail-pic { font-size: 56px; line-height: 1; flex: none; }
+.vl-mail b { font-weight: 400; font-size: 18px; } .vl-mail b u { text-decoration: none; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #ff5d5d; color: #fff; vertical-align: 2px; }
+.vl-mail p { font-size: 16px; line-height: 1.35; color: var(--ink-soft); } .vl-mail em { font-style: normal; font-size: 14px; color: #a66a00; }
+
+/* 우리 집 */
+.vl-room { position: relative; width: min(100%, 640px) !important; aspect-ratio: 1280 / 714; border-radius: 20px; border: 4px solid #fff; background: linear-gradient(#fdf1dc 62%, #d9a868 62%) center / cover no-repeat; box-shadow: 0 5px 0 rgba(0, 0, 0, .15); overflow: hidden; }
+.vl-furn { position: absolute; transform: translate(-50%, -100%); display: block; line-height: 1; }
+.vl-furn .vl-art { height: 100%; display: block; filter: drop-shadow(0 4px 3px rgba(80, 50, 20, .25)); }
+.vl-furn .vl-emo { font-size: 40px; }
+.vl-furn.s-rug { transform: translate(-50%, -100%) scaleY(.55); transform-origin: 50% 100%; }
+.vl-furn.s-rug .vl-art { filter: none; }
+.vl-slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.vl-slot { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 14px; border: 3px dashed #c78be0; background: rgba(255, 255, 255, .6); transition: transform .1s; }
+.vl-slot.on { border-style: solid; background: #fff; box-shadow: 0 4px 0 #9a62b8; }
+.vl-slot i { font-style: normal; font-size: 32px; line-height: 1.1; color: #9a62b8; } .vl-slot b { font-weight: 400; font-size: 13px; white-space: nowrap; }
+.vl-seeds.furs { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.vl-seed.fur { border-color: #c78be0; background: #faf2fd; } .vl-seed.fur.on { background: #dff7ea; border-color: #3fbf8f; }
+.vl-seed.fur i { font-size: clamp(48px, 8vw, 70px); }
+
+/* 도감 */
+.vl-book { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 16px; border-radius: 22px; background: rgba(255, 255, 255, .8); border: 3px solid #fff; }
+.vl-book h3 em { font-style: normal; font-size: 14px; color: var(--ink-soft); }
+.vl-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.vl-cell { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 14px; background: #eee9dd; color: #a79f8c; text-align: center; }
+.vl-cell.on { background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .1); }
+.vl-cell i { font-style: normal; font-size: 40px; line-height: 1.1; } .vl-cell b { font-weight: 400; font-size: 14px; white-space: nowrap; } .vl-cell small { font-size: 11px; color: var(--ink-soft); }
+.vl-wordlist { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* 지혜 이야기 */
+.vl-tales { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.vl-tale { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px 8px; border-radius: 18px; border: 4px solid #7c8cf0; background: linear-gradient(#fff, #eef0ff); box-shadow: 0 5px 0 #5563c4; transition: transform .1s; }
+.vl-tale.done { border-color: #3fbf8f; box-shadow: 0 5px 0 #2b9a70; }
+.vl-tale-pic .vl-art.wide { width: 100%; border-width: 0; box-shadow: none; }
+.vl-tale-pic { font-size: 44px; width: 100%; }
+.vl-tale b { font-weight: 400; font-size: clamp(14px, 1.9vw, 17px); line-height: 1.2; text-align: center; } .vl-tale em { font-style: normal; font-size: 12px; color: var(--ink-soft); }
+.vl-step.tale { width: min(100%, 700px); max-width: 700px; }
+.vl-tale-big { font-size: 70px; line-height: 1; } .vl-tale-big .vl-art.wide { width: min(100%, 360px); }
+
+/* 마을 일: 목표 꼬리표 */
+.vl-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+/* 보호자: 교육 목표 · 기록 (글씨는 어른용) */
+.vl-parent { position: fixed; inset: 0; z-index: 41; display: grid; place-items: center; padding: 12px; background: rgba(20, 25, 50, .6); font-family: system-ui, -apple-system, 'Malgun Gothic', sans-serif; }
+.vp-sheet { position: relative; width: min(100%, 720px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 18px; border-radius: 22px; background: #fffdf8; color: #2d3142; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.vp-x { position: sticky; top: 0; float: left; width: 42px; height: 42px; z-index: 2; }
+.vp-sheet h2 { margin: 4px 0 10px; font-size: 21px; font-weight: 700; text-align: center; }
+.vp-sheet section { padding: 10px 0; border-top: 1px solid #ece4d2; clear: both; }
+.vp-sheet h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; } .vp-sheet h3 em { font-style: normal; font-weight: 400; font-size: 13px; color: #7a7f93; }
+.vp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vp-chip { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 2px solid #d5cdb9; background: #fff; font: inherit; font-size: 15px; color: #2d3142; }
+.vp-chip.on { border-color: #2f9e77; background: #2f9e77; color: #fff; font-weight: 700; }
+.vp-chip.goal.on { border-color: var(--gc); background: var(--gc); }
+.vp-note { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #7a7f93; }
+.vp-facts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.vp-facts div { padding: 8px 10px; border-radius: 12px; background: #f5efe0; } .vp-facts dt { font-size: 12px; color: #7a7f93; } .vp-facts dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; }
+.vp-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.vp-table th, .vp-table td { padding: 5px 6px; text-align: right; border-bottom: 1px solid #ece4d2; } .vp-table th:first-child { text-align: left; } .vp-table thead th { font-size: 12px; font-weight: 400; color: #7a7f93; }
+.vp-table tr.on th { color: #1f7a55; } .vp-table tr.on th::after { content: ' ●'; font-size: 10px; }
+.vp-talk { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; }
+.vp-foot { display: flex; justify-content: center; padding-top: 6px; }
+
+/* 쉬는 시간 */
+.vl-rest { position: fixed; inset: 0; z-index: 42; display: grid; place-items: center; padding: 14px; background: linear-gradient(#2a2f6b, #594a8a); }
+.vl-rest-box { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 520px; max-height: 100%; overflow-y: auto; padding: 16px 22px 20px; border-radius: 26px; border: 5px solid #fff; background: linear-gradient(#fff, #f3efff); text-align: center; }
+.vl-rest-box span { font-size: 60px; line-height: 1; } .vl-rest-box h2 { margin: 0; font-weight: 400; font-size: clamp(24px, 3.6vw, 32px); } .vl-rest-box p { font-size: clamp(17px, 2.4vw, 21px); line-height: 1.45; }
+
+@media (orientation: portrait) {
+  .vl-reqs, .vl-opts { grid-template-columns: minmax(0, 1fr); }
+  .vl-sites { grid-template-columns: repeat(4, minmax(0, 1fr)); } .vl-places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vl-anis, .vl-recs, .vl-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vl-tales { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  /* 광장: 왼쪽에 자라는 마을 그림, 오른쪽에 오늘의 부탁 */
+  .vl-top { display: grid; grid-template-columns: minmax(0, 41%) minmax(0, 1fr); gap: 8px; align-items: stretch; }
+  .vl-top .vl-banner { height: auto; min-height: 150px; background-image: var(--bg) !important; background-position: center; border-radius: 18px; box-shadow: 0 4px 0 rgba(60, 110, 60, .25); }
+  .vl-top .vl-banner p { position: absolute; padding: 12px 8px 5px; font-size: 13px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .45); background: linear-gradient(transparent, rgba(30, 60, 40, .75)); }
+  .vl-day { padding: 5px 8px 7px; gap: 4px; border-radius: 18px; } .vl-day h3 { font-size: 14px; }
+  .vl-reqs { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .vl-req { grid-template-columns: auto auto auto 1fr; grid-template-rows: auto; padding: 2px 10px 2px 6px; border-width: 3px; border-radius: 14px; box-shadow: 0 3px 0 #c98a1e; } .vl-req.done { box-shadow: 0 3px 0 #2b9a70; }
+  .vl-req-pic { grid-row: auto; font-size: 34px; } .vl-req b { font-size: 16px; } .vl-req small { justify-self: end; font-size: 15px; }
+  .vl-chip { padding: 3px 10px; font-size: 15px; } .vl-chip.week { font-size: 12.5px; flex-basis: 200px; }
+  .vl-place { padding: 5px 2px 4px; } .vl-place i { font-size: 26px; } .vl-place b { font-size: 14px; }
+  .vl-ani-pic, .vl-rec-pic { font-size: 50px; } .vl-ani, .vl-rec { padding: 6px 4px; }
+  .vl-talk .vl-npc { font-size: 92px; } .vl-talk .vl-npc.small { font-size: 44px; } .vl-opt { min-height: 50px; padding: 5px 10px; }
+  .vl-room { width: min(100%, 420px) !important; }
+  .vl-tale-big .vl-art.wide { width: 200px; } .vl-step-pic .vl-art.wide { width: 170px; }
+  .vl-step.tale { flex-direction: row; flex-wrap: wrap; justify-content: center; } .vl-step.tale > p, .vl-step.tale > .vl-opts { flex: 1 1 320px; } .vl-step.tale > .vl-dots { display: none; }
+  .vl-rest-box span { font-size: 40px; } .vl-rest-box { padding: 10px 18px 12px; gap: 5px; }
+}
 
 /* 대기실: 탭이 넷 */
 #modes .lobby-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""히어로 마을 그림 만들기 — 광장·방 배경, 주민, 시설, 작물·동물·물건, 가구, 지혜 이야기 그림을 Gemini 로 그린다.
+
+주인공(아이)은 그리지 않는다 — 아이 얼굴은 캐릭터를 처음 만들 때 한 번만 그린다.
+실행: python hero-adventure/tools/village_art.py               # 아직 없는 그림만
+      python hero-adventure/tools/village_art.py --only npc_,site_
+      python hero-adventure/tools/village_art.py --redo item_egg
+      python hero-adventure/tools/village_art.py --reprocess     # 원본에서 게임용 그림만 다시
+끝나면 assets/village/index.js (window.VILLAGE_ART) 가 갱신된다. 없는 그림은 게임이 이모지로 보여 준다.
+새 그림은 아래 목록에 한 줄 더하고, village_data.js 에서 같은 id 를 쓰면 된다.
+"""
+import argparse
+import concurrent.futures as cf
+import io
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ep1_art as E  # noqa: E402
+
+G = E.G
+Image = E.Image
+OUT = os.path.join(G.ASSETS, 'village')
+RAW = os.path.join(G.HERE, '_raw', 'village')
+STYLE, PRO, FLASH = E.STYLE, E.PRO, E.FLASH
+P = []
+
+
+def add(id, kind, prompt, refs=(), aspect='1:1', size='1K', model=None, key='green', h=None):
+    P.append({'id': id, 'kind': kind, 'prompt': prompt, 'refs': list(refs), 'aspect': aspect, 'size': size,
+              'model': model or (FLASH if kind == 'sprite' else PRO), 'key': key, 'h': h, 'photo': False})
+
+
+def npc(id, desc, key='green', h=170):
+    add(f'npc_{id}', 'sprite', f'{STYLE} Friendly villager character sprite for a cozy kids village game: {desc}. Standing, front view, warm smile, waving one hand. {E.sprite(key)}', key=key, h=h)
+
+
+def site(id, desc, key='green', h=170):
+    add(f'site_{id}', 'sprite', f'{STYLE} Cute village building or facility icon for a cozy kids town-building game, storybook proportions, seen from the front and slightly above: {desc}. {E.sprite(key)}', key=key, h=h)
+
+
+def item(id, desc, key='green', h=96):
+    add(f'item_{id}', 'sprite', f'{STYLE} Game inventory item icon, chunky and cute, seen from the front: {desc}. {E.sprite(key)}', key=key, h=h)
+
+
+def animal(id, desc, key='green', h=130):
+    add(f'ani_{id}', 'sprite', f'{STYLE} Adorable farm animal sprite for a cozy kids ranch game, chubby round body, big sparkling eyes, side-front view: {desc}. {E.sprite(key)}', key=key, h=h)
+
+
+def furn(id, desc, key='green', h=150):
+    add(f'furn_{id}', 'sprite', f'{STYLE} Cute piece of furniture for decorating a child room in a cozy kids game, seen straight from the front: {desc}. {E.sprite(key)}', key=key, h=h)
+
+
+SCENE = (f'{STYLE} Wide establishing picture for a cozy kids village-building game, storybook fairy-tale Korean countryside mood, warm sunny light, rich painted scenery. '
+         'Scenery only: no people, no animals, no characters. The painted scene fills the whole picture edge to edge. '
+         'Absolutely no letters, words, numbers, signs with writing or logos anywhere. ')
+TALE = (f'{STYLE} One storybook illustration for a gentle kids picture story, soft warm light, simple clear composition, cute animal villagers only '
+        '(no human children). Absolutely no letters, words, numbers or logos anywhere. ')
+
+# ── 배경 ──
+add('bg_plaza_1', 'cut', SCENE + 'A tiny new village in a green valley: one small cozy cottage with a red roof, a dirt path, a wooden fence, a few young trees, '
+    'lots of empty green meadow around a small round open plaza in the middle, gentle hills behind.', aspect='16:9', size='2K')
+add('bg_plaza_2', 'cut', SCENE + 'The same village from the reference picture, now growing: keep the same valley, hills and red-roof cottage, and add a stone well, '
+    'a little stone fountain in the round plaza, a flower garden, a second cottage and neat cobblestone paths. Still some open meadow.', refs=['bg_plaza_1'], aspect='16:9', size='2K')
+add('bg_plaza_3', 'cut', SCENE + 'The same village from the reference picture, now a lively thriving little town: keep the same valley, hills, cottages, well and fountain, and add '
+    'a small library with a book-shaped signboard without writing, a bakery with a striped awning, a playground with a slide, a wooden bridge over a stream, '
+    'colorful bunting flags strung across the plaza and flower beds everywhere.', refs=['bg_plaza_2'], aspect='16:9', size='2K')
+add('bg_room', 'cut', f'{STYLE} Front-view cutaway of an EMPTY cozy child bedroom for a decorating game: a flat pale cream back wall on the upper two thirds, '
+    'a warm wooden plank floor on the lower third, a simple white skirting board, soft daylight. Completely empty: no furniture, no window, no door, no rug, '
+    'no pictures, no objects, no characters. Flat straight-on view, no perspective corners. No letters or numbers.', aspect='16:9', size='2K')
+
+# ── 주민 ──
+npc('gran', 'a kind elderly Korean grandmother with grey hair in a neat bun, round glasses, a soft lilac cardigan and a long skirt, holding a small wooden cane')
+npc('gramp', 'a cheerful elderly Korean grandfather with white hair and a short white beard, wearing a brown vest over a cream shirt and a flat cap')
+npc('farmer', 'a friendly middle-aged Korean farmer auntie with a straw hat, rosy cheeks, a checked shirt, an apron and rubber boots', 'magenta')
+npc('baker', 'a big gentle brown bear wearing a white baker hat and a white apron, holding a rolling pin')
+npc('owl', 'a wise round brown owl with big round glasses and a tiny navy bow tie, standing upright like a teacher')
+npc('trader', 'a cheerful raccoon market merchant wearing a blue apron and a small red neckerchief')
+npc('tori', 'a small white baby rabbit child with long ears, wearing yellow overalls, shy sweet smile', h=150)
+
+# ── 마을에 서는 것 ──
+site('house', 'a cozy little cottage with a red tiled roof, a round window and a wooden door')
+site('well', 'an old stone water well with a small wooden roof and a hanging wooden bucket')
+site('fountain', 'a round stone plaza fountain with clear blue water spraying up in the middle')
+site('garden', 'a little flower garden with a white picket fence, full of tulips and sunflowers', 'magenta')
+site('playground', 'a small playground with a red slide, a swing and a sandbox', 'green')
+site('library', 'a small village library building with a blue roof and a big open book sculpture above the door, no writing')
+site('bookshop', 'a tiny bookshop with a striped awning and stacks of colorful books in the window, no writing')
+site('flowerbed', 'a round raised flower bed full of pink, yellow and purple flowers with a little watering can', 'magenta')
+site('bridge', 'a short arched wooden bridge over a little blue stream')
+site('rabbithouse', 'a tiny round wooden rabbit house with a carrot-shaped door knocker and a mossy roof', 'magenta')
+site('party', 'a party table with a big birthday cake, balloons and colorful bunting flags')
+site('fruitshop', 'a small fruit stall with a red and white awning and wooden crates full of apples, oranges and strawberries')
+site('shelter', 'a cozy animal shelter cabin with a heart shape above the door and a small dog bed outside')
+site('park', 'a small park corner with a round leafy tree, a wooden bench and a street lamp', 'magenta')
+
+# ── 작물 · 동물 · 물건 ──
+item('carrot', 'one bright orange carrot with green leafy top', 'magenta')
+item('potato', 'two round golden-brown potatoes')
+item('tomato', 'one shiny red tomato with a small green stem', 'magenta')
+item('berry', 'one big red strawberry with green leaves on top', 'magenta')
+item('apple', 'one shiny red apple with a small leaf', 'magenta')
+item('wheat', 'a small golden bundle of wheat ears tied with a string')
+item('egg', 'three white chicken eggs in a small straw nest')
+item('milk', 'a glass bottle of white milk with a blue cap')
+item('wool', 'a fluffy ball of white sheep wool')
+item('honey', 'a small glass jar of golden honey with a wooden honey dipper')
+item('bread', 'a warm golden-brown round loaf of bread with a little steam')
+item('jam', 'a small glass jar of red strawberry jam with a checked cloth lid', 'green')
+item('juice', 'a glass bottle of golden apple juice with a red apple on the label area, no writing', 'green')
+item('cloth', 'a neatly folded soft sky-blue cloth with a spool of thread')
+animal('chicken', 'a plump white hen with a red comb')
+animal('cow', 'a friendly black-and-white dairy cow with a small golden bell')
+animal('sheep', 'a fluffy white sheep with a pink ribbon')
+animal('bee', 'a wooden beehive box with three chubby striped honeybees flying around it')
+
+# ── 가구 ──
+furn('bed', 'a simple wooden child bed with a sky-blue blanket and a white pillow', h=170)
+furn('desk', 'a small wooden study desk with a little chair and a pencil cup')
+furn('shelf', 'a small wooden bookshelf filled with colorful picture books', h=170)
+furn('rug', 'a round soft cream rug with a simple orange border, seen from the front lying flat', h=70)
+furn('lamp', 'a tall floor lamp with a warm yellow lampshade', h=170)
+furn('plant', 'a potted plant with big round leaves in a white pot', 'magenta')
+furn('picture', 'a wooden picture frame with a simple painting of a sun and a hill', h=100)
+furn('window', 'a square window with a white frame, blue sky outside and short yellow curtains', h=130)
+furn('bed_star', 'a dreamy child bed shaped like a crescent moon with a starry navy blanket and star pillows', h=170)
+furn('lamp_rocket', 'a floor lamp shaped like a red and white toy rocket with a warm glowing window', h=170)
+furn('rug_rainbow', 'a round soft rainbow-colored rug, seen from the front lying flat', h=70)
+furn('window_star', 'a round window with a white frame showing a night sky with a crescent moon and stars, with purple curtains', h=130)
+
+# ── 지혜 이야기 ──
+add('tale_gold', 'cut', TALE + 'On a country path, a tall mysterious fox in a purple wizard robe and pointed hat points proudly at a small tree whose branches sparkle with golden coins, '
+    'while a small white rabbit child in yellow overalls looks up at it with a doubtful, thoughtful face, holding a little coin pouch behind its back.', aspect='16:9')
+add('tale_farmer', 'cut', TALE + 'A big gentle brown bear farmer happily waters rows of young vegetables in a tidy field at sunrise, a small glass greenhouse behind him, '
+    'a piggy bank and a basket of fresh carrots beside the field.', aspect='16:9')
+add('tale_invite', 'cut', TALE + 'A small white rabbit child in yellow overalls stands at a red mailbox holding a strange dark purple envelope with a golden seal, looking worried, '
+    'while a wise owl with round glasses stands close beside the rabbit with a caring wing on its shoulder.', aspect='16:9')
+add('tale_lost', 'cut', TALE + 'A sad young raccoon sits on a village bench with an empty coin pouch turned inside out, while a small white rabbit child in yellow overalls '
+    'gently holds its hand and points toward a kind owl teacher walking over to help.', aspect='16:9')
+add('tale_heart', 'cut', TALE + 'A happy picnic on a hill: a rabbit child, a raccoon child, a bear and an owl share fruit and laugh together on a checked blanket under a big tree at sunset, '
+    'a child drawing of a heart lying on the blanket.', aspect='16:9')
+
+BY_ID = {p['id']: p for p in P}
+
+
+def raw_path(i):
+    return os.path.join(RAW, i + '.png')
+
+
+E.raw_path = raw_path  # ep1_art.generate 가 참조 그림을 여기서 찾게 한다
+
+
+def out_path(it):
+    return os.path.join(OUT, it['id'] + '.webp')
+
+
+def keep_inner(cut, src):
+    """분홍 배경 번짐 걷기가 빨강·보라 속살까지 어둡게 만든다 → 테두리에서 3px 안쪽은 원래 색으로 되돌린다.
+    cut_key 가 가장자리를 잘라 내므로, 손대지 않는 초록 채널로 잘린 자리를 찾아 맞춘다."""
+    import numpy as np
+    from scipy import ndimage
+    a = np.asarray(cut).copy(); o = np.asarray(src)
+    h, w = a.shape[:2]; H, W = o.shape[:2]
+    ys, xs = np.nonzero(a[..., 3] == 255)
+    if not len(ys):
+        return cut
+    pick = np.random.default_rng(1).choice(len(ys), min(400, len(ys)), replace=False)
+    ys, xs = ys[pick], xs[pick]
+    best = None
+    for dy in range(H - h + 1):
+        rows = o[ys + dy, :, 1].astype(np.int16)             # (n, W)
+        idx = xs[:, None] + np.arange(W - w + 1)[None, :]    # (n, offsets)
+        err = np.abs(np.take_along_axis(rows, idx, 1) - a[ys, xs, 1].astype(np.int16)[:, None]).sum(0)
+        k = int(err.argmin())
+        if best is None or err[k] < best[0]:
+            best = (int(err[k]), dy, k)
+    if best[0] > len(ys) * 2:
+        return cut
+    _, dy, dx = best
+    inner = ndimage.binary_erosion(a[..., 3] > 250, iterations=3)
+    a[..., :3] = np.where(inner[..., None], o[dy:dy + h, dx:dx + w], a[..., :3])
+    return Image.fromarray(a, 'RGBA')
+
+
+def process(it):
+    img = Image.open(raw_path(it['id']))
+    os.makedirs(OUT, exist_ok=True)
+    if it['kind'] == 'sprite':
+        src = img.convert('RGB')
+        img = E.cut_key(img, it['key'])
+        if it['key'] == 'magenta':
+            img = keep_inner(img, src)
+        h = it['h'] or 128
+        s = h * 2 / img.height
+        img = img.resize((max(1, round(img.width * s)), h * 2), Image.LANCZOS)
+        img.save(out_path(it), 'WEBP', quality=88, method=6)
+    else:
+        img = img.convert('RGB')
+        w = 1280
+        if img.width > w:
+            img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
+        img.save(out_path(it), 'WEBP', quality=80, method=6)
+
+
+def write_index():
+    idx = {}
+    for it in P:
+        if os.path.exists(out_path(it)):
+            w, h = Image.open(out_path(it)).size
+            idx[it['id']] = [w, h]
+    with open(os.path.join(OUT, 'index.js'), 'w', encoding='utf-8') as f:
+        f.write('/* village_art.py 가 만든 마을 그림 목록 [너비, 높이]. 손대지 마세요. */\nwindow.VILLAGE_ART = ' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    return len(idx)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--only')
+    ap.add_argument('--redo')
+    ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--reprocess', action='store_true')
+    a = ap.parse_args()
+    match = lambda i, pats: any(i == p or i.startswith(p) for p in pats)  # noqa: E731
+    only = [s for s in (a.only or '').split(',') if s]
+    redo = [s for s in (a.redo or '').split(',') if s]
+    items = [it for it in P if not only or match(it['id'], only)]
+    os.makedirs(RAW, exist_ok=True)
+    if a.reprocess:
+        for it in items:
+            if os.path.exists(raw_path(it['id'])):
+                process(it)
+        print(f'index.js 에 {write_index()}장 등록')
+        return
+    todo = [it for it in items if match(it['id'], redo) or not os.path.exists(raw_path(it['id']))]
+    print(f'그릴 그림 {len(todo)}장 (전체 {len(P)}장)', flush=True)
+    key = G.api_key() if todo else None
+    fail = []
+
+    def work(it):
+        try:
+            raw = E.generate(key, it, None)
+            Image.open(io.BytesIO(raw)).save(raw_path(it['id']), 'PNG')
+            process(it)
+            with E.lock:
+                print(f'  ok {it["id"]}', flush=True)
+        except Exception as e:  # noqa: BLE001
+            with E.lock:
+                fail.append(it['id'])
+                print(f'  FAIL {it["id"]}: {str(e)[:200]}', flush=True)
+
+    pending = todo[:]
+    while pending:
+        ids = {it['id'] for it in pending}
+        ready = [it for it in pending if not any(r in ids for r in it['refs'])]
+        ready = [it for it in ready if all(os.path.exists(raw_path(r)) for r in it['refs'])]
+        if not ready:
+            print('  참조 그림이 없어 건너뜀:', ','.join(sorted(ids)))
+            break
+        with cf.ThreadPoolExecutor(a.workers) as ex:
+            list(ex.map(work, ready))
+        done = {it['id'] for it in ready}
+        pending = [it for it in pending if it['id'] not in done]
+    print(f'실패 {len(fail)}장 · index.js 에 {write_index()}장 등록')
+    if fail:
+        print('다시 실행하면 실패한 것만 다시 그립니다:', ','.join(fail))
+
+
+if __name__ == '__main__':
+    main()
