@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { preparePayment, checkCoupon, payFree } from './api'
-import type { JobResponse, CouponCheck } from './api'
+import { useEffect, useState } from 'react'
+import { preparePayment, checkCoupon, payFree, getIdentityStatus, certifyIdentity } from './api'
+import type { JobResponse, CouponCheck, IdentityStatus } from './api'
 import LegalModal, { type LegalDoc } from './Legal'
 
 /**
@@ -25,6 +25,35 @@ export default function PaymentCheckout({
   const [couponInput, setCouponInput] = useState('')
   const [coupon, setCoupon] = useState<CouponCheck | null>(null)
   const [couponBusy, setCouponBusy] = useState(false)
+  // 본인인증 스위치가 켜져 있고 아직 인증하지 않은 회원은 결제 전에 본인인증부터 한다 (꺼져 있으면 아무 일도 없다).
+  const [idv, setIdv] = useState<IdentityStatus | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  useEffect(() => {
+    getIdentityStatus().then(setIdv).catch(() => setIdv(null))
+  }, [])
+  const needIdentity = !!idv && idv.required && !idv.verified
+
+  async function onIdentity() {
+    setError(null)
+    setNotice(null)
+    if (!idv?.configured || !idv.impCode) {
+      setError('본인인증은 준비 중이에요. 조금만 기다려 주세요.')
+      return
+    }
+    setBusy(true)
+    try {
+      if (await certifyIdentity(idv.impCode)) {
+        setIdv({ ...idv, verified: true })
+        setNotice('본인인증이 끝났어요. 결제하기를 눌러 주세요.')
+      } else {
+        setError('본인인증을 마치지 못했어요. 다시 해 주세요.')
+      }
+    } catch (e) {
+      setError(String((e as Error).message ?? e))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const baseAmount = job.priceKrw ?? 0
   const finalAmount = coupon?.valid ? coupon.finalAmount : baseAmount
@@ -62,6 +91,7 @@ export default function PaymentCheckout({
   // 모바일은 현재창(TYPE=M)으로 이동. 팝업은 반드시 클릭 제스처 안에서 먼저 열어야 팝업차단을 피한다.
   async function onPay() {
     if (!requireAgree()) return
+    if (needIdentity) return onIdentity()
     setError(null)
     setBusy(true)
 
@@ -204,6 +234,8 @@ export default function PaymentCheckout({
         </span>
       </label>
 
+      {needIdentity && <p className="muted small center">결제하기 전에 보호자 본인인증을 한 번 해 주세요. 결제하기를 누르면 인증 창이 열려요.</p>}
+      {notice && <p className="muted small center">{notice}</p>}
       {error && <p className="error-text center">{error}</p>}
 
       {isFree ? (

@@ -3,6 +3,9 @@
  * ※ 표준 템플릿 기반 초안입니다. 실제 시행 전 법률 검토를 권장합니다.
  */
 
+import { useEffect, useState } from 'react'
+import { getIdentityConfig } from './api'
+
 export const COMPANY = {
   name: '주식회사 제이디엔드',
   ceo: '박동천',
@@ -16,6 +19,41 @@ export const COMPANY = {
 }
 
 export type LegalDoc = 'terms' | 'privacy'
+
+/** 본인인증 스위치(서버의 IDENTITY_REQUIRED)가 켜져 있는지. 꺼져 있으면 아래 본인인증 안내는 보이지 않는다. */
+function useIdentityOn(): boolean {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    getIdentityConfig().then((c) => setOn(!!c.required)).catch(() => setOn(false))
+  }, [])
+  return on
+}
+
+/**
+ * 본인인증 안내 (초안 — 켜기 전에 법률 검토가 필요합니다).
+ * 대행사 이름은 포트원과 본인인증 채널 계약을 맺은 뒤 실제 회사로 고쳐 주세요.
+ */
+function IdentityNotice() {
+  return (
+    <>
+      <h4>본인인증에 관한 안내</h4>
+      <p>
+        회사는 회원 가입과 유료 결제 시 보호자(만 14세 이상)의 본인 여부와 중복 가입 여부를 확인하기 위해 휴대폰
+        본인인증을 실시합니다. 본인인증은 본인확인기관과 그 대행사(포트원 및 계약된 본인인증 대행사)를 통해
+        이루어지며, 인증 창에 입력하는 이름·생년월일·휴대폰 번호는 해당 기관이 직접 처리합니다.
+      </p>
+      <ul>
+        <li>회사가 보관하는 항목 — 본인인증을 마친 일시, 성인 여부, 출생 연도, 중복 가입 확인용 암호화 값(연계정보를 복원할 수 없게 변환한 값)</li>
+        <li>회사가 보관하지 않는 항목 — 이름, 생년월일 전체, 휴대폰 번호, 연계정보(CI) 원문</li>
+        <li>보유 기간 — 회원 탈퇴 시까지 (관련 법령에 따라 보존이 필요한 경우 그 기간까지)</li>
+        <li>만 14세 미만은 직접 가입할 수 없으며, 보호자가 본인인증을 해야 합니다.</li>
+      </ul>
+      <p className="muted small">
+        ※ 본인인증에 동의하지 않을 수 있으나, 이 경우 회원 가입과 유료 결제가 제한됩니다.
+      </p>
+    </>
+  )
+}
 
 export default function LegalModal({ doc, onClose }: { doc: LegalDoc; onClose: () => void }) {
   return (
@@ -135,6 +173,7 @@ function Terms() {
 }
 
 function Privacy() {
+  const identityOn = useIdentityOn()
   return (
     <div className="legal-doc">
       <h3>개인정보처리방침</h3>
@@ -208,6 +247,8 @@ function Privacy() {
         ※ 이전 항목: 서비스 이용에 필요한 위 개인정보. 이전 목적: 위 각 업무 수행. 보유·이용기간: 위탁 목적 달성
         시까지. 이용자는 개인정보 국외 이전에 대해 동의를 거부할 수 있으나, 이 경우 서비스 이용이 제한될 수 있습니다.
       </p>
+
+      {identityOn && <IdentityNotice />}
 
       <h4>6. 개인정보의 제3자 제공</h4>
       <p>

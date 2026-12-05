@@ -235,7 +235,7 @@ function Overview() {
               <tbody>
                 {g.list.map((u) => (
                   <tr key={u.login}>
-                    <td className="strong">{u.login}</td>
+                    <td className="strong">{u.label || u.login}</td>
                     <td>{u.createdAt ?? '-'}</td>
                     <td className="r">{num(u.heroes)}</td>
                     <td className="r">{num(u.photoCharacters)}</td>

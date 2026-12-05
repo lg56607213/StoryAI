@@ -511,6 +511,63 @@ export function loginUrl(provider: 'google' | 'kakao'): string {
   return apiUrl(`/oauth2/authorization/${provider}`)
 }
 
+// ---- 본인인증 (포트원) ----
+// 서버의 스위치(IDENTITY_REQUIRED)가 꺼져 있으면 required 가 false 이고, 화면은 아무것도 묻지 않는다.
+export interface IdentityStatus {
+  required: boolean
+  configured: boolean
+  impCode: string | null
+  verified?: boolean
+}
+
+export function getIdentityConfig(): Promise<IdentityStatus> {
+  return fetch(apiUrl('/api/identity/config'), withCreds).then((r) => handle<IdentityStatus>(r))
+}
+
+export function getIdentityStatus(): Promise<IdentityStatus> {
+  return fetch(apiUrl('/api/identity/status'), withCreds).then((r) => handle<IdentityStatus>(r))
+}
+
+interface ImpCertification {
+  init: (code: string) => void
+  certification: (
+    opts: { merchant_uid: string; popup: boolean },
+    cb: (r: { success?: boolean; imp_uid?: string }) => void,
+  ) => void
+}
+
+/** 포트원 본인인증 창을 띄우고, 끝나면 서버에 확인받는다. 그만두면 false, 서버가 거절하면 그 까닭을 던진다. */
+export async function certifyIdentity(impCode: string): Promise<boolean> {
+  const w = window as unknown as { IMP?: ImpCertification }
+  if (!w.IMP) {
+    await new Promise<void>((res, rej) => {
+      const t = document.createElement('script')
+      t.src = 'https://cdn.iamport.kr/v1/iamport.js'
+      t.onload = () => res()
+      t.onerror = () => rej(new Error('본인인증 창을 열지 못했어요. 잠시 뒤에 다시 해 주세요.'))
+      document.head.appendChild(t)
+    })
+  }
+  const imp = w.IMP as ImpCertification
+  imp.init(impCode)
+  const impUid = await new Promise<string | null>((res) =>
+    imp.certification({ merchant_uid: `idv_${Date.now()}_${Math.floor(Math.random() * 1e6)}`, popup: true }, (r) =>
+      res(r && r.success && r.imp_uid ? r.imp_uid : null),
+    ),
+  )
+  if (!impUid) return false
+  const res = await fetch(apiUrl('/api/identity/verify'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ impUid }),
+    ...withCreds,
+  })
+  if (res.ok) return true
+  const body = await res.json().catch(() => null)
+  const hint = body?.error === 'duplicate' && body?.existing ? ` (가입한 계정: ${body.existing})` : ''
+  throw new Error((body?.message || '본인인증을 확인하지 못했어요. 다시 해 주세요.') + hint)
+}
+
 // ---- 후기 ----
 export interface Review {
   id: number
@@ -560,6 +617,8 @@ export async function adminLogin(username: string, password: string): Promise<vo
 }
 
 export interface DashGameUser {
+  /** 간편가입 계정의 가린 이름(구글 · ab***@gmail.com). 아이디 계정은 없다. */
+  label?: string | null
   login: string
   createdAt: string | null
   heroes: number
