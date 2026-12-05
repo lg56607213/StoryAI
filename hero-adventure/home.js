@@ -427,7 +427,7 @@
   }
   const act = (emoji, dur, done, src) => C.W().tool({ emoji, src: src || null, h: 60, dur: dur || 1.6, swings: 3, amp: 0.3, done });
   const sparkle = (cols) => { const p = C.W().hero(); C.W().burst(p.x, p.y - 70, 12, cols || ['#bfe8ff', '#ffffff', '#8fd0f0']); };
-  function did(k) { const h = hm(); const first = !h.day[k]; h.day[k] = (h.day[k] || 0) + 1; count(k); C.api.persist(); C.refresh(); return first; }
+  function did(k) { const h = hm(); const first = !h.day[k]; h.day[k] = (h.day[k] || 0) + 1; count(k); C.api.persist(); C.refresh(); const tr = { teeth: 'teeth', eat: 'thanks' }[k]; if (tr && window.Buddy) window.Buddy.saw(tr); return first; } // 단짝이 곁에서 보고 배운다
   async function wash(then) {
     const h = hm();
     if (!h.day.wash) { const r = await ask('wash'); if (r.skip) return; }
@@ -461,6 +461,8 @@
   function take(id, n) { const t = C.T(); for (let i = 0; i < n; i++) { if (t.carry[id]) { t.carry[id]--; if (!t.carry[id]) delete t.carry[id]; } else if (t.bag[id]) { t.bag[id]--; if (!t.bag[id]) delete t.bag[id]; } } }
   const good = (id) => C.item(id) || byId(MEALS, id) || (window.Forest && window.Forest.item && window.Forest.item(id)) || { name: id, icon: '🍽️' };
   const gpic = (id) => { const g = good(id); return C.pic(g.art, g.icon); };
+  /** 단짝에게 먹일 때(buddy.js): 하나를 꺼내 쓴다 */
+  function useFood(id) { const h = hm(); if (h.meals[id]) { h.meals[id]--; if (!h.meals[id]) delete h.meals[id]; } else take(id, 1); C.api.persist(); }
   function foods() { const h = hm(); return MEALS.filter((m) => h.meals[m.id]).map((m) => ({ id: m.id, n: h.meals[m.id], meal: 1 })).concat(EDIBLE.filter((id) => stock(id)).map((id) => ({ id, n: stock(id) }))); }
   async function eat() {
     const h = hm(), list = foods();
@@ -506,7 +508,7 @@
     const h = hm(), e = C.W().ent(`hm_toy${i}`);
     if (!e) return;
     C.sfx('pop'); C.W().burst(e.x, e.y - 20, 8, ['#ffd95a', '#ff9fc0', '#8ac8f5']);
-    h.day.toys |= 1 << i; count('tidy'); C.api.persist();
+    h.day.toys |= 1 << i; count('tidy'); C.api.persist(); if (window.Buddy) window.Buddy.saw('tidy');
     const all = h.day.toys === (1 << TOY_AT.length) - 1;
     if (all) { h.day.tidy = 1; const gs = C.gstat('habit'); gs.ok++; C.wk().ok++; C.api.persist(); }
     C.refresh();
@@ -538,6 +540,7 @@
     C.tell(SAYH.read); page();
   }
   function feed() {
+    if (window.Buddy && window.Buddy.has()) return window.Buddy.care('feed'); // 키우는 단짝은 내 캐릭터가 직접 먹여 준다(buddy.js)
     const h = hm(), p = C.api.pal();
     if (!p) { C.sfx('pop'); return C.tell(SAYH.noPal); }
     if (h.day.feed) { C.sfx('pop'); return C.tell(SAYH.fed); }
@@ -573,7 +576,7 @@
     act('🍵', 2, () => {
       h.guest.tea = 1;
       if (g.npc) t.helped[g.id] = (t.helped[g.id] || 0) + 1; else if (t.pg && t.pg.kids[g.kid]) t.pg.kids[g.kid].n++;
-      const gs = C.gstat('manner'); gs.req++; C.wk().req++;
+      const gs = C.gstat('manner'); gs.req++; C.wk().req++; if (window.Buddy) window.Buddy.saw('share');
       C.api.persist(); C.W().cheer(1.2); C.sfx('fanfare'); const e = C.W().ent('hm_guest'); if (e) C.W().float(e.x, e.y - e.h - 12, '♥', '#ff8fb4');
       C.tell(SAYH.guestTea);
     });
@@ -921,6 +924,7 @@
   }
   function init(c) { C = c; }
   window.HomeLife = {
+    foods, useFood, good,
     init, area, ents, sky, enter, leave, arrived, chips, chipTap, mapSpots, back, lines, parentHtml, parentDraw, villageEnts, yardClear, extSheet, rev, editStart, editEnd,
     ROOMS, PAPER, FLOOR, CURT, NEW_FURN, MEALS, SAFE, FORMS, EXT, YARD, SAYH, catalog,
     get editing() { return editing; },

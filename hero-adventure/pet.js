@@ -1,8 +1,8 @@
-/* 단짝 키우기 — 알에서 깨어난 단짝을 먹이고, 놀아 주고, 씻기고, 재우며 키운다.
+/* 단짝 키우기 — 알에서 깨어난 단짝을 키운다. 이 화면은 알 고르기·깨우기·이름 짓기·선물·쓰다듬기·약 바르기(글자 쓰기)를 맡고,
+   밥 주기·놀아 주기·씻기기·재우기는 걸어 다니는 우리 집에서 아이의 캐릭터가 직접 한다(buddy.js — 아래 단추가 그리로 데려간다).
    유아 → 어린이 → 청소년 → 성인으로 한 주에 한 단계씩(밥을 넉넉히 먹어야) 자라 3주~한 달 만에 성인이 되고,
-   성인이 되면 사흘 뒤 주인공에게 인사하고 무리로 독립해 떠난다.
-   떠난 뒤에는 새 알을 골라 다시 키운다(떠난 단짝은 save.petGone 에 남고, 사 준 선물 save.petGifts 는 방에 그대로 있다).
-   가끔 일이 생긴다(모기, 다침, 응가, 오래 안 오면 삐짐).
+   성인이 되면 사흘 뒤 마을에 제 집을 짓고 이웃이 된다(이사는 buddy.js. 이웃이 된 단짝은 save.petGone 에 남고, 사 준 선물 save.petGifts 는 방에 그대로 있다).
+   그 뒤에는 새 알을 골라 다시 키운다. 가끔 일이 생긴다(모기, 다침, 응가). 오래 안 와도 삐지거나 아프지 않고, 돌아오면 반겨 줄 뿐이다.
    다치면 글자(약·밴드)를 써서 낫게 해 주고, 단짝이 놀다가 별을 주워 오기도 한다.
    모은 별로 선물도 사 줄 수 있다. 캐릭터마다 따로 저장한다(save.pet).
    이름은 아이가 지어 준다(save.pet.name). 방 안을 돌아다니고, 만지면 부끄러워하거나 간지러워하거나 달아나고,
@@ -82,8 +82,10 @@
     sleep: '쉿, 코 자고 있어요. 푹 자면 기운이 나요.',
     gift: '선물을 받고 정말 기뻐해요!',
     grow: '쑥쑥 자랐어요! 정말 잘 돌봐 주었어요!',
-    adult: '와, 다 자라서 멋진 성인이 되었어요! 곧 독립해서 무리로 떠날 거예요.',
-    left: '단짝이 씩씩하게 독립했어요! 새로운 알을 골라서 또 키워 볼까요?',
+    adult: '와, 다 자라서 멋진 성인이 되었어요! 곧 마을에 제 집을 짓고 이웃이 될 거예요.',
+    left: '단짝이 마을의 이웃이 되었어요! 새로운 알을 골라서 또 키워 볼까요?',
+    back: '보고 싶었대요! 다시 와 줘서 정말 기뻐해요.',
+    home: '밥 주기, 놀아 주기, 씻기기, 재우기는 우리 집에서 친구가 직접 해 줘요.',
     name: '단짝의 이름을 지어 주세요!',
   };
   // 단짝이 직접 하는 말 — 단짝마다 자기 목소리로 녹음한다 (tools/dump_lines.js)
@@ -98,15 +100,15 @@
     go: '나도 같이 모험 갈래! 나를 데려가 줘!',
     // 다 자라서 독립할 때 주인공에게 하는 인사 (차례대로)
     bye1: '나 이제 다 컸어! 그동안 돌봐 줘서 정말 고마워.',
-    bye2: '이제 다 컸으니까 무리에 가서 일을 해야 해.',
-    bye3: '나중에 또 찾아올게! 안녕~!',
+    bye2: '이제 마을에 내 집을 짓고, 친구의 이웃이 될 거야.',
+    bye3: '이사하는 걸 도와줄래? 우리 같이 가자!',
   };
   const NAME_MAX = 8;
   const POSES = ['jump', 'shy', 'tickle', 'wiggle'];
   const WALK = [24, 76]; // 방 안에서 걸어 다니는 범위(왼쪽 %)
   const CRACK = '<svg viewBox="0 0 100 125" fill="none" stroke="#5b3a1e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="k1" d="M50 20l-7 12 9 8-8 12 7 7"/><path class="k2" d="M44 52l-14 6 5 11-10 8M51 59l12 5-3 12 11 6"/><path class="k3" d="M18 62l10-4M82 58l-12 6M30 30l8 6M72 34l-9 5M40 90l6-10 8 6 7-9"/></svg>';
   const MOODS = ['asleep', 'sulk', 'hurt', 'bugged', 'sad', 'happy'];
-  const BRIEF = ['born', 'fixed', 'gift', 'food', 'play', 'wash']; // 잠깐 보였다 사라지는 안내
+  const BRIEF = ['born', 'fixed', 'gift', 'food', 'play', 'wash', 'back', 'home']; // 잠깐 보였다 사라지는 안내
   const FINDS = 3; // 주워 온 별을 이만큼까지 들고 기다린다 (2~4시간에 하나)
   const HEAL_STARS = 5, MOSQ_STARS = 3;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -138,6 +140,8 @@
   };
   const dayOf = (p, now = Date.now()) => Math.floor((now - p.born) / DAY) + 1; // 태어난 지 며칠째
   const leaving = (p, now = Date.now()) => p.stage === 4 && !!p.adultAt && now - p.adultAt >= LEAVE_DAY * DAY;
+  /** 단계 이름. 유아 단계의 첫 며칠(걸음마 전)은 '아기'라고 부른다 — 돌봄 단계는 buddy.js */
+  const stageName = (p) => (p.stage === 1 && window.Buddy && window.Buddy.lvOf(p) === 0 ? '아기' : STAGES[p.stage]);
   const lowest = (p) => STATS.reduce((m, s) => (p.st[s.id] < p.st[m.id] ? s : m), STATS[0]);
 
   /** 지난 시간만큼 배고파지고 심심해진다. 그사이 생긴 일(응가·삐짐·모기·다침)도 여기서 정한다. */
@@ -159,7 +163,14 @@
     if (!p.findAt) p.findAt = now + 2 * 60000;
     while (p.found < FINDS && now >= p.findAt) { p.found++; p.findAt += rnd(2, 4) * HOUR; }
     if (p.findAt < now) p.findAt = now + rnd(2, 4) * HOUR;
-    if (!p.sulk && now - p.seen > 20 * HOUR) p.sulk = 5;
+    // 오래 안 왔어도 삐지거나 아프지 않는다. 돌아오면 반겨 줄 뿐이다(예전 저장의 삐짐도 지운다)
+    if (p.sulk) p.sulk = 0;
+    if (now - p.seen > 20 * HOUR) {
+      p.missed = Math.max(1, Math.floor((now - p.seen) / DAY)); p.seen = now;
+      p.poop = Math.min(p.poop, 1); p.ev = null; p.evAt = now + rnd(30, 90) * 60000;
+      STATS.forEach((s) => { p.st[s.id] = Math.max(p.st[s.id], 45); });
+      if (p.asleep) { p.asleep = 0; p.st.rest = 100; }
+    }
     // 예전 저장: 다 자란 단짝은 오늘부터 독립할 날을, 유아는 태어난 날부터·더 자란 단짝은 오늘부터 한 주를 센다 (다음에 와도 이어 세게 바로 적어 둔다)
     if ((p.stage === 4 && !p.adultAt) || !p.stageAt) {
       if (p.stage === 4 && !p.adultAt) p.adultAt = now;
@@ -222,7 +233,7 @@
   function renderEggs() {
     const mine = api.save().pal, gone = (api.save().petGone || []).slice(-6);
     // 독립해서 떠난 단짝들은 아래에 사진으로 남는다
-    const album = gone.length ? `<div class="pet-gone"><b>독립한 단짝</b>${gone.map((g) => `<span><img src="${artOf(g.kind, 4)}" alt="" draggable="false"><small>${esc(cleanName(g.name) || nameOf(g.kind))}</small></span>`).join('')}</div>` : '';
+    const album = gone.length ? `<div class="pet-gone"><b>이웃이 된 단짝</b>${gone.map((g) => `<span><img src="${artOf(g.kind, 4)}" alt="" draggable="false"><small>${esc(cleanName(g.name) || nameOf(g.kind))}</small></span>`).join('')}</div>` : '';
     $('#petStage').innerHTML = `<div class="pet-eggs ${gone.length ? 'has-gone' : ''}">${Object.keys(api.MASCOTS).map((k) => `<button class="pet-egg-card ${k === mine ? 'mine' : ''}" data-egg="${k}">
       <img src="${artOf(k)}" alt="" draggable="false"><b>${nameOf(k)}</b><small>${api.MASCOTS[k].kind || ''}</small></button>`).join('')}</div>${album}`;
     setBar('');
@@ -321,7 +332,7 @@
       }
       flyMosq();
     }
-    if (p.asleep) { setBar(barBtn('wake', '☀️', '깨우기', 'wide')); caption('sleep'); }
+    if (p.asleep) { setBar(barBtn('wake', '☀️', '깨우기', 'wide')); caption('sleep'); if (p.missed) p.missed = 0; }
     else if (p.sulk) { setBar('<div class="pet-hint">🤲 살살 쓰다듬어 주세요</div>'); caption('sulk'); }
     else if (mosq) { setBar(`<div class="pet-hint">${SWATTER} 모기를 눌러 잡아요!</div>`); caption('mosq'); }
     else if (p.ev) {
@@ -329,9 +340,11 @@
       setBar(barBtn('medi', art('prop_item_medicine', '🧴'), '✏️ 약 바르기', p.ev.step ? 'done' : 'glow') + barBtn('band', art('prop_item_bandage', '🩹'), '✏️ 밴드 붙이기', p.ev.step ? 'glow' : ''));
       if (!wrote) caption(p.ev.step ? 'next' : 'hurt');
     } else {
-      setBar(barBtn('food', '🍚', '밥 주기', low.id === 'food' && sad ? 'glow' : '') + barBtn('play', '⚽', '놀아 주기', low.id === 'fun' && sad ? 'glow' : '')
-        + barBtn('wash', '🛁', '씻기기', low.id === 'clean' && sad ? 'glow' : '') + barBtn('sleep', '🌙', '재우기', low.id === 'rest' && sad ? 'glow' : '') + barBtn('shop', '🎁', '선물 가게'));
-      if (p.poop) caption('poop');
+      // 돌보기는 우리 집에서 내 캐릭터가 직접 한다 — 단추를 누르면 집으로 가서 그 일을 시작한다
+      setBar(barBtn('home:feed', '🍚', '밥 주기', low.id === 'food' && sad ? 'glow' : '') + barBtn('home:play', '🧸', '놀아 주기', low.id === 'fun' && sad ? 'glow' : '')
+        + barBtn('home:wash', '🛁', '씻기기', low.id === 'clean' && sad ? 'glow' : '') + barBtn('home:sleep', '🌙', '재우기', low.id === 'rest' && sad ? 'glow' : '') + barBtn('shop', '🎁', '선물 가게'));
+      if (p.missed) { p.missed = 0; api.persist(); said = ''; caption('back'); joy('보고 싶었어!', 14); }
+      else if (p.poop) caption('poop');
       else if (p.found) caption('found');
       else if (['sulk', 'mosq', 'hurt', 'next', 'poop', 'found', 'sleep', 'pick', 'tap'].includes(said)) caption('');
       if (!grow()) farewell();
@@ -358,14 +371,12 @@
     me.classList.add('evolve');
     S().sfx('magic');
     setTimeout(() => {
-      p.stage++; p.stageAt = Date.now(); p.meals = 0;
-      if (p.stage === 4) p.adultAt = p.stageAt;
-      api.persist();
+      growNow();
       S().sfx('levelup'); api.confetti(50);
       const key = p.stage === 4 ? 'adult' : 'grow';
       api.openModal(`<h2>🎉 ${esc(petName(p))}${josa(petName(p), '이', '가')} ${STAGES[p.stage]}${josa(STAGES[p.stage], '이', '가')} 되었어요!</h2>
         <img class="pet-grown" src="${artOf(p.kind, p.stage)}" alt="">
-        <p class="sub">${p.stage === 4 ? '다 자랐어요! 사흘 뒤에는 무리로 떠나요.<br>그동안 많이 놀아 주세요.' : `한 주 동안 밥을 ${MEALS[p.stage]}번 먹으면 ${STAGES[p.stage + 1]}${josa(STAGES[p.stage + 1], '이', '가')} 돼요.`}</p>
+        <p class="sub">${p.stage === 4 ? '다 자랐어요! 사흘 뒤에는 마을에 제 집을 짓고 이웃이 돼요.<br>그동안 많이 놀아 주세요.' : `한 주 동안 밥을 ${MEALS[p.stage]}번 먹으면 ${STAGES[p.stage + 1]}${josa(STAGES[p.stage + 1], '이', '가')} 돼요.`}</p>
         <div class="btns"><button class="big-btn go" data-act="ok">좋아!</button></div>`, { ok: () => { api.closeModal(); api.hush(); } });
       api.speak(SAY[key]);
       job = null;
@@ -375,11 +386,12 @@
   }
 
   // ── 독립 ──────────────────────────────────────────────────
-  /** 성인이 되고 하루가 지나면 주인공에게 인사하고 무리로 떠난다. 그다음에는 새 알을 고른다. */
+  /** 성인이 되고 사흘이 지나면 주인공에게 인사하고, 마을에 제 집을 지으러 간다(이사는 마을에서 같이 한다 — buddy.js). 미뤄도 떠나지 않고 기다린다. */
+  let byeAsked = false;
   function farewell() {
     const p = P();
-    if (job || mode !== 'idle' || !leaving(p) || !$('#modal').hidden) return;
-    job = 'bye';
+    if (job || mode !== 'idle' || !leaving(p) || !$('#modal').hidden || byeAsked) return;
+    job = 'bye'; byeAsked = true;
     settle(true);
     said = ''; caption('');
     const name = petName(p), lines = ['bye1', 'bye2', 'bye3'];
@@ -388,40 +400,31 @@
       const last = i === lines.length - 1;
       api.openModal(`<img class="pet-grown bye" src="${artOf(p.kind, p.stage)}" alt="">
         <p class="pet-bye"><b>${esc(name)}</b>${TALK[lines[i]]}</p>
-        <div class="btns"><button class="big-btn go" data-act="ok">${last ? '잘 가, 안녕! 👋' : '다음 ▶'}</button></div>`,
-      { ok: () => { if (!last) return say(i + 1); api.closeModal(); api.hush(); walkOff(); } });
+        <div class="btns">${last ? '<button class="big-btn ghost" data-act="no">조금 이따가</button>' : ''}<button class="big-btn go" data-act="ok">${last ? '이사 도와주러 가기 🏡' : '다음 ▶'}</button></div>`,
+      { ok: () => { if (!last) return say(i + 1); api.closeModal(); api.hush(); job = null; api.care('move'); }, no: () => { api.closeModal(); api.hush(); job = null; refresh(); } });
       api.speak(TALK[lines[i]], 'ko-KR', p.kind);
     };
-    setTimeout(() => { if (active && job === 'bye') say(0); }, 900);
+    setTimeout(() => { if (active && job === 'bye') say(0); else if (job === 'bye') job = null; }, 900);
   }
-  /** 손을 흔들며 방 밖으로 걸어 나간다 */
-  function walkOff() {
-    const me = $('#petMe');
-    if (!active || !me) { job = null; return; }
-    face = 1;
-    me.style.setProperty('--face', 1);
-    me.classList.remove(...MOODS); me.classList.add('walk');
-    me.style.transition = 'left 2.4s linear';
-    me.style.left = '125%';
-    S().sfx('whoosh');
-    FX().burstAt(me, { n: 10, bits: ['💗', '✨', '👋'], spread: 120 });
-    setTimeout(() => { if (active && job === 'bye') depart(); else job = null; }, 2300);
+  /** 자란다(저장만): 다음 단계로, 밥 세기는 처음부터 */
+  function growNow() {
+    const p = P();
+    p.stage++; p.stageAt = Date.now(); p.meals = 0;
+    if (p.stage === 4) p.adultAt = p.stageAt;
+    api.persist();
+    if (window.Buddy) window.Buddy.grew(p);
+    return p;
   }
-  function depart() {
-    const p = P(), sv = api.save(), name = petName(p), src = artOf(p.kind, p.stage);
-    sv.petGone = (sv.petGone || []).concat({ kind: p.kind, name, born: p.born, left: Date.now() }).slice(-GONE_MAX);
+  /** 독립한다(저장만): 이웃이 된 단짝은 save.petGone 에 남는다. more = 집 자리·모습·하는 일 */
+  function depart(more) {
+    const p = P(), sv = api.save(), g = Object.assign({ kind: p.kind, name: petName(p), born: p.born, left: Date.now() }, more);
+    sv.petGone = (sv.petGone || []).concat(g).slice(-GONE_MAX);
     sv.petGifts = p.gifts.slice(); // 사 준 선물은 방에 그대로 남아 다음 단짝이 물려받는다
     sv.pet = null;
     api.left();
     api.persist();
-    job = null;
-    S().sfx('fanfare'); api.confetti(40);
-    render();
-    api.openModal(`<h2>🎒 ${esc(name)}${josa(name, '이', '가')} 독립했어요!</h2>
-      <img class="pet-grown" src="${src}" alt="">
-      <p class="sub">다 자라서 무리로 돌아갔어요. 나중에 또 찾아온대요!<br>새 알을 골라서 또 키워 볼까요?</p>
-      <div class="btns"><button class="big-btn go" data-act="ok">🥚 새 알 고르기</button></div>`, { ok: () => { api.closeModal(); api.hush(); caption('pick'); } });
-    api.speak(SAY.left);
+    byeAsked = false;
+    return g;
   }
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
 
@@ -594,44 +597,61 @@
     sv.stars += n;
     FX().starsTo($('#petMe'), pill, n, () => S().sfx('coin')).then(() => { $('#petStars').textContent = api.stars(); });
   }
-  function back() { mode = 'idle'; job = null; cancelAnimationFrame(raf); document.querySelectorAll('.pet-ball, .pet-foam, .pet-drop').forEach((e) => e.remove()); said = ''; caption(''); api.persist(); refresh(); }
+  function back() { mode = 'idle'; job = null; cancelAnimationFrame(raf); said = ''; caption(''); api.persist(); refresh(); }
 
-  // 밥 주기
-  function openFood() {
-    settle();
-    mode = 'food';
-    setBar(barBtn('back', '←', '그만', 'ghost') + FOODS.map((f) => barBtn(`eat:${f.id}`, f.icon, f.name)).join(''));
-    caption('food');
+  // ── 우리 집에서 돌본 것을 적는다(buddy.js 가 부른다). 늘고 주는 양은 예전 그대로 ──
+  /** 밥 한 번. id 가 좋아하는 것이면 조금 더 좋아한다 */
+  function fed(id) {
+    const p = P();
+    if (!p || !p.born) return null;
+    if (p.st.food >= 95) return { full: true };
+    const fav = FAV[p.kind] === id;
+    p.st.food = Math.min(100, p.st.food + (fav ? 36 : 28));
+    if (fav) p.st.fun = Math.min(100, p.st.fun + 8);
+    p.meals = (p.meals || 0) + 1;
+    care(2); p.seen = Date.now(); api.persist();
+    return { fav };
   }
-  function eat(id, btn) {
-    const p = P(), me = $('#petMe'), f = FOODS.find((x) => x.id === id);
-    if (job) return;
-    if (p.st.food >= 95) { S().sfx('nope'); FX().shake(me); FX().floatAt(me, '배불러요!', 'warn'); return; }
-    job = 'eat';
-    FX().fly(f.icon, btn, me, { size: 40, arc: 90, dur: 550 }).then(() => {
-      const fav = FAV[p.kind] === id;
-      p.st.food = Math.min(100, p.st.food + (fav ? 36 : 28));
-      if (fav) p.st.fun = Math.min(100, p.st.fun + 8);
-      p.meals = (p.meals || 0) + 1;
-      care(2);
-      S().sfx('good');
-      me.classList.remove('eat'); void me.offsetWidth; me.classList.add('eat');
-      setTimeout(() => me.classList.remove('eat'), 850);
-      FX().floatAt(me, fav ? '제일 좋아하는 거야!' : '냠냠!', 'good');
-      if (fav) FX().burstAt(me, { n: 8, bits: ['💗'], spread: 100 });
-      job = null;
-      api.persist();
-      refreshGrow();
-      if (p.st.food >= 95) setTimeout(() => { if (mode === 'food') back(); }, 900);
-      else refreshStats();
-    });
+  function played() {
+    const p = P();
+    if (!p || !p.born) return null;
+    if (p.st.rest < 15) return { tired: true };
+    const gain = p.st.fun < 95;
+    p.st.fun = Math.min(100, p.st.fun + 38); p.st.rest = Math.max(5, p.st.rest - 7); p.st.food = Math.max(5, p.st.food - 5);
+    if (gain) care(3);
+    p.seen = Date.now(); api.persist();
+    return { gain };
   }
+  function washed() {
+    const p = P();
+    if (!p || !p.born) return null;
+    const gain = p.st.clean < 95;
+    p.st.clean = 100;
+    if (gain) care(3);
+    p.seen = Date.now(); api.persist();
+    return { gain };
+  }
+  function swept() {
+    const p = P();
+    if (!p || !p.born || !p.poop) return null;
+    p.poop = 0; p.st.clean = Math.min(100, p.st.clean + 6); care(1); api.persist();
+    return {};
+  }
+  /** 모기를 쫓아 주었다(별은 예전과 같이 MOSQ_STARS) */
+  function shooed() {
+    const p = P();
+    if (!p || !p.ev || p.ev.type !== 'mosq') return 0;
+    p.ev = null; p.evAt = Date.now() + rnd(40, 120) * 60000; care(4);
+    api.save().stars += MOSQ_STARS; api.persist();
+    return MOSQ_STARS;
+  }
+
   /** 이름표 옆: 단계·며칠째·먹은 밥. 한 주가 지났는데 밥이 모자라면 몇 번 더 먹어야 하는지 알려 준다 */
   function refreshGrow() {
     const p = P();
-    $('#petStageName').textContent = p.stage >= 4 ? `${STAGES[p.stage]} · ${dayOf(p)}일째`
+    $('#petStageName').textContent = p.stage >= 4 ? `${stageName(p)} · ${dayOf(p)}일째`
       : stageDays(p) >= GROW_DAY && mealsLeft(p) ? `🍚 ${mealsLeft(p)}번 더 먹으면 ${STAGES[p.stage + 1]}`
-        : `${STAGES[p.stage]} · ${dayOf(p)}일째 · 🍚 ${Math.min(p.meals || 0, MEALS[p.stage])}/${MEALS[p.stage]}`;
+        : `${stageName(p)} · ${dayOf(p)}일째 · 🍚 ${Math.min(p.meals || 0, MEALS[p.stage])}/${MEALS[p.stage]}`;
     $('#petGrow').style.width = `${growRate(p) * 100}%`;
   }
   function refreshStats() {
@@ -639,111 +659,24 @@
     STATS.forEach((s) => { const el = $(`.pet-stat[data-stat="${s.id}"]`); el.querySelector('u').style.width = `${p.st[s.id]}%`; el.classList.toggle('low', p.st[s.id] < 35); });
   }
 
-  // 놀아 주기: 공을 누르면 단짝에게 날아가고, 단짝이 받아친다
-  function openPlay() {
-    const p = P();
-    if (p.st.rest < 15) { S().sfx('nope'); FX().floatAt($('#petMe'), '너무 졸려요…', 'warn'); return; }
-    settle(true);
-    mode = 'play';
-    job = { n: 0, of: 5 };
-    setBar(`${barBtn('back', '←', '그만', 'ghost')}<div class="pet-hint">⚽ 공을 눌러요! <span class="pet-dots" id="petDots">${dots(0, 5)}</span></div>`);
-    caption('play');
-    const ball = document.createElement('button');
-    ball.className = 'pet-ball'; ball.dataset.ball = ''; ball.textContent = '⚽';
-    $('#petStage').appendChild(ball);
-    moveBall(ball);
-  }
-  function moveBall(ball) {
-    const left = Math.random() < 0.5;
-    ball.style.left = `${left ? rnd(16, 30) : rnd(70, 84)}%`;
-    ball.style.top = `${rnd(22, 60)}%`;
-    ball.classList.remove('busy');
-  }
-  function hitBall(ball) {
-    if (ball.classList.contains('busy') || !job) return;
-    const p = P(), me = $('#petMe');
-    ball.classList.add('busy');
-    S().sfx('jump');
-    ball.style.left = '50%'; ball.style.top = `${100 - TALL[p.stage] * 100 + 6}%`;
-    setTimeout(() => {
-      if (mode !== 'play' || !job) return;
-      me.classList.remove('jump'); void me.offsetWidth; me.classList.add('jump');
-      S().sfx('pop');
-      FX().burstAt(ball, { n: 5, bits: ['✨', '⭐'], spread: 60 });
-      job.n++;
-      $('#petDots').innerHTML = dots(job.n, job.of);
-      if (job.n < job.of) return moveBall(ball);
-      const gain = p.st.fun < 95;
-      p.st.fun = Math.min(100, p.st.fun + 38);
-      p.st.rest = Math.max(5, p.st.rest - 7);
-      p.st.food = Math.max(5, p.st.food - 5);
-      if (gain) care(3);
-      S().sfx('win');
-      joy('신난다!', 12);
-      ball.remove();
-      setTimeout(back, 900);
-    }, 380);
-  }
-
-  // 씻기기: 문지르면 거품이 생기고, 다 문지르면 물로 헹군다
-  function openWash() {
-    settle();
-    mode = 'wash';
-    job = { n: 0, of: 14 };
-    setBar(`${barBtn('back', '←', '그만', 'ghost')}<div class="pet-hint">🧽 쓱쓱 문질러요! <span class="pet-gauge"><i id="petGauge"></i></span></div>`);
-    caption('wash');
-  }
-  function rub(x, y) {
-    const me = $('#petMe'), r = me.getBoundingClientRect();
-    if (!job || job.done) return;
-    const f = document.createElement('span');
-    f.className = 'pet-foam';
-    f.style.left = `${clamp(((x - r.left) / r.width) * 100, 5, 95)}%`;
-    f.style.top = `${clamp(((y - r.top) / r.height) * 100, 5, 95)}%`;
-    f.style.setProperty('--s', `${rnd(0.7, 1.3)}`);
-    me.appendChild(f);
-    job.n++;
-    if (job.n % 2) S().sfx('blip');
-    $('#petGauge').style.width = `${(job.n / job.of) * 100}%`;
-    if (job.n < job.of) return;
-    job.done = true;
-    S().sfx('whoosh');
-    for (let i = 0; i < 16; i++) {
-      const d = document.createElement('span');
-      d.className = 'pet-drop'; d.textContent = '💧';
-      d.style.left = `${rnd(5, 95)}%`; d.style.animationDelay = `${rnd(0, 0.5)}s`;
-      me.appendChild(d);
-    }
-    setTimeout(() => {
-      if (mode !== 'wash') return;
-      const p = P(), gain = p.st.clean < 95;
-      p.st.clean = 100;
-      if (gain) care(3);
-      S().sfx('sparkle');
-      joy('반짝반짝!', 10);
-      FX().burstAt(me, { n: 12, bits: ['✨', '🫧'], spread: 130 });
-      back();
-    }, 1300);
-  }
-
-  // 재우기
+  // 재우기 · 깨우기
   function sleep() {
     const p = P();
-    if (p.st.rest >= 95) { S().sfx('nope'); FX().floatAt($('#petMe'), '아직 안 졸려요!', 'warn'); return; }
-    settle();
-    p.asleep = Date.now(); p.woke = false;
-    S().sfx('magic');
+    if (!p || !p.born) return null;
+    if (active) settle();
+    p.asleep = Date.now(); p.woke = false; p.seen = p.asleep;
     api.persist();
-    refresh();
+    if (active) { S().sfx('magic'); refresh(); }
+    return {};
   }
   function wake() {
     const p = P();
+    if (!p || !p.born) return;
     if (p.st.rest >= 60) care(2);
     p.asleep = 0;
-    S().sfx('good');
-    said = ''; caption('');
+    if (active) { S().sfx('good'); said = ''; caption(''); }
     api.persist();
-    refresh();
+    if (active) refresh();
   }
 
   // 쓰다듬기 — 삐졌을 때는 달래 주고, 씻길 때는 거품을 낸다
@@ -754,7 +687,7 @@
       if (!last) return;
       dist += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
       last = [e.clientX, e.clientY];
-      const need = mode === 'wash' || itch ? 34 : 90;
+      const need = itch ? 34 : 90;
       while (dist >= need) { dist -= need; moved = true; pat(e.clientX, e.clientY); }
     });
     const end = (e) => {
@@ -767,7 +700,6 @@
   function pat(x, y, tap) {
     const p = P(), me = $('#petMe');
     if (!p || !p.born) return;
-    if (mode === 'wash') return rub(x, y);
     if (mode !== 'idle' || job || p.asleep) return;
     if (p.ev && p.ev.type === 'mosq' && !p.sulk) return;
     FX().burst(x, y - 10, { n: 2, bits: ['💗'], spread: 40, size: 22 });
@@ -942,23 +874,18 @@
     if (t.id === 'petStage') return come(e);
     if (!btn) return;
     const act = btn.dataset.pet;
-    if (act !== 'back' && !act.startsWith('eat:')) S().sfx('tap');
-    if (act === 'back') { S().sfx('tap'); back(); }
-    else if (act === 'food') openFood();
-    else if (act.startsWith('eat:')) eat(act.slice(4), btn);
-    else if (act === 'play') openPlay();
-    else if (act === 'wash') openWash();
-    else if (act === 'sleep') sleep();
+    S().sfx('tap');
+    if (act === 'back') back();
+    else if (act.startsWith('home:')) api.care(act.slice(5)); // 우리 집으로 가서 내 캐릭터가 직접 한다
     else if (act === 'wake') wake();
     else if (act === 'shop') openShop();
     else if (act === 'medi' || act === 'band') heal(act, btn);
   }
-  // 움직이는 것(모기·공)은 손이 닿자마자 잡히게 한다
+  // 움직이는 것(모기)은 손이 닿자마자 잡히게 한다
   function onDown(e) {
     if (!active) return;
-    const m = e.target.closest('[data-mosq]'), b = e.target.closest('[data-ball]');
+    const m = e.target.closest('[data-mosq]');
     if (m) swat(m);
-    if (b) hitBall(b);
   }
 
   window.Pet = {
@@ -976,12 +903,21 @@
       const p = update();
       if (!p) return { src: artOf(api.save().pal || 'byeol'), name: '', stage: STAGES[0], alert: true, none: true, tall: TALL[0], grow: 0 };
       const born = !!p.born;
-      return { src: artOf(p.kind, born ? p.stage : 0), kind: p.kind, name: petName(p), stage: STAGES[born ? p.stage : 0], n: born ? p.stage : 0, born, tall: TALL[born ? p.stage : 0],
+      return { src: artOf(p.kind, born ? p.stage : 0), kind: p.kind, name: petName(p), stage: born ? stageName(p) : STAGES[0], n: born ? p.stage : 0, born, tall: TALL[born ? p.stage : 0],
         grow: !born ? p.crack / CRACKS : growRate(p),
         alert: !born || !!p.ev || !!p.sulk || p.poop > 0 || p.found > 0 || (!p.asleep && p.st[lowest(p).id] < 35) || (born && (canGrow(p) || leaving(p))) };
     },
     /** 아이가 지어 준 단짝 이름 */
     name() { return petName(P()); },
+    // 우리 집·마을에서 돌보는 쪽(buddy.js)이 쓰는 것
+    STAGES, FAV, FOODS, MEALS, GROW_DAY,
+    state() { return api ? update() : null; },
+    fed, played, washed, swept, shooed, sleep, wake, growNow, depart,
+    canGrow() { const p = P(); return !!p && !!p.born && canGrow(p); },
+    leaving() { const p = P(); return !!p && !!p.born && leaving(p); },
+    mealsLeft() { const p = P(); return p && p.born ? mealsLeft(p) : 0; },
+    dayOf() { const p = P(); return p && p.born ? dayOf(p) : 0; },
+    art: (kind, stage) => artOf(kind, stage),
     get mode() { return mode; },
     get job() { return job; },
   };

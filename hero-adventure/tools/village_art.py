@@ -521,6 +521,44 @@ for _id, _d, _k in [
     ('muk', 'a plate with a wobbly brown block of acorn jelly (dotori-muk) cut into squares', 'green'),
 ]:
     item(_id, _d, _k, 96)
+# ── 단짝 돌보기(buddy.js): 돌봄 도구 · 잠자리 · 단짝의 집 · 자는 모습 ──
+for _id, _d, _k, _h in [
+    ('bd_cradle', 'an empty wooden baby cradle on curved rockers with a soft cream mattress inside and a small star carved on the headboard, no baby, no blanket', 'green', 150),
+    ('bd_kidbed', 'an empty small low toddler bed with a rounded wooden frame, a plump white pillow and a pale yellow mattress, low side rails, no blanket, nobody in it', 'green', 150),
+    ('bd_chair', 'an empty wooden baby high chair with a small tray in front and a soft mint cushion', 'magenta', 150),
+    ('bd_tub', 'a small round pale blue baby bathtub full of white soap foam and bubbles, a yellow rubber duck floating in it', 'magenta', 110),
+    ('bd_potty', 'a small cute child potty chair, mint green with a white lid', 'magenta', 90),
+    ('bd_playmat', 'a round colorful padded play mat with a few toys on it: stacking rings, a soft ball and wooden blocks', 'green', 100),
+    ('bd_table', 'a low wooden picnic table set for two with a checkered cloth, two bowls of rice, a plate of fruit and two cups', 'green', 130),
+    ('bd_album', 'a thick photo album book with a red cover and a golden heart on the front, standing on a small wooden stand', 'green', 90),
+    ('bd_house_a', 'a small cozy cottage for a little animal friend: a round mushroom-like red roof with white dots, cream walls, a round wooden door, one round window and a tiny chimney', 'green', 240),
+    ('bd_house_b', 'a small cozy cottage for a little animal friend: a sky blue shingle roof, white walls, a round yellow door, a window box with flowers and a tiny chimney', 'magenta', 240),
+    ('bd_house_c', 'a small cozy cottage for a little animal friend: a leafy green thatched roof, warm wooden walls, a round red door, one round window and a little lantern by the door', 'magenta', 240),
+    ('bd_site', 'a small house being built: a wooden frame of beams on a stone foundation, a little pile of planks and a hammer beside it', 'green', 180),
+]:
+    wprop(_id, _d, _k, _h)
+for _id, _d, _k, _h in [
+    ('bd_bottle', 'a baby milk bottle full of white milk with a pale yellow cap and a soft teat', 'green', 60),
+    ('bd_bowl', 'a small baby bowl of soft orange porridge with a little spoon resting in it', 'green', 60),
+    ('bd_spoon', 'one small baby spoon with a scoop of soft orange porridge on it, pointing to the right', 'green', 50),
+    ('bd_tray', 'a wooden tray carrying two bowls of white rice, a small plate of side dishes and two spoons', 'green', 70),
+    ('bd_book', 'an open picture book with colorful pages showing a sun and a tree, no writing', 'green', 70),
+    ('bd_rattle', 'a baby rattle toy, pastel yellow and pink with a round head and little stars', 'green', 60),
+    ('bd_wand', 'a soap bubble wand with a round pink ring and a few shiny soap bubbles floating from it', 'green', 70),
+    ('bd_blanket', 'a soft folded-open baby blanket seen from the front, pale yellow with small white stars, slightly rumpled as if covering something small', 'green', 70),
+    ('bd_towel', 'a fluffy white bath towel with a little yellow duck embroidered on it, held open', 'green', 70),
+    ('bd_box', 'a cardboard moving box tied with string, a little heart drawn on the side, a teddy bear ear peeking out of the top', 'green', 70),
+    ('bd_futon', 'a soft Korean floor bedding set seen from the front and slightly above: a thick pastel pink quilt folded back over a white mattress with a pillow, nobody in it', 'green', 80),
+    ('bd_diaper', 'a clean folded white baby diaper with tiny pastel stars', 'green', 50),
+    ('bd_brush', 'a small child toothbrush, sky blue, with a dab of white toothpaste on the bristles', 'green', 50),
+]:
+    item(_id, _d, _k, _h)
+    P[-1]['id'] = _id
+for _k2 in ('byeol', 'buri', 'kkamnyang', 'pado', 'choco'):
+    for _n, _h in ((1, 52), (2, 60), (3, 70), (4, 84)):
+        add(f'pal_{_k2}_{_n}_sleep', 'sprite', f'{STYLE} The very same character as in the reference picture, with exactly the same colors, markings, face and proportions: '
+            f'now fast asleep, lying down curled up on its side facing left, eyes gently closed, a tiny peaceful smile. Nothing else in the picture: no bed, no pillow, no blanket, no ground, no letters. {E.sprite("magenta" if _k2 == "buri" else "green")}',
+            refs=[f'pet_{_k2}_{_n}'], key='magenta' if _k2 == "buri" else "green", h=_h)
 BY_ID.update({p['id']: p for p in P})
 
 

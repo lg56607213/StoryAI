@@ -346,9 +346,9 @@
     if (!book[id]) book[id] = [0, 0];
     book[id][r.miss ? 1 : 0]++;
     if (r.miss) { gs.hint++; C.wk().hint++; } else { gs.ok++; C.wk().ok++; }
-    if (id === 'turn') d.turn++;
+    if (id === 'turn') { d.turn++; if (window.Buddy) window.Buddy.saw('turn'); }
     if (z.g === 'manner') missionCheck('manner');
-    if (id === 'share' || id === 'include' || id === 'hurt') { C.T().stat.eco.shared = (C.T().stat.eco.shared || 0) + 1; missionCheck('share'); }
+    if (id === 'share' || id === 'include' || id === 'hurt') { C.T().stat.eco.shared = (C.T().stat.eco.shared || 0) + 1; missionCheck('share'); if (window.Buddy) window.Buddy.saw('share'); }
     C.api.persist();
     const b0 = badgeOf(was), b1 = badgeOf(solo());
     if (b1[0] > b0[0]) C.later(1900, () => badgeUp(b1));

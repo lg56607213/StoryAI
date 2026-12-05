@@ -301,6 +301,8 @@
     if (hooks.sfx) hooks.sfx('tap');
     S.hero.chase = 0;
     if (hit) return goTo(hit);
+    const q = S.pal; // 단짝을 누르면 단짝과 할 수 있는 일이 열린다
+    if (hooks.palTap && hooks.pal && hooks.pal() && Math.abs(wx - q.x) < 52 && wy > q.y - (q.h || 100) - 24 && wy < q.y + 24 && hooks.palTap()) return;
     S.goal = null; S.dest = [wx, wy]; S.path = findPath(wx, wy); S.tap = { x: wx, y: wy, t: 0 }; S.hero.stuck = 0; S.hero.retry = 0;
   }
   function bind() {
@@ -403,15 +405,17 @@
     const p = S.pal, back = h.dir === 'left' ? [70, 8] : h.dir === 'right' ? [-70, 8] : h.dir === 'up' ? [46, 50] : [-56, -34];
     const st = p.stay, tx = st ? st.x : h.x + back[0], ty = st ? st.y : h.y + back[1], pd = Math.hypot(tx - p.x, ty - p.y); // stay: 집 안에서 제 자리에 머문다(밤에는 잠자리)
     p.moving = pd > 26;
-    if (p.moving) { const v = Math.min(pd, (pd > 240 ? SPEED * 1.6 : SPEED * 0.92) * dt); p.x += ((tx - p.x) / pd) * v; p.y += ((ty - p.y) / pd) * v; p.face = tx < p.x ? -1 : 1; p.bob += dt * 12; }
-    if (pd > 900 && !st) { p.x = tx; p.y = ty; }
+    if (p.ctl) { const o = p.ctl(dt) || {}; p.pose = o; if (o.x != null) { p.x = o.x; p.y = o.y; } if (o.face) p.face = o.face; p.moving = !!o.mv; if (p.moving) p.bob += dt * 12; } // 돌보는 장면(buddy.js)이 단짝의 자리와 몸짓을 정한다
+    else if (p.pose) p.pose = null;
+    if (p.moving && !p.ctl) { const v = Math.min(pd, (pd > 240 ? SPEED * 1.6 : SPEED * 0.92) * dt); p.x += ((tx - p.x) / pd) * v; p.y += ((ty - p.y) / pd) * v; p.face = tx < p.x ? -1 : 1; p.bob += dt * 12; }
+    if (pd > 900 && !st && !p.ctl) { p.x = tx; p.y = ty; }
     // 단짝의 몸짓: 내가 기뻐하면 같이 뛰고, 가만히 서 있으면 혼자 폴짝거리거나(밤에는) 존다
     p.hopT = Math.max(0, (p.hopT || 0) - dt);
     const hasPal = !!(hooks.pal && hooks.pal());
-    if (h.cheer > 0 && !p.cheered) { p.cheered = 1; p.hopT = 1.2; if (hasPal) floatText(p.x, p.y - 118, '♥', '#ff8fb4'); }
+    if (h.cheer > 0 && !p.cheered) { p.cheered = 1; p.hopT = 1.2; if (hasPal && !p.ctl) floatText(p.x, p.y - 118, '♥', '#ff8fb4'); }
     if (h.cheer <= 0) p.cheered = 0;
     if (h.moving || S.busy) p.idle = 0;
-    else { p.idle = (p.idle || 0) + dt; if (p.idle > 8) { p.idle = -5 - Math.random() * 6; const night = hooks.sky && (hooks.sky() || {}).part === 3; if (!night) p.hopT = 0.7; if (hasPal) floatText(p.x, p.y - 118, night ? 'z z' : '♪', '#fff'); } }
+    else { p.idle = (p.idle || 0) + dt; if (p.idle > 8 && !p.ctl && !(st && st.sleep)) { p.idle = -5 - Math.random() * 6; const night = hooks.sky && (hooks.sky() || {}).part === 3; if (!night) p.hopT = 0.7; if (hasPal) floatText(p.x, p.y - 118, night ? 'z z' : '♪', '#fff'); } }
     // 주민·동물이 어슬렁거린다
     S.ents.forEach((e) => {
       if (e.upd) e.upd(e, dt, T); // 스스로 움직이는 것(놀이터 친구들)
@@ -576,11 +580,14 @@
   function drawPal() {
     const k = hooks.pal && hooks.pal();
     if (!k) return;
-    const p = S.pal, im = pic(k.src), lift = (k.fly ? 34 + Math.sin(T * 3) * 8 : p.moving ? Math.abs(Math.sin(p.bob)) * 18 : 0) + (p.hopT > 0 ? Math.abs(Math.sin(p.hopT * 9)) * 22 : 0);
-    shadow(p.x, p.y, 28, 0.18);
-    if (im) sprite(im, p.x, p.y - lift, k.h || 96, (p.face === -1) !== !!k.right);
-    else emoji(k.emoji || '🐣', p.x, p.y - lift, k.h || 90, p.face === 1);
-    p.top = p.y - lift - (k.h || 96) - 12; p.name = k.name;
+    const p = S.pal, o = p.pose || {}, snooze = (o.sleep || (p.stay && p.stay.sleep && !p.ctl)) && k.sleep ? pic(k.sleep) : null; // 자는 모습 그림이 있으면 그것으로
+    if (o.hide) { p.name = ''; return; }
+    const im = snooze || pic(o.src || k.src), kh = (k.h || 96) * (snooze ? (snooze.naturalWidth > snooze.naturalHeight * 1.15 ? 0.62 : 0.92) : 1) * (o.sc || 1); // 누운 그림은 낮게, 앉아서 조는 그림은 제 키로
+    const lift = (o.lift || 0) + (snooze ? 0 : (k.fly ? 34 + Math.sin(T * 3) * 8 : p.moving ? Math.abs(Math.sin(p.bob)) * (o.bob == null ? 18 : o.bob) : 0) + (p.hopT > 0 ? Math.abs(Math.sin(p.hopT * 9)) * 22 : 0));
+    if (!o.air) shadow(p.x, p.y, 28, 0.18);
+    if (im) sprite(im, p.x, p.y - lift, kh, snooze ? p.face === 1 : (p.face === -1) !== !!k.right, 1, o.rot || 0);
+    else emoji(k.emoji || '🐣', p.x, p.y - lift, kh, p.face === 1);
+    p.top = p.y - lift - kh - 12; p.name = o.noName || snooze ? '' : k.name; p.h = kh;
   }
   /** 물결: 개울·바다·연못이 살아 움직인다(다리 위에는 그리지 않는다) */
   function drawWater(cx, cy, vw, vh) {
@@ -666,7 +673,7 @@
     const vis = S.ents.filter((e) => e.x > cx - pad && e.x < cx + vw + pad && e.y > cy - 40 && e.y < cy + vh + pad + (e.h || 0));
     vis.filter((e) => e.flat).forEach(drawEnt);
     const list = vis.filter((e) => !e.flat).map((e) => ({ y: e.z != null ? e.z : e.y, e }));
-    list.push({ y: S.ride ? (S.ride.pose(S.ride.t) || {}).z || S.hero.y : S.hero.y, hero: 1 }, { y: S.pal.y, pal: 1 });
+    list.push({ y: S.ride ? (S.ride.pose(S.ride.t) || {}).z || S.hero.y : S.hero.y, hero: 1 }, { y: S.pal.pose && S.pal.pose.z != null ? S.pal.pose.z : S.pal.y, pal: 1 });
     list.sort((p, q2) => p.y - q2.y);
     list.forEach((o) => (o.hero ? drawHero() : o.pal ? drawPal() : drawEnt(o.e)));
     vis.forEach(drawTag);
@@ -746,7 +753,7 @@
     rebuild();
     const h = S.hero;
     h.x = x; h.y = y; h.moving = false; h.stuck = 0; h.cheer = 0; h.dir = 'down';
-    S.pal.x = x - 60; S.pal.y = y + 10;
+    S.pal.x = x - 60; S.pal.y = y + 10; S.pal.ctl = null; S.pal.pose = null;
     S.path = null; S.goal = null; S.tap = null; S.near = null; S.parts = []; S.tool = null; S.ride = null; S.busy = false; S.keys = {}; S.stick = null; S.ptr = null;
     S.fade = 1; S.fadeTo = 0;
     fit();
@@ -784,7 +791,7 @@
     hero: () => S.hero, pos: () => (S.area ? { area: S.area.id, x: Math.round(S.hero.x), y: Math.round(S.hero.y) } : null),
     get busy() { return S.busy; }, set busy(v) { S.busy = !!v; },
     get on() { return on; },
-    toWorld: (px, py) => toWorld(px, py), camAt: (x, y) => { S.camFree = x == null ? null : { x, y }; }, palStay: (o) => { S.pal.stay = o || null; }, view: () => ({ scale, W, H, cx: S.cam.x, cy: S.cam.y }),
+    toWorld: (px, py) => toWorld(px, py), camAt: (x, y) => { S.camFree = x == null ? null : { x, y }; }, palStay: (o) => { S.pal.stay = o || null; }, palCtl: (f) => { S.pal.ctl = f || null; if (!f) S.pal.pose = null; }, view: () => ({ scale, W, H, cx: S.cam.x, cy: S.cam.y }),
     _s: S, _tap: tap, _findPath: findPath, _blocked: blocked, _view: () => ({ scale, W, H, dpr }),
   };
 })();

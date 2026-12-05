@@ -2702,6 +2702,7 @@
 
   // ── 시작 ──────────────────────────────────────────────────
   Pet.init({ save: () => save, stars: starN, spendStars, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite,
+    care: (k) => { go('town'); Village.care(k); }, // 밥·놀이·씻기·잠은 우리 집에서 내 캐릭터가 직접 한다(buddy.js)
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
