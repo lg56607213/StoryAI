@@ -222,8 +222,8 @@
     for (let i = 1; i <= n; i++) if (blocked(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n)) return false;
     return true;
   }
-  function findPath(tx, ty) {
-    const h = S.hero, gw = S.gw, gh = S.gh;
+  function findPath(tx, ty, st0) { // st0: 주인공이 아닌 다른 이(놀이터 친구)가 출발하는 곳
+    const h = st0 || S.hero, gw = S.gw, gh = S.gh;
     if (!blocked(tx, ty) && clearLine(h.x, h.y, tx, ty)) return [[tx, ty]];
     const goal = freeNear(Math.min(gw - 1, cellOf(tx)), Math.min(gh - 1, cellOf(ty)), tx, ty);
     const start = freeNear(Math.min(gw - 1, cellOf(h.x)), Math.min(gh - 1, cellOf(h.y)), h.x, h.y);
@@ -372,6 +372,7 @@
     if (S.after && S.fade > 0.94) { const f = S.after; S.after = null; f(); }
     if (h.cheer > 0) h.cheer -= dt;
     // 도구를 쓰는 동안은 서 있는다
+    if (S.ride) S.ride.t += dt;
     if (S.tool) { S.tool.t += dt; if (S.tool.t >= S.tool.dur) { const t = S.tool; S.tool = null; S.busy = false; if (t.done) t.done(); } }
     let mx = 0, my = 0;
     if (!S.busy) {
@@ -411,6 +412,7 @@
     else { p.idle = (p.idle || 0) + dt; if (p.idle > 8) { p.idle = -5 - Math.random() * 6; const night = hooks.sky && (hooks.sky() || {}).part === 3; if (!night) p.hopT = 0.7; if (hasPal) floatText(p.x, p.y - 118, night ? 'z z' : '♪', '#fff'); } }
     // 주민·동물이 어슬렁거린다
     S.ents.forEach((e) => {
+      if (e.upd) e.upd(e, dt, T); // 스스로 움직이는 것(놀이터 친구들)
       if (e.hop > 0) e.hop -= dt;
       const near = (e.wander || e.hi) && Math.hypot(h.x - e.x, h.y - e.y) < 190;
       if (near && e.hi && T - (e.hiT || -99) > 45) { e.hiT = T; floatText(e.x, e.y - e.h - 16, e.hi, '#fff'); if (hooks.hello) hooks.hello(e); }
@@ -515,15 +517,16 @@
   function star(x, y, r) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, rad = i % 2 ? r * 0.4 : r; c.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); } c.closePath(); c.fill(); }
   function drawEnt(e) {
     if (e.kind === 'plot') return drawPlot(e);
-    const im = pic(e.src), hop = e.hop > 0 ? Math.sin((0.4 - e.hop) * 7.85) * 12 : 0, bob = e.wander && e.wm ? Math.abs(Math.sin(e.wb || 0)) * 6 : 0;
-    const y = e.y - hop - bob, flip = e.face === -1 !== !!e.flipArt;
+    if (e.draw) return e.draw(c, e, GFX); // 제 손으로 그리는 것(그네 줄·시소 널)
+    const im = pic(e.src), hop = e.hop > 0 ? Math.sin((0.4 - e.hop) * 7.85) * 12 : 0, bob = (e.wander || e.upd) && e.wm ? Math.abs(Math.sin(e.wb || 0)) * 6 : 0;
+    const y = e.y - hop - bob - (e.lift || 0), flip = e.face === -1 !== !!e.flipArt;
     if (!e.flat && !e.noShadow) shadow(e.x, e.y, (e.col && (e.col.r || e.col.box[0] / 2.4)) || e.h * 0.26, 0.2);
-    if (im) sprite(im, e.x, y + (e.sink || 0), e.h, flip, e.alpha, e.wander && e.wm ? Math.sin(e.wb || 0) * 0.05 : 0);
+    if (im) sprite(im, e.x, y + (e.sink || 0), e.h, flip, e.alpha, e.rot || (e.wander && e.wm ? Math.sin(e.wb || 0) * 0.05 : 0));
     else if (e.emoji) { c.globalAlpha = e.alpha == null ? 1 : e.alpha; emoji(e.emoji, e.x, y, e.h * (e.emo || 0.8), flip); c.globalAlpha = 1; }
   }
   function drawTag(e) {
     if (e.kind === 'plot') { if (e.badge) badge(e.badge, e.x + e.w * 0.36, e.y - e.d - 6); return; }
-    const bob = e.wander && e.wm ? Math.abs(Math.sin(e.wb || 0)) * 6 : 0;
+    const bob = (e.wander && e.wm ? Math.abs(Math.sin(e.wb || 0)) * 6 : 0) + (e.lift || 0);
     const up = e.col && e.col.box && e.h > 200; // 큰 건물의 이름은 지붕 위에(문 앞에 선 사람을 가리지 않게)
     if (e.name) label(e.name, e.x, up ? e.y - e.h - 6 : e.y + 20, e.nameBg, e.nameFg, e.nameSize);
     if (e.badge) badge(e.badge, e.x + (e.bx || 0), e.y - e.h - (up && e.name ? 56 : 30) - bob + (e.by || 0));
@@ -536,6 +539,15 @@
     const usedSide = worn ? !!(key !== 'down' && heroArt(`hero_suit_${suit}_${key}`)) : true;
     let im = worn || (h.cheer > 0 ? heroArt('hero_cheer') : null);
     if (!im) im = heroArt(`hero_${key}_${f}`) || heroArt(`hero_${key}_0`) || heroArt('hero_down_0');
+    if (S.ride) { // 놀이 기구에 탄 모습: 자리·기울기는 기구가 정한다
+      const p = S.ride.pose(S.ride.t) || {}, rk = p.dir === 'left' || p.dir === 'right' ? 'side' : p.dir || 'down';
+      const rw = suit !== 'hero' ? (rk !== 'down' && heroArt(`hero_suit_${suit}_${rk}`)) || heroArt(`hero_suit_${suit}`) : null;
+      const rim = rw || heroArt(`hero_${rk}_${p.f || 0}`) || heroArt(`hero_${rk}_0`) || heroArt('hero_down_0');
+      const side = rw ? !!(rk !== 'down' && heroArt(`hero_suit_${suit}_${rk}`)) : true;
+      if (!p.air) shadow(p.x, p.y, 36, 0.24);
+      if (rim) sprite(rim, p.x, p.y, HERO_H, side && p.dir === 'left', 1, p.rot || 0, p.sy); else emoji('🧒', p.x, p.y, HERO_H);
+      return;
+    }
     let rot = 0, y = h.y;
     if (h.cheer > 0) y -= Math.abs(Math.sin(h.cheer * 9)) * 26;
     else if (S.tool) rot = Math.sin(S.tool.t * 10) * 0.05;
@@ -651,14 +663,14 @@
     const pad = 420;
     const vis = S.ents.filter((e) => e.x > cx - pad && e.x < cx + vw + pad && e.y > cy - 40 && e.y < cy + vh + pad + (e.h || 0));
     vis.filter((e) => e.flat).forEach(drawEnt);
-    const list = vis.filter((e) => !e.flat).map((e) => ({ y: e.y, e }));
-    list.push({ y: S.hero.y, hero: 1 }, { y: S.pal.y, pal: 1 });
+    const list = vis.filter((e) => !e.flat).map((e) => ({ y: e.z != null ? e.z : e.y, e }));
+    list.push({ y: S.ride ? (S.ride.pose(S.ride.t) || {}).z || S.hero.y : S.hero.y, hero: 1 }, { y: S.pal.y, pal: 1 });
     list.sort((p, q2) => p.y - q2.y);
     list.forEach((o) => (o.hero ? drawHero() : o.pal ? drawPal() : drawEnt(o.e)));
     vis.forEach(drawTag);
     if (S.pal.name) label(S.pal.name, S.pal.x, S.pal.top, 'rgba(255,255,255,.8)', '#4a3424', 18);
     const hn = hooks.heroName && hooks.heroName();
-    if (hn) label(hn, S.hero.x, S.hero.y + 22, 'rgba(255,255,255,.85)', '#4a3424', 20);
+    if (hn && !S.ride) label(hn, S.hero.x, S.hero.y + 22, 'rgba(255,255,255,.85)', '#4a3424', 20);
     drawFlutter(sky.flutter, cx, cy, vw, vh);
     // 반짝이 · 떠오르는 글자
     S.parts.forEach((p) => {
@@ -733,7 +745,7 @@
     const h = S.hero;
     h.x = x; h.y = y; h.moving = false; h.stuck = 0; h.cheer = 0; h.dir = 'down';
     S.pal.x = x - 60; S.pal.y = y + 10;
-    S.path = null; S.goal = null; S.tap = null; S.near = null; S.parts = []; S.tool = null; S.busy = false; S.keys = {}; S.stick = null; S.ptr = null;
+    S.path = null; S.goal = null; S.tap = null; S.near = null; S.parts = []; S.tool = null; S.ride = null; S.busy = false; S.keys = {}; S.stick = null; S.ptr = null;
     S.fade = 1; S.fadeTo = 0;
     fit();
     if (hooks.near) hooks.near(null);
@@ -756,11 +768,15 @@
   function tool(o) { S.busy = true; S.path = null; S.goal = null; S.tool = Object.assign({ t: 0, dur: 1, h: 70 }, o); }
   /** 다른 곳으로: 화면이 밝아졌다가 fn 이 새 곳을 연다 */
   function fadeOut(fn) { S.busy = true; S.fadeTo = 1; S.after = fn; }
+  /** 놀이 기구에 탄다: pose(t) 가 그때그때의 자리 {x,y,rot,dir,z,air} 를 알려 준다. 내리면 off(x, y) */
+  function ride(pose) { S.busy = true; S.path = null; S.goal = null; S.ride = { t: 0, pose }; }
+  function off(x, y, dir) { S.ride = null; S.busy = false; if (x != null) { S.hero.x = x; S.hero.y = y; } if (dir) S.hero.dir = dir; }
+  const GFX = { sprite, shadow, emoji, pic, rr, get T() { return T; } };
   const ent = (id) => S.ents.find((e) => e.id === id);
   function walkTo(id, look) { const e = ent(id); if (e && !S.busy) { S.hero.chase = 0; goTo(e, look); return true; } return false; } // look: 가기만 하고 누르지는 않는다
 
   window.World = {
-    init, load, setEnts, active, act, tool, fadeOut, walkTo, ent, fit, warm,
+    init, load, setEnts, active, act, tool, fadeOut, walkTo, ent, fit, warm, ride, off, pal: () => S.pal, now: () => T, blocked: (x, y) => blocked(x, y), path: (x, y, from) => findPath(x, y, from),
     burst: (x, y, n, colors) => burst(x, y, n, colors), float: floatText,
     cheer: (t) => { S.hero.cheer = t || 1.2; },
     hero: () => S.hero, pos: () => (S.area ? { area: S.area.id, x: Math.round(S.hero.x), y: Math.round(S.hero.y) } : null),

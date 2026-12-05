@@ -74,7 +74,7 @@
     rabbithouse: [600, 1490], garden: [1030, 1496], flowerbed: [1420, 1500], party: [2200, 1496], playground: [2640, 1490], shelter: [3090, 1488],
     park: [2420, 2260], bridge: [1800, 1806],
     // 일터와 그 밖의 시설(처음부터 서 있다)
-    post: [560, 1046], fire: [430, 700], works: [1500, 856], podium: [1800, 968], school: [640, 2262], museum: [1060, 2262], juice: [1460, 2262], depot: [2800, 2262], clinic: [3160, 2262],
+    post: [560, 1046], fire: [430, 700], pgGate: [290, 1500], works: [1500, 856], podium: [1800, 968], school: [640, 2262], museum: [1060, 2262], juice: [1460, 2262], depot: [2800, 2262], clinic: [3160, 2262],
   };
   const FOLK = {
     // by = 하루의 때에 따라 가 있는 곳(0 아침 · 2 저녁). 아침에는 물을 긷고 길을 쓸고, 저녁에는 광장에 모인다. 길과 광장 위라 나무에 가리지 않는다
@@ -96,7 +96,7 @@
         rivers: [RIVER],
         paths: [
           { pts: [[0, 1150], [3600, 1150]], w: 118 }, { pts: [[900, 730], [3180, 730]], w: 100 }, { pts: [[1800, 470], [1800, 1826]], w: 110 }, { pts: [[1800, 2030], [1800, 2400]], w: 110 },
-          { pts: [[900, 730], [900, 1150]], w: 92 }, { pts: [[3000, 730], [3000, 1150]], w: 92 }, { pts: [[560, 1570], [3140, 1570]], w: 92 }, { pts: [[560, 2316], [3600, 2316]], w: 84 },
+          { pts: [[900, 730], [900, 1150]], w: 92 }, { pts: [[3000, 730], [3000, 1150]], w: 92 }, { pts: [[230, 1570], [3140, 1570]], w: 92 }, { pts: [[560, 2316], [3600, 2316]], w: 84 },
         ],
         bridges: [{ x: 1735, y: 1812, w: 130, h: 218, broken: !st.bridge }],
         plazas: [{ x: 1800, y: 1150, r: 330 }],
@@ -207,5 +207,37 @@
     return a;
   }
 
-  window.WorldData = { AREAS: { village, farm, forest, river, hill, beach }, LOTS, FOLK, PLOTS, FARM, PEN, GATE, GATES, SPOTS, PLACE, EP, V };
+  // ── 놀이터(마을 서쪽 아래, 무지개 문으로 들어간다) ──────────────
+  // 기구가 서는 자리(발밑 가운데). 깔개(soil)는 기구 밑의 푹신한 안전 바닥, 모래밭은 나무 테두리
+  const PG = {
+    gate: [170, 650], sign: [420, 640], guard: [600, 700], swing: [880, 580], slide: [1470, 590], seesaw: [2080, 600],
+    horse: [470, 1130], spinner: [900, 1170], sand: [1240, 1000, 520, 300], bars: [2130, 1150], gym: [1040, 1560], fountain: [1560, 900], tap: [1790, 900],
+    bench: [2420, 880], bin: [1850, 1270], pal: [1700, 1540], out: [60, 770],
+    hang: [[700, 880], [1150, 860], [1950, 880], [1500, 1400], [2300, 1420], [640, 1420], [1130, 720], [1700, 720], [2330, 720]], // 친구들이 쉬며 서 있는 곳
+  };
+  let pgDeco = null;
+  function playground(st) {
+    const mat = (x, y, w, h, color) => ({ x, y, w, h, color, edge: 'rgba(90,70,60,.18)', r: 44 });
+    const a = {
+      id: 'playground', rev: st.season || '', name: '놀이터', w: 2600, h: 1700, walk: [40, 290, 2530, 1650],
+      ground: {
+        base: seasonal('meadow', st.season),
+        paths: [{ pts: [[0, 770], [2460, 770]], w: 104, type: 'stone' }, { pts: [[1500, 770], [1500, 1000]], w: 84, type: 'stone' }],
+        soil: [mat(640, 420, 480, 230, '#f4b6a6'), mat(1230, 420, 500, 240, '#a9d8f2'), mat(1850, 470, 460, 190, '#f7e19a'), mat(340, 1010, 260, 170, '#c9e6a8'), mat(730, 1040, 340, 190, '#f9c9dc'),
+          mat(1880, 960, 500, 250, '#c8c2f0'), mat(840, 1340, 400, 280, '#ffd3a1'), { x: PG.sand[0], y: PG.sand[1], w: PG.sand[2], h: PG.sand[3], color: '#f6e6b4', edge: '#b98552', r: 30 }],
+        fences: [[[60, 560], [60, 250], [2540, 250], [2540, 1672], [60, 1672], [60, 980]]],
+      },
+      blocks: [],
+      exits: [{ x: 0, y: 660, w: 70, h: 220, to: 'village', at: [330, 1600] }],
+    };
+    if (!pgDeco) pgDeco = scatter(a, 4242, [['bush', 9], ['flowers', 34]], PG.hang.concat([PG.gate, PG.sign, PG.guard, PG.fountain, PG.tap, PG.bench, PG.bin, PG.pal]).map(([x, y]) => [x - 130, y - 150, x + 130, y + 60]))
+      .concat([150, 420, 700, 1010, 1300, 1620, 1900, 2200, 2470].map((x, i) => ({ x, y: 236 - (i % 2) * 14, h: 250 + (i % 3) * 22, src: EP(['prop_tree_a', 'prop_tree_b', 'prop_tree_c'][i % 3]), deco: 1 })));
+    a.deco = pgDeco.concat([
+      ...[[330, 880], [1300, 880], [2400, 700], [430, 1630], [1900, 1600]].map(([x, y]) => ({ x, y, h: 190, src: V('prop_lamp'), col: { r: 12 }, glow: 230, glowY: 0.86, deco: 1 })),
+      { x: 300, y: 1560, h: 250, src: EP('prop_tree_a'), col: { r: 24 }, deco: 1 }, { x: 2440, y: 1560, h: 270, src: EP('prop_tree_b'), col: { r: 24 }, deco: 1 }, { x: 2440, y: 480, h: 250, src: EP('prop_tree_c'), col: { r: 24 }, deco: 1 }, { x: 1730, y: 1620, h: 80, src: EP('prop_bush'), deco: 1 },
+    ]);
+    return a;
+  }
+
+  window.WorldData = { PG, AREAS: { village, farm, forest, river, hill, beach, playground }, LOTS, FOLK, PLOTS, FARM, PEN, GATE, GATES, SPOTS, PLACE, EP, V };
 })();

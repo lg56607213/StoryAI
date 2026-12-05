@@ -270,6 +270,48 @@ wprop('prop_fest_winter', 'a winter lantern festival decoration: a wooden frame 
 BY_ID = {p['id']: p for p in P}
 
 
+# ── 놀이터: 놀이 기구 · 놀러 오는 친구들(사진과 상관없는, 그림으로만 있는 아이들) · 지킴이 선생님 ──
+for _id, _d, _k, _h in [
+    ('pg_swing', 'an EMPTY playground swing set frame seen straight from the front: a sturdy red and blue metal A-frame with two splayed legs on each side and one thick horizontal top bar. ONLY the bare frame: absolutely no seats, no chains, no ropes, nothing hanging from the bar', 'green', 340),
+    ('pg_slide', 'a colorful playground slide seen exactly from the side: on the LEFT a straight blue ladder with five steps going up to a small red platform with handrails at the top, and on the RIGHT a long smooth yellow slide chute descending diagonally from the platform down to the ground', 'green', 320),
+    ('pg_seesaw_base', 'a short sturdy blue metal seesaw fulcrum stand: only the low triangular center support with a round pivot on top, no plank, no seats', 'green', 90),
+    ('pg_seesaw_plank', 'one long straight red wooden seesaw plank seen exactly from the side, lying perfectly horizontal, with a small yellow seat pad and a yellow T-handle near each end. Only the plank, no stand under it', 'green', 70),
+    ('pg_gym', 'a dome-shaped playground jungle gym climbing frame made of red, yellow and blue metal bars joined in triangles, empty', 'green', 300),
+    ('pg_bars', 'playground monkey bars seen exactly from the side: two tall blue ladder posts, one on the left and one on the right, joined at the top by a long horizontal yellow overhead ladder with round rungs, empty', 'green', 270),
+    ('pg_spinner', 'a round playground merry-go-round roundabout: a low round platform with red, yellow and blue sectors and a short center post, seen from the front and slightly above, empty, no handle bars', 'green', 120),
+    ('pg_horse', 'a playground spring rider shaped like a cute orange pony with a saddle and two handles, mounted on one big metal coil spring, seen exactly from the side', 'green', 140),
+    ('pg_fountain', 'a child-height outdoor drinking water fountain made of pale stone with a steel spout and a small arc of clear water', 'green', 120),
+    ('pg_tap', 'an outdoor hand-washing station for children: a low blue tiled sink with two steel faucets and a bar of soap on a dish', 'green', 120),
+    ('pg_sign', 'a big playground safety notice board on two wooden posts with a small roof; the cream board shows three simple friendly pictograms: a child sitting on a swing, a child sliding down a slide feet first, and three children waiting in a line. No writing at all', 'green', 200),
+    ('pg_gate', 'a cheerful playground entrance arch made of painted wood: two posts and a rainbow-colored curved arch on top with a few balloons tied to it, a low open picket gate, no writing', 'green', 280),
+    ('pg_castle_1', 'a small smooth mound of pale sand with a red toy bucket and a yellow toy shovel beside it', 'green', 70),
+    ('pg_castle_2', 'a half-built sand castle: two round sand towers made with a bucket and a low sand wall, a yellow toy shovel stuck in the sand', 'green', 95),
+    ('pg_castle_3', 'a finished cute sand castle with three towers, a little gate, tiny paper flags on top and seashell decorations', 'green', 125),
+    ('pg_toys', 'a set of sand toys lying together: a red bucket, a yellow shovel, a blue rake and a star-shaped sand mold', 'green', 64),
+    ('pg_bin', 'a cute wooden toy storage box with an open lid for tidying up sand toys', 'green', 84),
+]:
+    wprop(_id, _d, _k, _h)
+add('bg_playground', 'cut', SCENE + 'A sunny neighborhood playground for small children: a swing set, a slide, a seesaw, a dome jungle gym, a sandbox and a merry-go-round on soft colorful safety mats, a low wooden fence, round trees and a bench around it.', aspect='16:9', size='2K')
+
+
+def kid(id, desc, key='green', h=140):
+    add(f'kid_{id}', 'sprite', f'{STYLE} Friendly child character sprite for a cozy kids village game, an invented cartoon child (not a real person): {desc}. '
+        f'Standing straight, front view, big happy smile, both arms relaxed at the sides. {E.sprite(key)}', key=key, h=h)
+    add(f'kid_{id}_ouch', 'sprite', f'{STYLE} The same child as in the reference picture, same hair and same clothes: now sitting on the ground holding one knee with both hands, '
+        f'a small pout and one tiny tear, a little scrape on the knee (no blood). Gentle and not scary. {E.sprite(key)}', refs=[f'kid_{id}'], key=key, h=round(h * 0.72))
+
+
+kid('haneul', 'a 6-year-old Korean boy with short black hair, wearing a sky-blue t-shirt, navy shorts and white sneakers')
+kid('boram', 'a 6-year-old Korean girl with two short pigtails tied with red bands, wearing a yellow t-shirt, denim overalls and red sneakers')
+kid('dodam', 'a chubby 5-year-old Korean boy with a round bowl haircut, wearing an orange striped t-shirt, brown shorts and blue sneakers')
+kid('saebom', 'a 5-year-old Korean girl with a short bob haircut and a small pink hair clip, wearing a pink t-shirt, white leggings shorts and purple sneakers')
+kid('narae', 'a 7-year-old Korean girl with a high ponytail, wearing a purple hoodie, grey leggings and yellow sneakers', 'green')
+kid('hangyeol', 'a 7-year-old Korean boy with slightly curly brown hair and round glasses, wearing a red t-shirt with a white star shape, beige pants and black sneakers')
+npc('guard', 'a kind young Korean woman who is a playground safety teacher: a bright yellow safety vest over a white long-sleeve shirt, navy pants, a blue cap, a silver whistle on a lanyard around her neck')
+npc('stranger', 'an ordinary unfamiliar adult man in a plain grey jacket, dark pants and a navy cap, calm neutral polite face, hands behind his back, not scary', h=176)
+
+
+
 def raw_path(i):
     return os.path.join(RAW, i + '.png')
 

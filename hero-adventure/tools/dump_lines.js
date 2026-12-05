@@ -53,7 +53,7 @@ require('../hangul.js'); require('../play.js'); require('../study.js');
 window.Play.lines().forEach((t) => add(t, 'narr'));
 window.Study.lines().forEach((t) => add(t, 'narr'));
 // 마을 (village.js 의 lines) — 부탁·마을 일·지혜 이야기·주민이 하는 말
-require('../village_data.js'); require('../village_life.js'); require('../world_data.js'); require('../village.js');
+require('../village_data.js'); require('../village_life.js'); require('../world_data.js'); require('../playground.js'); require('../village.js');
 window.Village.lines().forEach((t) => add(t, 'narr'));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
