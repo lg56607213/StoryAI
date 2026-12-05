@@ -31,6 +31,7 @@ import java.util.Map;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final com.storyai.backend.identity.IdentityService identityService;
 
     @GetMapping("/status")
     public Map<String, Object> status() {
@@ -43,7 +44,13 @@ public class PaymentController {
     @PostMapping("/kiwoom/prepare/{id}")
     public Map<String, Object> prepare(@PathVariable Long id,
                                        @RequestParam(name = "type", defaultValue = "M") String type,
-                                       @RequestParam(name = "coupon", required = false) String coupon) {
+                                       @RequestParam(name = "coupon", required = false) String coupon,
+                                       org.springframework.security.core.Authentication auth) {
+        // 본인인증 스위치가 켜져 있으면, 로그인한 사람은 인증을 마친 뒤에만 결제할 수 있다(꺼져 있으면 아무 일도 없다).
+        if (identityService.siteMustVerify(auth)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "본인인증을 먼저 해 주세요.");
+        }
         return paymentService.prepare(id, type, coupon);
     }
 

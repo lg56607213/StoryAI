@@ -24,6 +24,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 public class SecurityConfig {
 
     private final CorsConfigurationSource corsConfigurationSource;
+    private final GameLoginService gameLogin;
 
     /** 로그인 성공/실패 후 돌아갈 프론트 주소. */
     @Value("${storyai.frontend-url:http://localhost:5173}")
@@ -56,12 +57,13 @@ public class SecurityConfig {
         if (clientRegistrations.getIfAvailable() != null) {
             http.oauth2Login(oauth -> oauth
                     .userInfoEndpoint(u -> u.userService(oAuth2UserService.getObject()))
-                    .successHandler((req, res, a) -> res.sendRedirect(frontendUrl))
+                    // 게임에서 시작한 간편 로그인이면 코드를 들려 게임으로, 아니면 평소대로 홈페이지로.
+                    .successHandler((req, res, a) -> res.sendRedirect(gameLogin.afterSuccess(req, a).orElse(frontendUrl)))
                     .failureHandler((req, res, e) -> {
                         // 실패 원인을 로그로 남겨 Railway에서 확인 가능하게.
                         org.slf4j.LoggerFactory.getLogger(SecurityConfig.class)
                                 .warn("OAuth 로그인 실패: {}", e.getMessage(), e);
-                        res.sendRedirect(frontendUrl + "?login=fail");
+                        res.sendRedirect(gameLogin.afterFailure(req).orElse(frontendUrl + "?login=fail"));
                     }));
         }
 

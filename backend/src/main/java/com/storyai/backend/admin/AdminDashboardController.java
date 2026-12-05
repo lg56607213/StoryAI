@@ -124,6 +124,8 @@ public class AdminDashboardController {
                 LocalDateTime played = fromMillis(n.path("played").asLong(0));
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("login", n.path("login").asText(""));
+                // 간편가입 계정은 안에서만 쓰는 아이디 대신 가린 이름(구글 · ab***@gmail.com)을 보여 준다
+                m.put("label", n.path("label").isTextual() && !n.path("label").asText().isBlank() ? n.path("label").asText() : null);
                 m.put("createdAt", created == null ? null : created.format(DT));
                 m.put("heroes", n.path("heroes").asInt(0));
                 m.put("photoCharacters", n.path("sheets").asInt(0));
