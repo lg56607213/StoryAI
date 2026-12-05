@@ -333,3 +333,67 @@
   #town .bar-title { font-size: 19px; }
   #town .round-btn { width: 42px; height: 42px; }
 }
+
+/* ── 걸어 다니는 마을 (world.js) ── */
+#town.walk { padding: 0; gap: 0; background: #8fd16a; }
+#town.walk > .hud { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); z-index: 6; pointer-events: none; }
+#town.walk > .hud > *, #town.walk > .hud .hud-right > * { pointer-events: auto; }
+#town.walk .bar-title { flex: none; max-width: 46vw; padding: 5px 14px; border-radius: 99px; background: rgba(255, 255, 255, .88); box-shadow: 0 3px 0 rgba(0, 0, 0, .14); font-size: clamp(17px, 2.6vw, 24px); }
+.town-world { position: absolute; inset: 0; }
+.town-world[hidden], .town-body[hidden] { display: none !important; }
+.vw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.vw-chips { position: absolute; z-index: 5; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 58px); left: max(10px, env(safe-area-inset-left, 0px)); display: flex; gap: 6px; flex-wrap: wrap; max-width: 70vw; }
+.vw-chip { padding: 5px 12px; border-radius: 99px; background: rgba(255, 255, 255, .9); box-shadow: 0 3px 0 rgba(0, 0, 0, .14); font-size: clamp(15px, 2.1vw, 19px); color: var(--ink); white-space: nowrap; }
+.vw-chip b { font-weight: 400; color: #c2590a; }
+.vw-chip.hot { background: #fff3c4; animation: vw-hot 1.6s ease-in-out infinite; }
+.vw-chip:active, .vw-btn:active { transform: translateY(3px); }
+@keyframes vw-hot { 50% { transform: scale(1.06); } }
+.vw-side { position: absolute; z-index: 5; right: max(10px, env(safe-area-inset-right, 0px)); top: calc(max(8px, env(safe-area-inset-top, 0px)) + 58px); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.vw-btn { display: flex; align-items: center; gap: 5px; padding: 6px 13px 6px 9px; border-radius: 99px; border: 3px solid #fff; background: linear-gradient(#fffdf6, #f3e6c9); box-shadow: 0 4px 0 #c9b48c; font-size: clamp(15px, 2.1vw, 19px); color: var(--ink); }
+.vw-btn i { font-style: normal; font-size: 1.3em; line-height: 1; }
+.vw-btn b { font-weight: 400; white-space: nowrap; }
+.vw-btn.go { background: linear-gradient(#b9ee8a, #7fd04a); box-shadow: 0 4px 0 #4f9a26; color: #24500c; }
+.vw-act { position: absolute; z-index: 5; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); min-width: 150px; padding: 14px 24px; border-radius: 99px; border: 5px solid #fff; background: radial-gradient(circle at 35% 25%, #fff6c9, #ffc93c 75%); box-shadow: 0 7px 0 #c98f12, 0 12px 18px rgba(0, 0, 0, .25); font-size: clamp(21px, 3.4vw, 30px); color: #5a3a00; white-space: nowrap; animation: vw-act 1s ease-in-out infinite; }
+.vw-act:active { transform: translateY(4px); box-shadow: 0 3px 0 #c98f12; animation: none; }
+@keyframes vw-act { 50% { transform: translateY(-5px); } }
+.vw-say { position: absolute; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 380px)); padding: 9px 18px 10px; border-radius: 22px; border: 4px solid #fff; background: rgba(255, 253, 244, .96); box-shadow: 0 5px 0 rgba(0, 0, 0, .16); text-align: center; pointer-events: none; animation: vw-say .25s ease-out; }
+.vw-say b { display: inline-block; font-weight: 400; font-size: 15px; color: #fff; background: #f08a3c; border-radius: 99px; padding: 1px 12px; margin-bottom: 2px; }
+.vw-say p { margin: 0; font-size: clamp(16px, 2.3vw, 21px); line-height: 1.3; color: var(--ink); }
+@keyframes vw-say { from { opacity: 0; transform: translate(-50%, 12px); } }
+@media (max-width: 720px) { .vw-say { max-width: calc(100vw - 24px); bottom: 104px; } }
+@media (prefers-reduced-motion: reduce) { .vw-act, .vw-chip.hot { animation: none; } }
+/* 지도 */
+.vl-spots { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; width: 100%; }
+.vl-spot { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 16px; border: 3px solid #45b998; background: #effaf5; }
+.vl-spot:active, .vl-keep:active { transform: translateY(3px); }
+.vl-spot i { font-style: normal; font-size: clamp(28px, 4.6vw, 38px); line-height: 1.15; }
+.vl-spot b { font-weight: 400; font-size: 16px; white-space: nowrap; }
+/* 창고 */
+.vl-store { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.vl-store section { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 20px; border: 4px solid #fff; background: linear-gradient(#fffdf6, #f6ecd6); box-shadow: 0 5px 0 rgba(120, 90, 40, .22); min-height: 150px; }
+.vl-store h3 { margin: 0; font-weight: 400; font-size: clamp(18px, 2.6vw, 23px); }
+.vl-store h3 em { font-style: normal; font-size: .8em; color: #a66a00; }
+.vl-keeps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; width: 100%; }
+.vl-keep { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 14px; border: 3px solid #d9b98a; background: #fff; }
+.vl-keep i { font-style: normal; font-size: 32px; line-height: 1.1; }
+.vl-keep i .vl-art { height: 40px; width: auto; }
+.vl-keep b { font-weight: 400; font-size: 16px; }
+.vl-keep em { font-style: normal; font-size: 15px; color: #a66a00; }
+.vl-keep small { font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+.vl-fair { margin: 0; padding: 6px 14px; border-radius: 99px; background: #fff3c4; font-size: clamp(15px, 2.1vw, 18px); text-align: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .1); }
+.vl-fair .vl-art { height: 1.5em; width: auto; vertical-align: -.35em; }
+.vl-fair b { font-weight: 400; color: #c2590a; }
+.vl-row.center { justify-content: center; }
+div.vl-ani { cursor: default; }
+/* 대기실의 '마을로 가기' */
+.village-go { position: relative; flex: none; display: flex; align-items: center; gap: 12px; width: calc(100% - 8px); margin: 2px 4px 4px; padding: 8px 18px; border-radius: 22px; border: 4px solid #fff; background: linear-gradient(100deg, #6fd08f, #3fb6a0 55%, #48a6e0); box-shadow: 0 6px 0 #2b8a76, 0 10px 16px rgba(0, 0, 0, .16); color: #fff; text-align: left; text-shadow: 0 2px 0 rgba(0, 0, 0, .22); }
+.village-go:active { transform: translateY(4px); box-shadow: 0 2px 0 #2b8a76; }
+.village-go .vg-ico { font-size: clamp(30px, 5vmin, 46px); line-height: 1; animation: vw-act 1.6s ease-in-out infinite; }
+.village-go .vg-txt { display: flex; flex-direction: column; min-width: 0; }
+.village-go b { font-weight: 400; font-size: clamp(21px, 3.4vmin, 30px); line-height: 1.15; }
+.village-go small { font-size: clamp(13px, 2vmin, 17px); opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.village-go .vg-arrow { margin-left: auto; font-size: clamp(18px, 3vmin, 26px); }
+.village-go .mc-alert { left: auto; right: 54px; top: 50%; margin-top: -14px; }
+@media (max-height: 460px) { .village-go { padding: 4px 14px; border-radius: 18px; } .vw-chips, .vw-side { top: calc(max(8px, env(safe-area-inset-top, 0px)) + 52px); } .vw-act { padding: 10px 20px; } }
+.vl-room .vl-me { position: absolute; left: 44%; bottom: 3%; height: 46%; width: auto; transform: translateX(-50%); filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .22)); pointer-events: none; animation: vl-me 2.4s ease-in-out infinite; }
+@keyframes vl-me { 50% { transform: translateX(-50%) translateY(-1.5%); } }

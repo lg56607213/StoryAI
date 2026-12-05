@@ -114,8 +114,8 @@
           <button class="lobby-tab" data-tab="study" role="tab">✏️ 기초 공부<i class="lobby-new" hidden>NEW</i></button>
           <button class="lobby-tab" data-tab="adv" role="tab">🗺️ 모험</button>
           <button class="lobby-tab" data-tab="play" role="tab">🎮 놀이</button>
-          <button class="lobby-tab" data-tab="town" role="tab">🏡 마을</button>
         </div>
+        <button id="btnVillage" class="village-go" aria-label="마을로 가기"><span class="vg-ico">🏡</span><span class="vg-txt"><b>마을로 가기</b><small id="villageNote">내 집 · 농장 · 시장</small></span><i id="villageAlert" class="mc-alert" hidden>!</i><span class="vg-arrow">▶</span></button>
         <div id="modeCards" class="mode-cards"></div>
       </div>
     </div>
@@ -140,7 +140,7 @@
     <div id="playTitle" class="play-title" hidden></div>
   </main>
 
-  <!-- 히어로 마을: 광장 · 농장 · 시장 · 저금통 · 마을 일 · 자랑 카드 (village.js 가 #townBody 에 그린다) -->
+  <!-- 히어로 마을: 걸어 다니는 마을·농장(#townWorld, world.js) + 건물 안(#townBody, village.js) -->
   <main id="town" class="screen">
     <header class="hud">
       <button id="townBack" class="round-btn" aria-label="돌아가기">←</button>
@@ -150,6 +150,16 @@
         <span class="star-pill" aria-label="별"><i>⭐</i><b id="townStars">0</b></span>
       </div>
     </header>
+    <div id="townWorld" class="town-world" hidden>
+      <canvas id="vwCanvas" class="vw-canvas" aria-label="걸어 다니는 마을"></canvas>
+      <div id="vwChips" class="vw-chips"></div>
+      <div class="vw-side">
+        <button id="vwMap" class="vw-btn" aria-label="지도"><i>🗺️</i><b>지도</b></button>
+        <button id="vwGo" class="vw-btn go" aria-label="농장 가기"></button>
+      </div>
+      <div id="vwSay" class="vw-say" hidden></div>
+      <button id="vwAct" class="vw-act" hidden></button>
+    </div>
     <div id="townBody" class="town-body"></div>
   </main>
 
@@ -385,6 +395,8 @@
   <script src="play.js"></script>
   <script src="assets/village/index.js"></script>
   <script src="village_data.js"></script>
+  <script src="world_data.js"></script>
+  <script src="world.js"></script>
   <script src="village.js"></script>
   <script src="flags.js"></script>
   <script src="account.js"></script>

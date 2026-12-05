@@ -1026,7 +1026,7 @@
     return { done: m.worlds.filter((w) => save.done[w.id]).length, total: m.worlds.length };
   }
   // 대기실 오른쪽은 네 쪽이다: 기초 공부(낱자부터 따라 쓰기) · 모험 · 놀이(play.js) · 마을(village.js). 아직 아무 모험도 안 한 아이는 기초 공부부터 보여 준다.
-  const lobbyTab = () => save.tab || (Object.keys(save.done).length || Object.keys(save.words).length ? 'adv' : 'study');
+  const lobbyTab = () => (save.tab && save.tab !== 'town' ? save.tab : null) || (Object.keys(save.done).length || Object.keys(save.words).length ? 'adv' : 'study');
   function renderModes() {
     const pet = Pet.info(), tab = lobbyTab();
     document.querySelectorAll('#lobbyTabs .lobby-tab').forEach((b) => {
@@ -1044,7 +1044,9 @@
     $('#modesLv').textContent = `Lv.${save.lv}`;
     $('#modesStars').textContent = starN();
     $('#modeCards').dataset.tab = tab;
-    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'play' ? Play.cards() : tab === 'town' ? Village.cards() : MODES.map((m) => {
+    const vg = Village.lobby(); // 마을은 쪽이 아니라 큰 단추 하나로 들어간다(들어가면 걸어 다닌다)
+    $('#villageNote').textContent = vg.note; $('#villageAlert').hidden = !vg.alert;
+    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'play' ? Play.cards() : MODES.map((m) => {
       const pr = modeProgress(m);
       return `<button class="mode-card" data-mode="${m.id}" style="--mc:${m.color}">
         <span class="mc-icon">${m.icon}</span>
@@ -1061,6 +1063,7 @@
         ${pet.alert ? '<span class="mc-alert">!</span>' : ''}
       </button>`;
   }
+  $('#btnVillage').addEventListener('click', () => { S.sfx('good'); Village.open(); });
   $('#lobbyTabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tab]');
     if (!b || b.dataset.tab === lobbyTab()) return;
@@ -1073,8 +1076,6 @@
     if (st) { S.sfx('good'); Study.open(st.dataset.study); return; }
     const pl = e.target.closest('[data-play]');
     if (pl) { S.sfx('good'); Play.open(pl.dataset.play); return; }
-    const tw = e.target.closest('[data-town]');
-    if (tw) { S.sfx('good'); Village.open(tw.dataset.town); return; }
     const b = e.target.closest('[data-mode]');
     if (!b) return;
     S.sfx('good');
@@ -2698,7 +2699,9 @@
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  Village.init({ save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold });
+  // 마을에서 뒤따라오는 단짝: 키우는 단짝이 있으면 지금 자란 모습과 지어 준 이름으로, 없으면 모험의 단짝으로
+  const townPal = () => { const p = myPet(); if (p && p.stage >= 1) return { src: petLook(p), h: [0, 74, 90, 106, 132][p.stage] || 100, name: Pet.name() }; const a = EP[`npc_${pal()}`]; return a ? { src: a.src, h: 96, right: 1 } : null; };
+  Village.init({ save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal });
   Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
   window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;

@@ -36,7 +36,7 @@ def npc(id, desc, key='green', h=170):
     add(f'npc_{id}', 'sprite', f'{STYLE} Friendly villager character sprite for a cozy kids village game: {desc}. Standing, front view, warm smile, waving one hand. {E.sprite(key)}', key=key, h=h)
 
 
-def site(id, desc, key='green', h=170):
+def site(id, desc, key='green', h=270):
     add(f'site_{id}', 'sprite', f'{STYLE} Cute village building or facility icon for a cozy kids town-building game, storybook proportions, seen from the front and slightly above: {desc}. {E.sprite(key)}', key=key, h=h)
 
 
@@ -140,6 +140,43 @@ add('tale_lost', 'cut', TALE + 'A sad young raccoon sits on a village bench with
     'gently holds its hand and points toward a kind owl teacher walking over to help.', aspect='16:9')
 add('tale_heart', 'cut', TALE + 'A happy picnic on a hill: a rabbit child, a raccoon child, a bear and an owl share fruit and laugh together on a checked blanket under a big tree at sunset, '
     'a child drawing of a heart lying on the blanket.', aspect='16:9')
+
+# ── 걸어 다니는 마을(world.js)에 서는 것 — 위에서 살짝 내려다본 모습 ──
+def wprop(id, desc, key='green', h=200):
+    add(id, 'sprite', f'{STYLE} ' + E.PROP.format(d=desc, s=E.sprite(key)), key=key, h=h)
+
+
+wprop('bld_market', 'a lively open-air village market stall: a wide wooden counter under a red and white striped awning, wooden crates full of carrots, apples, eggs and bread, a hanging brass scale, no writing', 'green', 300)
+wprop('bld_bank', 'a small friendly village bank building with cream walls, a blue tiled roof, two round columns and a big pink piggy bank statue above the door, no writing', 'green', 320)
+wprop('bld_bakery', 'a cozy village bakery cottage with a brick chimney puffing a little smoke, a striped awning, a window full of bread and a wooden sign shaped like a loaf, no writing', 'green', 320)
+wprop('bld_warehouse', 'a sturdy wooden farm storehouse with a thatched roof, wide open double doors showing sacks and baskets of vegetables inside, a wooden barrel beside it', 'green', 300)
+wprop('bld_barn', 'a red wooden ranch barn with a white trimmed door, a hay loft window and a small weather vane', 'magenta', 320)
+wprop('bld_house2', 'a neat traditional Korean cottage, larger than a hut, with a thick golden thatched roof, white clay walls, a wooden porch, a paper lattice door and a small flower pot', 'green', 300)
+wprop('bld_house3', 'a lovely traditional Korean hanok family house with a dark curved tiled roof, white walls, a wide wooden porch, round paper window and a small stone step, lanterns by the door', 'green', 340)
+wprop('bld_site', 'a small building site: a square of bare earth with four wooden corner stakes joined by rope, a pile of bricks, a pile of sand with a shovel stuck in it, and a few wooden planks', 'green', 170)
+wprop('prop_pump', 'an old cast-iron hand water pump on a round stone base with a wooden bucket under the spout', 'green', 130)
+wprop('prop_mailbox', 'a cute red village mailbox on a wooden post with a little flag', 'green', 110)
+wprop('prop_signpost', 'a wooden signpost with two blank arrow boards pointing left and right, no writing', 'green', 120)
+wprop('prop_board', 'a wooden village notice board with a tiny roof and a few blank paper notes pinned to it, no writing', 'green', 150)
+wprop('prop_bench', 'a wooden park bench', 'green', 80)
+wprop('prop_lamp', 'an old-fashioned village street lamp with a round glass lantern on a dark iron post', 'green', 190)
+wprop('prop_scarecrow', 'a friendly smiling scarecrow with a straw hat and a patched shirt on a wooden pole', 'green', 170)
+wprop('prop_trough', 'a wooden animal feeding trough filled with golden grain', 'green', 70)
+wprop('prop_wisetree', 'a huge old wise tree with a wide round leafy crown, a round owl hole with a tiny door in the trunk and a little wooden bench at its foot', 'magenta', 340)
+wprop('prop_gate', 'a rustic wooden farm entrance arch made of two log posts and a top beam with a hanging blank board and two flower pots, no writing', 'green', 240)
+wprop('prop_haycart', 'a small wooden hand cart loaded with hay and a pumpkin', 'green', 120)
+wprop('prop_stallcrate', 'three stacked wooden crates full of colorful vegetables', 'green', 100)
+wprop('tool_hoe', 'a simple farm hoe with a wooden handle and an iron blade, lying diagonally', 'green', 70)
+wprop('tool_can', 'a sky-blue metal watering can with a long spout', 'magenta', 64)
+wprop('tool_basket', 'a round woven straw harvest basket with a handle', 'green', 60)
+wprop('crop_sprout', 'a tiny green two-leaf seedling sprouting from a small mound of dark soil', 'magenta', 50)
+wprop('crop_mid', 'a young leafy green vegetable plant about half grown in a small mound of dark soil', 'magenta', 70)
+wprop('crop_carrot', 'a ripe carrot plant in a mound of soil: bushy green feathery leaves with the bright orange top of the carrot showing above the soil', 'magenta', 80)
+wprop('crop_potato', 'a ripe potato plant in a mound of soil: leafy green bush with two golden potatoes peeking out of the soil', 'green', 80)
+wprop('crop_tomato', 'a ripe tomato plant tied to a small wooden stake, with several shiny red tomatoes', 'magenta', 100)
+wprop('crop_berry', 'a ripe strawberry plant: low green leaves with several big red strawberries and one white flower', 'magenta', 76)
+wprop('crop_apple', 'a small young apple tree full of shiny red apples', 'magenta', 130)
+wprop('crop_wheat', 'a ripe bunch of tall golden wheat stalks growing from the soil', 'green', 100)
 
 BY_ID = {p['id']: p for p in P}
 

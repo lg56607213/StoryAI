@@ -1,12 +1,14 @@
 /* 히어로 마을 — 배우고, 기르고, 만들고, 팔고, 모아서 마을을 키운다.
    내용(작물·동물·부탁·마을 일·이야기·가구·교육 목표)은 village_data.js 에 있고, 여기는 그것을 돌리는 틀이다.
-   화면은 #town 하나이고 #townBody 에 그린다. ← 는 한 단계 위로, 광장에서는 대기실로 돌아간다.
-   보는 곳(view): home 광장 · farm 농장 · ranch 목장 · craft 공방 · market 시장 · bank 저금통 · jobs 마을 일 · quest/task 하는 중
-                 · mail 우편함 · room 우리 집 · book 도감 · tales/tale 지혜 이야기 · card 자랑 카드
+   화면은 #town 하나다. 마을(home)은 걸어 다니는 넓은 땅이고(world.js 가 그리고, 지도는 world_data.js),
+   건물에 들어가거나 주민에게 말을 걸면 #townBody 에 그 안(view)을 그린다. ← 는 한 단계 위로, 마을에서는 대기실로 돌아간다.
+   보는 곳(view): home 걸어 다니는 마을·농장 · ranch 헛간(동물 데려오기) · craft 빵집(공방) · market 시장 · bank 저금통 · store 창고
+                 · jobs 마을 일 · quest/task 하는 중 · mail 우편함 · room 우리 집 · book 도감 · tales/tale 지혜 이야기 · card 자랑 카드
+   농사는 차례대로 한다: 밭 갈기 → 씨앗 심기(낱말) → 물 주기 → 밤마다 자람(젖은 날만) → 거두기(세기) → 바구니 → 창고 → 시장.
 
    지키는 약속(바꾸지 말 것):
    · 코인(save.coins)과 별(save.stars)은 따로다. 서로 바꾸는 길도, 코인을 사는 길도 없다. 별로는 씨앗·동물·시설·정답을 살 수 없다(별은 꾸미기에만).
-   · 오래 안 와도 잃는 것이 없다. 작물은 시들지 않고 동물은 아프지 않으며, 저금은 벌점 없이 넣고 뺀다. 연속 출석 보상도 없다.
+   · 오래 안 와도 잃는 것이 없다. 작물은 시들지 않고(물이 마르면 자라기를 멈추고 기다릴 뿐) 동물은 아프지 않으며, 저금은 벌점 없이 넣고 뺀다. 연속 출석 보상도 없다.
    · 뽑기·순위·광고·바깥 링크·돈(원) 표시가 없다. 틀려도 벌이 없고 까닭을 알려 주고 다시 한다.
    · 배우는 단계는 건너뛸 수 없다. 보호자가 고른 교육 목표 쪽 부탁이 더 자주 나온다.
    하는 말은 기기의 말하기(TTS)로 읽는다. 녹음할 글은 lines() 가 모아 준다(tools/dump_lines.js). */
@@ -26,6 +28,11 @@
   const DAY_REQ = 3;        // 하루 부탁 수
   const REST_DAYS = 3;      // 동물이 모아 두는 날 수(그 뒤에는 쉬면서 기다린다 — 아프거나 떠나지 않는다)
   const EXTRA_MIN = 10;     // 보호자가 '조금 더' 를 누르면 늘어나는 시간(분)
+  const WET_DAYS = 3;       // 물을 한 번 주면 흙이 젖어 있는 날 수(그동안 밤마다 자란다. 마르면 멈추고 기다린다)
+  const CAN_MAX = 4;        // 물뿌리개에 담기는 물(밭 네 칸 치). 펌프나 우물에서 다시 받는다
+  const FAIR = ['egg', 'carrot', 'wheat', 'potato', 'tomato', 'berry', 'apple']; // 요일 장날(일~토): 그날은 그 물건을 더 쳐 준다
+  const FAIR_K = 1.3;
+  const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   const ITEMS = [...CROPS, ...PRODUCTS, ...RECIPES];
   const item = (id) => ITEMS.find((c) => c.id === id);
   const crop = (id) => CROPS.find((c) => c.id === id);
@@ -41,10 +48,10 @@
     { k: 0.8, dir: 'down', why: '요즘 마을에 아주 많이 나와요' },
   ];
   const PLACES = [
-    { id: 'home', name: '마을 광장', icon: '🏡', color: '#45b998', desc: '내가 키우는 마을', lobby: 1 },
-    { id: 'farm', name: '농장', icon: '🌱', color: '#6fbf3f', desc: '씨앗을 심고 거두어요', lobby: 1 },
-    { id: 'ranch', name: '목장', icon: '🐔', color: '#d99a4e', desc: '동물을 돌봐요', lv: 2, lobby: 1 },
-    { id: 'craft', name: '공방', icon: '🍞', color: '#e07a4a', desc: '재료로 만들어요', lv: 3 },
+    { id: 'home', name: '마을', icon: '🏡', color: '#45b998', desc: '내가 키우는 마을', lobby: 1 },
+    { id: 'ranch', name: '목장 헛간', icon: '🐔', color: '#d99a4e', desc: '동물을 돌봐요', lv: 2, lobby: 1 },
+    { id: 'craft', name: '빵집', icon: '🍞', color: '#e07a4a', desc: '재료로 만들어요', lv: 3 },
+    { id: 'store', name: '창고', icon: '📦', color: '#b98552', desc: '거둔 것을 넣어 둬요' },
     { id: 'market', name: '시장', icon: '🧺', color: '#f0a020', desc: '거둔 것을 팔아요', lobby: 1 },
     { id: 'bank', name: '저금통', icon: '🐷', color: '#ff7fa8', desc: '모아서 마을을 지어요', lobby: 1 },
     { id: 'jobs', name: '마을 일', icon: '🔨', color: '#38b6e8', desc: '주민을 도와 마을을 지어요', lobby: 1 },
@@ -69,7 +76,9 @@
   const npic = (id, cls) => pic(NPCS[id].art, NPCS[id].icon, cls);
 
   // ── 저장 ──────────────────────────────────────────────────
-  // save.coins: 코인. save.town = { plots:[{c,d}|null…], bag:{물건:개수}, bank:{goal,saved}, built:[지은 것], quests:{일:횟수},
+  // save.coins: 코인. save.town = { plots:[{c,d,g,a,w}|null…](c 작물 · d 심은 날 · g 자란 밤 수 · a 거기까지 센 날 · w 마지막으로 물 준 날),
+  //   till:{칸:1}(갈아 놓은 빈 밭), can(물뿌리개 물), carry:{물건:개수}(들고 다니는 바구니), bag:{물건:개수}(창고), fed(먹이 준 날),
+  //   bank:{goal,saved}, built:[지은 것], quests:{일:횟수},
   //   edu:{age,goals[],limit}, req:{d,done[]}, reqN, week:{k,n,paid}, mail:[{f,d,c,r}], helped:{주민:횟수}, animals:{동물:{d}},
   //   room:{자리:가구}, own:{가구:1}, tales:{이야기:1}, lv, play:{d,ms,extra},
   //   stat:{harvest{}, made{}, sold, earned, words{}, goal:{목표:{req,ok,hint}}, eco:{saved,spent,shared}, week:{k,req,ok,hint,words}}, seen }
@@ -79,7 +88,7 @@
     if (!sv.town || typeof sv.town !== 'object') sv.town = {};
     const t = sv.town;
     if (!Array.isArray(t.plots)) t.plots = [];
-    ['bag', 'bank', 'quests', 'stat', 'edu', 'req', 'week', 'helped', 'animals', 'room', 'own', 'tales', 'play'].forEach((k) => { if (!t[k] || typeof t[k] !== 'object' || Array.isArray(t[k])) t[k] = {}; });
+    ['bag', 'carry', 'till', 'bank', 'quests', 'stat', 'edu', 'req', 'week', 'helped', 'animals', 'room', 'own', 'tales', 'play'].forEach((k) => { if (!t[k] || typeof t[k] !== 'object' || Array.isArray(t[k])) t[k] = {}; });
     if (!Array.isArray(t.built)) t.built = [];
     if (!Array.isArray(t.mail)) t.mail = [];
     ['harvest', 'made', 'words', 'goal', 'eco', 'week'].forEach((k) => { if (!t.stat[k] || typeof t.stat[k] !== 'object') t.stat[k] = {}; });
@@ -93,6 +102,8 @@
     if (!(t.lv >= 1)) t.lv = 1;
     const need = plotCount(t.lv);
     while (t.plots.length < need) t.plots.push(null);
+    if (!(t.can >= 0 && t.can <= CAN_MAX)) t.can = CAN_MAX;
+    t.plots.forEach((p) => { if (p) tickPlot(p); }); // 예전에 심어 둔 밭도 자란 만큼 그대로 옮겨 온다
     return t;
   }
   const coins = () => { T(); return api.save().coins; };
@@ -103,20 +114,37 @@
   const dayStr = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
   const today = () => api.today();
   const weekKey = () => { const n = dayNo(today()); return dayStr(n - ((n + 3) % 7)); }; // 그 주 월요일
-  const grown = (p) => Math.max(0, dayNo(today()) - dayNo(p.d));
+  // 날씨는 날짜로 정해진다(같은 날은 누구에게나 같다). 비 오는 날은 하늘이 물을 준다
+  const rainy = (n) => hash(`rain|${dayStr(n)}`) % 5 === 0;
+  const wetOn = (p, n) => rainy(n) || (!!p.w && n >= dayNo(p.w) && n < dayNo(p.w) + WET_DAYS);
+  const wetNow = (p) => wetOn(p, dayNo(today()));
+  /** 지난 밤들을 센다: 흙이 젖어 있던 밤마다 하루치 자란다. 마른 밤은 그냥 기다린다(시들지 않는다) */
+  function tickPlot(p) {
+    const n = dayNo(today());
+    if (!p.a) { p.g = Math.max(0, n - dayNo(p.d)); p.a = today(); if (!p.w) p.w = today(); return p; } // 예전 방식으로 심은 밭
+    const need = crop(p.c).days;
+    for (let d = dayNo(p.a); d < n && p.g < need; d++) if (wetOn(p, d)) p.g++;
+    if (dayNo(p.a) < n) p.a = today();
+    return p;
+  }
+  const grown = (p) => tickPlot(p).g;
   const ripe = (p) => grown(p) >= crop(p.c).days;
-  const bagCount = () => Object.values(T().bag).reduce((a, b) => a + b, 0);
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  const carryCount = () => sum(T().carry);
+  const bagCount = () => sum(T().bag) + sum(T().carry);
   const hasBuilt = (id) => id === 'house' || T().built.includes(id);
   const learned = (w) => { const t = T(); if (!t.stat.words[w]) { t.stat.words[w] = 1; wk().words = (wk().words || 0) + 1; } };
   function wk() { const s = T().stat; if (s.week.k !== weekKey()) s.week = { k: weekKey(), req: 0, ok: 0, hint: 0, words: 0 }; return s.week; }
   function gstat(g) { const s = T().stat.goal; if (!s[g]) s[g] = { req: 0, ok: 0, hint: 0 }; return s[g]; }
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  const fairItem = () => FAIR[new Date(dayNo(today()) * 86400000).getUTCDay()];
   function todayPrice(c) {
+    if (c.id === fairItem()) return { price: Math.max(1, Math.round(c.price * FAIR_K)), dir: 'up', why: `오늘은 ${c.name} 장날이라 찾는 사람이 많아요`, fair: 1 };
     const m = MOVES[hash(`${today()}|${c.id}`) % MOVES.length];
     return { price: Math.max(1, Math.round(c.price * m.k)), dir: m.dir, why: m.why };
   }
   /** 가진 것이 하나도 없어 씨앗을 못 살 때는 당근 씨앗을 그냥 준다 — 언제든 다시 시작할 수 있게 */
-  const broke = () => { const t = T(); return coins() + t.bank.saved < CHEAPEST && !bagCount() && !t.plots.some(Boolean); };
+  const broke = () => { const t = T(); return coins() + t.bank.saved < CHEAPEST && !bagCount() && !t.plots.some(Boolean); }; // bagCount 는 창고와 바구니를 함께 센다
 
   // ── 마을 등급 ─────────────────────────────────────────────
   function plotCount(lv) { return 4 + Math.min(4, Math.max(0, lv - 1)); }
@@ -172,73 +200,277 @@
   const body = () => $('#townBody');
   function hud() {
     const pl = PLACES.find((p) => p.id === view);
-    const title = (view === 'quest' || view === 'task' || view === 'tale') && cur ? cur.title : view === 'mail' ? '📬 우편함' : pl ? `${pl.icon} ${pl.name}` : '';
+    const title = (view === 'quest' || view === 'task' || view === 'tale') && cur ? cur.title : view === 'mail' ? '📬 우편함' : view === 'home' ? (area === 'farm' ? '🌱 농장' : `🏡 ${LV().name} · ${level()}단계`) : pl ? `${pl.icon} ${pl.name}` : '';
     $('#townTitle').textContent = title;
     $('#townCoins').textContent = coins();
     $('#townStars').textContent = api.stars();
   }
-  const VIEWS = () => ({ home: drawHome, farm: drawFarm, ranch: drawRanch, craft: drawCraft, market: drawMarket, bank: drawBank, jobs: drawJobs, quest: drawQuest, task: drawTask, mail: drawMail, room: drawRoom, book: drawBook, tales: drawTales, tale: drawTale, card: drawCard });
+  const VIEWS = () => ({ home: drawHome, store: drawStore, ranch: drawRanch, craft: drawCraft, market: drawMarket, bank: drawBank, jobs: drawJobs, quest: drawQuest, task: drawTask, mail: drawMail, room: drawRoom, book: drawBook, tales: drawTales, tale: drawTale, card: drawCard });
   function show(v, arg) {
     const pl = PLACES.find((p) => p.id === v);
     if (pl && pl.lv && level() < pl.lv) { S().sfx('pop'); return say(`${pl.name}${batchim(pl.name) ? '은' : '는'} 마을이 ${pl.lv}단계가 되면 열려요. 주민의 부탁을 들어주면 마을이 자라요.`); }
+    if (v === 'farm') { if (view !== 'home') show('home'); if (area !== 'farm') travel('farm'); return; }
     run++; api.hush();
     view = v;
-    const b = body();
+    const b = body(), walk = v === 'home';
     b.className = `town-body v-${v}`;
     b.scrollTop = 0;
+    b.hidden = walk; if (walk) b.innerHTML = '';
+    $('#town').classList.toggle('walk', walk);
+    $('#townWorld').hidden = !walk;
+    if (!walk) W().active(false);
     VIEWS()[v](arg);
     hud();
   }
   const banner = (img, text) => `<div class="vl-banner" style="--bg:url(assets/village/${img}.webp);background-image:var(--bg)"><p>${text}</p></div>`;
 
-  // 마을 광장
+  // ── 걸어 다니는 마을 ───────────────────────────────────────
+  // 땅과 자리는 world_data.js, 걷기·그리기는 world.js. 여기서는 저장된 것을 보고 무엇을 세울지, 다가가 누르면 무슨 일이 일어날지를 정한다.
+  const WD = window.WorldData, W = () => window.World;
+  const vsrc = WD.V, esrc = WD.EP;
+  let area = 'village', curArea = null, loaded = ''; // 지금 있는 곳 · 그 땅 · 그려 둔 모습(다리·목장 문이 바뀌면 다시 그린다)
+  const START = { village: [900, 812], farm: [2740, 850] };
+  const sig = () => `${area}|${hasBuilt('bridge') ? 1 : 0}|${level() >= 2 ? 1 : 0}`;
+  const rainToday = () => rainy(dayNo(today()));
+  /** 하루의 빛과 날씨: 기기의 시계로 아침·낮·저녁·밤, 날짜로 비 */
+  function sky() {
+    const h = new Date().getHours(), rain = rainToday();
+    if (h >= 20 || h < 6) return { tint: 'rgb(124,134,198)', lamp: 1, rain, icon: rain ? '🌧️' : '🌙', part: 3 };
+    if (h >= 18) return { tint: rain ? 'rgb(214,192,180)' : 'rgb(255,208,172)', lamp: 0.55, rain, icon: rain ? '🌧️' : '🌇', part: 2 };
+    if (h < 8) return { tint: rain ? 'rgb(206,214,226)' : 'rgb(255,238,216)', lamp: 0, rain, icon: rain ? '🌧️' : '🌅', part: 0 };
+    return { tint: rain ? 'rgb(204,214,228)' : '', lamp: 0, rain, icon: rain ? '🌧️' : '☀️', part: 1 };
+  }
+  const HELLO = ['좋은 아침이에요, 친구! 오늘도 반가워요.', '안녕하세요, 친구! 만나서 반가워요.', '해가 지고 있어요. 오늘 하루도 잘 보냈나요?', '밤이 깊었어요. 푹 자고 내일 또 만나요, 친구!'];
+  const SITE_LOOK = { // 다 지은 것의 키 · 발밑(r 둥근 것, 없으면 네모) · 다가가 누르면 하는 일과 말
+    fountain: { h: 230, r: 104, fx: 'water', label: '⛲ 물 구경하기', say: '분수대에서 물이 솟아요! 시원하지요?' },
+    well: { h: 220, r: 58, label: '🪣 물 긷기' },
+    bookshop: { h: 290, label: '📒 도감 보기', go: 'book' },
+    library: { h: 320, label: '📚 이야기 듣기', go: 'tales' },
+    fruitshop: { h: 250, label: '🍎 구경하기', say: '과일 가게예요. 농장에서 거둔 과일이 여기에서 팔려요.' },
+    flowerbed: { h: 150, r: 84, label: '🌼 꽃 보기', say: '꽃향기가 솔솔 나요. 꽃은 눈으로만 봐요.' },
+    garden: { h: 200, label: '🌷 꽃 보기', say: '차곡차곡 모아서 지은 꽃 정원이에요. 참 예쁘지요?' },
+    rabbithouse: { h: 240, label: '🐰 놀러 가기', say: '토리의 집이에요. 친구가 지어 줘서 토리가 아주 좋아해요.' },
+    party: { h: 220, label: '🎂 구경하기', say: '잔치 마당이에요. 함께 나누어 먹으면 더 맛있어요.' },
+    shelter: { h: 260, label: '🐶 인사하기', say: '동물 보호소예요. 강아지가 꼬리를 흔들며 반겨요.' },
+    park: { h: 300, kw: 0.5, label: '🌳 쉬어 가기', say: '나무 그늘이 시원해요. 잠깐 쉬어 갈까요?' },
+    playground: { h: 250, label: '🛝 놀기', say: '단짝과 신나게 놀아요! 차례를 지키면 더 즐거워요.' },
+  };
+  const CROP_H = { carrot: 78, wheat: 100, potato: 78, tomato: 104, berry: 74, apple: 132 };
+  const ANI_H = { chicken: 84, cow: 136, sheep: 112, bee: 132 };
+  /** 그림 하나를 세운다(키에 맞춰 너비를 잰다) */
+  function art(id, x, y, h, o) { const a = ART()[id] || [1, 1]; return Object.assign({ x, y, h, w: Math.round((h * a[0]) / a[1]), src: vsrc(id) }, o); }
+  const box = (e, kw, kd) => { e.col = { box: [Math.round(e.w * (kw || 0.74)), Math.round(e.h * (kd || 0.24))] }; return e; };
+  const goIn = (v, arg) => { S().sfx('good'); show(v, arg); };
+
+  function villageEnts() {
+    const t = T(), L = WD.LOTS, lv = level(), out = [], st = reqState(), reqBy = {};
+    todaysRequests().forEach((r) => { if (!st.done.includes(r.id) && !reqBy[r.npc]) reqBy[r.npc] = r; });
+    // 우리 집: 처음에는 작은 초가집, 마을이 자라면 집도 커진다
+    const big = lv >= 5 ? ['bld_house3', 350] : lv >= 3 ? ['bld_house2', 310] : null;
+    const house = big ? box(art(big[0], L.house[0], L.house[1], big[1])) : { x: L.house[0], y: L.house[1], h: 250, w: 260, src: esrc('prop_house_a'), col: { box: [196, 62] } };
+    out.push(Object.assign(house, { id: 'house', name: '우리 집', label: '🚪 집에 들어가기', act: () => goIn('room'), glow: 210, glowY: 0.42 }));
+    out.push(art('prop_mailbox', L.house[0] + 176, L.house[1] + 30, 100, { id: 'mail', col: { r: 16 }, label: '📬 우편함 열기', badge: mailNew() ? '💌' : null, act: () => goIn('mail') }));
+    out.push(box(art('bld_bank', L.bank[0], L.bank[1], 330, { id: 'bank', name: '저금통 은행', label: '🐷 저금하러 들어가기', act: () => goIn('bank'), glow: 200, glowY: 0.4 })));
+    out.push(box(art('bld_market', L.market[0], L.market[1], 290, { id: 'market', name: '시장', label: '🧺 시장에서 팔기', badge: carryCount() ? '🪙' : null, act: () => goIn('market') }), 0.8, 0.2));
+    if (lv >= 3) out.push(box(art('bld_bakery', L.bakery[0], L.bakery[1], 330, { id: 'bakery', name: '빵집', label: '🍞 빵집에 들어가기', act: () => goIn('craft'), fxk: 'smoke', fxx: 48, glow: 200, glowY: 0.4 })));
+    else out.push(art('bld_site', L.bakery[0], L.bakery[1], 150, { id: 'bakery', name: '빵집 자리 · 3단계에 열려요', col: { box: [200, 50] }, label: '🔒 빵집 자리', act: () => show('craft') }));
+    out.push(art('prop_board', L.board[0], L.board[1], 150, { id: 'board', name: '마을 일', col: { box: [100, 26] }, label: '🔨 마을 일 보기', badge: QUESTS.some((q) => !t.quests[q.id]) ? '🔨' : null, act: () => goIn('jobs') }));
+    out.push(art('prop_wisetree', L.wisetree[0], L.wisetree[1], 390, { id: 'wisetree', name: '지혜 나무', col: { r: 52 }, label: '🦉 지혜 이야기 듣기', badge: TALES.some((x) => !t.tales[x.id]) ? '📖' : null, act: () => goIn('tales') }));
+    out.push(art('prop_signpost', 300, 1066, 124, { id: 'toFarm', name: '← 농장 가는 길', col: { r: 14 }, label: '🌱 농장 가기', act: () => travel('farm') }));
+    // 마을에 서는 것: 다 지었으면 그 모습, 아니면 공사하는 자리
+    SITES.forEach((s) => {
+      const at = L[s.id], k = SITE_LOOK[s.id];
+      if (s.id === 'house' || !at) return;
+      if (s.id === 'bridge') { if (!hasBuilt('bridge')) out.push(art('bld_site', at[0] - 170, at[1] - 30, 120, { id: 'site_bridge', name: '부서진 다리', col: { r: 44 }, badge: '🔨', label: '🔨 다리 고치기', act: () => goIn('quest', 'bridge') })); return; }
+      if (!hasBuilt(s.id)) { out.push(art('bld_site', at[0], at[1], 150, { id: `site_${s.id}`, name: `${s.name} 자리`, nameBg: 'rgba(255,244,214,.92)', col: { box: [200, 50] }, badge: '🔨', label: `🔨 ${s.name} 짓기`, act: () => (s.via === 'q' ? goIn('quest', s.id) : goalSite(s.id)) })); return; }
+      const e = art(`site_${s.id}`, at[0], at[1], k.h, { id: `site_${s.id}`, name: s.name, label: k.label, fxk: k.fx, act: () => useSite(s, k) });
+      if (k.r) e.col = { r: k.r }; else box(e, k.kw || 0.76, 0.24);
+      out.push(e);
+    });
+    folk(out, reqBy);
+    return out.concat(curArea.deco);
+  }
+  /** 그곳에 사는 주민들: 오늘 부탁이 있으면 머리 위에 느낌표가 뜬다 */
+  function folk(out, reqBy) {
+    Object.keys(WD.FOLK).forEach((k) => {
+      const f = WD.FOLK[k], n = NPCS[k], r = reqBy[k];
+      if (f.area !== area) return;
+      out.push(art(n.art, f.at[0], f.at[1], k === 'tori' ? 124 : k === 'owl' ? 140 : 152, { id: `npc_${k}`, name: n.name, wander: f.wander, speed: 38, hi: f.hi, badge: r ? '!' : null, label: r ? '💬 부탁 들어주기' : '💬 인사하기', act: () => talk(k, r) }));
+    });
+  }
+  function farmEnts() {
+    const t = T(), F = WD.FARM, lv = level(), out = [], st = reqState(), reqBy = {};
+    todaysRequests().forEach((r) => { if (!st.done.includes(r.id) && !reqBy[r.npc]) reqBy[r.npc] = r; });
+    WD.PLOTS.forEach((P, i) => {
+      const open = i < t.plots.length, p = open ? t.plots[i] : null;
+      let data = { state: 'lock' }, label = '🔒 잠긴 밭', badge = null;
+      if (open && !p) { data = { state: t.till[i] ? 'tilled' : 'weed' }; label = t.till[i] ? '🌰 씨앗 심기' : '⛏️ 밭 갈기'; }
+      else if (p) {
+        const c = crop(p.c), rp = ripe(p), wet = wetNow(p), stage = rp ? 3 : p.g === 0 && !wet ? 0 : p.g * 2 >= c.days ? 2 : 1;
+        data = { state: 'sown', wet, ripe: rp, stage, src: vsrc(rp ? `crop_${c.id}` : stage === 2 ? 'crop_mid' : 'crop_sprout'), h: rp ? CROP_H[c.id] : stage === 2 ? 66 : 44, n: rp && c.id === 'apple' ? 2 : 3, emoji: rp ? c.icon : '🌱' };
+        label = rp ? '🧺 거두기' : wet ? '🌱 살펴보기' : '💧 물 주기';
+        badge = rp ? '🧺' : wet ? null : '💧';
+      }
+      out.push({ id: `plot${i}`, kind: 'plot', flat: 1, x: P.x, y: P.y, w: P.w, d: P.d, h: P.d, data, label, badge, reach: 118, act: () => plotAct(i) });
+    });
+    out.push(art('prop_pump', F.pump[0], F.pump[1], 136, { id: 'pump', name: '물 펌프', col: { r: 36 }, label: '💧 물 받기', badge: t.can ? null : '💧', act: fillCan }));
+    out.push(box(art('bld_warehouse', F.warehouse[0], F.warehouse[1], 300, { id: 'store', name: '창고', label: '📦 창고 열기', badge: carryCount() ? '🧺' : null, act: () => goIn('store') })));
+    out.push(art('prop_scarecrow', F.scarecrow[0], F.scarecrow[1], 176, { id: 'scarecrow', col: { r: 14 }, deco: 1 }));
+    out.push(art('prop_signpost', 2840, 762, 124, { id: 'toVillage', name: '마을 가는 길 →', col: { r: 14 }, label: '🏡 마을 가기', act: () => travel('village') }));
+    // 목장: 2단계부터. 그전에는 문이 닫혀 있다
+    out.push(box(art('bld_barn', F.barn[0], F.barn[1], 330, { id: 'barn', name: lv >= 2 ? '목장 헛간' : '목장 헛간 · 2단계에 열려요', label: lv >= 2 ? '🐔 동물 데려오기' : '🔒 목장 헛간', act: () => (lv >= 2 ? goIn('ranch') : show('ranch')) })));
+    if (lv < 2) out.push({ id: 'penLock', x: (WD.GATE[0] + WD.GATE[1]) / 2, y: WD.PEN[1] + 6, h: 70, emoji: '🔒', name: '목장 · 2단계에 열려요', noShadow: 1, deco: 1 });
+    else {
+      const own = ANIMALS.filter((a) => t.animals[a.id]), hungry = own.length && t.fed !== today();
+      out.push(art('prop_trough', F.trough[0], F.trough[1], 74, { id: 'trough', name: '먹이통', col: { box: [96, 26] }, label: '🌾 먹이 주기', badge: hungry ? '🌾' : null, act: feed }));
+      own.forEach((a) => {
+        const [x, y, wd] = F.animals[a.id], n = aniReady(a), p = item(a.gives);
+        out.push(art(a.art, x, y, ANI_H[a.id], Object.assign({ id: `ani_${a.id}`, name: a.name, nameSize: 18, flipArt: a.id === 'cow' || a.id === 'sheep', badge: n ? p.icon : null, label: n ? `${p.icon} ${p.name} 모으기` : `🤚 ${a.name} 쓰다듬기`, act: () => animalAct(a.id) }, wd ? { wander: wd, speed: 28 } : { col: { r: 40 } })));
+      });
+    }
+    folk(out, reqBy);
+    return out.concat(curArea.deco);
+  }
+  const buildEnts = () => (area === 'farm' ? farmEnts() : villageEnts());
+  function loadArea(id, x, y) {
+    area = id;
+    curArea = WD.AREAS[id]({ bridge: hasBuilt('bridge'), ranch: level() >= 2 });
+    loaded = sig();
+    W().load(curArea, buildEnts(), x == null ? START[id][0] : x, y == null ? START[id][1] : y);
+  }
+  /** 바뀐 것(밭이 자랐다 · 건물이 섰다 · 부탁을 들어주었다)을 땅 위에 다시 세운다 */
+  function refreshWorld() {
+    if (view !== 'home' || !curArea) return;
+    if (loaded !== sig()) { const p = W().pos(); loadArea(area, p.x, p.y); } else W().setEnts(buildEnts());
+    chips(); hud();
+  }
+  /** 다른 곳으로 걸어 나간다(화면이 밝아졌다가 그곳에 선다) */
+  function travel(to, at, then) {
+    if (W().busy) return;
+    S().sfx('magic'); api.hush();
+    W().fadeOut(() => { loadArea(to, at && at[0], at && at[1]); chips(); hud(); if (then) later(500, then); else later(350, () => say(to === 'farm' ? '농장에 왔어요.' : '마을에 왔어요.')); });
+  }
+  let sayT = 0;
+  /** 주민의 말풍선(잠깐 떴다 사라진다) */
+  function bubble(who, text) {
+    const el = $('#vwSay');
+    el.innerHTML = `${who ? `<b>${who}</b>` : ''}<p>${text}</p>`; el.hidden = false;
+    clearTimeout(sayT); sayT = setTimeout(() => { el.hidden = true; }, 5200);
+  }
+  /** 걸어 다니는 동안 알려 주는 말: 글로도 보이고 소리로도 읽는다 */
+  function tell(text, who) { const list = Array.isArray(text) ? text : [text]; bubble(who || '', list.join(' ')); say(list); }
+  function talk(k, r) {
+    if (r) return goIn('task', r.id);
+    const t = T(), n = NPCS[k], e = W().ent(`npc_${k}`);
+    t.stat.greet = (t.stat.greet || 0) + 1; api.persist();
+    S().sfx('pop'); if (e) W().burst(e.x, e.y - e.h, 8, ['#ffd0e4', '#fff', '#ffe08a']);
+    tell([HELLO[sky().part], t.helped[k] ? '지난번에 도와줘서 고마웠어요.' : '도움이 필요하면 꼭 말할게요.'], n.name);
+  }
+  function goalSite(id) { const t = T(); if (GOALS.some((g) => g.id === id)) { t.bank.goal = id; api.persist(); } tell('차곡차곡 저금해서 짓는 곳이에요. 저금통 은행에 가 볼까요?'); later(1800, () => { if (view === 'home') show('bank'); }); }
+  function useSite(s, k) {
+    const e = W().ent(`site_${s.id}`);
+    if (s.id === 'well') return fillCan(e);
+    if (k.go) return goIn(k.go);
+    S().sfx('magic'); W().cheer(1);
+    if (e) W().burst(e.x, e.y - e.h * 0.6, 14, s.id === 'fountain' ? ['#bfe8ff', '#fff', '#8fd0f0'] : undefined);
+    tell(k.say);
+  }
+  const CAN = () => ({ src: vsrc('tool_can'), emoji: '💧', h: 62 });
+  function fillCan(e) {
+    const t = T();
+    if (t.can >= CAN_MAX) { S().sfx('pop'); return tell('물뿌리개가 가득 차 있어요. 밭에 물을 주러 가요.'); }
+    S().sfx('magic');
+    W().tool(Object.assign(CAN(), { dur: 1.2, swings: 1, amp: 0.25, done: () => { t.can = CAN_MAX; api.persist(); refreshWorld(); S().sfx('good'); tell('물을 가득 받았어요. 밭에 물을 주러 가요.'); } }));
+    const h = W().hero(); W().burst(h.x, h.y - 60, 8, ['#bfe8ff', '#8fd0f0']);
+  }
+  /** 밭 한 칸 앞에서 하는 일: 갈기 → 심기 → 물 주기 → (자라기를 기다림) → 거두기 */
+  function plotAct(i) {
+    const t = T(), P = WD.PLOTS[i];
+    if (i >= t.plots.length) { S().sfx('pop'); return tell('이 밭은 마을이 자라면 열려요. 주민의 부탁을 들어주면 마을이 자라요.'); }
+    const p = t.plots[i];
+    if (!p && !t.till[i]) {
+      S().sfx('pop');
+      return W().tool({ src: vsrc('tool_hoe'), emoji: '⛏️', h: 96, dur: 1.5, swings: 3, dig: 1, done: () => { t.till[i] = 1; t.stat.till = (t.stat.till || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); W().burst(P.x, P.y - P.d / 2, 10, ['#b98a58', '#946a3e', '#d9b98a']); tell('밭을 갈았어요! 이제 씨앗을 심어요.'); } });
+    }
+    if (!p) return seedSheet(i);
+    const c = crop(p.c);
+    if (ripe(p)) return harvest(i);
+    const left = c.days - p.g, when = left === 1 ? '한 밤만 자면' : `${NUM[left]} 밤 자면`;
+    if (wetNow(p)) { S().sfx('pop'); return tell(rainToday() ? `비가 와서 흙이 촉촉해요. ${when} ${iga(c.name)} 다 자라요.` : `흙이 촉촉해요. ${when} ${iga(c.name)} 다 자라요.`); }
+    if (t.can <= 0) { S().sfx('nope'); return tell('물뿌리개가 비었어요. 물 펌프에서 물을 받아 와요.'); }
+    S().sfx('magic');
+    W().tool(Object.assign(CAN(), { dur: 1.4, swings: 2, amp: 0.3, drops: 1, done: () => {
+      p.w = today(); t.can--; t.stat.water = (t.stat.water || 0) + 1; api.persist(); refreshWorld(); S().sfx('good');
+      W().burst(P.x, P.y - P.d / 2, 12, ['#bfe8ff', '#8fd0f0', '#fff']);
+      tell(`${c.name}에 물을 주었어요. ${when} 다 자라요.`);
+    } }));
+  }
+  function feed() {
+    const t = T(), e = W().ent('trough');
+    if (!ANIMALS.some((a) => t.animals[a.id])) { S().sfx('pop'); return tell('아직 동물이 없어요. 헛간에서 데려와요.'); }
+    if (t.fed === today()) { S().sfx('pop'); return tell('먹이통이 가득해요. 동물들이 맛있게 먹고 있어요.'); }
+    S().sfx('pop');
+    W().tool({ emoji: '🌾', h: 60, dur: 1.2, swings: 2, amp: 0.4, done: () => { t.fed = today(); t.stat.feed = (t.stat.feed || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); if (e) W().burst(e.x, e.y - 40, 12, ['#f0d27a', '#e8b84a', '#fff']); tell('먹이를 채웠어요! 동물들이 맛있게 먹어요.'); } });
+  }
+  function animalAct(id) {
+    const t = T(), a = ANIMALS.find((x) => x.id === id), n = aniReady(a), p = item(a.gives), e = W().ent(`ani_${id}`);
+    if (!n) { S().sfx('pop'); if (e) W().burst(e.x, e.y - e.h, 8, ['#ff8fb8', '#ffd0e4', '#fff']); return tell(`${iga(a.name)} 기분이 좋대요. 내일 또 ${eul(p.name)} 줄 거예요.`); }
+    if (t.fed !== today()) { S().sfx('pop'); return tell('배가 고픈가 봐요. 먼저 먹이통에 먹이를 채워 줘요.'); }
+    S().sfx('good');
+    countIn(p, n, `${eul(p.name)} 모아요`, [a.say, '모두 몇 개일까요?'], () => {
+      t.animals[id].d = today();
+      later(0, () => { refreshWorld(); W().cheer(1); tell(`${p.name} ${NUM[n] || n} 개를 바구니에 담았어요!`); });
+    });
+  }
+  /** 화면 위쪽의 작은 알림: 오늘의 부탁 · 바구니 · 물뿌리개 · 날씨 */
+  function chips() {
+    if (view !== 'home') return;
+    const t = T(), left = reqLeft(), cc = carryCount(), sk = sky();
+    $('#vwChips').innerHTML = `<button class="vw-chip${left ? ' hot' : ''}" data-wc="req">${left ? `📋 오늘의 부탁 <b>${left}</b>` : '✅ 오늘의 부탁 끝!'}</button><button class="vw-chip" data-wc="bag">🧺 <b>${cc}</b></button>${area === 'farm' ? `<button class="vw-chip" data-wc="can">💧 <b>${t.can}/${CAN_MAX}</b></button>` : ''}<button class="vw-chip" data-wc="sky">${sk.icon}</button>`;
+    $('#vwGo').innerHTML = area === 'farm' ? '<i>🏡</i><b>마을 가기</b>' : '<i>🌱</i><b>농장 가기</b>';
+  }
+  function chipTap(k) {
+    const t = T();
+    S().sfx('tap');
+    if (k === 'req') {
+      const st = reqState(), r = todaysRequests().find((x) => !st.done.includes(x.id));
+      if (!r) return tell('오늘의 부탁을 모두 들어주었어요. 내일 또 새 부탁이 와요.');
+      const f = WD.FOLK[r.npc], go = () => { W().walkTo(`npc_${r.npc}`, true); tell(`${NPCS[r.npc].name}에게 가 볼까요? 느낌표를 따라가요.`); };
+      return f.area === area ? go() : travel(f.area, null, go);
+    }
+    if (k === 'bag') { const has = ITEMS.filter((c) => t.carry[c.id]); return tell(has.length ? `바구니에 ${has.map((c) => `${c.name} ${t.carry[c.id]}개`).join(', ')}가 있어요.` : '바구니가 비었어요. 밭에서 거두면 바구니에 담겨요.'); }
+    if (k === 'can') return tell(t.can ? `물뿌리개에 물이 ${NUM[t.can]} 번 줄 만큼 있어요.` : '물뿌리개가 비었어요. 물 펌프에서 물을 받아 와요.');
+    const sk = sky();
+    tell(sk.rain ? '오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.' : ['아침 햇살이 따뜻해요.', '오늘은 날이 맑아요.', '해가 지고 있어요. 가로등이 켜져요.', '밤이에요. 별이 떴어요.'][sk.part]);
+  }
+  /** 지도: 가고 싶은 곳을 누르면 알아서 걸어간다 */
+  function mapSheet() {
+    S().sfx('tap');
+    const spots = area === 'farm'
+      ? [['plot0', '🌱', '밭'], ['pump', '💧', '물 펌프'], ['store', '📦', '창고'], ['barn', '🐔', '목장 헛간'], ['npc_farmer', '👩‍🌾', '농부 아주머니'], ['>village', '🏡', '마을 가기']]
+      : [['house', '🏠', '우리 집'], ['site_fountain', '⛲', '분수대'], ['site_well', '🪣', '우물'], ['bank', '🐷', '저금통 은행'], ['market', '🧺', '시장'], ['bakery', '🍞', '빵집'], ['board', '🔨', '마을 일'], ['wisetree', '🦉', '지혜 나무'], ['>farm', '🌱', '농장 가기']];
+    overlay(`<h2>🗺️ 어디로 갈까요?</h2><div class="vl-spots">${spots.map(([id, ic, nm]) => `<button class="vl-spot" data-spot="${id}"><i>${ic}</i><b>${nm}</b></button>`).join('')}</div><p class="vl-sub">누르면 그곳으로 걸어가요.</p>`, (e) => {
+      const b = e.target.closest('[data-spot]');
+      if (!b) return;
+      const id = b.dataset.spot;
+      closeOverlay(); S().sfx('good');
+      if (id[0] === '>') return travel(id.slice(1));
+      W().walkTo(id, true);
+    });
+  }
+  // 걸어 다니는 마을(농장)을 연다
   function drawHome() {
-    const t = T(), L = LV(), pts = points(), nx = LEVELS[level()], st = reqState(), wkS = weekState();
-    const reqs = todaysRequests().map((r) => {
-      const done = st.done.includes(r.id), e = edu(r.g);
-      return `<button class="vl-req${done ? ' done' : ''}" data-req="${r.id}"><span class="vl-req-pic">${npic(r.npc)}</span><b>${NPCS[r.npc].name}</b><em style="--gc:${e.color}">${e.name}</em><small>${done ? '✅ 들어주었어요' : `🪙 ${reqCoins(r)}`}</small></button>`;
-    }).join('');
-    const sites = SITES.map((s) => (hasBuilt(s.id)
-      ? `<div class="vl-site on"><span class="vl-site-pic">${spic(s)}</span><b>${s.name}</b></div>`
-      : `<button class="vl-site" data-vgo="${s.via === 'q' ? 'jobs' : 'bank'}"><span class="vl-site-pic">?</span><b>${s.name}</b><em>${s.via === 'q' ? '마을 일로 지어요' : '저금으로 지어요'}</em></button>`)).join('');
-    const places = PLACES.filter((p) => p.id !== 'home').map((p) => {
-      const lock = p.lv && level() < p.lv;
-      return `<button class="vl-place${lock ? ' lock' : ''}" data-vgo="${p.id}" style="--pc:${p.color}"><i>${lock ? '🔒' : p.icon}</i><b>${p.name}</b>${lock ? `<small>${p.lv}단계에 열려요</small>` : ''}</button>`;
-    }).join('');
-    const n = SITES.filter((s) => hasBuilt(s.id)).length, mn = mailNew();
-    body().innerHTML = `<div class="vl-top">${banner(ART()[L.bg] ? L.bg : 'village', `${L.name} · ${level()}단계${nx ? ` · 다음 단계까지 ${Math.max(0, nx.pts - pts)}점` : ''} · 지은 것 ${n}/${SITES.length}`)}
-      <div class="vl-day"><h3>오늘의 부탁</h3><div class="vl-reqs">${reqs}</div>
-        <div class="vl-row"><button class="vl-chip btn" data-vgo="mail">📬 우편함${mn ? ` <u>${mn}</u>` : ''}</button>
-          <span class="vl-chip week${wkS.paid ? ' done' : ''}">${wkS.paid ? '✅ 이번 주 목표를 채웠어요' : `이번 주: ${weekText()} <b>${Math.min(wkS.n, WEEK_NEED)}/${WEEK_NEED}</b> · ⭐ ${WEEK_STARS}`}</span></div></div></div>
-      <div class="vl-places">${places}</div>
-      <div class="vl-sites">${sites}</div>`;
-    if (!t.seen) { t.seen = 1; api.persist(); later(400, () => say(['어서 와요, 친구! 여기는 친구가 만들어 갈 마을이에요.', '주민의 부탁을 들어주고, 농장에서 씨앗을 심어 볼까요?', `선물로 코인 ${START_COINS}개를 줄게요.`])); } else if (!t.seen2) { t.seen2 = 1; api.persist(); later(400, () => say('마을 주민들이 친구를 기다리고 있어요. 오늘의 부탁을 눌러 도와줄까요?')); }
+    const t = T();
+    if (!curArea) loadArea(area); else refreshWorld();
+    W().active(true);
+    chips();
+    if (!t.seen) { t.seen = 1; t.seenW = 1; api.persist(); later(600, () => tell(['어서 와요, 친구! 여기는 친구가 살아갈 마을이에요.', '화면을 누르면 그곳으로 걸어가요.', `선물로 코인 ${START_COINS}개를 줄게요. 느낌표가 뜬 주민에게 가서 말을 걸어 볼까요?`])); }
+    else if (!t.seenW) { t.seenW = 1; api.persist(); later(600, () => tell(['마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '화면을 누르면 그곳으로 걸어가요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.'])); }
+    else if (rainToday() && t.rainSaid !== today()) { t.rainSaid = today(); later(600, () => tell('오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.')); }
     checkLevel();
   }
 
-  // 농장
-  function plotHtml(p, i) {
-    if (!p) return `<button class="vl-plot empty" data-plot="${i}"><span class="vl-plot-pic">＋</span><b>씨앗 심기</b></button>`;
-    const c = crop(p.c), g = grown(p);
-    if (g >= c.days) return `<button class="vl-plot ripe" data-plot="${i}"><span class="vl-plot-pic">${ipic(c)}</span><b>다 자랐어요!</b></button>`;
-    const left = c.days - g;
-    return `<button class="vl-plot grow" data-plot="${i}"><span class="vl-plot-pic">${g * 2 >= c.days ? '🌿' : '🌱'}</span><b>${c.name}</b><em>${left === 1 ? '내일' : `${left}밤 자면`} 다 자라요</em></button>`;
-  }
-  const bagHtml = () => { const t = T(); return ITEMS.filter((c) => t.bag[c.id]).map((c) => `<span class="vl-bagit">${ipic(c)}${t.bag[c.id]}</span>`).join('') || '비었어요'; };
-  function drawFarm() {
-    const t = T(), more = plotCount(level()) < 8;
-    body().innerHTML = `${banner('farm', '씨앗을 심으면 날마다 자라요. 오래 안 와도 시들지 않아요.')}
-      <div class="vl-plots">${t.plots.map(plotHtml).join('')}${more ? '<div class="vl-plot lockp"><span class="vl-plot-pic">🔒</span><b>마을이 자라면 열려요</b></div>' : ''}</div>
-      <div class="vl-row"><span class="vl-chip">🧺 바구니 ${bagHtml()}</span>
-        <button class="big-btn small go" data-vgo="market">시장에 가요 ▶</button></div>`;
-  }
-  function tapPlot(i) {
-    const t = T(), p = t.plots[i];
-    if (!p) return seedSheet(i);
-    const c = crop(p.c);
-    if (!ripe(p)) { S().sfx('pop'); const left = c.days - grown(p); return say(`${iga(c.name)} 자라고 있어요. ${left === 1 ? '내일이면' : `${NUM[left]} 밤 자면`} 다 자라요.`); }
-    harvest(i);
-  }
+  const bagHtml = () => { const t = T(); return ITEMS.filter((c) => t.carry[c.id]).map((c) => `<span class="vl-bagit">${ipic(c)}${t.carry[c.id]}</span>`).join('') || '비었어요'; };
   function seedSheet(i) {
     const free = broke();
     S().sfx('tap');
@@ -259,18 +491,20 @@
         hint: (w) => `그건 ${w}${batchim(w) ? '이에요' : '예요'}. ${c.name} 글자를 다시 찾아볼까요?`,
         done: () => {
           if (!gift) spend(c.seed);
-          T().plots[i] = { c: c.id, d: today() };
+          const t = T(), P = WD.PLOTS[i];
+          t.plots[i] = { c: c.id, d: today(), g: 0, a: today(), w: '' };
+          delete t.till[i];
           learned(c.name);
           api.persist();
-          closeOverlay(); drawFarm(); hud();
+          closeOverlay(); refreshWorld();
           S().sfx('magic');
-          FX().burstAt($(`[data-plot="${i}"]`), { n: 10, spread: 90 });
-          say(`${eul(c.name)} 심었어요! ${c.days === 1 ? '내일' : `${NUM[c.days]} 밤 자고`} 다시 와서 거두어요.`);
+          W().burst(P.x, P.y - P.d / 2, 12);
+          tell(rainToday() ? `${eul(c.name)} 심었어요! 오늘은 비가 와서 하늘이 물을 줘요.` : `${eul(c.name)} 심었어요! 이제 물을 줘요.`);
         },
       });
     });
   }
-  /** 세는 판을 띄우고, 맞히면 가방에 넣는다 (농장 거두기 · 목장 모으기가 같이 쓴다) */
+  /** 세는 판을 띄우고, 맞히면 바구니에 담는다 (농장 거두기 · 목장 모으기가 같이 쓴다) */
   function countIn(c, n, title, voice, after) {
     const wrong = shuffle([n - 2, n - 1, n + 1, n + 2].filter((x) => x > 0)).slice(0, 2);
     pick({
@@ -279,7 +513,7 @@
       hint: () => '같이 세어 볼까요?', count: n,
       done: () => {
         const t = T();
-        t.bag[c.id] = (t.bag[c.id] || 0) + n;
+        t.carry[c.id] = (t.carry[c.id] || 0) + n;
         t.stat.harvest[c.id] = (t.stat.harvest[c.id] || 0) + n;
         after();
         api.persist();
@@ -293,7 +527,7 @@
     S().sfx('good');
     countIn(c, c.n, `${eul(c.name)} 거두어요`, [`${iga(c.name)} 다 자랐어요!`, '모두 몇 개일까요?'], () => {
       T().plots[i] = null;
-      later(0, () => { drawFarm(); say(`${c.name} ${NUM[c.n] || c.n} 개를 거두었어요! 시장에 팔거나 공방에서 써요.`); });
+      later(0, () => { refreshWorld(); W().cheer(1.2); tell(`${c.name} ${NUM[c.n] || c.n} 개를 바구니에 담았어요! 창고에 넣어 두거나 시장에 가져가요.`); });
     });
   }
 
@@ -307,20 +541,11 @@
         const lock = level() < a.lv;
         return `<button class="vl-ani new${lock ? ' lock' : ''}" data-adopt="${a.id}"><span class="vl-ani-pic">${ipic(a)}</span><b>${a.name}</b><small>날마다 ${ipic(p)} ${a.per}개</small><em>${lock ? `🔒 ${a.lv}단계에 와요` : a.cost ? `🪙 ${a.cost}에 데려오기` : '선물로 데려오기'}</em></button>`;
       }
-      return `<button class="vl-ani${n ? ' ready' : ''}" data-ani="${a.id}"><span class="vl-ani-pic">${ipic(a)}</span><b>${a.name}</b><small>${n ? `${ipic(p)} ${n}개가 모였어요!` : '쓰다듬어 줘요 · 내일 또 줘요'}</small></button>`;
+      return `<div class="vl-ani${n ? ' ready' : ''}"><span class="vl-ani-pic">${ipic(a)}</span><b>${a.name}</b><small>${n ? `${ipic(p)} ${n}개가 모였어요!` : '목장에서 놀고 있어요'}</small></div>`;
     }).join('');
-    body().innerHTML = `${banner(ART().bg_ranch ? 'bg_ranch' : 'ranch', '동물을 돌보면 날마다 달걀과 우유를 줘요. 오래 안 와도 동물은 편히 쉬고 있어요.')}
+    body().innerHTML = `${banner(ART().bg_ranch ? 'bg_ranch' : 'ranch', '먹이통에 먹이를 채우고 동물에게 다가가면 달걀과 우유를 모을 수 있어요. 오래 안 와도 동물은 편히 쉬고 있어요.')}
       <div class="vl-anis">${cards}</div>
-      <div class="vl-row"><span class="vl-chip">🧺 바구니 ${bagHtml()}</span><button class="big-btn small go" data-vgo="${level() >= 3 ? 'craft' : 'market'}">${level() >= 3 ? '공방에 가요 ▶' : '시장에 가요 ▶'}</button></div>`;
-  }
-  function tapAnimal(id, btn) {
-    const a = ANIMALS.find((x) => x.id === id), n = aniReady(a), p = item(a.gives);
-    if (!n) { S().sfx('pop'); FX().burstAt(btn.querySelector('.vl-ani-pic'), { n: 8, spread: 70 }); return say(`${iga(a.name)} 기분이 좋대요. 내일 또 ${eul(p.name)} 줄 거예요.`); }
-    S().sfx('good');
-    countIn(p, n, `${eul(p.name)} 모아요`, [a.say, '모두 몇 개일까요?'], () => {
-      T().animals[id].d = today();
-      later(0, () => { drawRanch(); say(`${p.name} ${NUM[n] || n} 개를 모았어요!`); });
-    });
+      <div class="vl-row"><span class="vl-chip">🧺 바구니 ${bagHtml()}</span><button class="big-btn small go" data-vgo="home">목장으로 나가요 ▶</button></div>`;
   }
   function adopt(id, btn) {
     const t = T(), a = ANIMALS.find((x) => x.id === id);
@@ -331,19 +556,19 @@
     api.persist();
     S().sfx('fanfare'); api.confetti(24);
     drawRanch(); hud();
-    say(`${iga(a.name)} 목장에 왔어요! 날마다 돌봐 주면 ${eul(item(a.gives).name)} 줄 거예요.`);
+    say(`${iga(a.name)} 목장에 왔어요! 먹이를 주고 돌봐 주면 날마다 ${eul(item(a.gives).name)} 줄 거예요.`);
   }
 
   // 공방 — 재료를 모아 만들면 값이 오른다(재료값과 만든 것의 값을 나란히 보여 준다)
   const needCost = (r) => Object.entries(r.need).reduce((a, [id, n]) => a + item(id).price * n, 0);
-  const canMake = (r) => Object.entries(r.need).every(([id, n]) => (T().bag[id] || 0) >= n);
+  const canMake = (r) => Object.entries(r.need).every(([id, n]) => (T().carry[id] || 0) >= n);
   function drawCraft() {
     const t = T();
     const cards = RECIPES.map((r) => {
-      const need = Object.entries(r.need).map(([id, n]) => `<span class="vl-need${(t.bag[id] || 0) >= n ? ' ok' : ''}">${ipic(item(id))}${t.bag[id] || 0}/${n}</span>`).join('');
+      const need = Object.entries(r.need).map(([id, n]) => `<span class="vl-need${(t.carry[id] || 0) >= n ? ' ok' : ''}">${ipic(item(id))}${t.carry[id] || 0}/${n}</span>`).join('');
       return `<button class="vl-rec${canMake(r) ? ' can' : ''}" data-make="${r.id}"><span class="vl-rec-pic">${ipic(r)}</span><b>${r.name}</b><div class="vl-needs">${need}</div><em>재료값 🪙 ${needCost(r)} → 만들면 🪙 ${r.price}</em></button>`;
     }).join('');
-    body().innerHTML = `${banner(ART().bg_craft ? 'bg_craft' : 'craft', '재료로 새것을 만들면 값이 올라요. 정성을 들인 만큼 값진 것이 돼요.')}
+    body().innerHTML = `${banner(ART().bg_craft ? 'bg_craft' : 'craft', '바구니에 담아 온 재료로 새것을 만들면 값이 올라요. 정성을 들인 만큼 값진 것이 돼요.')}
       <div class="vl-recs">${cards}</div>
       <div class="vl-row"><span class="vl-chip">🧺 바구니 ${bagHtml()}</span><button class="big-btn small go" data-vgo="market">시장에 가요 ▶</button></div>`;
   }
@@ -351,14 +576,15 @@
     const r = RECIPES.find((x) => x.id === id);
     if (!canMake(r)) {
       S().sfx('nope'); FX().shake(btn);
-      const lack = Object.entries(r.need).filter(([k, n]) => (T().bag[k] || 0) < n).map(([k]) => item(k).name);
-      return say(`${eul(r.name)} 만들려면 ${lack.join(', ')}${batchim(lack[lack.length - 1]) ? '이' : '가'} 더 있어야 해요.`);
+      const lack = Object.entries(r.need).filter(([k, n]) => (T().carry[k] || 0) < n), names = lack.map(([k]) => item(k).name);
+      const inStore = lack.some(([k]) => T().bag[k]);
+      return say(`${eul(r.name)} 만들려면 ${names.join(', ')}${batchim(names[names.length - 1]) ? '이' : '가'} 더 있어야 해요.${inStore ? ' 창고에 넣어 둔 것을 바구니에 담아 와요.' : ''}`);
     }
     S().sfx('good');
     cur = { title: `${r.icon} ${r.name} 만들기`, def: { g: ['eco'], steps: [{ t: 'order', ask: `${r.name}${batchim(r.name) ? '은' : '는'} 어떤 차례로 만들까요? 차례대로 눌러요.`, cards: r.steps }] }, i: 0, miss: 0, back: 'craft', end: () => {
       const t = T();
-      Object.entries(r.need).forEach(([k, n]) => { t.bag[k] -= n; if (t.bag[k] <= 0) delete t.bag[k]; });
-      t.bag[r.id] = (t.bag[r.id] || 0) + 1;
+      Object.entries(r.need).forEach(([k, n]) => { t.carry[k] -= n; if (t.carry[k] <= 0) delete t.carry[k]; });
+      t.carry[r.id] = (t.carry[r.id] || 0) + 1;
       t.stat.made[r.id] = (t.stat.made[r.id] || 0) + 1;
       api.persist();
       S().sfx('fanfare'); api.confetti(24);
@@ -371,23 +597,24 @@
 
   // 시장
   function drawMarket() {
-    const t = T(), have = ITEMS.filter((c) => t.bag[c.id]);
+    const t = T(), have = ITEMS.filter((c) => t.carry[c.id]), stored = sum(t.bag), fair = item(fairItem());
     const rows = have.map((c) => {
-      const p = todayPrice(c), n = t.bag[c.id];
+      const p = todayPrice(c), n = t.carry[c.id];
       return `<div class="vl-stall"><div class="vl-stall-top"><span class="vl-stall-pic">${ipic(c)}</span><b>${c.name} ${n}개</b></div>
         <p class="vl-why ${p.dir}">${p.dir === 'up' ? '▲' : p.dir === 'down' ? '▼' : '●'} 오늘은 한 개에 🪙 ${p.price} — ${p.why}</p>
         <div class="vl-sell"><button class="big-btn small go" data-sell="${c.id}" data-to="market">시장에 팔기 🪙 ${p.price * n}</button>
           <button class="big-btn small ghost" data-sell="${c.id}" data-to="bakery">단골 가게 🪙 ${c.price * n}</button></div></div>`;
     }).join('');
     body().innerHTML = `${banner('market', '시장 값은 날마다 달라져요. 단골 가게는 늘 같은 값으로 사 줘요.')}
-      ${rows ? `<div class="vl-stalls">${rows}</div>` : `<div class="vl-empty"><i>🧺</i><p>팔 것이 아직 없어요.<br>농장에서 씨앗을 심고 거두어 와요.</p><button class="big-btn small go" data-vgo="farm">농장에 가요 ▶</button></div>`}`;
+      <p class="vl-fair">${ipic(fair)} 오늘은 <b>${DAYS[new Date(dayNo(today()) * 86400000).getUTCDay()]}요일 · ${fair.name} 장날</b>이에요. ${fair.name}${batchim(fair.name) ? '을' : '를'} 더 쳐 줘요.</p>
+      ${rows ? `<div class="vl-stalls">${rows}</div>` : `<div class="vl-empty"><i>🧺</i><p>${stored ? `바구니가 비었어요.<br>창고에 넣어 둔 것 ${stored}개를 바구니에 담아 와요.` : '팔 것이 아직 없어요.<br>농장에서 씨앗을 심고 거두어 와요.'}</p><button class="big-btn small go" data-vgo="farm">농장에 가요 ▶</button></div>`}`;
     if (have.length) { const c = have[0], p = todayPrice(c); later(400, () => say([`오늘 ${c.name} 값은 한 개에 ${p.price}코인이에요.`, `${p.why}.`])); }
   }
   function sell(id, to, btn) {
-    const t = T(), c = item(id), n = t.bag[id] || 0;
+    const t = T(), c = item(id), n = t.carry[id] || 0;
     if (!n) return;
     const each = to === 'bakery' ? c.price : todayPrice(c).price, got = each * n;
-    delete t.bag[id];
+    delete t.carry[id];
     addCoins(got);
     t.stat.sold = (t.stat.sold || 0) + n;
     t.stat.earned = (t.stat.earned || 0) + got;
@@ -396,6 +623,27 @@
     FX().fly('🪙', btn, $('#town .coin-pill'), { size: 34, arc: 90, dur: 600 }).then(() => { S().sfx('buy'); hud(); });
     drawMarket();
     say(`${c.name} ${NUM[n] || n} 개를 ${to === 'bakery' ? '단골 가게에 보내고' : '시장에 팔아서'} ${got}코인을 받았어요.`);
+  }
+
+  // 창고 — 바구니에 담아 온 것을 넣어 두고, 팔거나 만들 때 다시 꺼낸다(넣고 빼도 하나도 줄지 않는다)
+  function drawStore() {
+    const t = T();
+    const list = (o, dir, none) => ITEMS.filter((c) => o[c.id]).map((c) => `<button class="vl-keep" data-keep="${c.id}" data-dir="${dir}"><i>${ipic(c)}</i><b>${c.name}</b><em>${o[c.id]}개</em><small>${dir === 'in' ? '창고에 넣기 ▶' : '◀ 바구니에 담기'}</small></button>`).join('') || `<span class="vl-none">${none}</span>`;
+    body().innerHTML = `${banner(ART().bg_farm ? 'bg_farm' : 'farm', '거둔 것은 창고에 넣어 두면 안전해요. 시장이나 빵집에 갈 때 바구니에 담아 가요.')}
+      <div class="vl-store"><section><h3>🧺 바구니 <em>${sum(t.carry)}개</em></h3><div class="vl-keeps">${list(t.carry, 'in', '바구니가 비었어요')}</div>${sum(t.carry) ? '<button class="big-btn small go" data-keepall="in">모두 창고에 넣기 ▶</button>' : ''}</section>
+        <section><h3>📦 창고 <em>${sum(t.bag)}개</em></h3><div class="vl-keeps">${list(t.bag, 'out', '창고가 비었어요')}</div>${sum(t.bag) ? '<button class="big-btn small ghost" data-keepall="out">◀ 모두 바구니에 담기</button>' : ''}</section></div>`;
+    if (!t.seenStore) { t.seenStore = 1; api.persist(); later(400, () => say('여기는 창고예요. 바구니에 담아 온 것을 넣어 두고, 시장에 갈 때 다시 꺼내요.')); }
+  }
+  /** 바구니 ↔ 창고. id 가 없으면 모두 옮긴다 */
+  function keep(dir, id) {
+    const t = T(), from = dir === 'in' ? t.carry : t.bag, to = dir === 'in' ? t.bag : t.carry;
+    const ids = id ? [id] : Object.keys(from);
+    let n = 0;
+    ids.forEach((k) => { if (!from[k]) return; to[k] = (to[k] || 0) + from[k]; n += from[k]; delete from[k]; });
+    if (!n) return;
+    api.persist(); S().sfx(dir === 'in' ? 'good' : 'pop');
+    drawStore(); hud();
+    say(dir === 'in' ? `${NUM[n] || n} 개를 창고에 넣었어요.` : `${NUM[n] || n} 개를 바구니에 담았어요. 시장이나 빵집에 가져가요.`);
   }
 
   // 저금통
@@ -617,9 +865,11 @@
     const t = T();
     const placed = SLOTS.map((s) => { const f = furn(t.room[s.id]); return f ? `<span class="vl-furn s-${s.id}" style="left:${s.at[0]}%;top:${s.at[1]}%;height:${s.at[2]}%">${ipic(f)}</span>` : ''; }).join('');
     const slots = SLOTS.map((s) => { const f = furn(t.room[s.id]); return `<button class="vl-slot${f ? ' on' : ''}" data-slot="${s.id}"><i>${f ? ipic(f) : '＋'}</i><b>${s.name}</b></button>`; }).join('');
-    body().innerHTML = `<div class="vl-room" ${ART().bg_room ? 'style="background-image:url(assets/village/bg_room.webp)"' : ''}>${placed}</div>
+    const EPA = window.EP1_ART || {}, suit = api.save().suit, me = (suit && suit !== 'hero' && EPA[`hero_suit_${suit}`]) || EPA.hero_down_0; // 방 안에 서 있는 나(만들어 둔 내 캐릭터 그림 그대로)
+    body().innerHTML = `<div class="vl-room" ${ART().bg_room ? 'style="background-image:url(assets/village/bg_room.webp)"' : ''}>${placed}${me ? `<img class="vl-me" src="${me.src}" alt="" draggable="false">` : ''}</div>
       <div class="vl-slots">${slots}</div>
-      <p class="vl-sub">자리를 눌러 가구를 놓아요. 코인으로 사는 가구와 별로 사는 꾸밈 가구가 있어요.</p>`;
+      <p class="vl-sub">자리를 눌러 가구를 놓아요. 코인으로 사는 가구와 별로 사는 꾸밈 가구가 있어요.</p>
+      <div class="vl-row center"><button class="big-btn small ghost" data-vgo="book">📒 도감</button><button class="big-btn small ghost" data-vgo="card">🏅 자랑 카드</button><button class="big-btn small go" data-vgo="home">밖으로 나가요 ▶</button></div>`;
     if (!t.seenRoom) { t.seenRoom = 1; api.persist(); later(400, () => say('여기는 친구의 방이에요. 농장에서 번 코인으로 가구를 놓아 볼까요?')); }
   }
   function slotSheet(sid) {
@@ -782,6 +1032,8 @@
           <p class="vp-note">'한 번에'는 힌트 없이 맞힌 단계 수, '도움 받고'는 틀린 뒤 까닭을 듣고 맞힌 단계 수입니다. 놀이 기록이며 학습 능력을 판정한 점수가 아닙니다.</p></section>
         <section><h3>코인을 어떻게 썼나요</h3><dl class="vp-facts"><div><dt>팔아서 번 코인</dt><dd>${t.stat.earned || 0}</dd></div><div><dt>저금통에 넣은 코인</dt><dd>${eco.saved || 0}</dd></div><div><dt>씨앗·동물·가구에 쓴 코인</dt><dd>${eco.spent || 0}</dd></div><div><dt>나눔 부탁</dt><dd>${eco.shared || 0}번</dd></div><div><dt>지금 가진 코인</dt><dd>${coins()}</dd></div><div><dt>저금</dt><dd>${t.bank.saved}</dd></div></dl>
           <p class="vp-note">코인은 마을 안에서만 쓰는 놀이 돈입니다. 살 수 없고, 별과 바꿀 수 없습니다.</p></section>
+        <section><h3>마을 생활 <em>(직접 걸어가서 한 일)</em></h3><dl class="vp-facts"><div><dt>밭 갈기</dt><dd>${t.stat.till || 0}번</dd></div><div><dt>물 주기</dt><dd>${t.stat.water || 0}번</dd></div><div><dt>거두고 모은 것</dt><dd>${sum(t.stat.harvest)}개</dd></div><div><dt>동물 먹이 주기</dt><dd>${t.stat.feed || 0}번</dd></div><div><dt>주민에게 먼저 인사</dt><dd>${t.stat.greet || 0}번</dd></div><div><dt>창고에 둔 것</dt><dd>${sum(t.bag)}개</dd></div></dl>
+          <p class="vp-note">농사는 밭 갈기 → 씨앗 심기 → 물 주기 → 기다리기 → 거두기 → 창고 → 시장의 차례로 합니다. 물이 마르면 자라기를 멈추고 기다릴 뿐, 시들거나 잃지 않습니다.</p></section>
         <section><h3>오늘 아이와 나눌 이야기</h3><ul class="vp-talk">${talkList().map((q) => `<li>${q}</li>`).join('')}</ul></section>
         <div class="vp-foot"><button class="big-btn" data-px>닫기</button></div></div>`;
     };
@@ -802,10 +1054,11 @@
   function playState() { const t = T(); if (t.play.d !== today()) t.play = { d: today(), ms: 0, extra: 0 }; return t.play; }
   const playMs = () => playState().ms;
   const IDLE = ['title', 'setup', 'heroes'];
-  let tickN = 0;
+  let tickN = 0, dayWas = '';
   function tick() {
     if (document.hidden || !api || IDLE.includes(api.screen()) || $('.vl-rest')) return;
     let p; try { p = playState(); } catch (e) { return; }
+    if (view === 'home' && api.screen() === 'town' && loaded && dayWas !== today()) { dayWas = today(); refreshWorld(); } // 놀다가 날이 바뀌면 밭도 자란다
     p.ms += 5000;
     if (++tickN % 12 === 0) api.persist();
   }
@@ -828,21 +1081,10 @@
   }
 
   // ── 대기실 ────────────────────────────────────────────────
-  function cards() {
-    const t = T(), left = reqLeft();
-    const note = {
-      home: left ? `오늘의 부탁 ${left}가지` : `${LV().name} · ${level()}단계`,
-      farm: t.plots.some((p) => p && ripe(p)) ? '다 자란 것이 있어요!' : `${t.plots.filter(Boolean).length}칸에 심었어요`,
-      ranch: level() < 2 ? '🔒 2단계에 열려요' : ANIMALS.some((a) => aniReady(a)) ? '모을 것이 있어요!' : '동물이 쉬고 있어요',
-      market: bagCount() ? `팔 것 ${bagCount()}개` : '팔 것이 없어요',
-      bank: `🐷 ${t.bank.saved}`,
-      jobs: `${QUESTS.filter((q) => t.quests[q.id]).length}/${QUESTS.length} 만들었어요`,
-    };
-    const alert = { home: left > 0 || mailNew() > 0, farm: t.plots.some((x) => x && ripe(x)), ranch: level() >= 2 && ANIMALS.some((a) => aniReady(a)) };
-    return PLACES.filter((p) => p.lobby).map((p) => `<button class="mode-card town-card" data-town="${p.id}" style="--mc:${p.color}">
-        <span class="mc-icon">${p.icon}</span><b>${p.name}</b><small>${p.desc}</small><em>${note[p.id]}</em>
-        ${alert[p.id] ? '<span class="mc-alert">!</span>' : ''}
-      </button>`).join('');
+  /** 대기실의 '마을로 가기' 단추에 붙는 한 줄 */
+  function lobby() {
+    const t = T(), left = reqLeft(), ready = t.plots.some((p) => p && ripe(p));
+    return { note: ready ? '밭에 다 자란 것이 있어요!' : left ? `오늘의 부탁 ${left}가지` : `${LV().name} · ${level()}단계`, alert: left > 0 || mailNew() > 0 || ready };
   }
   function summary() {
     const f = facts(), t = T();
@@ -866,41 +1108,59 @@
     ANIMALS.forEach((a) => add(a.say));
     CROPS.forEach((c) => add(c.name));
     MOVES.forEach((m) => add(`${m.why}.`));
-    LETTERS.forEach(add);
+    LETTERS.forEach(add); HELLO.forEach(add);
+    Object.values(SITE_LOOK).forEach((k) => add(k.say));
     NUM.forEach(add);
     ['맞아요!', '다시 들어 봐요.', '딱 맞아요!', '모두 몇 개일까요?', '같이 세어 볼까요?', '천천히 다시 생각해 봐요.', '다시 생각해 볼까요?', '무엇을 가장 먼저 할까요? 다시 생각해 봐요.', '그건 조금 뒤에 해요. 그다음에는 무엇을 할까요?',
-      '어서 와요, 친구! 여기는 친구가 만들어 갈 마을이에요.', '주민의 부탁을 들어주고, 농장에서 씨앗을 심어 볼까요?', '마을 주민들이 친구를 기다리고 있어요. 오늘의 부탁을 눌러 도와줄까요?',
+      '어서 와요, 친구! 여기는 친구가 살아갈 마을이에요.', '화면을 누르면 그곳으로 걸어가요.', '마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.',
+      '오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.', '농장에 왔어요.', '마을에 왔어요.', '도움이 필요하면 꼭 말할게요.', '지난번에 도와줘서 고마웠어요.', '차곡차곡 저금해서 짓는 곳이에요. 저금통 은행에 가 볼까요?',
+      '물뿌리개가 가득 차 있어요. 밭에 물을 주러 가요.', '물을 가득 받았어요. 밭에 물을 주러 가요.', '이 밭은 마을이 자라면 열려요. 주민의 부탁을 들어주면 마을이 자라요.', '밭을 갈았어요! 이제 씨앗을 심어요.',
+      '물뿌리개가 비었어요. 물 펌프에서 물을 받아 와요.', '아직 동물이 없어요. 헛간에서 데려와요.', '먹이통이 가득해요. 동물들이 맛있게 먹고 있어요.', '먹이를 채웠어요! 동물들이 맛있게 먹어요.', '배가 고픈가 봐요. 먼저 먹이통에 먹이를 채워 줘요.',
+      '오늘의 부탁을 모두 들어주었어요. 내일 또 새 부탁이 와요.', '바구니가 비었어요. 밭에서 거두면 바구니에 담겨요.', '아침 햇살이 따뜻해요.', '오늘은 날이 맑아요.', '해가 지고 있어요. 가로등이 켜져요.', '밤이에요. 별이 떴어요.',
+      '여기는 창고예요. 바구니에 담아 온 것을 넣어 두고, 시장에 갈 때 다시 꺼내요.',
       '마을이 자랐어요!', '필요할 때 쓰는 것도 좋은 생각이에요.', '재료로 새것을 만들면 값이 올라요.', '이번 주 목표도 채웠어요! 정말 대단해요.', '여기는 친구의 방이에요. 농장에서 번 코인으로 가구를 놓아 볼까요?',
       '지혜 배지를 받았어요!', '다시 들어도 좋은 이야기예요.', '수상한 약속을 만나면 멈추고, 싫어요 하고 말하고, 어른에게 알려요.', '친구가 만든 마을이에요. 엄마 아빠에게 보여 주고 자랑해 봐요!',
       '오늘은 여기까지 놀아요.', '눈도 쉬고, 몸도 쭉 펴 볼까요? 마을은 그대로 기다리고 있을게요. 내일 또 만나요!'].forEach(add);
     return [...out];
   }
 
-  let want = 'home';
-  function open(v) { want = PLACES.some((p) => p.id === v) ? v : 'home'; api.go('town'); }
-  function enter() { T(); const w = want; want = 'home'; const pl = PLACES.find((p) => p.id === w); show(pl && pl.lv && level() < pl.lv ? 'home' : w); }
-  function stop() { run++; closeOverlay(); cur = null; }
+  function open() { api.go('town'); }
+  function enter() { T(); show('home'); }
+  function stop() { run++; closeOverlay(); cur = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
   function back() {
     S().sfx('tap'); api.hush();
     if ($('#town .vl-over')) { run++; return closeOverlay(); }
     if ((view === 'quest' || view === 'task' || view === 'tale') && cur) return show(cur.back);
+    if (view === 'book' || view === 'card') return show('room');
     if (view !== 'home') return show('home');
+    if (area !== 'village') return travel('village'); // 농장에서는 마을로, 마을에서는 대기실로
     api.go('modes');
   }
   function init(a) {
     api = a;
     setInterval(tick, 5000);
+    W().init($('#vwCanvas'), {
+      art: (id) => (window.EP1_ART || {})[id], suit: () => api.save().suit || 'hero', heroName: () => (api.save().hero && api.save().hero.name) || '',
+      pal: () => api.pal(), sky, sfx: (n) => S().sfx(n),
+      carry: () => (carryCount() ? { src: vsrc('tool_basket') } : null),
+      typing: () => view !== 'home' || !!$('#town .vl-over'),
+      act: (e) => { if (e.act) e.act(e); },
+      near: (e) => { const b = $('#vwAct'); b.hidden = !e || !e.label; if (e && e.label) b.textContent = e.label; },
+      exit: (ex) => travel(ex.to, ex.at),
+    });
+    $('#vwAct').addEventListener('click', () => W().act());
+    $('#vwMap').addEventListener('click', mapSheet);
+    $('#vwGo').addEventListener('click', () => { S().sfx('tap'); travel(area === 'farm' ? 'village' : 'farm'); });
+    $('#vwChips').addEventListener('click', (e) => { const c = e.target.closest('[data-wc]'); if (c) chipTap(c.dataset.wc); });
     $('#townBack').addEventListener('click', back);
     $('#townBody').addEventListener('click', (e) => {
       const t = e.target;
       const g = t.closest('[data-vgo]');
       if (g) { S().sfx('tap'); return show(g.dataset.vgo); }
-      const rq = t.closest('[data-req]');
-      if (rq) { S().sfx('good'); return show('task', rq.dataset.req); }
-      const p = t.closest('[data-plot]');
-      if (p) return tapPlot(+p.dataset.plot);
-      const an = t.closest('[data-ani]');
-      if (an) return tapAnimal(an.dataset.ani, an);
+      const kp = t.closest('[data-keep]');
+      if (kp) return keep(kp.dataset.dir, kp.dataset.keep);
+      const ka = t.closest('[data-keepall]');
+      if (ka) return keep(ka.dataset.keepall);
       const ad = t.closest('[data-adopt]');
       if (ad) return adopt(ad.dataset.adopt, ad);
       const mk = t.closest('[data-make]');
@@ -925,5 +1185,5 @@
     });
   }
 
-  window.Village = { init, open, enter, stop, cards, summary, parent, rest, lines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); } };
+  window.Village = { init, open, enter, stop, lobby, summary, parent, rest, lines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur };
 })();
