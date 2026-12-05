@@ -258,6 +258,13 @@
       if (e.code === 'short') { const r = await api('GET', '/api/stars').catch(() => null); if (r && st.user) st.user.paid = r.paid; } // 다른 기기에서 이미 쓴 때
       throw e;
     }),
+    // 보호자 비밀번호(숫자 4자리) 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다.
+    setPin: async (pin, pw) => { const r = await api('POST', '/api/pin', { pin, hash: await stretch(st.user.login, pw) }); if (st.user) st.user.pin = true; return r; },
+    // 결제 시작: 서버가 보호자 비밀번호를 확인하고 결제창에 보낼 값을 돌려준다 ({ action, fields })
+    payStart: (item, pin, type) => api('POST', '/api/pay/start', { item, pin, type }),
+    payHistory: () => api('GET', '/api/pay/history'),
+    // 이용권으로만 열리는 이야기에 들어갔다고 알린다 (환불 기준에 쓰인다). 실패해도 놀이는 그대로 한다.
+    passUse: () => api('POST', '/api/pass/use').catch(() => null),
     // 사진은 올리지 않는다 (서버도 받지 않는다)
     putHero: (id, s, keepalive) => api('PUT', `/api/hero/${id}`, JSON.stringify(s, (k, v) => (k === 'photo' ? undefined : v)), keepalive ? { keepalive: true } : null),
     delHero: (id) => api('DELETE', `/api/hero/${id}`),

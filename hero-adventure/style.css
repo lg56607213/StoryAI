@@ -574,6 +574,11 @@ p { margin: 0; }
 .sheet .store-row b { font-weight: 400; white-space: nowrap; }
 .sheet .store-row .big-btn { flex: none; min-width: 108px; }
 .sheet .store-note { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.45; text-align: left; width: 100%; }
+/* 보호자 비밀번호 적는 칸 (결제 직전, 보호자 화면에서만) */
+.sheet .pin-form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.sheet .pin-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; text-align: left; }
+.sheet .pin-in { width: 120px; font: inherit; font-size: 22px; letter-spacing: 6px; text-align: center; padding: 8px 10px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }
+.sheet .pin-in.wide { width: 200px; letter-spacing: 0; font-size: 18px; text-align: left; }
 .friends { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 34px; }
 .friends span { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0,0,0,.1); }
 .friends span.none { background: transparent; border: 2px dashed var(--line); color: var(--line); font-size: 20px; }

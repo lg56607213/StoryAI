@@ -251,12 +251,17 @@
   const josa = (word, a, b) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 ? a : b; };
   const worldIcon = (w) => w.icon || WORLD_ICON[w.id] || THEME_ICON[w.theme] || '⭐';
   // 돈과 이어지는 스위치는 flags.js 에 모여 있다. STORY_LOCK 을 켜기 전까지는 모든 모험이 무료다 (사용자 결정).
-  // 켜면: 모험마다 처음 두 편은 무료, 나머지는 구독(계정의 premium)하거나 별 200개로 한 편씩 연다.
-  // 별로 연 이야기(save.storyOwn)와 이미 끝낸 이야기는 구독이 끝나도 그대로 열려 있다.
+  // 켜면: 모험마다 처음 두 편은 무료, 나머지는 이야기 이용권(계정의 pass 기한, 또는 직접 켠 premium)이 있거나 별 200개로 한 편씩 연다.
+  // 별로 연 이야기(save.storyOwn)와 이미 끝낸 이야기는 이용권이 끝나도 그대로 열려 있다.
   const FLAGS = window.HERO_FLAGS || {};
   const FREE_ALL = !FLAGS.STORY_LOCK, FREE_N = 2, STORY_PRICE = 200;
-  const subscribed = () => AC.state === 'in' && !!AC.user && !!AC.user.premium;
-  const storyPaid = (w) => FREE_ALL || w.idx < FREE_N || subscribed() || !!(save.storyOwn && save.storyOwn[w.id]) || !!save.done[w.id];
+  const passUntil = () => (AC.state === 'in' && AC.user && AC.user.pass > Date.now() ? AC.user.pass : 0);
+  const subscribed = () => AC.state === 'in' && !!AC.user && (!!AC.user.premium || passUntil() > 0);
+  const storyMine = (w) => FREE_ALL || w.idx < FREE_N || !!(save.storyOwn && save.storyOwn[w.id]) || !!save.done[w.id];
+  const storyPaid = (w) => storyMine(w) || subscribed();
+  /** 이용권이 있어서 열린 이야기에 들어갈 때 서버에 알린다 (이용권을 쓴 뒤에는 환불하지 않는 기준). 한 번 켜진 동안 한 번만. */
+  let passTold = false;
+  const passEnter = (w) => { if (!passTold && !storyMine(w) && passUntil()) { passTold = true; AC.passUse(); } };
   function unlockState(w) {
     if (!storyPaid(w)) return 'premium';
     if (w.free || save.unlockAll) return 'open';
@@ -1061,12 +1066,12 @@
     if (w.tale) {
       if (st === 'locked') { S.sfx('nope'); FX.shake(b); return say('pal', '앞 이야기를 먼저 끝내면 열려! 차례대로 해 보자.', [], 'map'); }
       if (st !== 'open') return storyLock(w);
-      S.sfx('portal');
+      S.sfx('portal'); passEnter(w);
       return startStory(w);
     }
     if (st === 'premium') return storyLock(w);
     if (st === 'locked') { S.sfx('nope'); FX.shake(b); return say(w.guide, '앞 단계를 먼저 끝내면 열려! 하나씩 해 보자.', [], 'map'); }
-    S.sfx('portal');
+    S.sfx('portal'); passEnter(w);
     save.world = w.id; persist();
     go('world');
   });
@@ -2383,10 +2388,10 @@
       <h2>보호자 화면</h2>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
-      <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 구독하면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : `모험마다 처음 두 편은 무료예요. 나머지는 구독하거나 별 ${STORY_PRICE}개로 한 편씩 열 수 있어요.`}</div>
+      <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 이야기 이용권이 있으면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : `모험마다 처음 두 편은 무료예요. 나머지는 이야기 이용권을 사거나 별 ${STORY_PRICE}개로 한 편씩 열 수 있어요.`}</div>
       <div class="btns">
         <button class="big-btn go small" data-act="edu">🎯 교육 목표 · 놀이 시간 · 마을 기록</button>
-        <button class="big-btn ghost small" data-act="store">⭐ 별 충전 · 구독</button>
+        <button class="big-btn ghost small" data-act="store">⭐ 별 충전 · 이야기 이용권</button>
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
@@ -2421,35 +2426,143 @@
     $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${starN()}`;
   }
 
-  // ── 별 충전 · 구독 (보호자 화면 안에서만 열린다) ──────────────
-  // 값은 여기 한 곳에만 적는다. 아이가 보는 화면에는 값도, 사는 단추도 두지 않는다.
-  // 실제 결제는 아직 붙지 않았다: flags.js 의 PAY_ENABLED 가 꺼져 있는 동안 단추는 모두 '준비 중'이다.
-  const STAR_PACKS = [{ n: 100, won: 3000, on: true }, { n: 300, won: 9000 }, { n: 500, won: 15000 }, { n: 1000, won: 30000 }];
-  const SUB_WON = 4900;
+  // ── 별 충전 · 이야기 이용권 (보호자 화면 안에서만 열린다) ──────────────
+  // 값은 여기 한 곳에만 적는다 (서버 game-api/worker.js 의 PRODUCTS, 결제 서버의 GameProduct 와 같아야 한다).
+  // 아이가 보는 화면에는 값도, 사는 단추도 두지 않는다. flags.js 의 PAY_ENABLED 가 꺼져 있는 동안 단추는 모두 '준비 중'이다.
+  // 사는 차례: 보호자 비밀번호(숫자 4자리 — 처음에는 계정 비밀번호를 다시 적고 만든다) → 서버가 주문을 적고 결제창 값을 준다
+  //           → 키움페이 결제창으로 넘어간다 → 끝나면 ?pay=done 으로 돌아와 계정을 다시 읽는다.
+  const STAR_PACKS = [{ n: 100, won: 3000 }, { n: 300, won: 9000 }, { n: 500, won: 15000 }, { n: 1000, won: 30000 }];
+  const PASS = { item: 'pass1m', won: 4900, days: 30 };
+  const won = (v) => `${v.toLocaleString('ko-KR')}원`;
+  const dayText = (t) => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+  const ITEM_NAME = (item) => (item === PASS.item ? '이야기 이용권 1개월' : `별 ${Number(item.replace('stars', '')).toLocaleString('ko-KR')}개`);
   function openStore() {
-    const won = (v) => `${v.toLocaleString('ko-KR')}원`;
     const inAcc = AC.state === 'in' && !!AC.user, live = !!FLAGS.PAY_ENABLED && inAcc;
-    const buy = (item, on) => (live && on ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
+    const buy = (item) => (live ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
+    const until = passUntil();
     openModal(`
-      <h2>⭐ 별 충전 · 구독</h2>
+      <h2>⭐ 별 충전 · 이야기 이용권</h2>
       <dl class="list"><dt>지금 가진 별</dt><dd>놀아서 모은 별 <b>${save.stars}</b>개 · 충전한 별 <b>${paidN()}</b>개</dd>
-        <dt>구독</dt><dd>${subscribed() ? '👑 구독 중 · 이야기 전체 이용' : '구독하지 않았어요'}</dd></dl>
+        <dt>이야기 이용권</dt><dd>${until ? `👑 ${dayText(until)}까지 이야기 전체 이용` : inAcc && AC.user.premium ? '👑 이야기 전체 이용' : '없어요'}</dd></dl>
       <div class="store">
         <h3>별 충전</h3>
-        ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span><b>${won(p.won)}</b>${buy(`stars${p.n}`, p.on)}</div>`).join('')}
+        ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span><b>${won(p.won)}</b>${buy(`stars${p.n}`)}</div>`).join('')}
         <p class="store-note">별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
-        <h3>구독</h3>
-        <div class="store-row"><span>📖 이야기 전체 이용<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편</small></span><b>월 ${won(SUB_WON)}</b>${buy('sub', true)}</div>
-        <p class="store-note">${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요. 구독은 준비 중이에요.' : '구독하지 않아도 모험마다 처음 두 편은 무료예요.'}</p>
+        <h3>이야기 이용권</h3>
+        <div class="store-row"><span>📖 이야기 전체 이용 · 1개월<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편 · ${PASS.days}일 동안</small></span><b>${won(PASS.won)}</b>${buy(PASS.item)}</div>
+        <p class="store-note">한 번 결제하면 ${PASS.days}일 동안 쓰고, <b>자동으로 다시 결제되지 않아요.</b> 기간이 남았을 때 또 사면 그만큼 뒤로 늘어나요.
+          ${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요.' : '이용권이 없어도 모험마다 처음 두 편은 무료예요.'}</p>
       </div>
       <div class="soon"><b>환불 안내</b>쓰지 않은 충전 별은 결제한 날부터 7일 안에 모두 환불받을 수 있어요. 일부를 쓴 뒤에는 쓰지 않고 남은 충전 별만큼 환불돼요.
-        놀아서 모은 별은 환불 대상이 아니에요. 구독은 언제든 해지할 수 있고, 별로 연 이야기는 구독이 끝나도 계속 볼 수 있어요.</div>
-      ${inAcc ? '' : '<p class="store-note">충전한 별과 구독은 로그인한 계정에 담겨요.</p>'}
-      <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, {
-      // 결제 창을 여는 자리. 결제 서버가 주문을 받고, 결제가 끝나면 /api/admin/stars/credit 로 별을 적는다 (아직 없음).
-      pay: (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = '준비 중'; },
+        놀아서 모은 별은 환불 대상이 아니에요. 이야기 이용권은 결제한 날부터 7일 안이고 이용권으로 연 이야기가 없을 때 모두 환불받을 수 있어요.
+        별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. 환불은 고객센터로 알려 주세요.</div>
+      ${inAcc ? '' : '<p class="store-note">충전한 별과 이용권은 로그인한 계정에 담겨요.</p>'}
+      <div class="btns">
+        ${inAcc ? '<button class="big-btn ghost small" data-act="history">🧾 결제 · 사용 내역</button>' : ''}
+        ${live ? `<button class="big-btn ghost small" data-act="pin">🔑 보호자 비밀번호 ${AC.user.pin ? '바꾸기' : '만들기'}</button>` : ''}
+        <button class="big-btn" data-act="close">돌아가기</button></div>`, {
+      pay: (e) => { const item = e.currentTarget.dataset.item; if (AC.user.pin) askPin(item); else openPinSetup(() => askPin(item)); },
+      history: openPayHistory,
+      pin: () => openPinSetup(openStore),
       close: openParent,
     }, 'has-back');
+  }
+  const pinField = (id, label) => `<label class="pin-row">${label}<input id="${id}" class="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>`;
+  const payMsg = (text) => { const m = $('#payMsg'); if (m) m.textContent = text || ''; };
+  /** 보호자 비밀번호 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다 (아이가 혼자 바꾸지 못하게). */
+  function openPinSetup(next) {
+    openModal(`
+      <h2>🔑 보호자 비밀번호</h2>
+      <p class="sub">결제할 때마다 묻는 숫자 4자리예요. 아이가 모르는 숫자로 정해 주세요.</p>
+      <div class="pin-form">
+        ${pinField('pinNew', '새 보호자 비밀번호 (숫자 4자리)')}
+        ${pinField('pinNew2', '한 번 더')}
+        <label class="pin-row">계정 비밀번호<input id="pinPw" class="pin-in wide" type="password" autocomplete="current-password"></label>
+      </div>
+      <p class="store-note" id="payMsg"></p>
+      <div class="btns"><button class="big-btn go" data-act="ok">정하기</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
+      ok: async (e) => {
+        const a = $('#pinNew').value, b = $('#pinNew2').value, pw = $('#pinPw').value, btn = e.currentTarget;
+        if (!/^\d{4}$/.test(a)) return payMsg('숫자 4자리로 적어 주세요.');
+        if (a !== b) return payMsg('두 번 적은 숫자가 서로 달라요.');
+        if (!pw) return payMsg('계정 비밀번호를 적어 주세요.');
+        btn.disabled = true; payMsg('확인하고 있어요…');
+        try { await AC.setPin(a, pw); next(); }
+        catch (err) { btn.disabled = false; payMsg(err.message || '다시 해 주세요.'); }
+      },
+      close: openStore,
+    }, 'has-back');
+  }
+  /** 결제 직전에 보호자 비밀번호를 묻고, 맞으면 결제창으로 넘어간다. */
+  function askPin(item) {
+    const price = item === PASS.item ? PASS.won : (STAR_PACKS.find((p) => `stars${p.n}` === item) || {}).won;
+    openModal(`
+      <h2>결제 확인</h2>
+      <dl class="list"><dt>살 것</dt><dd>${ITEM_NAME(item)}</dd><dt>값</dt><dd><b>${won(price)}</b> (부가세 포함)</dd></dl>
+      <div class="pin-form">${pinField('pinAsk', '보호자 비밀번호 (숫자 4자리)')}</div>
+      <p class="store-note" id="payMsg">${item === PASS.item ? '자동으로 다시 결제되지 않아요.' : ''}</p>
+      <div class="btns"><button class="big-btn go" data-act="ok">결제창 열기</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
+      ok: async (e) => {
+        const pin = $('#pinAsk').value, btn = e.currentTarget;
+        if (!/^\d{4}$/.test(pin)) return payMsg('보호자 비밀번호 숫자 4자리를 적어 주세요.');
+        btn.disabled = true; payMsg('결제창을 여는 중이에요…');
+        try {
+          const r = await AC.payStart(item, pin, window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'M' : 'P');
+          syncNow(); // 결제창으로 넘어가기 전에 하던 것을 저장해 둔다
+          postForm(r.action, r.fields);
+        } catch (err) {
+          btn.disabled = false; payMsg(err.message || '결제를 시작하지 못했어요.');
+          if (err.code === 'nopin') openPinSetup(() => askPin(item));
+        }
+      },
+      close: openStore,
+    }, 'has-back');
+    setTimeout(() => { const i = $('#pinAsk'); if (i) i.focus(); }, 50);
+  }
+  /** 결제창(키움페이)으로 폼을 보낸다. 값은 모두 결제 서버가 만들어 준 것 그대로다. */
+  function postForm(action, fields) {
+    const form = document.createElement('form');
+    form.method = 'POST'; form.action = action; form.acceptCharset = 'UTF-8'; form.style.display = 'none';
+    Object.keys(fields).forEach((k) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = fields[k] == null ? '' : String(fields[k]); form.appendChild(i); });
+    document.body.appendChild(form);
+    if (window.__payForm) window.__payForm(form); else form.submit();
+  }
+  /** 보호자가 보는 결제·사용 내역 */
+  async function openPayHistory() {
+    openModal('<h2>🧾 결제 · 사용 내역</h2><p class="sub" id="payMsg">불러오는 중이에요…</p><div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>', { close: openStore }, 'has-back');
+    let h;
+    try { h = await AC.payHistory(); } catch (err) { return payMsg(err.message || '불러오지 못했어요.'); }
+    const when = (t) => { const d = new Date(t); return `${dayText(t)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const orders = h.orders.map((o) => `<div class="store-row"><span>${ITEM_NAME(o.product)}<small>${when(o.paid_at || o.created)} · ${o.status === 'refunded' ? `환불 ${won(o.refund_won)}` : '결제 완료'}</small></span><b>${won(o.won)}</b></div>`).join('');
+    const USE = { credit: '충전', refund: '환불', spend: '사용' };
+    const what = (l) => (l.kind !== 'spend' ? '' : /^story:/.test(l.source || '') ? ' · 이야기 열기' : /^suit|^wardrobe/.test(l.source || '') ? ' · 옷' : /^pet|^gift/.test(l.source || '') ? ' · 단짝 선물' : /^room|^vill|^furn/.test(l.source || '') ? ' · 가구' : '');
+    const ledger = h.ledger.map((l) => `<div class="store-row"><span>${USE[l.kind] || l.kind}${what(l)}<small>${when(l.created)}</small></span><b>${l.amount > 0 ? '+' : ''}${l.amount}개</b></div>`).join('');
+    openModal(`
+      <h2>🧾 결제 · 사용 내역</h2>
+      <dl class="list"><dt>남은 충전 별</dt><dd><b>${h.paid}</b>개</dd><dt>이야기 이용권</dt><dd>${h.pass > Date.now() ? `${dayText(h.pass)}까지` : '없어요'}</dd></dl>
+      <div class="store"><h3>결제</h3>${orders || '<p class="store-note">아직 결제한 것이 없어요.</p>'}
+        <h3>충전 별이 오고 간 내역</h3>${ledger || '<p class="store-note">아직 없어요.</p>'}</div>
+      <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, { close: openStore }, 'has-back');
+  }
+  /** 결제창에서 돌아왔을 때(?pay=done|fail|cancel): 주소를 정리하고, 계정을 다시 읽어 보호자에게 결과를 알린다. */
+  async function payReturn() {
+    const m = /[?&]pay=(done|fail|cancel)\b/.exec(location.search);
+    if (!m) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* 주소를 못 고쳐도 계속한다 */ }
+    await AC.ready;
+    if (AC.state !== 'in') return;
+    const before = { paid: paidN(), pass: passUntil() };
+    if (m[1] === 'done') { // 승인 통지가 조금 늦게 올 수 있어 몇 번 다시 읽는다
+      for (let i = 0; i < 5; i++) {
+        await AC.refresh().catch(() => null);
+        if (paidN() !== before.paid || passUntil() !== before.pass) break;
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
+    const text = m[1] === 'done' ? `결제가 끝났어요. 지금 충전한 별은 <b>${paidN()}</b>개${passUntil() ? `, 이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요` : '예요'}.<br>방금 결제한 것이 아직 보이지 않으면 잠시 뒤 '결제 · 사용 내역'에서 확인해 주세요.`
+      : m[1] === 'fail' ? '결제가 되지 않았어요. 빠져나간 돈은 없어요.' : '결제를 그만두었어요. 빠져나간 돈은 없어요.';
+    openModal(`<h2>보호자 확인</h2><p class="sub">${text}</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal });
+    ['#modesStars', '#mapStars', '#stars'].forEach((q) => { const el = $(q); if (el) el.textContent = starN(); });
   }
 
   function refreshMusicBtn() { document.querySelectorAll('.btn-music').forEach((b) => { b.textContent = save.music !== false ? '🎵' : '🔕'; }); }
@@ -2466,9 +2579,10 @@
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
   Village.init({ save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold });
   Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
-  window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
+  window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
   applyArt();
   if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면
   go('title');
+  payReturn();
 })();

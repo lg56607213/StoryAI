@@ -67,7 +67,8 @@ async function me(env, user, headers) {
   if (!user) return json({ user: null }, 200, headers);
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
-  return json(`{"user":{"login":${JSON.stringify(user.login)},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  const pay = await payRow(env, user.id);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
 }
 
 // ── 충전한 별 (star_ledger) ──
@@ -133,6 +134,204 @@ async function adminCredit(req, env) {
     return json({ error: 'short', message: '남은 충전 별보다 많이 환불할 수 없어요.', paid }, 409);
   } catch (e) {
     if (noTable(e)) return starsOff();
+    throw e;
+  }
+}
+
+// ── 결제: 별 충전 · 이야기 이용권 (orders, user_pay — migrations/0003) ──
+// 돈은 이 서버가 받지 않는다. 주문만 적어 두고, 결제창·승인 확인·취소는 홈페이지 결제 서버(api.todayhero.co.kr)가 한다.
+//   보호자가 사기 → /api/pay/start (보호자 비밀번호 확인, 주문 적기) → 결제 서버에 결제창 값을 받아 브라우저로 돌려준다
+//   결제가 끝나면 결제 서버가 /api/admin/pay/grant 를 불러 별·이용권을 준다 (주문 하나에 한 번).
+//   환불은 관리자 화면에서: /api/admin/pay/quote 로 돌려줄 값을 묻고, 카드 취소 뒤 /api/admin/pay/refund 로 적는다.
+// vars 의 PAY_ENABLED 가 "1" 이 아니면 주문을 받지 않는다 (게임의 flags.js 와 함께 켜야 한다).
+// 값은 hero-adventure/game.js 의 STAR_PACKS·PASS, 결제 서버의 GameProduct 와 같아야 한다.
+const PRODUCTS = {
+  stars100: { stars: 100, won: 3000, name: '별 100개' },
+  stars300: { stars: 300, won: 9000, name: '별 300개' },
+  stars500: { stars: 500, won: 15000, name: '별 500개' },
+  stars1000: { stars: 1000, won: 30000, name: '별 1,000개' },
+  pass1m: { days: 30, won: 4900, name: '이야기 이용권 1개월' },
+};
+const REFUND_DAYS = 7, PIN = /^\d{4}$/, PIN_TRIES = 5;
+const payOn = (env) => env.PAY_ENABLED === '1';
+const payOff = () => fail(503, 'off', '결제가 아직 준비되지 않았어요.');
+async function payRow(env, userId) {
+  try {
+    return (await env.DB.prepare('SELECT pin, pin_salt, premium_until, pass_used FROM user_pay WHERE user_id = ?1').bind(userId).first()) || {};
+  } catch (e) {
+    if (noTable(e)) return {};
+    throw e;
+  }
+}
+/** 보호자 비밀번호(숫자 4자리) 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다 — 아이가 혼자 바꾸지 못하게.
+    틀려도 401 로 답하지 않는다 (게임이 401 을 '로그인이 풀렸다'로 읽는다). */
+async function setPin(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (!PIN.test(b.pin || '')) return fail(400, 'pin', '숫자 4자리로 적어 주세요.');
+  if (!HASH.test(b.hash || '')) return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+  const k = `pw:${user.id}:${Math.floor(Date.now() / 900000)}`;
+  if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
+  const row = await env.DB.prepare('SELECT salt, hash FROM users WHERE id = ?1').bind(user.id).first();
+  if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
+    await bump(env, k, 3600000);
+    return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+  }
+  const salt = rand(16);
+  try {
+    await env.DB.prepare('INSERT INTO user_pay (user_id, pin, pin_salt) VALUES (?1, ?2, ?3) ON CONFLICT(user_id) DO UPDATE SET pin = ?2, pin_salt = ?3')
+      .bind(user.id, await sha(`${salt}:${b.pin}`), salt).run();
+  } catch (e) {
+    if (noTable(e)) return payOff();
+    throw e;
+  }
+  return json({ ok: true });
+}
+/** 보호자 비밀번호 확인. 맞으면 null, 아니면 돌려줄 대답. 15분에 다섯 번 틀리면 잠시 막는다. */
+async function checkPin(env, user, pin) {
+  const pay = await payRow(env, user.id);
+  if (!pay.pin) return fail(403, 'nopin', '보호자 비밀번호를 먼저 만들어 주세요.');
+  const k = `pf:${user.id}:${Math.floor(Date.now() / 900000)}`;
+  if ((await count(env, [k]))[0] >= PIN_TRIES) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
+  if (!PIN.test(pin || '') || pay.pin !== await sha(`${pay.pin_salt}:${pin}`)) {
+    await bump(env, k, 3600000);
+    return fail(403, 'pin', '보호자 비밀번호가 맞지 않아요.');
+  }
+  return null;
+}
+/** 결제 시작: 보호자 비밀번호를 확인하고, 주문을 적고, 결제 서버에서 결제창에 보낼 값을 받아 돌려준다. */
+async function payStart(req, env, user) {
+  if (!payOn(env) || !env.ADMIN_TOKEN) return payOff();
+  const b = await req.json().catch(() => ({}));
+  const item = String(b.item || ''), p = Object.prototype.hasOwnProperty.call(PRODUCTS, item) ? PRODUCTS[item] : null;
+  if (!p) return fail(400, 'item', '살 수 없는 것이에요.');
+  const bad = await checkPin(env, user, String(b.pin || ''));
+  if (bad) return bad;
+  if (await bump(env, `po:${user.id}:${dayKey()}`, 2 * DAY) > 20) return fail(429, 'many', '오늘은 더 주문할 수 없어요. 내일 다시 해 주세요.');
+  const order = `${p.stars ? 'GS' : 'GP'}${user.id}-${Date.now().toString(36)}${rand(2)}`;
+  try {
+    await env.DB.prepare("INSERT INTO orders (id, user_id, product, stars, days, won, status, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7)")
+      .bind(order, user.id, item, p.stars || 0, p.days || 0, p.won, Date.now()).run();
+  } catch (e) {
+    if (noTable(e)) return payOff();
+    throw e;
+  }
+  let r;
+  try {
+    r = await fetch(`${(env.PAY_BACKEND || 'https://api.todayhero.co.kr').replace(/\/+$/, '')}/api/game/pay/prepare`, {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` },
+      body: JSON.stringify({ orderNo: order, login: user.login, product: item, amount: p.won, name: p.name, type: b.type === 'P' ? 'P' : 'M' }),
+    });
+  } catch (e) {
+    return fail(502, 'pay', '결제하는 곳과 연결이 안 돼요. 잠시 뒤에 다시 해 주세요.');
+  }
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data || !data.action || !data.fields) {
+    console.log('pay prepare', r.status, JSON.stringify(data).slice(0, 200));
+    return fail(502, 'pay', '결제를 시작하지 못했어요. 잠시 뒤에 다시 해 주세요.');
+  }
+  return json({ order, action: data.action, fields: data.fields });
+}
+/** 보호자가 보는 결제·사용 내역 */
+async function payHistory(env, user) {
+  try {
+    const o = await env.DB.prepare("SELECT id, product, stars, days, won, status, created, paid_at, refund_won FROM orders WHERE user_id = ?1 AND status != 'pending' ORDER BY created DESC LIMIT 50").bind(user.id).all();
+    const l = await env.DB.prepare('SELECT amount, kind, source, created FROM star_ledger WHERE user_id = ?1 ORDER BY id DESC LIMIT 100').bind(user.id).all();
+    const pay = await payRow(env, user.id);
+    return json({ orders: o.results, ledger: l.results, paid: await paidOf(env, user.id), pass: pay.premium_until || 0 });
+  } catch (e) {
+    if (noTable(e)) return json({ orders: [], ledger: [], paid: 0, pass: 0 });
+    throw e;
+  }
+}
+/** 이용권으로만 열리는 이야기에 들어갔다는 표시 (환불 기준: 이용권을 쓴 뒤에는 환불하지 않는다) */
+async function passUse(env, user) {
+  try {
+    await env.DB.prepare('UPDATE user_pay SET pass_used = ?2 WHERE user_id = ?1 AND premium_until > ?2').bind(user.id, Date.now()).run();
+  } catch (e) {
+    if (!noTable(e)) throw e;
+  }
+  return json({ ok: true });
+}
+const isAdmin = async (req, env) => {
+  const want = env.ADMIN_TOKEN, got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  return !!want && !!got && (await sha(got)) === (await sha(want));
+};
+const orderOf = (env, id) => env.DB.prepare('SELECT o.*, u.login FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = ?1').bind(id).first();
+/** 결제가 끝난 주문에 별·이용권을 준다 — 결제 서버만 부른다. 주는 일과 '줬다'는 표시를 한 묶음으로 해서 두 번 주지 않는다. */
+async function adminGrant(req, env) {
+  if (!await isAdmin(req, env)) return fail(404, 'none', '없는 주소예요.');
+  const b = await req.json().catch(() => ({}));
+  const id = String(b.order || '');
+  if (!KEY.test(id)) return fail(400, 'bad', '주문을 읽을 수 없어요.');
+  try {
+    const o = await orderOf(env, id);
+    if (!o) return fail(400, 'order', '없는 주문이에요.');
+    if (b.amount !== o.won) return fail(409, 'amount', '주문한 값과 결제한 값이 달라요.');
+    const t = Date.now(), pending = "EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'pending')";
+    const give = o.stars
+      ? [env.DB.prepare(`INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) SELECT ?2, ?3, 'credit', ?1, ?4, ?5 WHERE ${pending} ON CONFLICT(idem) DO NOTHING`)
+        .bind(id, o.user_id, o.stars, `order:${id}`, t)]
+      : [env.DB.prepare('INSERT INTO user_pay (user_id) VALUES (?1) ON CONFLICT(user_id) DO NOTHING').bind(o.user_id),
+        env.DB.prepare(`UPDATE user_pay SET premium_until = MAX(premium_until, ?3) + ?4 WHERE user_id = ?2 AND ${pending}`).bind(id, o.user_id, t, o.days * DAY)];
+    const out = await env.DB.batch(give.concat(env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?2 WHERE id = ?1 AND status = 'pending'").bind(id, t)));
+    const done = !!out[out.length - 1].meta.changes;
+    const pay = await payRow(env, o.user_id);
+    return json({ ok: true, done, again: !done, status: done ? 'paid' : o.status, paid: await paidOf(env, o.user_id), pass: pay.premium_until || 0 });
+  } catch (e) {
+    if (noTable(e)) return payOff();
+    throw e;
+  }
+}
+/** 지금 환불하면 돌려줄 값. 별: 쓰지 않고 남은 충전 별만큼(그 주문의 별 개수까지). 이용권: 7일 안이고 아직 쓰지 않았을 때만 전액. */
+async function quoteOf(env, o) {
+  const base = { order: o.id, login: o.login, product: o.product, paidWon: o.won, status: o.status, stars: 0, won: 0, days: 0 };
+  if (o.status !== 'paid') return Object.assign(base, { reason: o.status === 'refunded' ? '이미 환불한 주문이에요.' : '결제가 끝나지 않은 주문이에요.' });
+  const within = Date.now() - o.paid_at <= REFUND_DAYS * DAY;
+  if (o.stars) {
+    const left = Math.max(0, Math.min(o.stars, await paidOf(env, o.user_id)));
+    const won = Math.min(o.won, Math.floor(left * o.won / o.stars));
+    return Object.assign(base, { stars: left, won, reason: left === o.stars ? (within ? '쓰지 않아서 모두 환불해요.' : '남은 충전 별이 그대로라 모두 환불해요.') : left ? `쓰고 남은 충전 별 ${left}개만큼 환불해요.` : '남은 충전 별이 없어서 환불할 것이 없어요.' });
+  }
+  const pay = await payRow(env, o.user_id), used = (pay.pass_used || 0) >= o.paid_at;
+  if (within && !used) return Object.assign(base, { won: o.won, days: o.days, reason: '7일 안이고 이용권으로 연 이야기가 없어서 모두 환불해요.' });
+  return Object.assign(base, { reason: used ? '이용권으로 이야기를 열어 봐서 환불할 수 없어요.' : '결제한 지 7일이 지나서 환불할 수 없어요.' });
+}
+async function adminQuote(req, env) {
+  if (!await isAdmin(req, env)) return fail(404, 'none', '없는 주소예요.');
+  const b = await req.json().catch(() => ({}));
+  try {
+    const o = KEY.test(String(b.order || '')) ? await orderOf(env, String(b.order)) : null;
+    if (!o) return fail(400, 'order', '없는 주문이에요.');
+    return json(await quoteOf(env, o));
+  } catch (e) {
+    if (noTable(e)) return payOff();
+    throw e;
+  }
+}
+/** 환불 적기 — 카드 취소가 끝난 뒤 결제 서버가 부른다. { order, won, stars }: 물어본 값 그대로.
+    그 사이에 별을 더 썼더라도 남은 별까지만 빼서 0 아래로 내려가지 않는다. 주문 하나에 한 번만 적힌다. */
+async function adminRefund(req, env) {
+  if (!await isAdmin(req, env)) return fail(404, 'none', '없는 주소예요.');
+  const b = await req.json().catch(() => ({}));
+  const id = String(b.order || '');
+  if (!KEY.test(id) || !Number.isInteger(b.won) || b.won < 1) return fail(400, 'bad', '주문을 읽을 수 없어요.');
+  try {
+    const o = await orderOf(env, id);
+    if (!o) return fail(400, 'order', '없는 주문이에요.');
+    if (o.status === 'refunded') return json({ ok: true, done: false, again: true, won: o.refund_won, stars: o.refund_stars });
+    if (o.status !== 'paid') return fail(409, 'state', '결제가 끝나지 않은 주문이에요.');
+    if (b.won > o.won) return fail(409, 'amount', '결제한 값보다 많이 환불할 수 없어요.');
+    const stars = o.stars ? Math.max(0, Math.min(o.stars, Number.isInteger(b.stars) ? b.stars : 0)) : 0;
+    const t = Date.now(), paidNow = "EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'paid')";
+    const take = o.stars
+      ? [env.DB.prepare(`INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) SELECT ?2, -MIN(?3, MAX(0, (SELECT COALESCE(SUM(amount), 0) FROM star_ledger WHERE user_id = ?2))), 'refund', ?1, ?4, ?5 WHERE ${paidNow} ON CONFLICT(idem) DO NOTHING`)
+        .bind(id, o.user_id, stars, `refund:${id}`, t)]
+      : [env.DB.prepare(`UPDATE user_pay SET premium_until = MAX(?3, premium_until - ?4) WHERE user_id = ?2 AND ${paidNow}`).bind(id, o.user_id, t, o.days * DAY)];
+    const out = await env.DB.batch(take.concat(env.DB.prepare("UPDATE orders SET status = 'refunded', refund_won = ?2, refund_stars = ?3, refunded_at = ?4 WHERE id = ?1 AND status = 'paid'").bind(id, b.won, stars, t)));
+    const done = !!out[out.length - 1].meta.changes;
+    return json({ ok: true, done, again: !done, won: b.won, stars, paid: await paidOf(env, o.user_id) });
+  } catch (e) {
+    if (noTable(e)) return payOff();
     throw e;
   }
 }
@@ -430,6 +629,14 @@ async function adminSummary(req, env) {
   if (!want || !got || (await sha(got)) !== (await sha(want))) return fail(404, 'none', '없는 주소예요.');
   const tot = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM heroes) AS heroes, (SELECT COUNT(*) FROM users WHERE premium = 1) AS premium, (SELECT COALESCE(SUM(sheets), 0) FROM users) AS sheets').first();
   const { results } = await env.DB.prepare('SELECT u.login, u.created, u.premium, u.sheets, u.gen_total, (SELECT COUNT(*) FROM heroes h WHERE h.user_id = u.id) AS heroes, (SELECT MAX(h.updated) FROM heroes h WHERE h.user_id = u.id) AS played FROM users u ORDER BY u.created DESC LIMIT 2000').all();
+  try { // 충전 별·이용권 (표가 아직 없으면 건너뛴다)
+    const paid = {}, pass = {};
+    (await env.DB.prepare('SELECT u.login, SUM(l.amount) AS n FROM star_ledger l JOIN users u ON u.id = l.user_id GROUP BY l.user_id').all()).results.forEach((r) => { paid[r.login] = r.n; });
+    (await env.DB.prepare('SELECT u.login, p.premium_until AS t FROM user_pay p JOIN users u ON u.id = p.user_id WHERE p.premium_until > ?1').bind(Date.now()).all()).results.forEach((r) => { pass[r.login] = r.t; });
+    results.forEach((r) => { r.paid = paid[r.login] || 0; r.pass = pass[r.login] || 0; });
+  } catch (e) {
+    if (!noTable(e)) throw e;
+  }
   return json({ ...tot, list: results });
 }
 
@@ -440,6 +647,9 @@ export default {
     try {
       // 결제 서버가 부르는 주소. 브라우저가 아니라서 x-hero 확인보다 앞에 두고, 값이 틀리면 없는 주소처럼 답한다.
       if (path === '/api/admin/stars/credit' && m === 'POST') return await adminCredit(req, env);
+      if (path === '/api/admin/pay/grant' && m === 'POST') return await adminGrant(req, env);
+      if (path === '/api/admin/pay/quote' && m === 'POST') return await adminQuote(req, env);
+      if (path === '/api/admin/pay/refund' && m === 'POST') return await adminRefund(req, env);
       if (m !== 'GET') { // 다른 사이트가 몰래 보내는 요청을 막는다
         const origin = req.headers.get('origin');
         if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
@@ -454,6 +664,10 @@ export default {
       if (path === '/api/art' && m === 'POST') return await draw(req, env, ctx, user);
       if (path === '/api/stars' && m === 'GET') return json({ paid: await paidOf(env, user.id) });
       if (path === '/api/stars/spend' && m === 'POST') return await spendStars(req, env, user);
+      if (path === '/api/pin' && m === 'POST') return await setPin(req, env, user);
+      if (path === '/api/pay/start' && m === 'POST') return await payStart(req, env, user);
+      if (path === '/api/pay/history' && m === 'GET') return await payHistory(env, user);
+      if (path === '/api/pass/use' && m === 'POST') return await passUse(env, user);
       const p = path.split('/'); // ['', 'api', 'hero'|'art', hero, art id]
       if (!HERO_ID.test(p[3] || '')) return fail(404, 'none', '없는 주소예요.');
       if (p[2] === 'hero' && p.length === 4) {

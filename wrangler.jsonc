@@ -23,6 +23,8 @@
     "TOTAL_USER": "120",   // 계정 하나가 모두 그릴 수 있는 그림 수
     "DAY_GLOBAL": "200",   // 서비스 전체가 하루에 그리는 그림 수 (비용 상한: 1장에 약 $0.13)
     "SIGNUP_IP_DAY": "5",  // 같은 곳에서 하루에 만들 수 있는 계정 수
-    "RELAY_MODE": "auto"   // auto: 막혔을 때만 중계 / always: 늘 중계
+    "RELAY_MODE": "auto",  // auto: 막혔을 때만 중계 / always: 늘 중계
+    "PAY_ENABLED": "0",    // "1" 이면 별 충전·이용권 주문을 받는다. hero-adventure/flags.js 의 PAY_ENABLED 와 함께 켠다
+    "PAY_BACKEND": "https://api.todayhero.co.kr" // 결제창·승인 확인·취소를 맡는 홈페이지 결제 서버
   }
 }
