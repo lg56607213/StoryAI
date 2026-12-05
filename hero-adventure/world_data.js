@@ -62,6 +62,9 @@
     }
     return out;
   }
+  // 마을 밖의 곳이 열리는 마을 단계. 계절(가을·겨울)에는 땅 빛깔이 바뀐다
+  const GATES = { forest: 2, river: 3, hill: 4, beach: 5 };
+  const seasonal = (base, s) => (s === 'winter' ? 'snowy' : s === 'fall' ? 'autumn' : base);
   const lot = (L, pad) => Object.values(L).map(([x, y]) => [x - pad, y - pad * 1.5, x + pad, y + 60]);
 
   // ── 마을 ──────────────────────────────────────────────────
@@ -70,6 +73,8 @@
     fountain: [1800, 1205], well: [1548, 1178], market: [2520, 1058], fruitshop: [3270, 1050],
     rabbithouse: [600, 1490], garden: [1030, 1496], flowerbed: [1420, 1500], party: [2200, 1496], playground: [2640, 1490], shelter: [3090, 1488],
     park: [2420, 2260], bridge: [1800, 1806],
+    // 일터와 그 밖의 시설(처음부터 서 있다)
+    post: [560, 1046], fire: [430, 700], works: [1500, 856], podium: [1800, 968], school: [640, 2262], museum: [1060, 2262], juice: [1460, 2262], depot: [2800, 2262], clinic: [3160, 2262],
   };
   const FOLK = {
     gran: { area: 'village', at: [1470, 1345], wander: 60, hi: '어서 와요!' },
@@ -84,19 +89,21 @@
   let villageDeco = null;
   function village(st) {
     const a = {
-      id: 'village', rev: st.bridge ? 'b' : 'a', name: '마을', w: 3600, h: 2400, walk: [40, 170, 3560, 2350],
+      id: 'village', rev: `${st.bridge ? 'b' : 'a'}${st.season || ''}`, name: '마을', w: 3600, h: 2400, walk: [40, 170, 3560, 2350],
       ground: {
-        base: 'grass',
+        base: seasonal('grass', st.season),
         rivers: [RIVER],
         paths: [
-          { pts: [[0, 1150], [3520, 1150]], w: 118 }, { pts: [[900, 730], [3180, 730]], w: 100 }, { pts: [[1800, 470], [1800, 1826]], w: 110 }, { pts: [[1800, 2030], [1800, 2400]], w: 110 },
-          { pts: [[900, 730], [900, 1150]], w: 92 }, { pts: [[3000, 730], [3000, 1150]], w: 92 }, { pts: [[560, 1570], [3140, 1570]], w: 92 }, { pts: [[1800, 2260], [2300, 2260]], w: 84 },
+          { pts: [[0, 1150], [3600, 1150]], w: 118 }, { pts: [[900, 730], [3180, 730]], w: 100 }, { pts: [[1800, 470], [1800, 1826]], w: 110 }, { pts: [[1800, 2030], [1800, 2400]], w: 110 },
+          { pts: [[900, 730], [900, 1150]], w: 92 }, { pts: [[3000, 730], [3000, 1150]], w: 92 }, { pts: [[560, 1570], [3140, 1570]], w: 92 }, { pts: [[560, 2316], [3600, 2316]], w: 84 },
         ],
         bridges: [{ x: 1735, y: 1812, w: 130, h: 218, broken: !st.bridge }],
         plazas: [{ x: 1800, y: 1150, r: 330 }],
       },
       blocks: riverBlocks(RIVER, 3600, st.bridge ? [1716, 1884] : null),
-      exits: [{ x: 0, y: 1040, w: 78, h: 220, to: 'farm', at: [2740, 850] }],
+      exits: [{ x: 0, y: 1040, w: 78, h: 220, to: 'farm', at: [2740, 850] }]
+        .concat(st.lv >= GATES.forest ? [{ x: 3522, y: 1040, w: 78, h: 220, to: 'forest', at: [200, 900] }] : [])
+        .concat(st.lv >= GATES.river ? [{ x: 3522, y: 2230, w: 78, h: 170, to: 'river', at: [200, 640] }] : []),
     };
     if (!villageDeco) villageDeco = scatter(a, 77, [['tree_a', 22], ['tree_b', 20], ['tree_c', 18], ['persimmon', 6], ['bush', 22], ['berry', 8], ['rock', 12], ['stump', 5], ['flowers', 46], ['mushroom', 8], ['log', 4]], lot(LOTS, 210).concat(Object.values(FOLK).filter((f) => f.area === 'village').map((f) => [f.at[0] - f.wander - 60, f.at[1] - f.wander - 40, f.at[0] + f.wander + 60, f.at[1] + f.wander])));
     a.deco = villageDeco.concat([
@@ -119,28 +126,85 @@
   function farm(st) {
     const [x0, y0, x1, y1] = PEN;
     const a = {
-      id: 'farm', rev: st.ranch ? 'r' : 'l', name: '농장', w: 3000, h: 1700, walk: [40, 170, 2960, 1650],
+      id: 'farm', rev: `${st.ranch ? 'r' : 'l'}${st.season || ''}`, name: '농장', w: 3000, h: 1700, walk: [40, 170, 2960, 1650],
       ground: {
-        base: 'meadow',
+        base: seasonal('meadow', st.season),
         soil: [{ x: 350, y: 270, w: 1280, h: 510 }, { x: x0 + 20, y: y0 + 20, w: x1 - x0 - 40, h: y1 - y0 - 40, color: '#b7dd7c', edge: 'rgba(90,150,60,.25)', r: 40 }],
         ponds: [{ x: 2520, y: 1400, rx: 230, ry: 118 }],
-        paths: [{ pts: [[3000, 850], [240, 850]], w: 112 }, { pts: [[2170, 850], [2170, 690]], w: 84 }, { pts: [[1100, 850], [1100, 1060]], w: 84 }, { pts: [[1100, 960], [1990, 960], [1990, 1300]], w: 76 }],
+        paths: [{ pts: [[3000, 850], [0, 850]], w: 112 }, { pts: [[2170, 850], [2170, 690]], w: 84 }, { pts: [[1100, 850], [1100, 1060]], w: 84 }, { pts: [[1100, 960], [1990, 960], [1990, 1300]], w: 76 }],
         fences: [[[x0, y0], [GATE[0], y0]], [[GATE[1], y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]], [[350, 262], [1630, 262]]],
       },
       blocks: [[x0, y0 - 18, GATE[0], y0 + 4], [GATE[1], y0 - 18, x1, y0 + 4], [x1 - 6, y0, x1 + 6, y1], [x0, y1 - 18, x1, y1 + 4], [x0 - 6, y0, x0 + 6, y1], [350, 244, 1630, 266], [2320, 1310, 2720, 1490]]
         .concat(st.ranch ? [] : [[GATE[0], y0 - 18, GATE[1], y0 + 4]]),
-      exits: [{ x: 2922, y: 730, w: 78, h: 240, to: 'village', at: [200, 1150] }],
+      exits: [{ x: 2922, y: 730, w: 78, h: 240, to: 'village', at: [200, 1150] }].concat(st.lv >= GATES.hill ? [{ x: 0, y: 740, w: 78, h: 220, to: 'hill', at: [2200, 800] }] : []),
     };
     if (!farmDeco) farmDeco = scatter(a, 31, [['tree_a', 12], ['tree_b', 12], ['tree_c', 10], ['persimmon', 4], ['bush', 14], ['berry', 6], ['rock', 8], ['stump', 4], ['flowers', 30], ['mushroom', 6], ['log', 3]],
       [[x0 - 60, y0 - 80, x1 + 60, y1 + 40]].concat(lot({ a: FARM.pump, b: FARM.warehouse, c: FARM.scarecrow, d: FARM.barn, e: FARM.cart, f: FARM.gate }, 200)));
     a.deco = farmDeco.concat([
       { x: FARM.gate[0], y: FARM.gate[1], h: 250, src: V('prop_gate'), deco: 1, noShadow: 1 },
       { x: FARM.cart[0], y: FARM.cart[1], h: 120, src: V('prop_haycart'), col: { box: [100, 30] }, deco: 1 },
-      { x: 2330, y: 700, h: 110, src: EP('prop_haystack'), col: { r: 36 }, deco: 1 }, { x: 250, y: 760, h: 110, src: EP('prop_haystack'), col: { r: 36 }, deco: 1 },
+      { x: 2330, y: 700, h: 110, src: EP('prop_haystack'), col: { r: 36 }, deco: 1 }, { x: 250, y: 700, h: 110, src: EP('prop_haystack'), col: { r: 36 }, deco: 1 },
       ...[[2060, 800], [1240, 930], [2790, 780]].map(([x, y]) => ({ x, y, h: 190, src: V('prop_lamp'), col: { r: 12 }, glow: 230, glowY: 0.86, deco: 1 })),
     ]);
     return a;
   }
 
-  window.WorldData = { AREAS: { village, farm }, LOTS, FOLK, PLOTS, FARM, PEN, GATE, EP, V };
+  // ── 마을 밖: 숲(곤충·꽃) · 강가(낚시) · 언덕(풍차·발전소) · 바닷가(조개) ──
+  // SPOTS = 날마다 무언가 나타나는 자리. PLACE = 그곳에 서는 것의 자리
+  const SPOTS = {
+    bug: [[420, 520], [980, 460], [1500, 560], [2140, 480], [640, 1260], [1180, 1380], [2300, 1100], [1560, 1160]],
+    flower: [[300, 1100], [860, 1080], [1380, 720], [1760, 1040], [2240, 760], [520, 760], [1000, 1520], [2380, 1480]],
+    sea: [[400, 780], [820, 700], [1240, 820], [1650, 730], [2050, 800], [1000, 430], [1900, 460], [560, 480]],
+  };
+  const PLACE = { dock: [1300, 990], mill: [1200, 560], power: [640, 1010], guide: [520, 830] };
+  const spotKeep = (pts, pad) => pts.map(([x, y]) => [x - pad, y - pad, x + pad, y + pad]);
+  let forestDeco = null, riverDeco = null, hillDeco = null, beachDeco = null;
+  function forest(st) {
+    const a = {
+      id: 'forest', rev: st.season || '', name: '숲', w: 2600, h: 1700, walk: [40, 170, 2560, 1650],
+      ground: { base: seasonal('forest', st.season), paths: [{ pts: [[0, 900], [700, 860], [1300, 980], [1900, 820], [2600, 880]], w: 96 }, { pts: [[1300, 980], [1240, 1500]], w: 70 }], ponds: [{ x: 1960, y: 1340, rx: 220, ry: 110 }] },
+      blocks: [[1770, 1250, 2150, 1430]],
+      exits: [{ x: 0, y: 790, w: 78, h: 220, to: 'village', at: [3440, 1150] }],
+    };
+    if (!forestDeco) forestDeco = scatter(a, 505, [['tree_a', 34], ['tree_b', 34], ['tree_c', 30], ['bush', 22], ['berry', 10], ['rock', 10], ['stump', 8], ['mushroom', 16], ['log', 8], ['flowers', 20]], spotKeep(SPOTS.bug.concat(SPOTS.flower), 110).concat([[380, 700, 660, 860]]));
+    a.deco = forestDeco.concat([{ x: 1240, y: 1540, h: 84, src: V('prop_bench'), col: { box: [80, 26] }, deco: 1 }, ...[[760, 800], [1860, 760]].map(([x, y]) => ({ x, y, h: 190, src: V('prop_lamp'), col: { r: 12 }, glow: 230, glowY: 0.86, deco: 1 }))]);
+    return a;
+  }
+  const RIVER2 = { pts: [[0, 1190], [900, 1160], [1700, 1210], [2600, 1170]], w: 420 };
+  function river(st) {
+    const a = {
+      id: 'river', rev: `${st.lv >= GATES.beach ? 'o' : 'c'}${st.season || ''}`, name: '강가', w: 2600, h: 1500, walk: [40, 170, 2560, 990],
+      ground: { base: seasonal('meadow', st.season), rivers: [RIVER2], paths: [{ pts: [[0, 640], [2600, 640]], w: 100 }, { pts: [[1300, 640], [1300, 940]], w: 80 }] },
+      blocks: riverBlocks(RIVER2, 2600, null),
+      exits: [{ x: 0, y: 530, w: 78, h: 220, to: 'village', at: [3440, 2316] }].concat(st.lv >= GATES.beach ? [{ x: 2522, y: 530, w: 78, h: 220, to: 'beach', at: [200, 640] }] : []),
+    };
+    if (!riverDeco) riverDeco = scatter(a, 909, [['tree_a', 8], ['tree_b', 8], ['tree_c', 8], ['bush', 12], ['rock', 12], ['flowers', 26], ['log', 3]], [[1100, 700, 1500, 1000]]);
+    a.deco = riverDeco.concat([{ x: 1760, y: 1190, h: 120, src: V('prop_boat'), deco: 1, noShadow: 1 }, { x: 1080, y: 720, h: 84, src: V('prop_bench'), col: { box: [80, 26] }, deco: 1 }, { x: 1440, y: 700, h: 190, src: V('prop_lamp'), col: { r: 12 }, glow: 230, glowY: 0.86, deco: 1 }]);
+    return a;
+  }
+  function hill(st) {
+    const a = {
+      id: 'hill', rev: st.season || '', name: '언덕', w: 2400, h: 1500, walk: [40, 170, 2360, 1450],
+      ground: { base: seasonal('meadow', st.season), paths: [{ pts: [[2400, 800], [1200, 800], [1200, 600]], w: 100 }, { pts: [[1200, 800], [640, 1060]], w: 84 }] },
+      blocks: [],
+      exits: [{ x: 2322, y: 690, w: 78, h: 220, to: 'farm', at: [160, 850] }],
+    };
+    if (!hillDeco) hillDeco = scatter(a, 1203, [['tree_a', 8], ['tree_b', 8], ['tree_c', 8], ['persimmon', 5], ['bush', 12], ['rock', 12], ['flowers', 50], ['stump', 3]], lot({ a: PLACE.mill, b: PLACE.power }, 260));
+    a.deco = hillDeco.concat([{ x: 1500, y: 880, h: 84, src: V('prop_bench'), col: { box: [80, 26] }, deco: 1 }, { x: 1900, y: 740, h: 190, src: V('prop_lamp'), col: { r: 12 }, glow: 230, glowY: 0.86, deco: 1 }]);
+    return a;
+  }
+  const SEA = { pts: [[0, 1160], [2400, 1160]], w: 500 };
+  function beach() {
+    const a = {
+      id: 'beach', rev: '', name: '바닷가', w: 2400, h: 1400, walk: [40, 170, 2360, 900],
+      ground: { base: 'sand', rivers: [SEA], paths: [{ pts: [[0, 640], [700, 640]], w: 90 }] },
+      blocks: riverBlocks(SEA, 2400, null),
+      exits: [{ x: 0, y: 530, w: 78, h: 220, to: 'river', at: [2440, 640] }],
+    };
+    if (!beachDeco) beachDeco = scatter(a, 77001, [['rock', 14], ['log', 5], ['bush', 6]], spotKeep(SPOTS.sea, 90).concat([[560, 300, 900, 560]]));
+    a.deco = beachDeco.concat([{ x: 1320, y: 560, h: 230, src: V('prop_parasol'), col: { r: 14 }, deco: 1 }, { x: 1980, y: 1040, h: 130, src: V('prop_boat'), deco: 1, noShadow: 1 }]);
+    return a;
+  }
+
+  window.WorldData = { AREAS: { village, farm, forest, river, hill, beach }, LOTS, FOLK, PLOTS, FARM, PEN, GATE, GATES, SPOTS, PLACE, EP, V };
 })();

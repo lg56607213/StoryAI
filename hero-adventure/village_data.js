@@ -277,5 +277,5 @@
       { say: '너구리는 생각했어요. 코인보다 더 소중한 것이 있구나. 그날부터 너구리의 가게는 웃음소리로 가득했답니다.' }] },
   ];
 
-  window.VillageData = { EDU, AGES, NPCS, CROPS, ANIMALS, PRODUCTS, RECIPES, GOALS, SITES, LEVELS, SLOTS, FURN, REQUESTS, QUESTS, TALES };
+  window.VillageData = { H: { W, E, N, Q, C, O, G, S }, EDU, AGES, NPCS, CROPS, ANIMALS, PRODUCTS, RECIPES, GOALS, SITES, LEVELS, SLOTS, FURN, REQUESTS, QUESTS, TALES };
 })();

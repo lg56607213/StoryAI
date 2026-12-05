@@ -44,6 +44,7 @@
   const tiles = new Map();
   const GROUND = {
     grass: ['#8fd16a', '#84c95f', '#9bd977'], meadow: ['#a5d86f', '#99cf63', '#b3e07f'], sand: ['#f0dba0', '#e8cf8e', '#f6e5b4'], forest: ['#6fb85a', '#62ab4e', '#7cc467'],
+    snowy: ['#e6f1ec', '#dcebe4', '#f3f9f6'], autumn: ['#c2cc68', '#b6c15c', '#cfd878'], // 겨울 · 가을의 땅
   };
   function prep(area) {
     if (area._prep) return;
@@ -328,7 +329,8 @@
     if (ax > ay * 0.35 && !blocked(h.x + dx, h.y)) { h.x += dx; return true; }
     if (ay > ax * 0.35 && !blocked(h.x, h.y + dy)) { h.y += dy; return true; }
     // 모서리에 걸렸으면 옆으로 살짝 비켜 간다
-    const s = Math.hypot(dx, dy) * 0.7, side = Math.abs(dx) > Math.abs(dy) ? [[dx * 0.7, -s], [dx * 0.7, s], [0, -s], [0, s]] : [[-s, dy * 0.7], [s, dy * 0.7], [-s, 0], [s, 0]];
+    const s = Math.hypot(dx, dy) * 0.7, sy = dy >= 0 ? s : -s, sx = dx >= 0 ? s : -s; // 가려던 쪽으로 먼저 비킨다(반대쪽부터 보면 모서리에서 오르락내리락한다)
+    const side = Math.abs(dx) > Math.abs(dy) ? [[dx * 0.7, sy], [0, sy], [dx * 0.7, -sy], [0, -sy]] : [[sx, dy * 0.7], [sx, 0], [-sx, dy * 0.7], [-sx, 0]];
     for (let i = 0; i < side.length; i++) if (!blocked(h.x + side[i][0], h.y + side[i][1])) { h.x += side[i][0]; h.y += side[i][1]; return true; }
     return false;
   }
@@ -583,6 +585,13 @@
       for (let i = S.rain.length - 1; i >= 0; i--) { const r = S.rain[i]; r.y += r.v * 0.016; r.x -= r.v * 0.004; c.moveTo(r.x, r.y); c.lineTo(r.x - 5, r.y + 18); if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 200); } }
       c.stroke();
     } else if (S.rain.length) S.rain = [];
+    if (sky.snow) { // 겨울 눈: 천천히 흔들리며 내린다
+      const fl = S.snowf || (S.snowf = []);
+      if (fl.length < 70) fl.push({ x: Math.random() * W, y: -10 - Math.random() * H * (fl.length ? 0 : 1), v: 40 + Math.random() * 50, r: 2 + Math.random() * 3, p: Math.random() * 6 });
+      c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath();
+      fl.forEach((f) => { f.y += f.v * 0.016; f.p += 0.03; f.x += Math.sin(f.p) * 0.6; if (f.y > H + 6) { f.y = -8; f.x = Math.random() * W; } c.moveTo(f.x + f.r, f.y); c.arc(f.x, f.y, f.r, 0, 6.3); });
+      c.fill();
+    } else if (S.snowf && S.snowf.length) S.snowf = [];
     if (S.fade > 0.01) { c.fillStyle = `rgba(255,250,235,${S.fade})`; c.fillRect(0, 0, W, H); }
   }
   function frame(now) {

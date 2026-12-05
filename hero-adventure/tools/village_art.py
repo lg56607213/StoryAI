@@ -178,6 +178,52 @@ wprop('crop_berry', 'a ripe strawberry plant: low green leaves with several big 
 wprop('crop_apple', 'a small young apple tree full of shiny red apples', 'magenta', 130)
 wprop('crop_wheat', 'a ripe bunch of tall golden wheat stalks growing from the soil', 'green', 100)
 
+
+# ── 2단계: 직업 체험 · 마을기업 · 새 곳(숲·강가·언덕·바닷가) · 모으기 · 집 ──
+wprop('bld_post', 'a small cute village post office cottage with a red roof, a big red letter box by the door and a wooden sign shaped like an envelope, no writing', 'green', 300)
+wprop('bld_fire', 'a small cute village fire station with a red garage door, a brass bell on top and a coiled hose on the wall, no writing', 'green', 310)
+wprop('bld_clinic', 'a small friendly village clinic cottage with white walls, a mint green roof and a round sign with a simple green heart and leaf, no writing, no cross symbol', 'magenta', 300)
+wprop('bld_museum', 'a small village museum with cream stone walls, four little columns, a triangular roof and a round window, a dinosaur bone decoration above the door, no writing', 'green', 330)
+wprop('bld_juice', 'a small cheerful apple juice workshop building with a wooden press, a big apple shaped sign with no writing, crates of red apples and glass bottles by the door', 'green', 310)
+wprop('bld_windmill', 'a tall cute countryside windmill with white stone walls, a red cap roof and four big wooden sails, a small door and sacks of flour beside it', 'green', 420)
+wprop('bld_depot', 'a small wooden delivery depot shed with a horse cart loaded with crates parked in front, a wooden sign shaped like a wheel, no writing', 'green', 290)
+wprop('bld_power', 'a small eco power station: a wooden hut with three blue solar panels on the roof and a small white wind turbine beside it, flowers around', 'green', 330)
+wprop('bld_school', 'a small cute village schoolhouse with a red roof, a little bell tower and a round clock without numbers, no writing', 'green', 320)
+wprop('prop_firepit', 'a small practice bonfire: a ring of gray stones with a few logs and friendly orange cartoon flames', 'green', 110)
+wprop('prop_light_red', 'a pedestrian traffic light on a black pole showing a glowing RED standing person light on top and a dark lower light', 'magenta', 190)
+wprop('prop_light_green', 'a pedestrian traffic light on a black pole showing a dark upper light and a glowing GREEN walking person light below', 'magenta', 190)
+wprop('prop_letterbag', 'a brown leather postman shoulder bag full of white envelopes', 'green', 70)
+wprop('prop_books', 'a neat stack of five colorful picture books', 'green', 64)
+wprop('prop_wallet', 'a small lost red coin purse with a gold clasp lying on the ground', 'green', 44)
+wprop('prop_trash', 'a crumpled paper bag and an empty juice box lying on the ground as litter', 'green', 44)
+wprop('prop_bin', 'a cute green recycling bin with a round lid and a simple leaf mark, no writing', 'magenta', 90)
+wprop('prop_groceries', 'a woven shopping basket full of vegetables, bread and a milk bottle', 'green', 70)
+wprop('prop_blocks', 'a small tower of colorful wooden toy blocks, slightly toppled with a few blocks on the ground', 'green', 80)
+wprop('prop_festival', 'a festive wooden arch decorated with colorful triangle bunting flags, paper lanterns and balloons', 'green', 280)
+wprop('prop_snowman', 'a cute round snowman with a carrot nose, a red scarf and a little bucket hat', 'green', 130)
+wprop('prop_dock', 'a small wooden fishing pier seen from slightly above with a fishing rod leaning on a post and a tin bucket', 'green', 150)
+wprop('prop_boat', 'a small cute wooden rowing boat with two oars resting on the sand', 'green', 110)
+wprop('prop_parasol', 'a red and white striped beach parasol with a yellow sand bucket and spade', 'green', 190)
+wprop('prop_podium', 'a small wooden village meeting podium with a brass hand bell on it', 'green', 110)
+wprop('prop_easel', 'a wooden painting easel with a blank white canvas and a palette with colorful paint', 'green', 150)
+wprop('tool_rod', 'a simple wooden fishing rod with a red and white float', 'green', 90)
+wprop('tool_net', 'a butterfly catching net with a wooden handle and a white mesh', 'green', 90)
+for _id, _d in [('bug_ladybug', 'a cute red ladybug with black spots'), ('bug_butterfly', 'a cute yellow butterfly with open wings'), ('bug_dragonfly', 'a cute blue dragonfly'),
+                ('bug_beetle', 'a cute shiny brown stag beetle'), ('bug_grasshopper', 'a cute green grasshopper'), ('bug_cicada', 'a cute cicada on a twig'),
+                ('flo_dandelion', 'a yellow dandelion flower with leaves'), ('flo_cosmos', 'a pink cosmos flower with a stem'), ('flo_azalea', 'a branch of magenta azalea blossoms'),
+                ('flo_sunflower', 'a small sunflower with a stem and two leaves'), ('flo_clover', 'a four leaf clover'), ('flo_violet', 'a small purple violet flower with leaves'),
+                ('fish_carp', 'a cute chubby orange carp fish'), ('fish_minnow', 'a cute small silver minnow fish'), ('fish_catfish', 'a cute gray catfish with whiskers'),
+                ('fish_trout', 'a cute rainbow trout fish'), ('fish_crab', 'a cute small red river crab'), ('fish_frog', 'a cute green frog'),
+                ('sea_shell', 'a pink spiral sea shell'), ('sea_starfish', 'a cute orange starfish'), ('sea_clam', 'a white fan shaped clam shell'), ('sea_conch', 'a cream colored conch shell'),
+                ('flour', 'a cloth sack of white flour tied with string, a wheat ear printed as a simple picture'), ('fossil', 'a cute small dinosaur bone fossil in a brown rock'),
+                ('meteor', 'a small glowing space rock with tiny stars around it'), ('pearl', 'an open oyster shell with a shiny white pearl')]:
+    item(_id, _d, 'magenta' if _id in ('bug_grasshopper', 'flo_clover', 'fish_frog', 'bug_dragonfly') else 'green')
+ROOM = (f'{STYLE} Front-view cutaway of an EMPTY cozy room for a decorating game, flat straight-on view, no perspective corners, no characters, no letters or numbers. ')
+add('bg_living', 'cut', ROOM + 'A family living room: a flat warm peach back wall on the upper two thirds with a simple wooden wainscot, a honey wooden plank floor on the lower third, soft daylight. No furniture, no objects.', aspect='16:9', size='2K')
+add('bg_art', 'cut', ROOM + 'A bright art studio: a flat white back wall on the upper two thirds with a few faint cheerful paint splashes, a pale wooden floor on the lower third with a few paint drops, soft daylight. No furniture, no objects.', aspect='16:9', size='2K')
+add('bg_petroom', 'cut', ROOM + 'A playful pet room: a flat soft mint green back wall on the upper two thirds with a pattern of tiny paw prints, a soft cream carpet floor on the lower third, soft daylight. No furniture, no objects.', aspect='16:9', size='2K')
+add('bg_yard', 'cut', f'{STYLE} Front view of an EMPTY small home garden for a decorating game: a wooden picket fence and blue sky with soft clouds on the upper half, a neat green lawn on the lower half, soft daylight. Flat straight-on view. No plants, no objects, no characters, no letters or numbers.', aspect='16:9', size='2K')
+
 BY_ID = {p['id']: p for p in P}
 
 

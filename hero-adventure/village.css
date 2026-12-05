@@ -397,3 +397,50 @@ div.vl-ani { cursor: default; }
 @media (max-height: 460px) { .village-go { padding: 4px 14px; border-radius: 18px; } .vw-chips, .vw-side { top: calc(max(8px, env(safe-area-inset-top, 0px)) + 52px); } .vw-act { padding: 10px 20px; } }
 .vl-room .vl-me { position: absolute; left: 44%; bottom: 3%; height: 46%; width: auto; transform: translateX(-50%); filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .22)); pointer-events: none; animation: vl-me 2.4s ease-in-out infinite; }
 @keyframes vl-me { 50% { transform: translateX(-50%) translateY(-1.5%); } }
+.vw-chip.er { background: #fff3c4; border: 2px solid #ffc93c; animation: vw-hot 1.6s ease-in-out infinite; max-width: 62vw; overflow: hidden; text-overflow: ellipsis; }
+.vw-chip.er i { font-style: normal; color: #c2590a; }
+.vl-job.lock { filter: grayscale(.7); opacity: .75; }
+
+/* ── 마을 생활 2: 박물관 · 마을기업 · 납품 계약 · 집의 방들 · 작품 ── */
+.vl-built img, .vl-built .vl-art { height: clamp(90px, 16vw, 130px); width: auto; }
+.vl-firm { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 10px 6px; }
+.vl-firm-pic img { height: clamp(120px, 26vh, 200px); width: auto; filter: drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
+.vl-firm-pic .vl-emo { font-size: 90px; }
+.vl-firm-main { flex: 1 1 300px; max-width: 560px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+.vl-firm-need { font-size: clamp(17px, 2.6vw, 22px); font-weight: 800; background: #fff8e2; border-radius: 16px; padding: 10px 14px; margin: 0; }
+.vl-firm-need img { height: 34px; width: auto; vertical-align: middle; }
+.vl-firm-out { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.big-btn.off { filter: grayscale(.6); opacity: .7; }
+.vl-deal { display: flex; align-items: center; gap: 12px; background: #eef6ff; border: 2px dashed #7fb2ee; border-radius: 18px; padding: 8px 14px; margin: 8px 0; }
+.vl-deal.done { background: #eaf8e6; border-color: #7fcf74; }
+.vl-deal > div { flex: 1; text-align: left; } .vl-deal p { margin: 2px 0 0; font-size: 15px; }
+.vl-deal .vl-stall-pic img { height: 44px; width: auto; }
+.vl-rooms { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 0 0 6px; }
+.vl-roomtab { border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 800; font-size: 15px; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.12); cursor: pointer; }
+.vl-roomtab.on { background: #ffd95a; } .vl-roomtab.lock { opacity: .6; }
+.vl-hang { position: absolute; top: 12%; width: 17%; display: flex; flex-direction: column; align-items: center; }
+.vl-hang.h0 { left: 14%; } .vl-hang.h1 { left: 41.5%; } .vl-hang.h2 { left: 69%; }
+.vl-hang img { width: 100%; border: 5px solid #b98552; border-radius: 6px; box-shadow: 0 3px 6px rgba(0,0,0,.25); background: #fffdf6; }
+.vl-hang b { font-size: 12px; background: rgba(255,255,255,.9); border-radius: 8px; padding: 1px 8px; margin-top: 3px; white-space: nowrap; }
+.vl-bloom { position: absolute; bottom: 8%; height: 26%; } .vl-bloom img { height: 100%; width: auto; } .vl-bloom .vl-emo { font-size: 44px; }
+.vl-easel { position: absolute; left: 60%; bottom: 6%; height: 62%; background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; animation: vw-hot 1.8s ease-in-out infinite; }
+.vl-easel img { height: 86%; width: auto; } .vl-easel b { background: #ffd95a; border-radius: 999px; padding: 2px 12px; font-size: 15px; }
+.vl-palbig { position: absolute; left: 58%; bottom: 8%; height: 46%; width: auto; }
+.vl-works { display: flex; gap: 10px; overflow-x: auto; padding: 8px 4px; justify-content: safe center; }
+.vl-work { flex: 0 0 auto; width: 132px; display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.1); }
+.vl-work img { width: 100%; border-radius: 6px; } .vl-work b { font-size: 13px; } .vl-work small { font-size: 11px; color: #776; text-align: center; }
+.vl-paint { width: min(100%, 52vh * 1.333, 520px); aspect-ratio: 4 / 3; border-radius: 14px; border: 4px solid #e8d9b8; background: #fffdf6; touch-action: none; cursor: crosshair; display: block; margin: 0 auto; }
+.vl-pal { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.vl-ink { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.18); cursor: pointer; }
+.vl-ink.on { transform: scale(1.22); box-shadow: 0 0 0 3px #ff9c2a; }
+.vl-workbig { width: min(46%, 200px); border-radius: 10px; border: 4px solid #b98552; display: block; margin: 0 auto 6px; }
+.vl-pickw { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 4px 0; }
+.vl-wordb { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 800; font-size: 15px; background: #f1ecff; cursor: pointer; }
+.vl-wordb.on { background: #8a6fe8; color: #fff; }
+.vl-workname { font-size: 22px; font-weight: 900; margin: 6px 0; }
+.vl-opts.col { flex-direction: column; align-items: stretch; }
+.vp-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.vp-works figure { margin: 0; background: #fff; border-radius: 10px; padding: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.vp-works img { width: 100%; border-radius: 6px; display: block; } .vp-works figcaption { display: flex; flex-direction: column; font-size: 12px; margin-top: 4px; } .vp-works b { font-size: 14px; }
+.vp-list > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(0,0,0,.07); font-size: 14px; }
+.vp-list dt { font-weight: 800; } .vp-list dd { margin: 0; }
