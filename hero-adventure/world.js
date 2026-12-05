@@ -98,6 +98,7 @@
       gr.addColorStop(0, col[b.k]); gr.addColorStop(1, col[b.k] + '00');
       x.fillStyle = gr; x.beginPath(); x.arc(b.x, b.y, b.r, 0, 7); x.fill();
     });
+    if (g.extra) g.extra(x, x0, y0, x1, y1); // 높이에 따라 달라지는 땅빛 같은, 곳마다 더 그리는 밑그림(길·개울은 그 위에 놓인다)
     // 밭 흙 · 모래밭 같은 네모난 땅
     (g.soil || []).forEach((s) => {
       if (s.x + s.w < x0 || s.x > x1 || s.y + s.h < y0 || s.y > y1) return;

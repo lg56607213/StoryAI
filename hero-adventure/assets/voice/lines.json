@@ -2943,6 +2943,38 @@
   "speaker": "narr"
  },
  {
+  "text": "밤 껍질을 벗겨요",
+  "speaker": "narr"
+ },
+ {
+  "text": "반죽에 밤을 넣어요",
+  "speaker": "narr"
+ },
+ {
+  "text": "노릇하게 구워요",
+  "speaker": "narr"
+ },
+ {
+  "text": "산딸기를 씻어요",
+  "speaker": "narr"
+ },
+ {
+  "text": "보글보글 졸여요",
+  "speaker": "narr"
+ },
+ {
+  "text": "도토리를 빻아요",
+  "speaker": "narr"
+ },
+ {
+  "text": "저으며 끓여요",
+  "speaker": "narr"
+ },
+ {
+  "text": "식혀서 굳혀요",
+  "speaker": "narr"
+ },
+ {
   "text": "꼬꼬댁! 닭이 달걀을 낳았어요.",
   "speaker": "narr"
  },
@@ -5288,6 +5320,866 @@
  },
  {
   "text": "이층집은 마을이 5단계가 되면 지을 수 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲 지킴이 아저씨",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲길에 왔어요! 길을 따라 전망대까지 올라가 봐요. 힘들면 언제든 쉬어도 돼요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어서 와요, 친구! 숲에서는 길로만 다니고, 모르는 것은 아저씨에게 물어봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "오늘은 비가 와서 길이 미끄러워요. 천천히 걸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "맞아요! 숲을 잘 아는 친구네요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "지금 숲에서 만날 수 있는 것이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "아저씨, 이 버섯은 뭐예요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "아저씨, 이 열매는 뭐예요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "이제 이름을 알았어요. 도감에 실었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "아저씨도 처음 보는 버섯이에요. 모르는 버섯은 만지지도 먹지도 않아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "까맣게 익어 맛있어 보여도, 모르는 열매는 먹지 않아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "바구니에 담았어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "눈으로만 보고 지나갔어요. 잘했어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "다람쥐 몫을 남기고 주웠어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "뿌리는 남기고 먹을 만큼만 캤어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "지금은 철이 아니에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "발자국이 있어요. 조용히 따라가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "딱딱딱 소리가 나요. 조용히 따라가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "깃털이 떨어져 있어요. 조용히 따라가 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "조용히 지켜보았어요. 도감에 그려 넣었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어미 새가 알을 품으러 곧 돌아올 거예요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "징검다리예요. 하나씩 세면서 천천히 건너요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "징검다리를 건넜어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "통나무 다리예요. 난간을 잡고 천천히 건너요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "돌 밑에 아무도 없어요. 돌을 제자리에 덮어 줘요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "겨울에는 가재가 돌 밑 깊이 숨어 겨울잠을 자요. 봄에 다시 만나요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "가재가 집게발을 들고 인사해요. 돌을 제자리에 덮어 주었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "다슬기를 조금만 주웠어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "납작한 돌을 골라 물 위로 던져요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "번 튀었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "나이테를 세어 봐요. 나이테 하나가 한 살이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "맞아요! 나무의 나이를 알아냈어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "이 잎은 어느 나무의 잎일까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "맞아요! 잎과 나무를 짝지었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어린 나무를 심었어요. 날이 지나면 조금씩 자라요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어린 나무가 자라고 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "심은 나무가 다 자랐어요! 숲이 더 푸르러졌어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "어린 나무에 물을 주었어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "쓰레기를 주웠어요. 쓰레기통에 넣어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "쓰레기를 쓰레기통에 넣었어요. 숲이 깨끗해졌어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "쓰레기통이에요. 숲길에서 쓰레기를 보면 주워 와요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "바닥을 평평하게 고르고 텐트를 펴요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "기둥을 세워요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "줄을 당겨 말뚝에 단단히 묶어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "텐트를 다 쳤어요! 들어가서 쉬어 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "텐트 안은 아늑해요. 바람 소리와 새소리가 들려요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "아저씨가 불을 붙였어요. 불에서 한 걸음 떨어져 앉아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "모닥불이 따뜻해요. 불에서 한 걸음 떨어져 앉아 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "치익! 물을 부어 불씨까지 다 껐어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "물통이에요. 모닥불을 끌 때 써요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "밤하늘의 별을 차례대로 눌러 이어 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "별자리를 찾았어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "우주 모험에서 만난 별들도 저 하늘에 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "전망대에 올랐어요! 우리 마을이 한눈에 내려다보여요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "야호!",
+  "speaker": "narr"
+ },
+ {
+  "text": "야호 하고 메아리가 돌아왔어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "전망대까지 올라서 별 다섯 개를 받았어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲길 도장을 찍었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "도장 네 개를 모두 모았어요! 오늘 숲길을 끝까지 올랐어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "삐익! 호루라기 소리를 듣고 아저씨가 찾아왔어요. 멈춰서 불러 주어서 금방 찾았어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "조용히 물러났어요. 벌들도 놀라지 않았어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "천천히 물러나서 아저씨께 알렸어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "정해진 길로 가요. 풀과 작은 동물도 지켰어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "날이 갤 때까지 길을 따라 내려가 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "옹달샘이에요. 계곡물이 여기서 시작돼요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲길은 숲에 오면 오를 수 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲 약속을 스스로 지켰어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "이 나무는 몇 살일까요? 동그란 줄을 세어 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "풀숲 사이로 지름길이 보여요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "정해진 길로만 가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "풀숲으로 들어가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "길 밖에는 미끄러운 곳과 가시가 있어요. 풀과 작은 동물도 밟혀요. 숲에서는 정해진 길로만 다녀요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "나무에 벌집이 있어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "조용히 뒤로 물러나요",
+  "speaker": "narr"
+ },
+ {
+  "text": "손을 휘저어 쫓아요",
+  "speaker": "narr"
+ },
+ {
+  "text": "손을 휘저으면 벌이 놀라서 쏘아요. 벌집을 보면 소리 내지 않고 천천히 뒤로 물러나요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "바위 위에 뱀이 있어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "멈추고 천천히 물러나요",
+  "speaker": "narr"
+ },
+ {
+  "text": "막대기로 건드려요",
+  "speaker": "narr"
+ },
+ {
+  "text": "뱀은 건드리면 놀라서 물 수 있어요. 멈추고, 천천히 물러나서 어른에게 알려요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "안개가 껴서 길이 안 보여요. 길을 잃은 것 같아요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "그 자리에 멈춰 크게 불러요",
+  "speaker": "narr"
+ },
+ {
+  "text": "혼자 이리저리 뛰어가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "돌아다니면 더 멀어져서 찾기 어려워요. 길을 잃으면 그 자리에 멈추고 큰 소리로 불러요. 어른이 찾으러 와요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "처음 보는 까만 열매가 있어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "먹지 않고 아저씨께 여쭤봐요",
+  "speaker": "narr"
+ },
+ {
+  "text": "맛있어 보이니까 먹어 봐요",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲에는 먹으면 배가 아픈 열매가 있어요. 모르는 열매는 입에 넣지 않고 어른에게 먼저 여쭤봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "처음 보는 버섯이에요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "만지지 않고 아저씨께 여쭤봐요",
+  "speaker": "narr"
+ },
+ {
+  "text": "바구니에 얼른 담아요",
+  "speaker": "narr"
+ },
+ {
+  "text": "먹는 버섯과 독버섯은 아주 비슷하게 생겼어요. 모르는 버섯은 만지지 않고 숲 지킴이 아저씨께 여쭤봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "독이 있다고 배운 버섯이에요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "눈으로만 보고 지나가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "예쁘니까 따 가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "독버섯은 만지기만 해도 손에 독이 묻을 수 있어요. 눈으로만 보고 지나가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "먹는 버섯을 찾았어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "바구니에 담아 집에서 익혀 먹어요",
+  "speaker": "narr"
+ },
+ {
+  "text": "그 자리에서 바로 먹어요",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲에서 난 것은 씻고 익혀야 배가 아프지 않아요. 바구니에 담아 가서 어른과 요리해요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "먹구름이 몰려오고 천둥소리가 나요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "길을 따라 내려가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "큰 나무 밑에 숨어요",
+  "speaker": "narr"
+ },
+ {
+  "text": "번개는 높은 나무에 떨어지기 쉬워요. 날씨가 나빠지면 큰 나무 밑에 서지 않고 길을 따라 내려가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "모닥불을 피우고 싶어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "아저씨와 함께 피워요",
+  "speaker": "narr"
+ },
+ {
+  "text": "혼자서 불을 붙여요",
+  "speaker": "narr"
+ },
+ {
+  "text": "불은 순식간에 숲으로 번져요. 불은 꼭 어른과 함께, 정해진 화덕에서만 피워요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "모닥불 놀이를 마쳤어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "물을 부어 불씨까지 꺼요",
+  "speaker": "narr"
+ },
+ {
+  "text": "불이 작아졌으니 그냥 가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "작은 불씨도 바람이 불면 다시 살아나요. 물을 붓고 연기가 안 날 때까지 꺼요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "계곡물에 왔어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "어른과 얕은 곳에서 천천히",
+  "speaker": "narr"
+ },
+ {
+  "text": "물속으로 뛰어 들어가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "계곡 돌은 이끼가 껴서 미끄럽고, 깊은 곳은 물살이 세요. 어른과 함께 얕은 곳에서 천천히 다녀요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲속 동물을 만났어요. 과자를 줄까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "주지 않고 멀리서 봐요",
+  "speaker": "narr"
+ },
+ {
+  "text": "과자를 나눠 줘요",
+  "speaker": "narr"
+ },
+ {
+  "text": "사람이 먹는 것은 동물의 배를 아프게 해요. 스스로 먹이 찾는 법도 잊어버려요. 먹이는 주지 않아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲속 동물을 만났어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "멀리서 조용히 지켜봐요",
+  "speaker": "narr"
+ },
+ {
+  "text": "가까이 뛰어가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "뛰어가거나 큰 소리를 내면 동물이 놀라 달아나요. 멀리서 조용히 지켜보면 오래 볼 수 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "나뭇가지에 알이 든 둥지가 있어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "눈으로만 봐요",
+  "speaker": "narr"
+ },
+ {
+  "text": "알을 꺼내 만져 봐요",
+  "speaker": "narr"
+ },
+ {
+  "text": "사람 냄새가 묻으면 어미 새가 둥지를 떠날 수 있어요. 둥지와 알은 눈으로만 봐요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "열매가 많이 떨어져 있어요. 얼마나 주울까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "다람쥐 몫을 남기고 조금만",
+  "speaker": "narr"
+ },
+ {
+  "text": "하나도 남김없이 모두",
+  "speaker": "narr"
+ },
+ {
+  "text": "열매는 숲속 동물들의 겨울 밥이에요. 다람쥐 몫을 남겨 두고 먹을 만큼만 주워요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲길에 쓰레기가 떨어져 있어요. 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "주워서 쓰레기통에 넣어요",
+  "speaker": "narr"
+ },
+ {
+  "text": "내 것이 아니니 지나가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "쓰레기는 썩지 않고 동물이 먹으면 아파요. 숲에서는 쓰레기를 되가져가요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "가재를 보려고 돌을 들췄어요. 다 보고 나면 어떻게 할까요?",
+  "speaker": "narr"
+ },
+ {
+  "text": "돌을 제자리에 살며시 덮어요",
+  "speaker": "narr"
+ },
+ {
+  "text": "가재를 집에 데려가요",
+  "speaker": "narr"
+ },
+ {
+  "text": "돌 밑은 가재의 집이에요. 가재는 맑은 계곡에서만 살 수 있어요. 보고 나면 돌을 제자리에 덮어 줘요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "표고버섯",
+  "speaker": "narr"
+ },
+ {
+  "text": "갓이 갈색이고 거북 등처럼 갈라져 있어요. 참나무에서 자라는 먹는 버섯이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "송이버섯",
+  "speaker": "narr"
+ },
+ {
+  "text": "소나무 아래에서 자라요. 솔 향기가 나는 귀한 먹는 버섯이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "느타리버섯",
+  "speaker": "narr"
+ },
+ {
+  "text": "나무에 부채처럼 겹겹이 붙어 자라는 먹는 버섯이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "광대버섯",
+  "speaker": "narr"
+ },
+ {
+  "text": "빨간 갓에 하얀 점이 있어요. 예쁘지만 독이 있는 버섯이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "흰알광대버섯",
+  "speaker": "narr"
+ },
+ {
+  "text": "하얗고 깨끗해 보여도 아주 센 독이 있는 버섯이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "노란 독버섯",
+  "speaker": "narr"
+ },
+ {
+  "text": "빛깔이 고와도 독이 있는 버섯이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "이름 모를 버섯",
+  "speaker": "narr"
+ },
+ {
+  "text": "산딸기",
+  "speaker": "narr"
+ },
+ {
+  "text": "여름 숲에서 빨갛게 익는 새콤달콤한 열매예요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "밤",
+  "speaker": "narr"
+ },
+ {
+  "text": "가시 돋친 밤송이 안에 들어 있어요. 가을에 익어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "도토리",
+  "speaker": "narr"
+ },
+ {
+  "text": "참나무의 열매예요. 다람쥐가 가장 좋아해요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "잣",
+  "speaker": "narr"
+ },
+ {
+  "text": "잣나무 솔방울 안에 든 고소한 씨앗이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "이름 모를 열매",
+  "speaker": "narr"
+ },
+ {
+  "text": "쑥",
+  "speaker": "narr"
+ },
+ {
+  "text": "봄에 돋는 향긋한 나물이에요. 떡에도 넣어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "냉이",
+  "speaker": "narr"
+ },
+ {
+  "text": "추위를 이기고 가장 먼저 돋는 나물이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "고사리",
+  "speaker": "narr"
+ },
+ {
+  "text": "끝이 돌돌 말린 나물이에요. 꼭 삶아서 먹어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "달래",
+  "speaker": "narr"
+ },
+ {
+  "text": "작은 알뿌리가 달린 매콤한 봄나물이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "다슬기",
+  "speaker": "narr"
+ },
+ {
+  "text": "맑은 계곡 돌에 붙어 사는 작은 고둥이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "가재",
+  "speaker": "narr"
+ },
+ {
+  "text": "아주 맑은 물에만 사는 가재예요. 보고 나서 돌을 제자리에 덮어 줘요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "참나무",
+  "speaker": "narr"
+ },
+ {
+  "text": "도토리가 열리는 나무예요. 잎 가장자리가 물결 같아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "단풍나무",
+  "speaker": "narr"
+ },
+ {
+  "text": "가을이면 손바닥 같은 잎이 빨갛게 물들어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "은행나무",
+  "speaker": "narr"
+ },
+ {
+  "text": "부채 같은 잎이 가을에 노랗게 물들어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "소나무",
+  "speaker": "narr"
+ },
+ {
+  "text": "바늘 같은 잎이 겨울에도 푸른 나무예요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "다람쥐",
+  "speaker": "narr"
+ },
+ {
+  "text": "다람쥐가 볼에 도토리를 가득 넣고 있어요. 겨울에 먹으려고 땅에 묻어 둬요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "사슴",
+  "speaker": "narr"
+ },
+ {
+  "text": "사슴이 계곡에 물을 마시러 왔어요. 귀를 쫑긋 세우고 있어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "딱따구리",
+  "speaker": "narr"
+ },
+ {
+  "text": "딱딱딱! 딱따구리가 부리로 나무를 쪼아 벌레를 찾아요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "부엉이",
+  "speaker": "narr"
+ },
+ {
+  "text": "부엉이는 낮에는 나무에서 졸고, 밤이 되면 일어나요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "산토끼",
+  "speaker": "narr"
+ },
+ {
+  "text": "산토끼가 풀을 뜯고 있어요. 긴 귀로 작은 소리도 들어요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "북두칠성",
+  "speaker": "narr"
+ },
+ {
+  "text": "국자처럼 생긴 일곱 별, 북두칠성이에요. 북쪽을 알려 줘요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "카시오페이아",
+  "speaker": "narr"
+ },
+ {
+  "text": "더블유 글자처럼 생긴 카시오페이아예요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "오리온",
+  "speaker": "narr"
+ },
+ {
+  "text": "가운데 별 세 개가 나란한 사냥꾼 오리온이에요. 겨울 밤하늘에서 잘 보여요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "오솔길 · 숲길 도장을 찍었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "오솔길이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "계곡 · 숲길 도장을 찍었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "계곡이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "캠핑장 · 숲길 도장을 찍었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "캠핑장이에요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "전망대 · 숲길 도장을 찍었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "전망대예요.",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲 새싹 배지를 받았어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲 친구 배지를 받았어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "숲 지킴이 배지를 받았어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "으뜸 숲 지킴이 배지를 받았어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "하나 번 튀었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "둘 번 튀었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "셋 번 튀었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "넷 번 튀었어요!",
+  "speaker": "narr"
+ },
+ {
+  "text": "다섯 번 튀었어요!",
   "speaker": "narr"
  },
  {

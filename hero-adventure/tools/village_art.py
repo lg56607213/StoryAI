@@ -516,6 +516,9 @@ for _id, _d, _k in [
     ('meal_shake', 'a tall glass of pink strawberry milk with a straw', 'green'),
     ('meal_bibim', 'a bowl of mixed rice with colorful wild vegetables and a fried egg on top (bibimbap)', 'green'),
     ('meal_mushsoup', 'a bowl of creamy mushroom soup with sliced mushrooms on top', 'green'),
+    ('bampang', 'a round golden-brown chestnut bread bun with a whole chestnut on top', 'green'),
+    ('sanjam', 'a small glass jar of dark red wild raspberry jam with a checkered cloth lid', 'green'),
+    ('muk', 'a plate with a wobbly brown block of acorn jelly (dotori-muk) cut into squares', 'green'),
 ]:
     item(_id, _d, _k, 96)
 BY_ID.update({p['id']: p for p in P})

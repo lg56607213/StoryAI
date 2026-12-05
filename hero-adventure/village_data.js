@@ -71,6 +71,10 @@
     { id: 'jam', name: '딸기잼', icon: '🍓', art: 'item_jam', price: 38, need: { berry: 2 }, lv: 3, steps: [['🍓', '딸기를 씻어요'], ['🍲', '보글보글 끓여요'], ['🫙', '병에 담아요']] },
     { id: 'juice', name: '사과주스', icon: '🧃', art: 'item_juice', price: 44, need: { apple: 2 }, lv: 3, steps: [['🍎', '사과를 씻어요'], ['🌀', '갈아요'], ['🧃', '병에 담아요']] },
     { id: 'cloth', name: '옷감', icon: '🧵', art: 'item_cloth', price: 38, need: { wool: 2 }, lv: 3, steps: [['🧶', '양털을 빗어요'], ['🧵', '실을 뽑아요'], ['🪡', '옷감을 짜요']] },
+    // 숲길에서 주운 것으로 만드는 것(forest.js 의 열매)
+    { id: 'bampang', name: '밤빵', icon: '🌰', art: 'item_bampang', price: 30, need: { wheat: 2, nu_bam: 2 }, lv: 3, steps: [['🌰', '밤 껍질을 벗겨요'], ['🥣', '반죽에 밤을 넣어요'], ['🔥', '노릇하게 구워요']] },
+    { id: 'sanjam', name: '산딸기잼', icon: '🍓', art: 'item_sanjam', price: 26, need: { nu_sanddalgi: 4 }, lv: 3, steps: [['🍓', '산딸기를 씻어요'], ['🍲', '보글보글 졸여요'], ['🫙', '병에 담아요']] },
+    { id: 'muk', name: '도토리묵', icon: '🟫', art: 'item_muk', price: 24, need: { nu_dotori: 4 }, lv: 3, steps: [['🌰', '도토리를 빻아요'], ['🍲', '저으며 끓여요'], ['🧊', '식혀서 굳혀요']] },
   ];
 
   // ── 저금 목표 — 다 모으면 마을에 지어진다 ──

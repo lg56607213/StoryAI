@@ -239,5 +239,5 @@
     return a;
   }
 
-  window.WorldData = { PG, AREAS: { village, farm, forest, river, hill, beach, playground }, LOTS, FOLK, PLOTS, FARM, PEN, GATE, GATES, SPOTS, PLACE, EP, V };
+  window.WorldData = { seasonal, PG, AREAS: { village, farm, forest, river, hill, beach, playground }, LOTS, FOLK, PLOTS, FARM, PEN, GATE, GATES, SPOTS, PLACE, EP, V };
 })();
