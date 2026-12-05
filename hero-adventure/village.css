@@ -2,7 +2,6 @@
 #town { background: linear-gradient(#9bdcf5, #c8efc4 55%, #a9df8e); gap: 8px; }
 #town .bar-title { font-size: clamp(22px, 3.6vw, 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #town .hud-right { gap: 5px; }
-.coin-pill b { color: #ffe08a; }
 .town-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 2px 2px 14px; }
 .town-body > * { width: min(100%, 860px); flex: none; }
 .vl-banner { position: relative; height: clamp(74px, 20dvh, 150px); border-radius: 20px; border: 4px solid #fff; background: #bfe6c8 center 38% / cover no-repeat; box-shadow: 0 5px 0 rgba(60, 110, 60, .25); overflow: hidden; }
@@ -326,7 +325,7 @@
   .vl-npc { font-size: 44px; } .vl-built { font-size: 56px; }
   .vl-rock { width: 50px; height: 50px; font-size: 28px; }
 }
-/* 좁은 화면: 위쪽 줄의 코인·별을 작게 */
+/* 좁은 화면: 위쪽 줄의 별을 작게 */
 @media (max-width: 480px) {
   #town .star-pill { font-size: 16px; padding: 4px 9px 4px 5px; border-width: 2px; }
   #town .star-pill i { font-size: 17px; } #town .star-pill b { min-width: 1.2em; }

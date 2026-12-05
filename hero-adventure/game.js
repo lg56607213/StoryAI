@@ -92,6 +92,12 @@
       s.suits = ['hero']; s.suit = 'hero';
     }
     if (!s.pet || typeof s.pet !== 'object' || !s.pet.st) s.pet = null;
+    // 마을 코인은 별과 하나가 되었다(코인 1 = 별 1). 한 번만 옮긴다 — cur 가 2인 저장은 coins 가 다시 붙어 와도(옛 화면이 올린 저장) 옮기지 않는다
+    if (s.cur !== 2 && (typeof s.coins === 'number' || s.town)) {
+      const c = s.coins > 0 ? Math.round(s.coins) : 0;
+      s.stars = (s.stars || 0) + c; s.coinsIn = c; s.cur = 2;
+    }
+    if (s.cur === 2) delete s.coins;
     // 예전 체험판(숲 하나) 진행을 한글 1단계로 옮긴다
     if (s.q != null) {
       s.prog.h1 = { q: Math.min(s.q, 6), step: 0 };
@@ -2701,7 +2707,7 @@
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
   // 마을에서 뒤따라오는 단짝: 키우는 단짝이 있으면 지금 자란 모습과 지어 준 이름으로, 없으면 모험의 단짝으로
   const townPal = () => { const p = myPet(); if (p && p.stage >= 1) return { src: petLook(p), h: [0, 74, 90, 106, 132][p.stage] || 100, name: Pet.name() }; const a = EP[`npc_${pal()}`]; return a ? { src: a.src, h: 96, right: 1 } : null; };
-  Village.init({ save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal });
+  Village.init({ save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal, paid: paidN });
   Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
   window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
   AC.onMe = onMe;
