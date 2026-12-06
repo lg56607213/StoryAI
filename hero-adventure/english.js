@@ -36,10 +36,10 @@
     if (m && !muteShown && $('#enNote')) { muteShown = true; $('#enNote').hidden = false; }
     return m;
   }
-  function sayMix(parts, rate) {
+  function sayMix(parts, rate, on) {
     const m = muteCheck();
     const list = parts.filter((p) => p && p[0] && !(m && p[1] === 'en')).map(([t, l]) => [t, l === 'en' ? 'en-US' : 'ko-KR']);
-    if (list.length) api.speak(list, { rate: rate || 0.82, strict: 1 }); else api.hush();
+    if (list.length) api.speak(list, { rate: rate || 0.82, strict: 1, on }); else api.hush();
   }
   const sayEn = (t, rate) => sayMix([[t, 'en']], rate);
   const sayKo = (t) => sayMix([[t, 'ko']], 0.95);
@@ -551,8 +551,10 @@
         const [en, ko] = u.lines[i];
         bar(i, u.lines.length);
         pane().innerHTML = `<div class="en-card talk"><button class="en-hear big" data-ea="hear" aria-label="다시 듣기">${np.pic}<i>🔊</i></button><div class="en-card-txt"><b class="en-en lg">${esc(en)}</b><span class="en-mean">${ko}</span><em>${i + 1} / ${u.lines.length}</em><button class="big-btn go" data-ea="next">${i < u.lines.length - 1 ? '다음 ▶' : '다 들었어요 ▶'}</button></div></div>`;
-        later(350, () => sayMix([[i ? '' : '문장을 잘 들어 봐요.', 'ko'], [en, 'en']]));
-        on = { hear: () => { S().sfx('tap'); sayEn(en); }, next: () => { S().sfx('tap'); i++; if (i < u.lines.length) show(); else done(); } };
+        const next = () => { window.AutoNext.cancel('line'); S().sfx('tap'); i++; if (i < u.lines.length) show(); else done(); };
+        // 대화는 다 들으면 저절로 다음 문장으로 넘어간다(다시 듣기를 누르면 멈추고, 그때는 단추로 넘긴다)
+        later(350, () => sayMix([[i ? '' : '문장을 잘 들어 봐요.', 'ko'], [en, 'en']], 0, window.AutoNext.arm(() => { if (on && on.next === next && $('#english').classList.contains('active')) next(); }, `${i ? '' : '문장을 잘 들어 봐요. '}${en}`, { gap: 1200 })));
+        on = { hear: () => { window.AutoNext.cancel('line'); S().sfx('tap'); sayEn(en); }, next };
       };
       show();
     };

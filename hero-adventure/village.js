@@ -80,6 +80,8 @@
   /** 말하기. 여러 마디를 주면 마디마다 녹음을 찾으니, 바뀌는 낱말은 따로 떼어 준다 */
   const say = (t, opt) => api.speak(Array.isArray(t) ? t : [t], Object.assign({ rate: 0.85 }, opt));
   const sayEn = (t) => api.speak([t], { lang: 'en-US', rate: 0.8 });
+  /** 읽어 주고, 다 읽으면(game.js AutoNext: 소리가 끝나고 1초쯤 · 소리가 없으면 읽는 시간만큼) fn 을 한 번 부른다. 그사이 화면이 바뀌면 부르지 않는다 */
+  const sayThen = (t, fn, o) => { const list = Array.isArray(t) ? t : [t], r = run; say(list, { on: window.AutoNext.arm(() => { if (r === run) fn(); }, list.join(' '), o) }); };
   // 그림: tools/village_art.py 가 그린 것이 있으면 그것을, 없으면 이모지를 쓴다
   const ART = () => window.VILLAGE_ART || {};
   const pic = (id, emo, cls) => (id && ART()[id] ? `<img class="vl-art${cls ? ` ${cls}` : ''}" src="assets/village/${id}.webp" alt="" loading="lazy" draggable="false">` : `<span class="vl-emo${cls ? ` ${cls}` : ''}">${emo}</span>`);
@@ -238,7 +240,7 @@
     const pl = PLACES.find((p) => p.id === v);
     if (pl && pl.lv && level() < pl.lv) { S().sfx('pop'); return say(`${pl.name}${batchim(pl.name) ? '은' : '는'} 마을이 ${pl.lv}단계가 되면 열려요. 주민의 부탁을 들어주면 마을이 자라요.`); }
     if (v === 'farm') { if (view !== 'home') show('home'); if (area !== 'farm') travel('farm'); return; }
-    run++; api.hush();
+    run++; api.hush(); window.AutoNext.cancel('line');
     view = v;
     const b = body(), walk = v === 'home';
     b.className = `town-body v-${v}`;
@@ -542,8 +544,7 @@
     errand = { def, kind, i: 0, hold: null };
     if (view !== 'home') show('home'); else refreshWorld();
     const who = kind === 'moral' && typeof def.at === 'string' && def.at.startsWith('npc_') ? NPCS[def.at.slice(4)].name : '';
-    tell(def.intro, who);
-    later(Math.min(7000, 1400 + def.intro.length * 110), erNext);
+    bubble(who, def.intro); sayThen(def.intro, erNext, { key: 'er', gap: 900 });
   }
   function erAct() {
     const st = erStage();
@@ -551,11 +552,11 @@
     const fin = () => {
       S().sfx('good');
       if (st.hold) errand.hold = st.hold;
-      if (st.say) tell(st.say, st.whoName || (st.who ? NPCS[st.who].name : ''));
+      if (st.say) bubble(st.whoName || (st.who ? NPCS[st.who].name : ''), st.say);
       const h = W().hero(); W().burst(h.x, h.y - 90, 10);
       errand.i++;
       refreshWorld();
-      later(st.say ? Math.min(6000, 1200 + st.say.length * 110) : 300, erNext);
+      if (st.say) sayThen(st.say, erNext, { key: 'er', gap: 900 }); else later(300, erNext);
     };
     if (st.run) return st.run(fin); // 제 장면이 있는 단계(호스로 불 끄기 · 체온 재기…): 다 하면 fin 을 부른다
     if (st.tool) W().tool({ src: st.tool.art && ART()[st.tool.art] ? vsrc(st.tool.art) : '', emoji: st.tool.emoji, h: 62, dur: 1.3, swings: 2, amp: 0.4, drops: st.tool.drops, dig: st.tool.dig, done: fin }); else fin();
@@ -1024,7 +1025,7 @@
     if (cur.i >= 0) return drawStep();
     const who = cur.who || { name: NPCS[cur.npc].name, pic: npic(cur.npc) };
     body().innerHTML = `<div class="vl-talk"><span class="vl-npc">${who.pic}</span><b class="vl-who">${who.name}</b><p>${cur.ask}</p><button class="big-btn go" data-next>${who.go || '좋아요, 도울게요!'}</button></div>`;
-    later(350, () => say(cur.ask));
+    later(350, () => sayThen(cur.ask, () => { const b = view === 'task' && cur && cur.i < 0 && body().querySelector('[data-next]'); if (b) b.click(); }));
   }
   /** 단계 하나를 그린다. 틀리면 까닭이나 힌트를 주고 다시 — 벌은 없다. 한 번에 맞혔는지는 보호자 기록에 남는다 */
   function drawStep() {
@@ -1259,8 +1260,8 @@
     const go = () => { cur.i++; if (cur.i >= x.scenes.length) taleDone(); else drawTale(); };
     if (sc.say) {
       b.innerHTML = `<div class="vl-step tale">${head}<p>${sc.say}</p><button class="big-btn go" data-tgo>${last ? '끝!' : '다음 ▶'}</button></div>`;
-      later(350, () => say(sc.say));
-      b.querySelector('[data-tgo]').onclick = () => { S().sfx('tap'); run++; api.hush(); go(); };
+      later(350, () => sayThen(sc.say, () => { const n = view === 'tale' && body().querySelector('[data-tgo]'); if (n) n.click(); }));
+      b.querySelector('[data-tgo]').onclick = () => { S().sfx('tap'); run++; api.hush(); window.AutoNext.cancel('line'); go(); };
       return;
     }
     const opts = shuffle(sc.opts.map((o, i) => ({ o, i })));
@@ -1788,7 +1789,7 @@
 
   function open() { api.go('town'); }
   function enter() { const t = T(); if (window.EnBoot) window.EnBoot.warm(t.edu.goals, t.edu.age); if (extState !== 2) { const r = ++run; $('#townWorld').hidden = true; return extLoad(() => { if (r === run && api.screen() === 'town') enter(); }); } show('home'); }
-  function stop() { run++; extCall('leave'); ST.leave(); PGM.leave(); HM.leave(); BD.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
+  function stop() { run++; window.AutoNext.cancel(); extCall('leave'); ST.leave(); PGM.leave(); HM.leave(); BD.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
   function back() {
     S().sfx('tap'); api.hush();
     if (BD.back()) return;  // 단짝 돌보기: 하던 장면을 그만둔다
@@ -1889,7 +1890,7 @@
       if (sl) return slotSheet(sl.dataset.slot);
       const tl = t.closest('[data-tale]');
       if (tl) { S().sfx('good'); return show('tale', tl.dataset.tale); }
-      if (t.closest('[data-next]')) { S().sfx('good'); run++; api.hush(); cur.i = 0; drawStep(); }
+      if (t.closest('[data-next]')) { S().sfx('good'); run++; api.hush(); window.AutoNext.cancel('line'); cur.i = 0; drawStep(); }
     });
   }
 

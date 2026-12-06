@@ -329,9 +329,28 @@
   }
   /** 그 말의 목소리가 기기에 있는가: 'yes' · 'none'(없다 → 글자로 보여 준다) · 'unknown'(목록을 아직 못 받았다 → 일단 말해 본다) */
   const voiceState = (lang) => (!('speechSynthesis' in window) ? 'none' : !voices().length ? 'unknown' : pickVoice(lang) ? 'yes' : 'none');
+  /** 대사 저절로 넘기기(한 곳에서): 소리가 끝나고 1초쯤 뒤에, 소리가 없거나 못 내면 읽는 시간(2.5초 + 글자마다 0.12초, 길어야 9초) 뒤에 fn 을 한 번만 부른다.
+      arm 이 돌려주는 것을 speak · speakParts 의 on 으로 넘기면 소리의 시작 · 끝 · 실패를 받아 시각을 맞춘다. 같은 key 로 다시 arm 하거나 cancel 하면 앞의 것은 사라진다(눌러서 먼저 넘긴 때 두 번 넘어가지 않는다). */
+  const AutoNext = (() => {
+    const slot = {};
+    const cancel = (key) => { (key ? [key] : Object.keys(slot)).forEach((k) => { if (slot[k]) { clearTimeout(slot[k].t); slot[k].tok++; } }); };
+    const readMs = (text) => Math.min(9000, 2500 + 120 * plain(String(text || '')).length);
+    function arm(fn, text, o = {}) {
+      const key = o.key || 'line', s = slot[key] || (slot[key] = { tok: 0, t: 0 });
+      clearTimeout(s.t); const my = ++s.tok;
+      let fired = false;
+      const live = () => my === s.tok && !fired;
+      const set = (ms) => { if (!live()) return; clearTimeout(s.t); s.t = setTimeout(() => { if (!live()) return; if (document.hidden) return set(1500); fired = true; fn(); }, ms); }; // 화면을 안 보고 있을 때는 넘기지 않는다
+      const read = readMs(text), n = plain(String(text || '')).length;
+      set(read);
+      return { start: () => set(Math.min(30000, 4000 + 260 * n)), end: () => set(o.gap || 1000), fail: () => set(read), live };
+    }
+    return { arm, cancel, readMs };
+  })();
+  window.AutoNext = AutoNext;
   let voiceAudio = null, seq = 0; // seq: 이어 말하기(speakParts)의 차례표 — 다른 말이 시작되거나 hush 하면 끊긴다
   /** by 는 말하는 단짝. 단짝의 말은 같은 글이라도 단짝마다 따로 녹음해 두어서 '단짝|글'로 찾는다. */
-  function speak(html, lang = 'ko-KR', by) {
+  function speak(html, lang = 'ko-KR', by, on) {
     seq++;
     if (save.muted) return;
     const key = (t) => vkey(by ? `${by}|${plain(t)}` : t);
@@ -340,7 +359,8 @@
       try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
       if (voiceAudio) voiceAudio.pause();
       voiceAudio = new Audio(clip);
-      voiceAudio.play().catch(() => { /* 자동재생 막힘 */ });
+      if (on) { voiceAudio.onplaying = on.start; voiceAudio.onended = on.end; voiceAudio.onerror = on.fail; }
+      voiceAudio.play().catch(() => { if (on) on.fail(); });
       return;
     }
     if (!('speechSynthesis' in window)) return;
@@ -351,24 +371,26 @@
       u.lang = lang; u.rate = lang.startsWith('ko') ? 0.9 : 0.8; u.pitch = 1.15;
       const v = lang.startsWith('ko') ? null : pickVoice(lang);
       if (v) { u.voice = v; u.lang = v.lang; }
+      if (on) { u.onstart = on.start; u.onend = on.end; u.onerror = on.fail; }
       speechSynthesis.speak(u);
     } catch (e) { /* 무시 */ }
   }
   const speakEn = (t) => speak(t, 'en-US');
   /** 여러 마디를 이어서 말한다(놀이·기초 공부·영어). 마디마다 녹음이 있으면 녹음을, 없으면 기기 음성으로 읽는다.
       마디는 글이거나 [글, 말] 이다(우리말 안내 뒤에 영어를 잇는 영어 쪽). strict: 그 말의 목소리가 기기에 없으면 읽지 않고 넘어간다. */
-  function speakParts(parts, { lang = 'ko-KR', rate = 0.9, strict = false } = {}) {
+  function speakParts(parts, { lang = 'ko-KR', rate = 0.9, strict = false, on = null } = {}) {
     hush();
     if (save.muted) return;
     const my = seq;
     let i = 0;
     const next = () => {
-      if (my !== seq || i >= parts.length) return;
+      if (my !== seq) return;
+      if (i >= parts.length) { if (on) on.end(); return; }
       const p = parts[i++], mixed = Array.isArray(p), t = mixed ? p[0] : p, lg = mixed ? p[1] : lang, ko = lg.startsWith('ko'), clip = ko && VO[vkey(t)];
       if (clip) {
         voiceAudio = new Audio(clip);
-        voiceAudio.onended = next;
-        voiceAudio.play().catch(() => { /* 자동재생 막힘 */ });
+        voiceAudio.onended = next; if (on) voiceAudio.onplaying = on.start;
+        voiceAudio.play().catch(() => { if (on) on.fail(); });
         return;
       }
       if (!('speechSynthesis' in window)) return;
@@ -377,7 +399,7 @@
         if (strict && !ko && !v && voices().length) return next(); // 영어 목소리가 없는 기기: 우리말 목소리로 영어를 읽지 않는다
         u.lang = v ? v.lang : lg; if (v) u.voice = v;
         u.rate = mixed && ko ? 0.95 : rate; u.pitch = 1.15;
-        u.onend = next; u.onerror = next;
+        u.onend = next; u.onerror = next; if (on) u.onstart = on.start;
         speechSynthesis.speak(u);
       } catch (e) { /* 무시 */ }
     };
@@ -394,6 +416,7 @@
   const SAFE = ['', 'title', 'heroes', 'setup', 'modes'];
   let pendingMe = null;
   function go(name) {
+    AutoNext.cancel('line'); // 화면이 바뀌면 저절로 넘기려던 것은 버린다
     if (pendingMe && SAFE.includes(name)) adopt(pendingMe, true);
     if (name === 'modes' && !save.hero) name = 'title';
     if (name === 'heroes' && !roster.ids.length) name = 'title';
@@ -1660,7 +1683,7 @@
     if (who && who.npc) return { name: who.npc, face: who.face || who.mascot || (artSrc(who.art) ? `art:${artSrc(who.art)}` : A.npc[who.id] ? `img:${A.npc[who.id]}` : who.icon) };
     return { name: '', face: who };
   }
-  function say(who, html, btns = [], box = 'world', lang) {
+  function say(who, html, btns = [], box = 'world', lang, on) {
     const sp = speakerOf(who);
     const root = $(`#dlg-${box}`);
     if (!root) return;
@@ -1684,7 +1707,9 @@
       });
       if (AUTO_HIDE[box] && !btns.length) hideTimer[box] = setTimeout(() => root.classList.add('off'), AUTO_HIDE[box]);
     });
-    if (lang !== false) speak(html, lang || 'ko-KR', sp.by);
+    const ab = btns.length === 1 && btns[0].auto ? btns[0] : null, at = screen; // 하나뿐인 '이어 가기' 단추는 다 읽으면 저절로 눌린다(고르는 단추 · 꾹 누르는 단추는 아니다)
+    if (ab) on = AutoNext.arm(() => { if (screen === at && !root.classList.contains('off') && root.querySelector('p').innerHTML === html) ab.fn(); }, html);
+    if (lang !== false) speak(html, lang || 'ko-KR', sp.by, on);
   }
   document.querySelectorAll('.dialog').forEach((d) => d.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
@@ -2089,20 +2114,22 @@
     const { s, k } = storyState.cut, [who, text] = s.lines[k];
     const last = k === s.lines.length - 1;
     const btns = last && s.choice ? [{ label: s.choice, cls: 'go', fn: () => storyNext() }] : [];
-    say(who === 'npc' ? s.npc : who, withName(text), btns, 'cut');
+    // 고를 것이 없는 대사는 다 읽으면 저절로 넘어간다. 눌러도 바로 넘어간다
+    const on = btns.length ? (AutoNext.cancel('line'), null) : AutoNext.arm(() => { const T = typers.cut; if (T && T.finish) T.finish(); cutNext(true); }, withName(text));
+    say(who === 'npc' ? s.npc : who, withName(text), btns, 'cut', undefined, on);
   }
-  function cutNext() {
+  function cutNext(quiet) {
     const c = storyState.cut;
     if (!c || c.wait || screen !== 'cut') return;
-    if (c.k < c.s.lines.length - 1) { c.k++; S.sfx('tap'); cutLine(); }
-    else if (!c.s.choice) { storyState.cut = null; storyNext(); }
+    if (c.k < c.s.lines.length - 1) { c.k++; if (!quiet) S.sfx('tap'); cutLine(); }
+    else if (!c.s.choice) { AutoNext.cancel('line'); storyState.cut = null; storyNext(); }
   }
   $('#cutStage').addEventListener('click', (e) => {
     const c = storyState.cut;
     if (c && c.wait) { if (e.target.closest('#cutStock')) { S.sfx('tap'); storyState.noWait = true; showCut(storyState.ch, c.s); } return; }
     const T = typers.cut; if (T && T.finish) T.finish(); else cutNext();
   });
-  $('#cutSkip').addEventListener('click', () => { hush(); storyState.cut = null; S.sfx('tap'); storyNext(); });
+  $('#cutSkip').addEventListener('click', () => { AutoNext.cancel('line'); hush(); storyState.cut = null; S.sfx('tap'); storyNext(); });
   window.addEventListener('keydown', (e) => {
     if (screen !== 'cut' || (e.key !== ' ' && e.key !== 'Enter') || e.repeat || !modal.hidden || (storyState.cut && storyState.cut.wait)) return;
     e.preventDefault();
@@ -2244,7 +2271,7 @@
     $('#mathAns').textContent = ans; $('#mathAns').classList.add('got');
     S.sfx('win'); confetti(24); FX.burstAt(b, { n: 12 });
     gainExp(10);
-    say(s.who, withName(s.done), [{ label: '좋아! ▶', cls: 'go', fn: () => { hush(); storyNext(); } }], 'math');
+    say(s.who, withName(s.done), [{ label: '좋아! ▶', cls: 'go', auto: 1, fn: () => { hush(); storyNext(); } }], 'math');
   });
 
   // ── 쓰기 (한글·영어 따라 쓰기) ─────────────────────────────
