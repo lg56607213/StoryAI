@@ -172,10 +172,43 @@
 
   // ── 마을 등급 ─────────────────────────────────────────────
   function plotCount(lv) { return 4 + Math.min(4, Math.max(0, lv - 1)); }
-  const points = () => { const t = T(); return t.built.length * 3 + t.reqN + Object.keys(t.tales).length + Object.keys(t.er).length; }; // 처음 해 본 직업·마음 이야기도 한 점씩
+  // 마을 점수가 나오는 곳(여기 한 군데): 등급 계산도, 화면의 '다음 목표' 카드도 이것을 쓴다. 처음 해 본 직업 · 마음 이야기도 한 점씩
+  const BUILD_PTS = 3;
+  const PT_SRC = { built: (t) => t.built.length * BUILD_PTS, req: (t) => t.reqN, tales: (t) => Object.keys(t.tales).length, er: (t) => Object.keys(t.er).length };
+  const points = () => { const t = T(); return Object.values(PT_SRC).reduce((a, f) => a + f(t), 0); };
   const levelOf = (pts) => LEVELS.filter((l) => pts >= l.pts).pop();
   const level = () => T().lv;
   const LV = () => LEVELS[level() - 1];
+  /** 다음 마을 단계까지 남은 것. 가장 높은 단계면 null. ways 는 점수를 얻는 길(남은 것만) — 맨 앞이 지금 권하는 것 */
+  function levelGoal() {
+    const t = T(), next = LEVELS[level()];
+    if (!next) return null;
+    const have = points(), left = QUESTS.filter((q) => !t.quests[q.id]), br = left.find((q) => q.id === 'bridge'), q = br || left[0]; // 다리는 병원 · 학교 · 강가 가는 길을 열어서 먼저 권한다
+    const rq = reqLeft(), tl = TALES.filter((x) => !t.tales[x.id]).length, jb = JOBS.concat(STORIES).filter((x) => !t.er[x.id]).length, gl = GOALS.filter((g) => !t.built.includes(g.id))[0];
+    const ways = [];
+    if (q) ways.push({ k: 'build', icon: '🔨', head: q.name, text: `마을 일 알림판에서 ${q.name}`, sub: q.id === 'bridge' ? '다리를 놓으면 병원 · 학교 · 강가 가는 길이 열려요' : `지을 것이 ${left.length}가지 남았어요`, pts: BUILD_PTS, at: 'board' });
+    if (rq) ways.push({ k: 'req', icon: '📋', head: '주민의 부탁 들어주기', text: '느낌표가 뜬 주민의 부탁 들어주기', sub: `오늘 ${rq}가지 남았어요`, pts: 1, at: null });
+    if (tl) ways.push({ k: 'tale', icon: '🦉', head: '지혜 이야기 듣기', text: '지혜 나무에서 새 이야기 듣기', sub: `새 이야기 ${tl}가지`, pts: 1, at: 'wisetree' });
+    if (jb) ways.push({ k: 'job', icon: '👔', head: '새 일 해 보기', text: '처음 해 보는 직업 체험 · 마음 이야기', sub: `안 해 본 것 ${jb}가지`, pts: 1, at: 'works' });
+    if (gl) ways.push({ k: 'save', icon: '🐷', head: `${gl.name} 짓기`, text: `저금통에 별을 모아 ${gl.name} 짓기`, sub: `별 ${gl.cost}개가 모이면 지어요`, pts: BUILD_PTS, at: 'bank' });
+    return { next, have, need: next.pts, from: LV().pts, ways };
+  }
+  let goalAt = null, goalT = 0; // '가는 길 보기'를 누르면 길잡이 화살표가 잠깐 그곳을 가리킨다
+  const goalChip = () => { const g = levelGoal(); return g && g.ways.length ? `<button class="vw-chip goal" data-wc="goal" aria-label="다음 목표 보기">🎯 <span>다음 목표: ${g.ways[0].head}</span> <b>${g.have}/${g.need}</b></button>` : g ? `<button class="vw-chip goal" data-wc="goal" aria-label="다음 목표 보기">🎯 <span>다음 목표: ${g.next.name}</span> <b>${g.have}/${g.need}</b></button>` : ''; };
+  function goalSheet() {
+    const g = levelGoal();
+    if (!g) return;
+    const pct = Math.max(4, Math.min(100, Math.round(((g.have - g.from) / (g.need - g.from)) * 100)));
+    overlay(`<h2>🎯 ${g.next.name}까지</h2><div class="vq-bar"><i style="width:${pct}%"></i><b>마을 점수 ${g.have} / ${g.need}</b></div><p class="vl-sub">${g.next.lv}단계가 되면 열려요: ${g.next.open}</p>
+      <div class="vq-ways">${g.ways.map((w, i) => `<button class="vq-way${i ? '' : ' first'}" data-vq="${i}"><i>${w.icon}</i><span><b>${w.text}</b><em>${w.sub}</em></span><u>＋${w.pts}점</u></button>`).join('') || '<p class="vl-sub">내일 주민의 새 부탁을 들어주면 점수가 올라요.</p>'}</div><p class="vl-sub">하나를 누르면 가는 길을 화살표로 알려 줘요.</p>`, (e) => {
+      const b = e.target.closest('[data-vq]');
+      if (!b) return;
+      const w = g.ways[+b.dataset.vq];
+      S().sfx('good'); closeOverlay(); goalAt = w.at; goalT = Date.now() + 90000; todoAt = 0;
+      tell(area === 'village' ? `${w.text}${batchim(w.text) ? '을' : '를'} 해 봐요. 노란 화살표를 따라가요.` : `마을로 가서 ${w.text}${batchim(w.text) ? '을' : '를'} 해 봐요.`);
+    });
+    later(300, () => say(g.ways.length ? `${g.next.name}까지 마을 점수 ${g.need - g.have}점이 남았어요. ${g.ways[0].text}${batchim(g.ways[0].text) ? '을' : '를'} 해 봐요.` : `${g.next.name}까지 마을 점수 ${g.need - g.have}점이 남았어요.`));
+  }
   /** 점수가 찼으면 등급을 올리고 알린다. 새것이 열리는 것은 그리는 쪽이 등급을 보고 정한다 */
   function checkLevel() {
     const t = T(), now = levelOf(points()).lv;
@@ -473,7 +506,8 @@
     if (curArea && sky0().part !== partShown) { refreshWorld(); todoAt = now; } // 아침·저녁이 되면 주민들이 자리를 옮긴다
     const ents = W()._s.ents, h = W().hero(), near = (list) => list.sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0] || null;
     const by = (b) => ents.filter((e) => e.badge === b && e.act);
-    let e = near(by('⭐')) || near(by('!')) || near(by('💛'));
+    if (goalAt && (now > goalT || $('#town .vl-over'))) goalAt = null;
+    let e = near(by('⭐')) || (goalAt && (area === 'village' ? ents.find((x) => x.id === goalAt) : ents.find((x) => x.id === (extCall('route', 'village', area)[0] || 'toVillage')))) || near(by('!')) || near(by('💛'));
     if (!e && area === 'farm') e = near(by('🧺')) || near(by('💧'));
     if (!e) { // 다른 곳에 할 일이 남아 있으면 그곳으로 가는 길목을 가리킨다
       const st = erStage(), rs = reqState(), r = todaysRequests().find((x) => !rs.done.includes(x.id));
@@ -691,7 +725,7 @@
     if (view !== 'home') return;
     const t = T(), left = reqLeft(), cc = carryCount(), sk = sky();
     const est = erStage();
-    $('#vwChips').innerHTML = `${est ? `<button class="vw-chip er" data-wc="er">⭐ ${est.k === 'go' ? est.label.replace(/^\S+\s/, '') : '이어서 하기'} <i>▶</i></button>` : ''}${!est && !left && area === 'village' && W()._s.ents.some((x) => x.badge === '💛') ? '<button class="vw-chip hot" data-wc="story">💛 오늘의 이야기</button>' : ''}<button class="vw-chip${left && !est ? ' hot' : ''}" data-wc="req">${left ? `📋 오늘의 부탁 <b>${left}</b>` : '✅ 오늘의 부탁 끝!'}</button><button class="vw-chip" data-wc="bag">🧺 <b>${cc}</b></button>${area === 'farm' ? `<button class="vw-chip" data-wc="can">💧 <b>${t.can}/${canMax()}</b></button>` : ''}<button class="vw-chip" data-wc="sky">${sk.icon}</button>`;
+    $('#vwChips').innerHTML = `${goalChip()}${est ? `<button class="vw-chip er" data-wc="er">⭐ ${est.k === 'go' ? est.label.replace(/^\S+\s/, '') : '이어서 하기'} <i>▶</i></button>` : ''}${!est && !left && area === 'village' && W()._s.ents.some((x) => x.badge === '💛') ? '<button class="vw-chip hot" data-wc="story">💛 오늘의 이야기</button>' : ''}<button class="vw-chip${left && !est ? ' hot' : ''}" data-wc="req">${left ? `📋 오늘의 부탁 <b>${left}</b>` : '✅ 오늘의 부탁 끝!'}</button><button class="vw-chip" data-wc="bag">🧺 <b>${cc}</b></button>${area === 'farm' ? `<button class="vw-chip" data-wc="can">💧 <b>${t.can}/${canMax()}</b></button>` : ''}<button class="vw-chip" data-wc="sky">${sk.icon}</button>`;
     if (area === 'playground') $('#vwChips').insertAdjacentHTML('beforeend', PGM.chips());
     if (area === 'trail') $('#vwChips').insertAdjacentHTML('beforeend', `${FR.chips()}<button class="vw-chip" data-wc="fbook">📒 숲 도감</button>`);
     if (area === 'home') $('#vwChips').insertAdjacentHTML('beforeend', `${HM.chips()}<button class="vw-chip" data-wc="hbook">📒 도감</button><button class="vw-chip" data-wc="hcard">🏅 자랑 카드</button>`);
@@ -701,6 +735,7 @@
   function chipTap(k) {
     const t = T();
     S().sfx('tap');
+    if (k === 'goal') return goalSheet();
     if (k[0] === 'x') return void EXTS().some((m) => m.chipTap && m.chipTap(k));
     if (k === 'bdalbum') return BD.albumOpen();
     if (k.startsWith('bd')) return BD.chipTap(k);
