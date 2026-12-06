@@ -1505,3 +1505,38 @@ p { margin: 0; }
 .study-card.moved { opacity: .92; }
 .study-card.moved em { color: #2f6fd0; }
 .en-tag { font-style: normal; font-family: 'Andika', 'Comic Sans MS', 'Trebuchet MS', sans-serif; font-size: 15px; line-height: 1.5; padding: 0 9px; border-radius: 99px; background: #e5f2ff; color: #1f5fae; border: 2px solid #b9d8f7; }
+
+/* 단짝 방의 내 캐릭터와 같이 돌보는 장면(petroom.js) */
+.pet-hero { position: absolute; left: calc(var(--x, 17) * 1%); bottom: 3%; height: calc(var(--tall, .74) * 100%); translate: -50% 0; z-index: 3; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.pet-hero img { display: block; height: 100%; width: auto; max-width: none; pointer-events: none; transform-origin: 50% 100%; scale: var(--face, 1) 1; animation: pet-idle 2.2s ease-in-out infinite; }
+.pet-hero.walk img { animation: pet-walk .42s ease-in-out infinite; }
+.pet-hero.hop { animation: pet-jump .6s cubic-bezier(.3, 1.4, .6, 1); }
+.pet-hero.hop.small { animation-name: pet-hop-small; }
+@keyframes pet-hop-small { 30% { transform: translateY(-7%); } 60% { transform: translateY(0); } }
+.pet-hero.cheer img { animation: pet-wiggle .5s ease-in-out 2; }
+.pet-hero .pet-shadow { bottom: -2%; }
+.pet-hero-talk { left: 72%; }
+#pet.night .pet-hero img { filter: brightness(.55); }
+.pet-me.carried { bottom: 22%; z-index: 4; transition: left .3s linear, bottom .4s ease-out; }
+.pet-me.carried.lift { bottom: 46%; transition: bottom .45s ease-out; }
+.pet-me.laid { z-index: 4; }
+.pet-me.laid img { animation: none; }
+.pet-me.hiding img { opacity: .15; transition: opacity .3s; }
+.pet-me.carried img, .pet-me.laid img { animation: none; }
+.pet-prop { position: absolute; left: 50%; bottom: 3%; height: calc(var(--h, 12) * 1%); translate: -50% 0; z-index: 4; line-height: 1; pointer-events: none; transition: left .35s ease-in-out, bottom .35s ease-in-out, rotate .25s ease-in-out; transform-origin: 50% 100%; }
+.pet-prop img { display: block; height: 100%; width: auto; max-width: none; scale: var(--f, 1) 1; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .14)); }
+.pet-prop .pet-emo { display: block; height: 100%; font-size: calc(var(--h, 12) * .78cqh); line-height: 1.1; }
+.pet-prop.in { z-index: 5; }
+.pet-prop.in .pet-emo { font-size: calc(var(--h, 30) * .3cqh); }
+.pet-prop.clip img { clip-path: inset(44% 0 0 0); }
+.pet-prop.off img { filter: brightness(.3); }
+.pet-prop.bub { animation: pet-bub 1.5s ease-out forwards; }
+@keyframes pet-bub { to { translate: calc(-50% + var(--dx, 0%)) -140%; opacity: 0; } }
+.hat-card.hot { border-color: var(--accent); animation: pulse-btn .8s ease-in-out infinite; }
+.gift-pic img { height: 54px; width: auto; }
+.hat-card em { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 돌봄 상황(petneeds.js): 창문 햇빛 · 그림자 놀이 · 마당 */
+.pet-prop.glow img { filter: brightness(1.25) drop-shadow(0 0 14px rgba(255, 224, 138, .95)); }
+.pet-prop.shade .pet-emo { filter: brightness(0); opacity: .75; scale: 1.6; }
+#pet.dim .pet-bg { filter: brightness(.45); }
+#pet.outside .pet-bg { filter: sepia(.25) hue-rotate(45deg) saturate(1.1); }

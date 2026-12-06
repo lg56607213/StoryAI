@@ -2782,7 +2782,9 @@
 
   // ── 시작 ──────────────────────────────────────────────────
   Pet.init({ save: () => save, stars: starN, spendStars, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite,
-    care: (k) => { go('town'); Village.care(k); }, // 밥·놀이·씻기·잠은 우리 집에서 내 캐릭터가 직접 한다(buddy.js)
+    care: (k) => { go('town'); Village.care(k); }, // 이사 같은 마을 일은 우리 집·마을에서(buddy.js)
+    // 단짝 방에 서 있는 내 캐릭터 그림(갈아입은 옷 포함) — world.js 의 drawHero 와 같은 규칙
+    heroArt: (key, f) => { const a = artOf(save), suit = save.suit || 'hero'; const worn = suit !== 'hero' ? ((key !== 'down' && a[`hero_suit_${suit}_${key}`]) || a[`hero_suit_${suit}`]) : null; const im = worn || (key === 'cheer' ? a.hero_cheer : null) || a[`hero_${key}_${f || 0}`] || a[`hero_${key}_0`] || a.hero_down_0; return { src: im ? im.src : '', side: !worn || !!(key !== 'down' && a[`hero_suit_${suit}_${key}`]) }; },
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });

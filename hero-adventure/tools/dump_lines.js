@@ -49,6 +49,10 @@ require('../pet.js');
 Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
 // 단짝이 방에서 직접 하는 말 (pet.js 의 TALK) — 단짝마다 자기 목소리로
 Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => addPal(t, p)));
+// 단짝 방에서 내 캐릭터가 같이 돌볼 때의 해설(petroom.js) — 단짝이 하는 말은 buddy.js 를 읽은 뒤 아래에서
+require('../petroom.js'); require('../petneeds.js');
+window.PetRoom.lines().forEach((t) => add(t, 'narr'));
+window.PetNeeds.lines().forEach((t) => add(t, 'narr'));
 // 놀이 (play.js 의 lines) · 기초 공부 (study.js 의 lines)
 require('../hangul.js'); require('../play.js'); require('../study.js');
 SEC = 0; window.Study.sounds().forEach((t) => add(t, 'narr')); // 기초 한글: 낱자 이름 · 글자 하나하나 소리 (태블릿에 한국어 목소리가 없어도 들리게)
@@ -64,6 +68,8 @@ SEC = 1; window.Village.coreLines().forEach((t) => add(t, 'narr'));
 SEC = 3; window.Village.lines().forEach((t) => add(t, 'narr'));
 // 마을을 걸어 다니는 단짝 친구들(friends.js)의 인사 — 단짝마다 자기 목소리로
 window.Friends.palLines().forEach(([p, t]) => addPal(t, p));
+// 단짝 방 · 우리 집에서 키우는 단짝이 하는 말(buddy.js 의 PT, petroom.js) — 단짝마다 자기 목소리로
+Object.keys(PALS).forEach((p) => window.PetRoom.palLines().concat(window.PetNeeds.palLines()).forEach((t) => addPal(t, p)));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));

@@ -1,5 +1,6 @@
 /* 단짝 키우기 — 알에서 깨어난 단짝을 키운다. 이 화면은 알 고르기·깨우기·이름 짓기·선물·쓰다듬기·약 바르기(글자 쓰기)를 맡고,
-   밥 주기·놀아 주기·씻기기·재우기는 걸어 다니는 우리 집에서 아이의 캐릭터가 직접 한다(buddy.js — 아래 단추가 그리로 데려간다).
+   밥 주기·놀아 주기·씻기기·재우기는 이 방 안에서 아이의 캐릭터가 단짝과 같이 한다(petroom.js — 방에 내 캐릭터가 함께 있다).
+   같은 일을 걸어 다니는 우리 집에서도 할 수 있다(buddy.js). 늘고 주는 양과 자라는 규칙은 여기 하나다(fed/played/washed/sleep).
    유아 → 어린이 → 청소년 → 성인으로 한 주에 한 단계씩(밥을 넉넉히 먹어야) 자라 3주~한 달 만에 성인이 되고,
    성인이 되면 사흘 뒤 마을에 제 집을 짓고 이웃이 된다(이사는 buddy.js. 이웃이 된 단짝은 save.petGone 에 남고, 사 준 선물 save.petGifts 는 방에 그대로 있다).
    그 뒤에는 새 알을 골라 다시 키운다. 가끔 일이 생긴다(모기, 다침, 응가). 오래 안 와도 삐지거나 아프지 않고, 돌아오면 반겨 줄 뿐이다.
@@ -85,7 +86,7 @@
     adult: '와, 다 자라서 멋진 성인이 되었어요! 곧 마을에 제 집을 짓고 이웃이 될 거예요.',
     left: '단짝이 마을의 이웃이 되었어요! 새로운 알을 골라서 또 키워 볼까요?',
     back: '보고 싶었대요! 다시 와 줘서 정말 기뻐해요.',
-    home: '밥 주기, 놀아 주기, 씻기기, 재우기는 우리 집에서 친구가 직접 해 줘요.',
+    home: '밥 주기, 놀아 주기, 씻기기, 재우기는 이 방에서 친구가 단짝이랑 같이 해요.',
     name: '단짝의 이름을 지어 주세요!',
   };
   // 단짝이 직접 하는 말 — 단짝마다 자기 목소리로 녹음한다 (tools/dump_lines.js)
@@ -194,6 +195,16 @@
     said = key;
     if (BRIEF.includes(key)) capT = setTimeout(() => { if (said === key) { el.hidden = true; said = ''; } }, 6500);
   }
+  /** 해설이 글 그대로 말한다(petroom.js 의 장면) — 잠깐 보였다 사라진다 */
+  function sayText(text) {
+    const el = $('#petSay');
+    clearTimeout(capT);
+    el.textContent = text; el.hidden = false;
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    api.speak(text);
+    said = '#';
+    capT = setTimeout(() => { if (said === '#') { el.hidden = true; said = ''; } }, 7000);
+  }
   function setBar(html) { $('#petBar').innerHTML = html; }
   const barBtn = (act, icon, label, cls = '') => `<button class="pet-btn ${cls}" data-pet="${act}"><i>${icon}</i><b>${label}</b></button>`;
 
@@ -210,6 +221,7 @@
   }
   function leave() {
     active = false;
+    if (window.PetRoom) window.PetRoom.cancel();
     clearInterval(timer); cancelAnimationFrame(raf); clearTimeout(capT);
     clearTimeout(walkT); clearTimeout(talkT); clearTimeout(poseT); itch = null;
     const p = P();
@@ -290,6 +302,7 @@
     $('#petStats').innerHTML = STATS.map((s) => `<div class="pet-stat" data-stat="${s.id}"><i>${s.icon}</i><span><u></u></span></div>`).join('');
     bindPat($('#petMe'));
     mode = 'idle';
+    if (window.PetRoom) window.PetRoom.mount(); // 내 캐릭터도 방에 들어온다
     refresh(true);
   }
 
@@ -311,8 +324,8 @@
     const mood = p.asleep ? 'asleep' : p.sulk ? 'sulk' : p.ev && p.ev.type === 'hurt' ? 'hurt' : p.ev ? 'bugged' : sad ? 'sad' : 'happy';
     if (!me.classList.contains(mood)) { me.classList.remove(...MOODS); me.classList.add(mood); }
     $('#petMark').className = `pet-mark ${p.ev && p.ev.type === 'hurt' ? (p.ev.step ? 'wound mild' : 'wound') : p.band && Date.now() - p.band < HOUR ? 'band' : ''}`;
-    const bubble = $('#petBubble');
-    const think = p.asleep ? '💤' : p.sulk ? '💢' : p.ev && p.ev.type === 'hurt' ? '😢' : p.ev ? '😖' : sad ? low.icon : '';
+    const bubble = $('#petBubble'), needIcon = window.PetNeeds ? window.PetNeeds.icon(p) : '';
+    const think = p.asleep ? '💤' : p.sulk ? '💢' : p.ev && p.ev.type === 'hurt' ? '😢' : p.ev ? '😖' : needIcon || (sad ? low.icon : '');
     bubble.textContent = think; bubble.hidden = !think;
     // 응가
     const floor = $('#petFloor');
@@ -340,9 +353,10 @@
       setBar(barBtn('medi', art('prop_item_medicine', '🧴'), '✏️ 약 바르기', p.ev.step ? 'done' : 'glow') + barBtn('band', art('prop_item_bandage', '🩹'), '✏️ 밴드 붙이기', p.ev.step ? 'glow' : ''));
       if (!wrote) caption(p.ev.step ? 'next' : 'hurt');
     } else {
-      // 돌보기는 우리 집에서 내 캐릭터가 직접 한다 — 단추를 누르면 집으로 가서 그 일을 시작한다
-      setBar(barBtn('home:feed', '🍚', '밥 주기', low.id === 'food' && sad ? 'glow' : '') + barBtn('home:play', '🧸', '놀아 주기', low.id === 'fun' && sad ? 'glow' : '')
-        + barBtn('home:wash', '🛁', '씻기기', low.id === 'clean' && sad ? 'glow' : '') + barBtn('home:sleep', '🌙', '재우기', low.id === 'rest' && sad ? 'glow' : '') + barBtn('shop', '🎁', '선물 가게'));
+      // 돌보기는 이 방에서 내 캐릭터가 단짝과 같이 한다(petroom.js)
+      const l = window.Buddy ? window.Buddy.lvOf(p) : 1;
+      setBar((needIcon ? barBtn('care:need', needIcon, window.PetNeeds.name(p), 'glow') : '') + barBtn('care:feed', l ? '🍚' : '🍼', l >= 2 ? '같이 밥 먹기' : '밥 주기', low.id === 'food' && sad ? 'glow' : '') + barBtn('care:play', '🧸', '놀아 주기', low.id === 'fun' && sad ? 'glow' : '')
+        + barBtn('care:wash', '🛁', l >= 2 ? '같이 씻기' : '씻기기', low.id === 'clean' && sad ? 'glow' : '') + barBtn('care:sleep', '🌙', l >= 4 ? '잘 자 인사' : '재우기', low.id === 'rest' && sad ? 'glow' : '') + barBtn('shop', '🎁', '선물 가게'));
       if (p.missed) { p.missed = 0; api.persist(); said = ''; caption('back'); joy('보고 싶었어!', 14); }
       else if (p.poop) caption('poop');
       else if (p.found) caption('found');
@@ -360,6 +374,8 @@
     if (++ticks % 10 === 0) api.persist();
     refresh();
     idle(Date.now());
+    if (window.PetRoom) window.PetRoom.tick();
+    if (window.PetNeeds && mode === 'idle' && !job) window.PetNeeds.tick(p, true); // 때때로 무언가를 바란다
   }
 
   // ── 자라기 ────────────────────────────────────────────────
@@ -470,30 +486,31 @@
     poseT = setTimeout(() => me.classList.remove(cls), ms);
   }
   /** 단짝이 말한다 — 말풍선을 띄우고 단짝 목소리로 읽는다 */
-  function talk(key, ms = 2800) {
+  function talk(key, ms = 2800) { return talkText(TALK[key], ms); }
+  function talkText(text, ms = 2800) {
     const el = $('#petTalk'), p = P();
-    if (!el || !p) return;
-    el.textContent = TALK[key];
+    if (!el || !p || !text) return;
+    el.textContent = text;
     el.classList.toggle('left', pos > 50);
     el.hidden = false;
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     talkAt = Date.now();
-    api.speak(TALK[key], 'ko-KR', p.kind);
+    api.speak(text, 'ko-KR', p.kind);
     clearTimeout(talkT);
     talkT = setTimeout(() => { el.hidden = true; }, ms);
   }
-  /** x(왼쪽 %)까지 뒤뚱뒤뚱 걸어간다 */
-  function walkTo(x, fast, done) {
+  /** x(왼쪽 %)까지 뒤뚱뒤뚱 걸어간다. free 면 방 끝(가구 자리)까지도 간다 */
+  function walkTo(x, fast, done, free) {
     const me = $('#petMe');
     if (!me) return;
-    x = clamp(x, WALK[0], WALK[1]);
+    x = free ? clamp(x, 4, 96) : clamp(x, WALK[0], WALK[1]);
     const d = Math.abs(x - pos);
     if (d < 3) { if (done) done(); return; }
     const ms = Math.max(320, d * (fast ? 20 : 36));
     face = x < pos ? -1 : 1;
     pos = x;
     me.style.setProperty('--face', face);
-    me.style.transition = `left ${ms}ms linear`;
+    me.style.transition = `left ${ms}ms linear, bottom .4s ease-out`;
     me.style.left = `${x}%`;
     me.classList.add('walk');
     me.classList.toggle('fast', !!fast);
@@ -502,6 +519,20 @@
     clearTimeout(walkT);
     walkT = setTimeout(() => { me.classList.remove('walk', 'fast'); if (done) done(); }, ms);
   }
+  /** 내 캐릭터에게 안기거나 손을 잡고 같이 움직인다(petroom.js): ms 동안 x 로 미끄러진다 */
+  function slide(x, ms, quiet) {
+    const me = $('#petMe');
+    if (!me) return;
+    if (!quiet) { face = x < pos ? -1 : 1; me.style.setProperty('--face', face); }
+    pos = clamp(x, 2, 98);
+    me.style.transition = `left ${ms}ms linear, bottom .4s ease-out`;
+    me.style.left = `${pos}%`;
+    if (!quiet) me.classList.add('walk');
+    const t = $('#petTalk'); if (t) t.classList.toggle('left', pos > 50);
+    clearTimeout(walkT);
+    walkT = setTimeout(() => me.classList.remove('walk', 'fast'), ms);
+  }
+  const setFace = (f) => { const me = $('#petMe'); face = f; if (me) me.style.setProperty('--face', f); };
   /** 다른 일(밥·놀이·씻기·잠)을 시작하면 하던 짓을 멈춘다. home 이면 가운데로 돌아온다 */
   function settle(home) {
     const me = $('#petMe'), t = $('#petTalk');
@@ -674,7 +705,7 @@
     if (!p || !p.born) return;
     if (p.st.rest >= 60) care(2);
     p.asleep = 0;
-    if (active) { S().sfx('good'); said = ''; caption(''); }
+    if (active) { S().sfx('good'); said = ''; caption(''); if (window.PetRoom) window.PetRoom.woke(); }
     api.persist();
     if (active) refresh();
   }
@@ -876,7 +907,9 @@
     const act = btn.dataset.pet;
     S().sfx('tap');
     if (act === 'back') back();
-    else if (act.startsWith('home:')) api.care(act.slice(5)); // 우리 집으로 가서 내 캐릭터가 직접 한다
+    else if (act === 'tap') { if (window.PetRoom) window.PetRoom.tap(); } // 장면의 큰 단추
+    else if (act.startsWith('care:')) { if (window.PetRoom) window.PetRoom.start(act.slice(5)); } // 이 방에서 내 캐릭터가 단짝과 같이 한다
+    else if (act.startsWith('home:')) api.care(act.slice(5)); // 우리 집으로 가서 한다(예전 단추)
     else if (act === 'wake') wake();
     else if (act === 'shop') openShop();
     else if (act === 'medi' || act === 'band') heal(act, btn);
@@ -894,6 +927,14 @@
       api = a;
       $('#pet').addEventListener('click', onClick);
       $('#pet').addEventListener('pointerdown', onDown);
+      if (window.PetRoom) window.PetRoom.init(a, {
+        P, name: () => petName(P()), walkTo, slide, face: setFace, pos: () => pos, pose, joy, setBar, talkText, sayText, settle, refresh, free: () => free(),
+        fed, played, washed, sleep, wake, art: () => { const p = P(); return artOf(p.kind, p.stage); }, come: (x) => { idleAt = Date.now() + 6000; walkTo(x); },
+        start: () => { mode = 'care'; settle(); said = ''; caption(''); setBar(''); },
+        boost: (k, n) => { const p = P(); if (p && p.st[k] != null) { p.st[k] = Math.min(100, p.st[k] + n); refreshStats(); } }, care,
+        end: () => { mode = 'idle'; said = ''; refresh(); },
+        FOODS, FAV,
+      });
     },
     enter, leave,
     /** 공부나 모험을 마치면 단짝도 조금 자란다 */
