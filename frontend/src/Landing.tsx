@@ -74,6 +74,7 @@ export default function Landing({
         <nav className="lp-nav-links">
           <a href="#book">동화책</a>
           <a href="#game">한글·영어·수학 게임</a>
+          <a href="/game">게임 자세히</a>
         </nav>
         <span className="lp-nav-spacer" />
         {me?.authenticated ? (
@@ -368,8 +369,9 @@ const GAME_TILES = [
 const GAME_EXTRAS = [
   { title: '옷장', text: '모은 별로 소방관, 공룡, 한복, 우주복 등 옷 10벌을 사서 갈아입어요.' },
   { title: '스티커 도감', text: '쓴 낱말이 스티커로 모이고, 몬스터가 떨어뜨린 글자 조각도 모아요.' },
-  { title: '매일 출석 선물', text: '하루 한 번 들어오면 별을 선물로 받아요.' },
-  { title: '보호자 화면', text: '모험마다 얼마나 했는지, 아이가 쓴 낱말이 무엇인지 한눈에 봐요.' },
+  { title: '히어로 마을', text: '걸어 다니는 마을에서 농사·낚시·직업 체험·마을 회의를 하고, 거둔 것을 시장에 팔아 별을 받아요.' },
+  { title: '저금통과 맡기기', text: '갖고 싶은 건물을 정해 별을 모아 짓고, 1일·3일·5일 맡기기로 만기 이자(5·10·15%)를 배워요.' },
+  { title: '보호자에게 내역 보내기', text: '보호자 화면에서 모험·공부·마을·별 기록을 이메일로 보내거나 카톡 링크로 공유해요. 매주 월요일 메일도 돼요.' },
 ]
 
 /** 2번 서비스: 게임으로 배우는 한글·영어·수학(히어로 탐험대). */
@@ -400,7 +402,10 @@ function GameSection() {
             <li><b>역사 탐험</b><span>포탈을 타고 고조선부터 광복까지 6개 시대 이야기</span></li>
             <li><b>세계 여행</b><span>비행기를 타고 6개 나라의 볼거리와 먹거리</span></li>
           </ul>
-          <a className="btn primary lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
+          <div className="lp-hero-cta gp-cta">
+            <a className="btn primary lp-cta" href={GAME_URL} target="_blank" rel="noopener">게임 하러 가기 →</a>
+            <a className="btn ghost lp-cta" href="/game">히어로 생태계 전체 소개</a>
+          </div>
         </div>
         <figure className="lp-device">
           <img src="/game/modes.webp" alt="게임의 모험 고르기 화면: 이야기 모험, 영어 이야기, 수학 탐험, 역사 탐험, 세계 여행, 단짝 키우기" />

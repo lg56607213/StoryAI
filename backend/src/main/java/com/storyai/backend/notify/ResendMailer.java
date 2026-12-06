@@ -73,6 +73,32 @@ public class ResendMailer {
         log.info("Resend 발송 완료: to={}, status={}", to, res.statusCode());
     }
 
+    /** HTML 이메일 발송(글만 보는 메일 앱을 위해 text 도 함께). 실패 시 예외를 던진다. */
+    public void sendHtml(String to, String subject, String html, String text) throws Exception {
+        if (!isConfigured()) {
+            throw new IllegalStateException("RESEND_API_KEY 미설정");
+        }
+        String json = "{"
+                + "\"from\":\"" + esc(from) + "\","
+                + "\"to\":[\"" + esc(to) + "\"],"
+                + "\"subject\":\"" + esc(subject) + "\","
+                + "\"html\":\"" + esc(html) + "\","
+                + "\"text\":\"" + esc(text == null ? "" : text) + "\""
+                + "}";
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(ENDPOINT))
+                .timeout(Duration.ofSeconds(30))
+                .header("Authorization", "Bearer " + apiKey.trim())
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                .build();
+        HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (res.statusCode() / 100 != 2) {
+            throw new IllegalStateException("Resend 발송 실패(HTTP " + res.statusCode() + "): " + res.body());
+        }
+        log.info("Resend HTML 발송 완료: status={}", res.statusCode());
+    }
+
     /** JSON 문자열 이스케이프. */
     private static String esc(String s) {
         if (s == null) {
