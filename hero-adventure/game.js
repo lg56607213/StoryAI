@@ -2595,6 +2595,7 @@
       <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 이야기 이용권이 있으면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : `모험마다 처음 두 편은 무료예요. 나머지는 이야기 이용권을 사거나 별 ${STORY_PRICE}개로 한 편씩 열 수 있어요.`}</div>
       <div class="btns">
         <button class="big-btn go small" data-act="edu">🎯 교육 목표 · 놀이 시간 · 마을 기록</button>
+        <button class="big-btn go small" data-act="send">📨 보호자에게 내역 보내기 (이메일 · 카톡)</button>
         <button class="big-btn ghost small" data-act="store">⭐ 별 충전 · 이야기 이용권</button>
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
@@ -2607,6 +2608,7 @@
         <button class="big-btn" data-act="close">닫기</button>
       </div>`, {
       edu: () => { closeModal(); Village.parent(); },
+      send: () => openReportSend(),
       idv: () => openIdentity(openParent, false),
       store: openStore,
       sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
@@ -2630,6 +2632,72 @@
       close: closeModal,
     }, 'has-back');
     $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${starN()}`;
+  }
+
+  // ── 보호자에게 내역 보내기 ─────────────────────────────────
+  // 아이의 모험·공부·마을 기록을 글(HTML)로 모아 계정에 올리면 서버가 링크를 준다(game.todayhero.co.kr/report/…, 링크를 아는 사람만 본다).
+  // 이메일은 서버가 보내고(보호자 이메일은 계정에 저장, 매주 월요일 아침에 받을 수도 있다), 카톡은 기기의 공유 창으로 링크를 보낸다.
+  // 보호자 페이지(game.todayhero.co.kr/parent)에서는 로그인한 계정의 캐릭터 기록을 언제든 다시 본다.
+  async function buildReport() {
+    const rows = MODES.map((m) => {
+      const pr = modeProgress(m);
+      const words = m.worlds[0].tale ? m.worlds.filter((w) => save.done[w.id]).map((w) => w.name) : m.worlds.flatMap((w) => w.quests.filter((q) => save.words[q.word]).map((q) => q.word));
+      return `<div><dt>${m.icon} ${esc(m.name)}</dt><dd>${pr.done}/${pr.total} 단계</dd><small>${esc(words.slice(-12).join(', ') || '아직 없어요')}</small></div>`;
+    }).join('');
+    const d = new Date(), when = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    const town = await Village.report().catch(() => '');
+    return `<h1>${esc(heroName())}의 모험 기록</h1><p class="vp-when">${when} 기준 · Lv.${save.lv} · ⭐ ${starN()}</p>
+      <section><h3>모험</h3><dl class="vp-facts">${rows}</dl></section>
+      <section><h3>✏️ 기초 공부 (쓴 글자·낱말)</h3><p>${esc(Study.summary())}</p></section>
+      <section><h3>🔤 영어 (단원·낱말·복습)</h3><p>${esc(EN.summary())}</p></section>
+      ${town}`;
+  }
+  async function openReportSend() {
+    if (AC.state !== 'in') {
+      return openModal('<h2>📨 보호자에게 내역 보내기</h2><p class="sub">내역을 보내려면 계정으로 로그인해 주세요. 로그인하면 기록이 계정에 저장되고, 보호자 페이지에서도 볼 수 있어요.</p><div class="btns"><button class="big-btn go" data-act="login">로그인 · 회원가입</button><button class="big-btn" data-act="close">돌아가기</button></div>', { login: () => { closeModal(); openAccount(openParent); }, close: openParent }, 'has-back');
+    }
+    openModal('<h2>📨 보호자에게 내역 보내기</h2><p class="sub">내역을 모으는 중이에요…</p>', { close: openParent }, 'has-back');
+    let info;
+    try {
+      const html = await buildReport();
+      info = await AC.putReport(roster.cur, heroName(), html);
+    } catch (e) {
+      return openModal(`<h2>📨 보호자에게 내역 보내기</h2><p class="sub">${esc(e.message || '내역을 올리지 못했어요.')}</p><div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, { close: openParent }, 'has-back');
+    }
+    const url = info.url, name = heroName();
+    const share = { title: `${name}의 모험 기록`, text: `${name}의 히어로 탐험대 기록이에요. 링크를 눌러 보세요.`, url };
+    const msg = (t, bad) => { const el = $('#repMsg'); if (el) { el.textContent = t; el.classList.toggle('bad', !!bad); } };
+    const copy = async () => { try { await navigator.clipboard.writeText(url); return true; } catch (e) { const i = $('#repUrl'); if (i) { i.select(); try { document.execCommand('copy'); return true; } catch (err) { /* 무시 */ } } return false; } };
+    openModal(`<h2>📨 보호자에게 내역 보내기</h2>
+      <p class="sub">${esc(name)}의 모험·공부·마을 기록을 보호자에게 보내요. 링크를 아는 사람만 볼 수 있고, 보낼 때마다 지금 기록으로 새로 올려요.</p>
+      <div class="ac-form"><label>보호자 이메일<input id="repMail" type="email" value="${esc(info.email || '')}" placeholder="name@example.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+        <label class="ac-agree"><input id="repWeekly" type="checkbox"${info.weekly ? ' checked' : ''}><span>매주 월요일 아침에 이메일로 받기</span></label>
+        <label>기록 링크<input id="repUrl" type="text" value="${esc(url)}" readonly></label></div>
+      <div class="btns">
+        <button class="big-btn go small" data-act="mail">📧 지금 이메일로 보내기</button>
+        <button class="big-btn ghost small" data-act="kakao">💬 카톡으로 보내기</button>
+        <button class="big-btn ghost small" data-act="copy">🔗 링크 복사</button>
+        <button class="big-btn ghost small" data-act="view">👀 기록 보기</button>
+        <button class="big-btn ghost small" data-act="page">🖥️ 보호자 페이지 (모든 캐릭터 기록)</button>
+        <button class="big-btn" data-act="close">돌아가기</button>
+      </div><p id="repMsg" class="sub"></p>`, {
+      mail: async (e) => {
+        const email = ($('#repMail').value || '').trim(), weekly = $('#repWeekly').checked, b = e.currentTarget;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#repMail').focus(); return msg('보호자 이메일을 적어 주세요.', true); }
+        b.disabled = true; msg('보내는 중이에요…');
+        try { const r = await AC.reportMail(roster.cur, email, weekly); msg(r.sent ? `${email} 로 보냈어요.${weekly ? ' 매주 월요일 아침에도 보내 드려요.' : ''}` : (r.message || '지금은 보낼 수 없어요. 링크를 복사해 보내 주세요.'), !r.sent); }
+        catch (err) { msg(err.message || '보내지 못했어요.', true); }
+        b.disabled = false;
+      },
+      kakao: async () => {
+        if (navigator.share) { try { await navigator.share(share); return msg('공유 창에서 카카오톡을 골라 보내요.'); } catch (err) { if (err && err.name === 'AbortError') return; } }
+        msg((await copy()) ? '링크를 복사했어요. 카카오톡을 열어 "나와의 채팅"이나 가족 방에 붙여 넣어요.' : '이 기기에서는 공유 창을 열 수 없어요. 링크를 복사해 카카오톡에 붙여 넣어요.');
+      },
+      copy: async () => msg((await copy()) ? '링크를 복사했어요.' : '복사하지 못했어요. 링크를 길게 눌러 복사해요.', false),
+      view: () => window.open(url, '_blank', 'noopener'),
+      page: () => window.open(`${location.origin}/parent`, '_blank', 'noopener'),
+      close: openParent,
+    }, 'has-back');
   }
 
   // ── 별 충전 · 이야기 이용권 (보호자 화면 안에서만 열린다) ──────────────

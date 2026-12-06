@@ -276,6 +276,10 @@
     // 이용권으로만 열리는 이야기에 들어갔다고 알린다 (환불 기준에 쓰인다). 실패해도 놀이는 그대로 한다.
     passUse: () => api('POST', '/api/pass/use').catch(() => null),
     // 사진은 올리지 않는다 (서버도 받지 않는다)
+    // 보호자 내역: 올리기(링크를 받는다) · 설정 읽기 · 이메일로 보내기(보호자 이메일·매주 받기 저장)
+    putReport: (id, name, html) => api('PUT', `/api/report/${id}`, { name, html }),
+    reportInfo: (id) => api('GET', `/api/report/${id}`),
+    reportMail: (id, email, weekly) => api('POST', '/api/report/mail', { hero: id, email, weekly: !!weekly }),
     putHero: (id, s, keepalive) => api('PUT', `/api/hero/${id}`, JSON.stringify(s, (k, v) => (k === 'photo' ? undefined : v)), keepalive ? { keepalive: true } : null),
     delHero: (id) => api('DELETE', `/api/hero/${id}`),
     clearArt: (id) => api('DELETE', `/api/art/${id}`),

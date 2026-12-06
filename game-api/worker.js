@@ -559,6 +559,7 @@ async function delHero(env, user, id) {
     env.DB.prepare('DELETE FROM heroes WHERE user_id = ?1 AND id = ?2').bind(user.id, id),
     env.DB.prepare('DELETE FROM art WHERE user_id = ?1 AND hero = ?2').bind(user.id, id),
   ]);
+  try { await env.DB.prepare('DELETE FROM reports WHERE user_id = ?1 AND hero = ?2').bind(user.id, id).run(); } catch (e) { if (!noTable(e)) throw e; } // 보호자 기록도 함께 지운다
   return json({ ok: true });
 }
 
@@ -804,11 +805,198 @@ async function adminSummary(req, env) {
   return json({ ...tot, list: results });
 }
 
+// ── 보호자에게 보내는 기록 ──
+// 게임이 아이의 모험·공부·마을 기록을 글(HTML)로 모아 올리면(PUT /api/report/:hero) 링크를 준다(/report/<token>, 아는 사람만 본다).
+// 올라온 글은 허용한 태그·class 만 남기고 모두 버린다. 이메일은 홈페이지 서버(Resend)가 보내고(ADMIN_TOKEN 으로 서버끼리),
+// 보호자 이메일·매주 받기는 계정(users.parent_email, weekly)에 적는다. 매주 월요일 아침(한국 09시)에 scheduled() 가 보낸다.
+// 보호자 페이지(/parent)는 로그인한 계정의 모든 캐릭터 기록 링크와 설정을 보여 준다.
+const MAX_REPORT = 200 * 1024, MAIL_DAY = 6, EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,120}\.[a-zA-Z]{2,}$/;
+const TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'p', 'section', 'div', 'dl', 'dt', 'dd', 'small', 'b', 'strong', 'em', 'i', 'u', 'ul', 'ol', 'li', 'span', 'br', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'figure', 'figcaption', 'hr']);
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** 허용한 태그와 class 만 남긴다. 속성·스크립트·스타일·링크·그림은 모두 버린다 */
+function sanitize(html) {
+  let out = '', i = 0, open = [];
+  const text = (t) => t.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  while (i < html.length) {
+    const lt = html.indexOf('<', i);
+    if (lt < 0) { out += text(html.slice(i)); break; }
+    out += text(html.slice(i, lt));
+    const gt = html.indexOf('>', lt);
+    if (gt < 0) { out += text(html.slice(lt)); break; }
+    const tag = html.slice(lt + 1, gt), m = /^(\/?)([a-zA-Z][a-zA-Z0-9]*)/.exec(tag);
+    i = gt + 1;
+    if (!m) continue;
+    const name = m[2].toLowerCase();
+    if ((name === 'script' || name === 'style') && !m[1]) { const end = html.toLowerCase().indexOf(`</${name}`, i); i = end < 0 ? html.length : html.indexOf('>', end) + 1 || html.length; continue; } // 안의 글까지 버린다
+    if (!TAGS.has(name)) continue;
+    if (m[1]) { if (open.lastIndexOf(name) >= 0) { open.splice(open.lastIndexOf(name)); out += `</${name}>`; } continue; }
+    const cls = /\sclass\s*=\s*["']([a-zA-Z0-9 _-]{1,120})["']/.exec(tag);
+    out += `<${name}${cls ? ` class="${cls[1]}"` : ''}>`;
+    if (name !== 'br' && name !== 'hr') open.push(name);
+  }
+  while (open.length) out += `</${open.pop()}>`;
+  return out;
+}
+const plainText = (html) => html.replace(/<(dt|th)>/g, '\n').replace(/<(dd|td)>/g, ' ').replace(/<\/(h1|h2|h3|h4|p|div|li|tr|section|dl)>/g, '\n').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\n{3,}/g, '\n\n').trim();
+const reportUrl = (url, token) => `${url.origin}/report/${token}`;
+async function parentOf(env, userId) {
+  try { return (await env.DB.prepare('SELECT parent_email AS email, weekly FROM users WHERE id = ?1').bind(userId).first()) || {}; } catch (e) { if (noTable(e) || /no such column/i.test(String(e))) return {}; throw e; }
+}
+async function putReport(req, env, user, hero, url) {
+  if (num(req.headers.get('content-length'), 0) > MAX_REPORT + 4096) return fail(413, 'big', '기록이 너무 커요.');
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b.html !== 'string') return fail(400, 'bad', '기록을 읽을 수 없어요.');
+  const has = await env.DB.prepare('SELECT 1 AS ok FROM heroes WHERE user_id = ?1 AND id = ?2').bind(user.id, hero).first();
+  if (!has) return fail(404, 'none', '없는 캐릭터예요.');
+  const html = sanitize(b.html.slice(0, MAX_REPORT)), name = String(b.name || '').slice(0, 30), t = Date.now();
+  let row;
+  try {
+    row = await env.DB.prepare('INSERT INTO reports (user_id, hero, token, name, html, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(user_id, hero) DO UPDATE SET name = ?4, html = ?5, updated = ?6 RETURNING token')
+      .bind(user.id, hero, rand(16), name, html, t).first();
+  } catch (e) { if (noTable(e)) return fail(503, 'off', '기록 보내기가 아직 준비되지 않았어요.'); throw e; }
+  const p = await parentOf(env, user.id);
+  return json({ ok: true, url: reportUrl(url, row.token), email: p.email || '', weekly: !!p.weekly, updated: t });
+}
+async function reportInfo(env, user, hero, url) {
+  let row;
+  try { row = await env.DB.prepare('SELECT token, updated FROM reports WHERE user_id = ?1 AND hero = ?2').bind(user.id, hero).first(); } catch (e) { if (noTable(e)) return fail(503, 'off', '기록 보내기가 아직 준비되지 않았어요.'); throw e; }
+  const p = await parentOf(env, user.id);
+  return json({ url: row ? reportUrl(url, row.token) : '', updated: row ? row.updated : 0, email: p.email || '', weekly: !!p.weekly });
+}
+/** 보호자 이메일·매주 받기 설정. 이메일을 비우면 매주 받기도 꺼진다 */
+async function reportSettings(req, env, user) {
+  const b = await req.json().catch(() => null);
+  if (!b) return fail(400, 'bad', '읽을 수 없어요.');
+  const email = String(b.email || '').trim().toLowerCase();
+  if (email && !EMAIL.test(email)) return fail(400, 'email', '이메일 주소가 맞지 않아요.');
+  const weekly = email && b.weekly ? 1 : 0;
+  try { await env.DB.prepare('UPDATE users SET parent_email = ?2, weekly = ?3 WHERE id = ?1').bind(user.id, email || null, weekly).run(); } catch (e) { if (/no such column/i.test(String(e))) return fail(503, 'off', '기록 보내기가 아직 준비되지 않았어요.'); throw e; }
+  return json({ ok: true, email, weekly: !!weekly });
+}
+/** 홈페이지 서버에 이메일을 부탁한다. 보낸 결과만 돌려준다 */
+async function sendReportMail(env, to, row, link, weekly) {
+  if (!env.ADMIN_TOKEN || !backend(env)) return { sent: false, message: '이메일 보내기가 아직 준비되지 않았어요.' };
+  const name = row.name || '아이', when = new Date(row.updated + 9 * 3600000), day = `${when.getUTCFullYear()}.${String(when.getUTCMonth() + 1).padStart(2, '0')}.${String(when.getUTCDate()).padStart(2, '0')}`;
+  const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#f6f1e7;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#2d3142">
+<div style="max-width:640px;margin:0 auto;padding:20px 14px">
+<div style="background:#fffdf8;border-radius:18px;padding:18px 20px;border:1px solid #ece4d2">
+<p style="margin:0 0 6px;font-size:13px;color:#7a7f93">히어로 탐험대 · 보호자 기록 ${weekly ? '(매주 월요일 아침에 보내 드려요)' : ''}</p>
+<style>.vp-facts{display:block;margin:0}.vp-facts div{display:inline-block;vertical-align:top;width:30%;min-width:150px;margin:0 6px 6px 0;padding:8px 10px;border-radius:12px;background:#f5efe0}.vp-facts dt{font-size:12px;color:#7a7f93}.vp-facts dd{margin:2px 0 0;font-size:17px;font-weight:700}.vp-facts small{display:block;font-size:12px;color:#7a7f93}
+h1{font-size:21px;margin:4px 0 6px}h3{font-size:16px;margin:16px 0 8px;padding-top:10px;border-top:1px solid #ece4d2}h3 em{font-style:normal;font-weight:400;font-size:13px;color:#7a7f93}.vp-when{color:#7a7f93;font-size:13px;margin:0 0 10px}.vp-note{font-size:13px;line-height:1.5;color:#7a7f93;margin:6px 0 0}
+.vp-table{width:100%;border-collapse:collapse;font-size:14px}.vp-table th,.vp-table td{padding:5px 6px;text-align:right;border-bottom:1px solid #ece4d2}.vp-table th:first-child{text-align:left}.vp-table thead th{font-size:12px;font-weight:400;color:#7a7f93}
+.vp-talk,.vl-talk{margin:0;padding-left:20px;font-size:15px;line-height:1.7}.vp-chips{margin:0}.vp-chip{display:inline-block;padding:4px 10px;border-radius:99px;border:1px solid #d5cdb9;font-size:13px;margin:0 4px 4px 0}</style>
+${row.html}
+<p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #ece4d2;font-size:14px"><a href="${link}" style="color:#1f7a55">기록 페이지에서 보기</a> · <a href="${new URL(link).origin}/parent" style="color:#1f7a55">보호자 페이지</a></p>
+<p style="font-size:12px;color:#7a7f93;line-height:1.5">이 메일은 게임의 보호자 화면에서 보내기를 눌렀거나 매주 받기를 켜 두어 보냈어요. 그만 받으려면 보호자 페이지에서 매주 받기를 끄거나 이메일을 지워 주세요. 이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요.</p>
+</div></div></body></html>`;
+  const text = `${name}의 모험 기록 (${day})\n\n${plainText(row.html)}\n\n기록 페이지: ${link}`;
+  const r = await fetch(`${backend(env)}/api/game/report-mail`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` },
+    body: JSON.stringify({ to, subject: `[히어로 탐험대] ${name}의 모험 기록 ${day}`, html, text }),
+  }).catch(() => null);
+  if (!r) return { sent: false, message: '이메일 서버와 연결이 안 돼요. 잠시 뒤에 다시 해 주세요.' };
+  const d = await r.json().catch(() => ({}));
+  return r.ok && d.sent ? { sent: true } : { sent: false, message: d.message || '이메일을 보내지 못했어요. 링크를 복사해 보내 주세요.' };
+}
+async function reportMail(req, env, user, url) {
+  const b = await req.json().catch(() => null);
+  if (!b || !HERO_ID.test(b.hero || '')) return fail(400, 'bad', '읽을 수 없어요.');
+  const email = String(b.email || '').trim().toLowerCase();
+  if (!EMAIL.test(email)) return fail(400, 'email', '보호자 이메일을 적어 주세요.');
+  let row;
+  try { row = await env.DB.prepare('SELECT token, name, html, updated FROM reports WHERE user_id = ?1 AND hero = ?2').bind(user.id, b.hero).first(); } catch (e) { if (noTable(e)) return fail(503, 'off', '기록 보내기가 아직 준비되지 않았어요.'); throw e; }
+  if (!row) return fail(404, 'none', '먼저 기록을 올려 주세요.');
+  if ((await bump(env, `rm:${user.id}:${dayKey()}`, 2 * DAY)) > MAIL_DAY) return json({ sent: false, message: `이메일은 하루에 ${MAIL_DAY}번까지 보낼 수 있어요. 링크를 복사해 보내 주세요.` });
+  await env.DB.prepare('UPDATE users SET parent_email = ?2, weekly = ?3 WHERE id = ?1').bind(user.id, email, b.weekly ? 1 : 0).run();
+  return json(await sendReportMail(env, email, row, reportUrl(url, row.token), !!b.weekly));
+}
+/** 매주 월요일 아침: 매주 받기를 켠 계정의, 최근 2주 안에 올라온 기록을 보낸다 */
+async function weeklyMail(env) {
+  if (!env.ADMIN_TOKEN || !backend(env)) return;
+  const origin = env.GAME_ORIGIN || 'https://game.todayhero.co.kr';
+  const { results } = await env.DB.prepare('SELECT r.token, r.name, r.html, r.updated, u.parent_email AS email FROM reports r JOIN users u ON u.id = r.user_id WHERE u.weekly = 1 AND u.parent_email IS NOT NULL AND r.updated > ?1 ORDER BY r.updated DESC LIMIT 300')
+    .bind(Date.now() - 14 * DAY).all();
+  let n = 0;
+  for (const r of results) {
+    if (!EMAIL.test(r.email || '')) continue;
+    const out = await sendReportMail(env, r.email, r, `${origin}/report/${r.token}`, true);
+    if (out.sent) n++; else console.log('weekly mail fail', out.message);
+  }
+  console.log('weekly mail', results.length, n);
+}
+// ── 기록 페이지(/report/<token>) · 보호자 페이지(/parent) ──
+const PAGE_CSS = `*{box-sizing:border-box}body{margin:0;background:#f6f1e7;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:#2d3142;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px 12px 40px}.sheet{background:#fffdf8;border-radius:22px;padding:16px 20px 20px;box-shadow:0 6px 24px rgba(60,40,10,.08);border:1px solid #ece4d2}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:13px;color:#7a7f93}.top a{color:#1f7a55;text-decoration:none;font-weight:700}
+h1{font-size:22px;margin:4px 0 4px}h2{font-size:20px;margin:4px 0 10px}section{padding:10px 0;border-top:1px solid #ece4d2}h3{margin:0 0 8px;font-size:16px}h3 em{font-style:normal;font-weight:400;font-size:13px;color:#7a7f93}
+.vp-when{color:#7a7f93;font-size:13px;margin:0 0 10px}.vp-note{margin:6px 0 0;font-size:13px;line-height:1.5;color:#7a7f93}
+.vp-facts{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.vp-facts div{padding:8px 10px;border-radius:12px;background:#f5efe0}.vp-facts dt{font-size:12px;color:#7a7f93}.vp-facts dd{margin:2px 0 0;font-size:17px;font-weight:700}.vp-facts small{display:block;font-size:12px;color:#7a7f93;margin-top:2px}
+.vp-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.vp-table th,.vp-table td{padding:5px 6px;text-align:right;border-bottom:1px solid #ece4d2}.vp-table th:first-child{text-align:left}.vp-table thead th{font-size:12px;font-weight:400;color:#7a7f93}.vp-table tr.on th{color:#1f7a55}
+.vp-talk,.vl-talk{margin:0;padding-left:20px;font-size:15px;line-height:1.7}.vp-chips{display:flex;flex-wrap:wrap;gap:6px}.vp-chip{min-height:32px;padding:4px 12px;border-radius:99px;border:2px solid #d5cdb9;background:#fff;font-size:14px}.vp-chip.on{border-color:#2f9e77;background:#2f9e77;color:#fff}
+.vp-works{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.vp-list{margin:0;padding-left:18px;line-height:1.6}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:#2f9e77;color:#fff;text-decoration:none;display:inline-block}.btn.ghost{background:#fff;color:#2d3142;border:2px solid #d5cdb9}.btn.small{padding:8px 12px;font-size:14px}
+.msg{font-size:14px;color:#1f7a55;min-height:1.4em;margin:4px 0 0}.msg.bad{color:#b23b3b}
+.form label{display:block;font-size:14px;color:#7a7f93;margin:10px 0 4px}.form input[type=email]{width:100%;max-width:360px;padding:11px 12px;border-radius:12px;border:2px solid #d5cdb9;font:inherit;font-size:16px}.form .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:#2d3142;margin-top:10px}.form .chk input{width:20px;height:20px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#f5efe0;margin-bottom:8px}.hero b{font-size:17px}.hero small{display:block;color:#7a7f93;font-size:13px}
+.foot{margin-top:14px;font-size:12px;color:#7a7f93;line-height:1.5}
+@media (max-width:560px){.vp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{padding:14px 14px 18px}}`;
+const pageHeaders = (nonce) => ({
+  'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY',
+  'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'`,
+});
+const page = (title, body, script, nonce) => new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${escHtml(title)}</title><style nonce="${nonce}">${PAGE_CSS}</style></head><body><div class="wrap">${body}</div>${script ? `<script nonce="${nonce}">${script}</script>` : ''}</body></html>`, { headers: pageHeaders(nonce) });
+async function reportPage(env, token, url) {
+  const nonce = rand(12);
+  if (!/^[0-9a-f]{32}$/.test(token)) return page('기록을 찾을 수 없어요', '<div class="sheet"><h1>기록을 찾을 수 없어요</h1><p>링크가 맞는지 확인해 주세요. 게임의 보호자 화면에서 "보호자에게 내역 보내기"로 다시 받을 수 있어요.</p></div>', '', nonce);
+  let row = null;
+  try { row = await env.DB.prepare('SELECT name, html, updated FROM reports WHERE token = ?1').bind(token).first(); } catch (e) { if (!noTable(e)) throw e; }
+  if (!row) return page('기록을 찾을 수 없어요', '<div class="sheet"><h1>기록을 찾을 수 없어요</h1><p>링크가 맞는지 확인해 주세요. 캐릭터를 지웠으면 기록도 함께 지워져요.</p></div>', '', nonce);
+  const when = new Date(row.updated + 9 * 3600000), day = `${when.getUTCFullYear()}.${String(when.getUTCMonth() + 1).padStart(2, '0')}.${String(when.getUTCDate()).padStart(2, '0')} ${String(when.getUTCHours()).padStart(2, '0')}:${String(when.getUTCMinutes()).padStart(2, '0')}`;
+  const body = `<div class="sheet"><div class="top"><span>히어로 탐험대 · 보호자 기록 · ${day} 올림</span><a href="/parent">보호자 페이지</a></div>
+${row.html}
+<div class="btns"><button class="btn small" id="share">💬 카톡·문자로 공유</button><button class="btn ghost small" id="copy">🔗 링크 복사</button><a class="btn ghost small" href="/">게임으로</a></div><p class="msg" id="msg"></p>
+<p class="foot">이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요. 링크를 아는 사람만 볼 수 있어요. 아이가 게임의 보호자 화면에서 다시 보내면 이 링크의 내용이 새 기록으로 바뀌어요.</p></div>`;
+  const script = `const msg=(t,b)=>{const m=document.getElementById('msg');m.textContent=t;m.className='msg'+(b?' bad':'')};const url=location.href,title=document.title;
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);msg('링크를 복사했어요.')}catch(e){msg('복사하지 못했어요. 주소창의 주소를 복사해 주세요.',1)}};
+document.getElementById('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title,text:title+' 링크예요.',url});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(url);msg('링크를 복사했어요. 카카오톡에 붙여 넣어 보내요.')}catch(e){msg('이 기기에서는 공유 창을 열 수 없어요.',1)}};`;
+  return page(`${row.name || '아이'}의 모험 기록`, body, script, nonce);
+}
+async function parentPage(req, env) {
+  const nonce = rand(12), user = await whoami(req, env);
+  if (!user) return page('보호자 페이지', '<div class="sheet"><h1>보호자 페이지</h1><p>아이의 모험·공부·마을 기록을 보려면 게임에서 쓰는 계정으로 로그인해 주세요. 게임을 열어 보호자 화면 → 계정에서 로그인하면 이 페이지가 열려요.</p><div class="btns"><a class="btn" href="/">게임 열기</a></div><p class="foot">기록은 게임의 보호자 화면에서 "보호자에게 내역 보내기"를 누를 때 올라와요.</p></div>', '', nonce);
+  let rows = [];
+  try { rows = (await env.DB.prepare('SELECT hero, token, name, updated FROM reports WHERE user_id = ?1 ORDER BY updated DESC').bind(user.id).all()).results; } catch (e) { if (!noTable(e)) throw e; }
+  const heroes = (await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated DESC').bind(user.id).all()).results;
+  const p = await parentOf(env, user.id);
+  const fmt = (t) => { const d = new Date(t + 9 * 3600000); return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`; };
+  const nameOf = (h) => { try { const d = JSON.parse(h.data); return (d.hero && d.hero.name) || d.name || ''; } catch (e) { return ''; } };
+  const list = heroes.map((h) => {
+    const r = rows.find((x) => x.hero === h.id), name = (r && r.name) || nameOf(h) || '이름 없는 친구';
+    return `<div class="hero"><div><b>${escHtml(name)}</b><small>마지막 놀이 ${fmt(h.updated)}${r ? ` · 기록 올림 ${fmt(r.updated)}` : ' · 아직 올린 기록이 없어요'}</small></div><div class="btns" style="margin:0">${r ? `<a class="btn small" href="/report/${r.token}">👀 기록 보기</a><button class="btn ghost small" data-mail="${h.id}">📧 이메일로 보내기</button>` : '<span class="vp-note">게임의 보호자 화면에서 "내역 보내기"를 누르면 올라와요</span>'}</div></div>`;
+  }).join('') || '<p class="vp-note">아직 캐릭터가 없어요.</p>';
+  const body = `<div class="sheet"><div class="top"><span>히어로 탐험대 · 보호자 페이지 · ${escHtml(user.label || maskId(user.login))}</span><a href="/">게임으로</a></div>
+<h1>보호자 페이지</h1><p class="vp-note">아이가 무엇을 배우고 어떻게 놀았는지 캐릭터마다 봅니다. 기록은 게임의 보호자 화면에서 "보호자에게 내역 보내기"를 누를 때 지금 상태로 올라와요.</p>
+<section><h3>캐릭터 기록</h3>${list}</section>
+<section><h3>이메일 설정</h3><div class="form"><label for="email">보호자 이메일</label><input id="email" type="email" value="${escHtml(p.email || '')}" placeholder="name@example.com" autocomplete="email"><label class="chk"><input id="weekly" type="checkbox"${p.weekly ? ' checked' : ''}> 매주 월요일 아침에 최근 기록을 이메일로 받기</label>
+<div class="btns"><button class="btn" id="save">저장</button></div><p class="msg" id="msg"></p></div>
+<p class="vp-note">카카오톡으로 보내려면 기록 보기 페이지의 "카톡·문자로 공유"를 누르거나 링크를 복사해 붙여 넣어요. 매주 받기는 최근 2주 안에 올라온 기록만 보내요.</p></section>
+<p class="foot">이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요. 게임 안의 보호자 화면에서는 교육 목표·하루 놀이 시간·나이대도 정할 수 있어요.</p></div>`;
+  const script = `const $=(s)=>document.querySelector(s);const msg=(t,b)=>{const m=$('#msg');m.textContent=t;m.className='msg'+(b?' bad':'')};
+const api=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'x-hero':'1','content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'잠시 문제가 생겼어요.');return d};
+const mail=()=>$('#email').value.trim();
+$('#save').onclick=async()=>{try{const d=await api('/api/report/settings',{email:mail(),weekly:$('#weekly').checked});msg(d.email?(d.weekly?'저장했어요. 매주 월요일 아침에 보내 드려요.':'저장했어요.'):'이메일을 지웠어요. 매주 받기도 꺼졌어요.')}catch(e){msg(e.message,1)}};
+document.querySelectorAll('[data-mail]').forEach((b)=>{b.onclick=async()=>{if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(mail())){$('#email').focus();return msg('보호자 이메일을 먼저 적어 주세요.',1)}b.disabled=true;msg('보내는 중이에요…');try{const d=await api('/api/report/mail',{hero:b.dataset.mail,email:mail(),weekly:$('#weekly').checked});msg(d.sent?mail()+' 로 보냈어요.':(d.message||'보내지 못했어요.'),!d.sent)}catch(e){msg(e.message,1)}b.disabled=false}});`;
+  return page('보호자 페이지 · 히어로 탐험대', body, script, nonce);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, ''), m = req.method;
-    if (!path.startsWith('/api')) return env.ASSETS.fetch(req);
     try {
+      // 보호자가 보는 페이지(브라우저 주소). 그 밖의 /api 가 아닌 주소는 게임 파일이다.
+      if (path.startsWith('/report/') && m === 'GET') return await reportPage(env, path.slice(8), url);
+      if (path === '/parent' && m === 'GET') return await parentPage(req, env);
+      if (!path.startsWith('/api')) return env.ASSETS.fetch(req);
       // 결제 서버가 부르는 주소. 브라우저가 아니라서 x-hero 확인보다 앞에 두고, 값이 틀리면 없는 주소처럼 답한다.
       if (path === '/api/admin/stars/credit' && m === 'POST') return await adminCredit(req, env);
       if (path === '/api/admin/pay/grant' && m === 'POST') return await adminGrant(req, env);
@@ -839,6 +1027,8 @@ export default {
       if (path === '/api/pay/start' && m === 'POST') return await payStart(req, env, user);
       if (path === '/api/pay/history' && m === 'GET') return await payHistory(env, user);
       if (path === '/api/pass/use' && m === 'POST') return await passUse(env, user);
+      if (path === '/api/report/mail' && m === 'POST') return await reportMail(req, env, user, url);
+      if (path === '/api/report/settings' && m === 'POST') return await reportSettings(req, env, user);
       const p = path.split('/'); // ['', 'api', 'hero'|'art', hero, art id]
       if (!HERO_ID.test(p[3] || '')) return fail(404, 'none', '없는 주소예요.');
       if (p[2] === 'hero' && p.length === 4) {
@@ -846,6 +1036,10 @@ export default {
         if (m === 'DELETE') return await delHero(env, user, p[3]);
       }
       if (p[2] === 'art' && p.length === 4 && m === 'DELETE') return await clearArt(env, user, p[3]);
+      if (p[2] === 'report' && p.length === 4) {
+        if (m === 'PUT') return await putReport(req, env, user, p[3], url);
+        if (m === 'GET') return await reportInfo(env, user, p[3], url);
+      }
       if (p[2] === 'art' && p.length === 5 && ART_ID.test(p[4])) {
         if (m === 'PUT') return await putArt(req, env, user, p[3], p[4]);
         if (m === 'GET') return await getArt(env, user, p[3], p[4]);
@@ -855,5 +1049,9 @@ export default {
       console.log('error', path, String(e && e.stack || e));
       return fail(500, 'server', '잠시 문제가 생겼어요. 다시 해 주세요.');
     }
+  },
+  // 매주 월요일 00:00 UTC(한국 09:00) — wrangler.jsonc 의 triggers.crons
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(weeklyMail(env).catch((e) => console.log('weekly', String(e && e.stack || e))));
   },
 };

@@ -1033,6 +1033,39 @@
   }
 
   // 저금통
+  // ── 맡기기(정기 예금): 맡길 때 1일·3일·5일을 고르고, 오래 맡길수록 이자율이 높다(총 이자 5% · 10% · 15%, 만기에 한 번 붙는다).
+  //    만기가 지나도 이자가 더 쌓이지 않는다 — 날짜가 되면 찾아가야 한다(늦게 찾아도 이자는 그대로). 만기 전에 찾으면 맡긴 별만 돌려받는다.
+  //    맡기는 별은 아이가 모은 별(충전 별은 못 맡긴다)이고, 찾은 별(원금+이자)은 저금통(saved)에 들어가 목표 짓기에 쓸 수 있다.
+  const TERMS = [{ d: 1, r: 0.05 }, { d: 3, r: 0.10 }, { d: 5, r: 0.15 }], DEP_MAX = 5;
+  const deps = () => { const b = T().bank; if (!Array.isArray(b.deps)) b.deps = []; return b.deps; };
+  const depInt = (p) => Math.ceil(p.n * p.r);
+  const isDue = (p) => Date.now() >= p.due;
+  const dueIn = (p) => { const ms = Math.max(0, p.due - Date.now()), d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000), m = Math.floor((ms % 3600000) / 60000); return d ? `${d}일 ${h}시간` : h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`; };
+  let depDays = 1;
+  function deposit(n, days) {
+    const t = T(), term = TERMS.find((x) => x.d === days);
+    n = Math.min(n, mine());
+    if (!term || n <= 0) return;
+    if (deps().length >= DEP_MAX) { S().sfx('nope'); return say(`맡긴 것이 ${DEP_MAX}개나 있어요. 날짜가 된 것을 먼저 찾아요.`); }
+    api.save().stars -= n;
+    deps().push({ n, d: days, r: term.r, at: Date.now(), due: Date.now() + days * 86400000 });
+    t.stat.eco.saved = (t.stat.eco.saved || 0) + n; mon().saved += n; t.stat.eco.deps = (t.stat.eco.deps || 0) + 1;
+    api.persist(); S().sfx('coin'); drawBank(); hud();
+    FX().burstAt($('.vl-dep .vl-pig-pic'), { n: 6, spread: 60 });
+    say([`별 ${n}개를 ${days}일 동안 맡겼어요.`, `${days}일 뒤에 찾으면 이자 ${depInt({ n, r: term.r })}개가 붙어요.`, G.tier() ? `${n}개의 ${Math.round(term.r * 100)}%가 ${depInt({ n, r: term.r })}개예요.` : '날짜가 되면 꼭 찾으러 와요.']);
+  }
+  function collect(i) {
+    const t = T(), p = deps()[i];
+    if (!p) return;
+    const got = isDue(p) ? depInt(p) : 0;
+    deps().splice(i, 1);
+    t.bank.saved += p.n + got;
+    if (got) { t.bank.intTotal = (t.bank.intTotal || 0) + got; t.stat.eco.interest = (t.stat.eco.interest || 0) + got; const m = mon(); m.interest = (m.interest || 0) + got; }
+    api.persist(); S().sfx(got ? 'win' : 'coin'); drawBank(); hud();
+    if (got) { FX().burstAt($('.vl-pig-pic'), { n: 12, spread: 80 }); api.confetti(16); }
+    say(got ? [`맡긴 별 ${p.n}개와 이자 ${got}개를 찾았어요!`, '모두 저금통에 넣어 두었어요. 기다린 만큼 별이 늘었어요. 이것을 이자라고 해요.'] : [`날짜가 되기 전에 찾아서 이자는 없어요. 맡긴 별 ${p.n}개만 저금통에 넣었어요.`, '다음에는 날짜까지 기다려 봐요.']);
+  }
+  const dueCount = () => deps().filter(isDue).length;
   function drawBank() {
     const t = T(), left = GOALS.filter((g) => !hasBuilt(g.id));
     if (!left.some((g) => g.id === t.bank.goal)) t.bank.goal = left.length ? left[0].id : null;
@@ -1040,13 +1073,20 @@
     const goals = GOALS.map((x) => `<button class="vl-goal${x.id === t.bank.goal ? ' on' : ''}${hasBuilt(x.id) ? ' built' : ''}" data-goal="${x.id}"><i>${pic(`site_${x.id}`, x.icon)}</i><b>${x.name}</b><em>${hasBuilt(x.id) ? '다 지었어요' : `⭐ ${x.cost}`}</em></button>`).join('');
     const amt = (list, max) => list.filter((n) => n <= max).map((n) => `<button class="vl-amt" data-n="${n}">${n}</button>`).join('') + (max > 0 ? `<button class="vl-amt" data-n="${max}">모두</button>` : '');
     const full = g && saved >= g.cost;
-    body().innerHTML = `${banner('bank', '갖고 싶은 것을 정하고 조금씩 모아요. 넣고 빼는 것은 언제든 괜찮아요.')}
+    const sel = TERMS.some((x) => x.d === depDays) ? depDays : 1;
+    const depRows = deps().map((p, i) => `<div class="vl-dep-row${isDue(p) ? ' due' : ''}"><span>⭐ ${p.n} · ${p.d}일 · 이자 ⭐ ${depInt(p)}</span>${isDue(p) ? `<button class="big-btn small go" data-collect="${i}">찾기 ⭐ ${p.n + depInt(p)}</button>` : `<em>${dueIn(p)} 뒤</em><button class="big-btn small ghost" data-collect="${i}">지금 찾기 (이자 없음)</button>`}</div>`).join('');
+    const depHtml = `<div class="vl-pig vl-dep"><div class="vl-pig-top"><span class="vl-pig-pic">🏦</span><div class="vl-pig-txt"><b>맡기기 — 날짜를 정해 맡기면 이자가 붙어요</b><em>1일 5% · 3일 10% · 5일 15%. 날짜가 되면 찾아가요. 늦게 찾아도 이자는 그대로이고, 날짜 전에 찾으면 이자가 없어요.${t.bank.intTotal ? ` 지금까지 받은 이자 ⭐ ${t.bank.intTotal}` : ''}</em></div></div>
+      <div class="vl-io"><div><small>며칠 맡길까요?</small><div class="vl-amts" data-terms>${TERMS.map((x) => `<button class="vl-amt${x.d === sel ? ' on' : ''}" data-days="${x.d}">${x.d}일 · ${Math.round(x.r * 100)}%</button>`).join('')}</div></div>
+        <div><small>얼마를 맡길까요? (모은 별 ${c})</small><div class="vl-amts" data-io="dep">${amt([10, 50, 100], c) || '<span class="vl-none">맡길 별이 없어요</span>'}</div></div></div>
+      ${depRows ? `<div class="vl-dep-list">${depRows}</div>` : ''}</div>`;
+    body().innerHTML = `${banner('bank', '갖고 싶은 것을 정하고 조금씩 모아요. 넣고 빼는 것은 언제든 괜찮아요. 날짜를 정해 맡기면 이자가 붙어요.')}
       <div class="vl-goals">${goals}</div>
       ${g ? `<div class="vl-pig"><div class="vl-pig-top"><span class="vl-pig-pic">${npic('owl')}</span><div class="vl-pig-txt"><b>${g.icon} ${g.name}까지</b><span class="vl-bar"><i style="width:${Math.min(100, (saved / g.cost) * 100)}%"></i></span><em>🐷 ${saved} / ${g.cost}</em></div></div>
         ${full ? `<button class="big-btn go" data-build="${g.id}">다 모았어요! ${g.name} 짓기</button>` : ''}
         <div class="vl-io"><div><small>넣기 (모은 별 ${c})</small><div class="vl-amts" data-io="in">${amt([10, 50, 100], c) || '<span class="vl-none">넣을 별이 없어요</span>'}</div></div>
           <div><small>빼기 (저금 ${saved})</small><div class="vl-amts" data-io="out">${amt([10, 50, 100], saved) || '<span class="vl-none">저금한 별이 없어요</span>'}</div></div></div></div>`
-    : '<div class="vl-empty"><i>🎉</i><p>정한 것을 모두 지었어요!<br>저금한 별은 언제든 뺄 수 있어요.</p></div>'}`;
+    : '<div class="vl-empty"><i>🎉</i><p>정한 것을 모두 지었어요!<br>저금한 별은 언제든 뺄 수 있어요.</p></div>'}
+      ${depHtml}`;
   }
   function bankMove(dir, n) {
     const t = T();
@@ -1719,26 +1759,14 @@
 
   // ── 보호자: 교육 목표 · 놀이 시간 · 기록 ────────────────────
   // 보호자 화면(꾹 눌러 들어오는 곳)에서 연다. 고른 목표 쪽 부탁과 마을 일이 더 자주, 더 앞에 나온다.
-  function parent() {
-    if (extState !== 2) return extLoad(parent);
-    const old = $('.vl-parent'); if (old) old.remove();
-    const el = document.createElement('div');
-    el.className = 'vl-parent';
-    const draw = () => {
-      const t = T(), w = wk(), eco = t.stat.eco, ws = weekState();
-      const goalRows = EDU.map((e) => { const s = t.stat.goal[e.id] || { req: 0, ok: 0, hint: 0 }, all = s.ok + s.hint; return `<tr class="${t.edu.goals.includes(e.id) ? 'on' : ''}"><th>${e.name}</th><td>${s.req}</td><td>${s.ok}</td><td>${s.hint}</td><td>${all ? `${Math.round((s.ok / all) * 100)}%` : '–'}</td></tr>`; }).join('');
-      el.innerHTML = `<div class="vp-sheet"><button class="round-btn vp-x" data-px aria-label="돌아가기">←</button>
-        <h2>교육 목표 · 마을 기록</h2>
-        <section><h3>아이 나이</h3><div class="vp-chips">${AGES.map((a, i) => `<button class="vp-chip${t.edu.age === i ? ' on' : ''}" data-age="${i}">${a}</button>`).join('')}</div><p class="vp-note">나이에 맞는 부탁만 나옵니다. 8~9세·10~12세를 고르면 부탁·직업 체험·농장과 시장의 셈·안전 약속이 초등 수준으로 바뀌고, 할 일 수첩과 마을 프로젝트가 열립니다. 예전에 고른 나이대는 그대로입니다.</p></section>
-        ${G.parentHtml()}
-        <section><h3>교육 목표 <em>(셋까지 · ${t.edu.goals.length}/3)</em></h3><div class="vp-chips">${EDU.map((e) => `<button class="vp-chip goal${t.edu.goals.includes(e.id) ? ' on' : ''}" data-goal="${e.id}" style="--gc:${e.color}">${e.name}</button>`).join('')}</div>
-          <p class="vp-note">고른 목표 쪽 부탁이 하루 세 가지 중 두 가지 이상 나오고, 마을 일과 주간 목표도 그쪽으로 맞춰집니다. 고르지 않으면 골고루 나옵니다.</p></section>
-        <section><h3>하루 놀이 시간</h3><div class="vp-chips">${[0, 10, 15, 20].map((m) => `<button class="vp-chip${t.edu.limit === m ? ' on' : ''}" data-limit="${m}">${m ? `${m}분` : '정하지 않음'}</button>`).join('')}</div>
-          <p class="vp-note">시간이 지나면 하던 것을 끝낸 뒤 대기실로 돌아올 때 쉬자고 알려 줍니다. 중간에 끊지 않습니다. 오늘 논 시간: ${Math.round(playMs() / 60000)}분</p></section>
-        <section><h3>이번 주</h3><dl class="vp-facts"><div><dt>들어준 부탁</dt><dd>${w.req}가지</dd></div><div><dt>새로 배운 낱말</dt><dd>${w.words}개</dd></div><div><dt>한 번에 맞힘</dt><dd>${w.ok}번</dd></div><div><dt>도움을 받고 맞힘</dt><dd>${w.hint}번</dd></div><div><dt>주간 목표</dt><dd>${ws.paid ? '채웠어요' : `${Math.min(ws.n, WEEK_NEED)}/${WEEK_NEED}`}</dd></div><div><dt>마을</dt><dd>${LV().name} ${level()}단계</dd></div></dl></section>
+  /** 보호자에게 보내는 기록(읽기만 하는 부분). 보호자 화면(parent)과 내역 보내기(game.js buildReport)가 같이 쓴다. */
+  function reportHtml() {
+    const t = T(), w = wk(), eco = t.stat.eco, ws = weekState();
+    const goalRows = EDU.map((e) => { const s = t.stat.goal[e.id] || { req: 0, ok: 0, hint: 0 }, all = s.ok + s.hint; return `<tr class="${t.edu.goals.includes(e.id) ? 'on' : ''}"><th>${e.name}</th><td>${s.req}</td><td>${s.ok}</td><td>${s.hint}</td><td>${all ? `${Math.round((s.ok / all) * 100)}%` : '–'}</td></tr>`; }).join('');
+    return `        <section><h3>이번 주</h3><dl class="vp-facts"><div><dt>들어준 부탁</dt><dd>${w.req}가지</dd></div><div><dt>새로 배운 낱말</dt><dd>${w.words}개</dd></div><div><dt>한 번에 맞힘</dt><dd>${w.ok}번</dd></div><div><dt>도움을 받고 맞힘</dt><dd>${w.hint}번</dd></div><div><dt>주간 목표</dt><dd>${ws.paid ? '채웠어요' : `${Math.min(ws.n, WEEK_NEED)}/${WEEK_NEED}`}</dd></div><div><dt>마을</dt><dd>${LV().name} ${level()}단계</dd></div></dl></section>
         <section><h3>목표별 기록 <em>(처음부터)</em></h3><table class="vp-table"><thead><tr><th></th><th>부탁</th><th>한 번에</th><th>도움 받고</th><th>스스로</th></tr></thead><tbody>${goalRows}</tbody></table>
           <p class="vp-note">'한 번에'는 힌트 없이 맞힌 단계 수, '도움 받고'는 틀린 뒤 까닭을 듣고 맞힌 단계 수입니다. 놀이 기록이며 학습 능력을 판정한 점수가 아닙니다.</p></section>
-        <section><h3>별을 어떻게 썼나요</h3><dl class="vp-facts"><div><dt>팔아서 번 별</dt><dd>${t.stat.earned || 0}</dd></div><div><dt>저금통에 넣은 별</dt><dd>${eco.saved || 0}</dd></div><div><dt>씨앗·동물·가구에 쓴 별</dt><dd>${eco.spent || 0}</dd></div><div><dt>나눔 부탁</dt><dd>${eco.shared || 0}번</dd></div><div><dt>지금 가진 별</dt><dd>${coins()}</dd></div><div><dt>저금</dt><dd>${t.bank.saved}</dd></div></dl>
+        <section><h3>별을 어떻게 썼나요</h3><dl class="vp-facts"><div><dt>팔아서 번 별</dt><dd>${t.stat.earned || 0}</dd></div><div><dt>저금통에 넣은 별</dt><dd>${eco.saved || 0}</dd></div><div><dt>씨앗·동물·가구에 쓴 별</dt><dd>${eco.spent || 0}</dd></div><div><dt>나눔 부탁</dt><dd>${eco.shared || 0}번</dd></div><div><dt>지금 가진 별</dt><dd>${coins()}</dd></div><div><dt>저금</dt><dd>${t.bank.saved}</dd></div><div><dt>맡긴 별 (정기 예금)</dt><dd>${deps().reduce((n, p) => n + p.n, 0)}${dueCount() ? ` · 찾을 것 ${dueCount()}건` : ''}</dd></div><div><dt>받은 이자</dt><dd>${t.bank.intTotal || 0}</dd></div></dl>
           <dl class="vp-facts"><div><dt>마을에서 받은 별 (팔기·부탁·직업·놀이)</dt><dd>${eco.got || 0}</dd></div><div><dt>지금 모은 별</dt><dd>${mine()}</dd></div><div><dt>충전한 별 (남은 것)</dt><dd>${api.paid ? api.paid() : 0}</dd></div><div><dt>마을에서 쓴 충전 별</dt><dd>${eco.paid || 0}</dd></div>${api.save().coinsIn ? `<div><dt>예전 코인에서 옮긴 별</dt><dd>${api.save().coinsIn}</dd></div>` : ''}</dl>
         <p class="vp-note">코인은 별과 하나로 합쳐졌습니다(코인 1개 = 별 1개). 별은 놀이 안에서만 쓰이고 돈으로 바꿀 수 없으며, 뽑기나 순위는 없습니다. 쓸 때는 아이가 모은 별부터 쓰고 모자란 만큼만 충전한 별을 씁니다. 저금통에는 모은 별만 넣습니다.</p></section>
         <section><h3>마을 생활 <em>(직접 걸어가서 한 일)</em></h3><dl class="vp-facts"><div><dt>밭 갈기</dt><dd>${t.stat.till || 0}번</dd></div><div><dt>물 주기</dt><dd>${t.stat.water || 0}번</dd></div><div><dt>거두고 모은 것</dt><dd>${sum(t.stat.harvest)}개</dd></div><div><dt>동물 먹이 주기</dt><dd>${t.stat.feed || 0}번</dd></div><div><dt>주민에게 먼저 인사</dt><dd>${t.stat.greet || 0}번</dd></div><div><dt>창고에 둔 것</dt><dd>${sum(t.bag)}개</dd></div></dl>
@@ -1750,7 +1778,24 @@
         ${BD.parentHtml()}${window.PetNeeds ? window.PetNeeds.parentHtml() : ''}
         ${FR.parentHtml()}
         ${monthHtml()}
-        <section><h3>오늘 아이와 나눌 이야기</h3><ul class="vp-talk">${talkList().map((q) => `<li>${q}</li>`).join('')}</ul></section>
+        <section><h3>오늘 아이와 나눌 이야기</h3><ul class="vp-talk">${talkList().map((q) => `<li>${q}</li>`).join('')}</ul></section>`;
+  }
+  function parent() {
+    if (extState !== 2) return extLoad(parent);
+    const old = $('.vl-parent'); if (old) old.remove();
+    const el = document.createElement('div');
+    el.className = 'vl-parent';
+    const draw = () => {
+      const t = T();
+      el.innerHTML = `<div class="vp-sheet"><button class="round-btn vp-x" data-px aria-label="돌아가기">←</button>
+        <h2>교육 목표 · 마을 기록</h2>
+        <section><h3>아이 나이</h3><div class="vp-chips">${AGES.map((a, i) => `<button class="vp-chip${t.edu.age === i ? ' on' : ''}" data-age="${i}">${a}</button>`).join('')}</div><p class="vp-note">나이에 맞는 부탁만 나옵니다. 8~9세·10~12세를 고르면 부탁·직업 체험·농장과 시장의 셈·안전 약속이 초등 수준으로 바뀌고, 할 일 수첩과 마을 프로젝트가 열립니다. 예전에 고른 나이대는 그대로입니다.</p></section>
+        ${G.parentHtml()}
+        <section><h3>교육 목표 <em>(셋까지 · ${t.edu.goals.length}/3)</em></h3><div class="vp-chips">${EDU.map((e) => `<button class="vp-chip goal${t.edu.goals.includes(e.id) ? ' on' : ''}" data-goal="${e.id}" style="--gc:${e.color}">${e.name}</button>`).join('')}</div>
+          <p class="vp-note">고른 목표 쪽 부탁이 하루 세 가지 중 두 가지 이상 나오고, 마을 일과 주간 목표도 그쪽으로 맞춰집니다. 고르지 않으면 골고루 나옵니다.</p></section>
+        <section><h3>하루 놀이 시간</h3><div class="vp-chips">${[0, 10, 15, 20].map((m) => `<button class="vp-chip${t.edu.limit === m ? ' on' : ''}" data-limit="${m}">${m ? `${m}분` : '정하지 않음'}</button>`).join('')}</div>
+          <p class="vp-note">시간이 지나면 하던 것을 끝낸 뒤 대기실로 돌아올 때 쉬자고 알려 줍니다. 중간에 끊지 않습니다. 오늘 논 시간: ${Math.round(playMs() / 60000)}분</p></section>
+        ${reportHtml()}
         <div class="vp-foot"><button class="big-btn" data-px>닫기</button></div></div>`;
     };
     el.addEventListener('click', (e) => {
@@ -1951,8 +1996,12 @@
       if (s) return sell(s.dataset.sell, s.dataset.to, s);
       const gl = t.closest('[data-goal]');
       if (gl) { if (hasBuilt(gl.dataset.goal)) return S().sfx('pop'); S().sfx('tap'); T().bank.goal = gl.dataset.goal; api.persist(); const x = GOALS.find((y) => y.id === gl.dataset.goal); drawBank(); return say(`${eul(x.name)} 지으려면 별 ${x.cost}개를 모아요.`); }
+      const dd = t.closest('[data-days]');
+      if (dd) { depDays = +dd.dataset.days; S().sfx('tap'); dd.parentNode.querySelectorAll('[data-days]').forEach((x) => x.classList.toggle('on', x === dd)); return say(`${depDays}일 맡기면 ${Math.round(TERMS.find((x) => x.d === depDays).r * 100)}% 이자예요. 별 100개면 ${Math.ceil(100 * TERMS.find((x) => x.d === depDays).r)}개가 붙어요.`); }
+      const cl = t.closest('[data-collect]');
+      if (cl) return collect(+cl.dataset.collect);
       const am = t.closest('[data-n]');
-      if (am) return bankMove(am.closest('[data-io]').dataset.io, +am.dataset.n);
+      if (am) { const io = am.closest('[data-io]').dataset.io; return io === 'dep' ? deposit(+am.dataset.n, depDays) : bankMove(io, +am.dataset.n); }
       const bd = t.closest('[data-build]');
       if (bd) return build(bd.dataset.build);
       const q = t.closest('[data-quest]');
@@ -1968,5 +2017,5 @@
     });
   }
 
-  window.Village = { care: (k) => BD.ask(k), weather: () => ({ part: sky().part, rain: rainToday(), season: season().id }), init, open, enter, stop, lobby, summary, parent, rest, lines, coreLines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
+  window.Village = { care: (k) => BD.ask(k), weather: () => ({ part: sky().part, rain: rainToday(), season: season().id }), init, open, enter, stop, lobby, summary, parent, report: () => new Promise((res) => { const go = () => res(reportHtml()); if (extState !== 2) extLoad(go); else go(); }), rest, lines, coreLines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
 })();

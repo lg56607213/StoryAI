@@ -9,7 +9,7 @@
     "directory": "./hero-adventure",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/report/*", "/parent"] // /report/<token>·/parent 는 Worker 가 만드는 보호자 페이지
   },
   // 계정·캐릭터·그린 그림 (표는 game-api/schema.sql)
   "d1_databases": [
@@ -18,6 +18,8 @@
   // Gemini 를 못 쓰는 지역으로 요청이 떨어질 때 거쳐 가는 중계소
   "durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "Relay" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Relay"] }],
+  // 매주 월요일 00:00 UTC(한국 월요일 09:00): 매주 받기를 켠 보호자에게 기록 이메일 (worker.js scheduled)
+  "triggers": { "crons": ["0 0 * * 1"] },
   "vars": {
     "DAY_USER": "40",      // 계정 하나가 하루에 그릴 수 있는 그림 수
     "TOTAL_USER": "120",   // 계정 하나가 모두 그릴 수 있는 그림 수

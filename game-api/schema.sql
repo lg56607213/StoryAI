@@ -92,3 +92,14 @@ CREATE TABLE IF NOT EXISTS user_pay (
   premium_until INTEGER NOT NULL DEFAULT 0,
   pass_used INTEGER NOT NULL DEFAULT 0
 );
+
+-- 보호자에게 보내는 기록 (migrations/0005_reports.sql). users 에는 parent_email, weekly 칸이 더 있다.
+CREATE TABLE IF NOT EXISTS reports (
+  user_id INTEGER NOT NULL,
+  hero TEXT NOT NULL,
+  token TEXT NOT NULL UNIQUE,   -- /report/<token> 링크. 아는 사람만 본다
+  name TEXT NOT NULL DEFAULT '',
+  html TEXT NOT NULL,           -- 허용한 태그만 남긴 글
+  updated INTEGER NOT NULL,
+  PRIMARY KEY (user_id, hero)
+);
