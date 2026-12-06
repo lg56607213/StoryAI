@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js'], EXT_VER = '10';
+  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js'], EXT_VER = '11';
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -846,15 +846,16 @@
   function seedSheet(i) {
     const free = broke();
     S().sfx('tap');
+    const pouch = (id) => (window.VMart ? window.VMart.seedN(id) : 0); // 마트에서 산 씨앗 봉지(mart.js): 있으면 별 대신 쓴다
     const cards = CROPS.map((c) => {
-      const gift = free && c.seed === CHEAPEST, can = gift || coins() >= c.seed;
-      return `<button class="vl-seed${can ? '' : ' off'}" data-seed="${c.id}"><i>${ipic(c)}</i><b>${c.name}</b><small>${c.days}밤 · ${c.n}개</small><em>${gift ? '선물이에요!' : `⭐ ${c.seed}`}</em></button>`;
+      const gift = free && c.seed === CHEAPEST, bag = pouch(c.id), can = gift || bag || coins() >= c.seed;
+      return `<button class="vl-seed${can ? '' : ' off'}" data-seed="${c.id}"><i>${ipic(c)}</i><b>${c.name}</b><small>${c.days}밤 · ${c.n}개</small><em>${gift ? '선물이에요!' : bag ? `🌱 주머니 ${bag}개` : `⭐ ${c.seed}`}</em></button>`;
     }).join('');
     overlay(`<h2>어떤 씨앗을 심을까요?</h2>${free ? '<p class="vl-sub">별이 없어도 괜찮아요. 당근 씨앗을 선물로 줄게요.</p>' : ''}<div class="vl-seeds">${cards}</div>`, (e) => {
       const b = e.target.closest('[data-seed]');
       if (!b) return;
-      const c = crop(b.dataset.seed), gift = free && c.seed === CHEAPEST;
-      if (!gift && coins() < c.seed) { S().sfx('nope'); FX().shake(b); return say(`별이 ${c.seed - coins()}개 더 있어야 해요. 거둔 것을 시장에 팔면 별이 생겨요.`); }
+      const c = crop(b.dataset.seed), gift = free && c.seed === CHEAPEST, bag = !gift && pouch(c.id) > 0;
+      if (!gift && !bag && coins() < c.seed) { S().sfx('nope'); FX().shake(b); return say(`별이 ${c.seed - coins()}개 더 있어야 해요. 거둔 것을 시장에 팔면 별이 생겨요.`); }
       S().sfx('good');
       // 배우는 단계: 그 작물의 이름을 글자로 고른다 (건너뛸 수 없다)
       pick({
@@ -863,6 +864,7 @@
         up: { kind: 'cropProfit', tpl: `${c.name} 씨앗은 별 {seed}개예요. 다 자라면 {n}개를 거두고, 한 개에 별 {price}개쯤 받아요. 모두 팔면 이익은 얼마쯤일까요?`, n: c.n, price: c.price, seed: c.seed },
         hint: (w) => `그건 ${w}${batchim(w) ? '이에요' : '예요'}. ${c.name} 글자를 다시 찾아볼까요?`,
         done: () => {
+          if (bag && window.VMart.useSeed(c.id)) { later(0, () => say('씨앗 주머니에 씨앗이 있어요. 별 대신 씨앗을 써요.')); return planted(); }
           if (!gift) return pay(c.seed, `seed:${c.id}`, (ok) => (ok ? planted() : payFail(b)));
           planted();
           function planted() {

@@ -121,7 +121,7 @@
     .concat(Array.from({ length: 4 }, (_, i) => ({ x: 2520 + (i % 2) * 290, y: i < 2 ? 380 : 600, w: 262, d: 164 }))); // 9~12번째: 도구점에서 넓힌 새 밭(동쪽)
   const PEN = [480, 1050, 1720, 1590], GATE = [1030, 1170]; // 목장 울타리(x0,y0,x1,y1)와 문(x0,x1)
   const FARM = {
-    pump: [1800, 520], warehouse: [2170, 640], scarecrow: [1700, 330], barn: [1990, 1300], trough: [700, 1180], hive: [1560, 1200], cart: [2480, 760], gate: [2690, 912],
+    pump: [1800, 520], warehouse: [2170, 640], scarecrow: [1700, 330], barn: [1990, 1300], trough: [700, 1180], hive: [1560, 1200], cart: [2480, 760], gate: [2690, 912], mart: [2520, 430],
     animals: { chicken: [900, 1340, 150], cow: [1340, 1400, 170], sheep: [1090, 1490, 140], bee: [1560, 1200, 0] },
   };
   let farmDeco = null;
@@ -141,7 +141,7 @@
       exits: [{ x: 2922, y: 730, w: 78, h: 240, to: 'village', at: [200, 1150] }].concat(st.lv >= GATES.hill ? [{ x: 0, y: 740, w: 78, h: 220, to: 'hill', at: [2200, 800] }] : []),
     };
     if (!farmDeco) farmDeco = scatter(a, 31, [['tree_a', 12], ['tree_b', 12], ['tree_c', 10], ['persimmon', 4], ['bush', 14], ['berry', 6], ['rock', 8], ['stump', 4], ['flowers', 30], ['mushroom', 6], ['log', 3]],
-      [[x0 - 60, y0 - 80, x1 + 60, y1 + 40]].concat(lot({ a: FARM.pump, b: FARM.warehouse, c: FARM.scarecrow, d: FARM.barn, e: FARM.cart, f: FARM.gate }, 200)));
+      [[x0 - 60, y0 - 80, x1 + 60, y1 + 40]].concat(lot({ a: FARM.pump, b: FARM.warehouse, c: FARM.scarecrow, d: FARM.barn, e: FARM.cart, f: FARM.gate, g: FARM.mart }, 200)));
     a.deco = farmDeco.concat([
       { x: FARM.gate[0], y: FARM.gate[1], h: 250, src: V('prop_gate'), deco: 1, noShadow: 1 },
       { x: FARM.cart[0], y: FARM.cart[1], h: 120, src: V('prop_haycart'), col: { box: [100, 30] }, deco: 1 },

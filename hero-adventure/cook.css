@@ -110,6 +110,48 @@
 .fsh-dex span i .vl-art { height: 40px; width: auto; } .fsh-dex span i { font-style: normal; font-size: 30px; }
 .fsh-dex span.no { filter: grayscale(1); opacity: .55; }
 .fsh-note { font-size: clamp(14px, 1.8vw, 17px); color: var(--ink-soft); max-width: 560px; line-height: 1.35; }
+/* 미끼 고르기 · 입질 · 달아나기 */
+.fsh-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+.fsh-baits { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+.fsh-bait { display: flex; flex-direction: column; align-items: center; gap: 0; width: 88px; padding: 6px 2px 5px; border-radius: 16px; border: 3px solid #cfe3f3; background: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .1); font-size: 13px; color: var(--ink); }
+.fsh-bait i { font-style: normal; font-size: 30px; line-height: 1; } .fsh-bait i .vl-art { height: 40px; width: auto; }
+.fsh-bait b { font-weight: 400; font-size: 15px; } .fsh-bait small { color: var(--ink-soft); }
+.fsh-bait.on { border-color: #f0a020; background: #fff6e3; box-shadow: 0 3px 0 #b97a12; }
+.fsh-bait.off { opacity: .55; filter: grayscale(.6); }
+.fsh-bait:active { transform: translateY(2px); }
+.fsh-shop .vl-seed small { white-space: normal; text-align: center; line-height: 1.2; }
+.fsh.nibble .fsh-bob { opacity: 1; animation: fsh-nib .4s ease-in-out infinite alternate; }
+@keyframes fsh-nib { from { transform: translate(-50%, -50%) rotate(-4deg); } to { transform: translate(-50%, -34%) rotate(4deg) scale(.94); } }
+.fsh.nibble .fsh-ring { animation: fsh-ring 1.2s ease-out infinite; }
+.fsh.nibble .fsh-shadow { opacity: .6; animation: fsh-shadow 1.4s ease-in-out infinite alternate; }
+.fsh.run .fsh-bob { animation: fsh-run .12s linear infinite alternate; }
+@keyframes fsh-run { from { transform: translate(-80%, 0) scale(.6); } to { transform: translate(-20%, 12%) scale(.6); } }
+.fsh.run .fsh-shadow { opacity: 1; animation: fsh-dash .3s ease-in-out infinite alternate; }
+@keyframes fsh-dash { from { transform: translate(-120%, -50%) scaleX(1.3); } to { transform: translate(20%, -50%) scaleX(1.3); } }
+.fsh.run .fsh-hero { animation: fsh-pull .14s ease-in-out infinite alternate; }
+.fsh.run .fsh-hint { background: #ffe1e1; color: #b3261e; }
+.fsh.run .fsh-rod .line { stroke: #ff8a80; stroke-dasharray: none; }
+.fsh-reel.hold { filter: grayscale(.6) brightness(.9); }
+/* 농장 마트(mart.js) */
+.mt-top { display: flex; align-items: center; gap: 10px; width: 100%; }
+.mt-keeper { flex: none; font-size: 44px; line-height: 1; } .mt-keeper .vl-art { height: 64px; width: auto; }
+.mt-tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.mt-tab { padding: 8px 14px; border-radius: 99px; border: 3px solid #cfe3f3; background: #fff; font-size: clamp(15px, 2vw, 18px); color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .1); }
+.mt-tab b { font-weight: 400; color: #c2590a; }
+.mt-tab.on { border-color: #f0a020; background: #fff6e3; box-shadow: 0 3px 0 #b97a12; }
+.mt-tab:active { transform: translateY(2px); }
+.mt-body { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.mt-rows { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.mt-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border-radius: 18px; background: linear-gradient(#fff, #fff8ec); border: 3px solid #f0a020; box-shadow: 0 4px 0 #b97a12; }
+.mt-pic { flex: none; font-size: 34px; line-height: 1; } .mt-pic .vl-art { height: 44px; width: auto; }
+.mt-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mt-name b { font-weight: 400; font-size: clamp(17px, 2.4vw, 21px); }
+.mt-name small { font-size: clamp(12px, 1.7vw, 14px); color: var(--ink-soft); line-height: 1.25; } .mt-name small.up { color: #c2410c; }
+.mt-row .big-btn.small { flex: none; min-height: 42px; font-size: 17px; padding: 0 14px; }
+.mt-seeds.vl-seeds { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.mt-seeds .vl-seed small { white-space: normal; text-align: center; line-height: 1.2; font-size: 12px; }
+@media (max-width: 720px) { .mt-seeds.vl-seeds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-height: 460px) { .mt-keeper { font-size: 34px; } .mt-keeper .vl-art { height: 48px; } .mt-tab { padding: 6px 10px; font-size: 14px; } .mt-row { padding: 4px 6px 4px 8px; gap: 8px; } .mt-pic { font-size: 28px; } .mt-pic .vl-art { height: 36px; } .mt-row .big-btn.small { min-height: 38px; font-size: 15px; padding: 0 10px; } }
 
 @media (max-height: 430px) {
   .ckh .ck-left { padding-top: calc(min(34vw, 60vh) * .16); }
@@ -121,5 +163,7 @@
   .fsh-reel { width: 84px; height: 84px; font-size: 14px; border-width: 4px; } .fsh-reel i { font-size: 30px; }
   .fsh-bar { height: 16px; } .fsh-bar b { font-size: 11px; }
   .fsh-dex span { width: 68px; font-size: 11px; } .fsh-dex span i .vl-art { height: 30px; }
+  .fsh-bait { width: 72px; padding: 4px 2px; font-size: 11px; } .fsh-bait i { font-size: 24px; } .fsh-bait i .vl-art { height: 30px; } .fsh-bait b { font-size: 13px; }
+  .fsh-row .big-btn.small { font-size: 14px; padding: 7px 10px; }
 }
 @media (max-width: 720px) { .ck-recs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ck-goods { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

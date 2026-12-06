@@ -19,7 +19,7 @@
   const HM = () => window.HomeLife;
   const T = () => C.T();
   const tier = () => (window.Grow ? window.Grow.tier() : 0);
-  const VER = '1';
+  const VER = '2';
   const FIRST_STAR = 3; // 처음 만든 요리에만. 바꾸면 SAY.first 도 고친다
 
   // ── 살 수 있는 재료(별 5~10개). farm 인 것은 농장·숲에서 모은 것을 먼저 쓰고, 없을 때만 산다. 산 것은 부엌 선반(pantry)에만 두고 팔 수는 없다 ──

@@ -159,6 +159,12 @@ wprop('prop_mailbox', 'a cute red village mailbox on a wooden post with a little
 wprop('prop_signpost', 'a wooden signpost with two blank arrow boards pointing left and right, no writing', 'green', 120)
 wprop('prop_board', 'a wooden village notice board with a tiny roof and a few blank paper notes pinned to it, no writing', 'green', 150)
 wprop('fm_fishspot', 'a small wooden fishing pier edge at a pond: a few weathered planks, a wooden bucket, a fishing rod leaning on a short post with a red bobber, and a tin of bait, no people, no writing', 'green', 120)
+# ── 농장 마트(mart.js): 생선·달걀·채소를 사 주고 씨앗 봉지·낚시 미끼를 판다 ──
+wprop('fm_mart', 'a small cute countryside farm grocery shop: a wooden shop building with a green and white striped awning, a big front window showing shelves with eggs, fish on ice and vegetables, wooden crates of apples and carrots beside the door, a round blank sign shaped like a shopping basket, no people, no writing', 'green', 300)
+item('bait_worm', 'a small open round tin can of fishing bait with a few cute pink earthworms peeking out', 'green', 80)
+item('bait_dough', 'a small open plain brown paper bag with no label at all, holding four soft beige round dough balls (fishing dough bait), no writing, no letters, no picture on the bag', 'green', 80)
+item('bait_shrimp', 'a small wooden bowl with a few tiny pink shrimp used as fishing bait', 'green', 80)
+item('seedbag', 'a small brown paper seed packet with a simple green sprout picture on it, a few seeds spilling out, no writing', 'green', 80)
 # ── 상점 거리(street.js) · 프로젝트(grow.js) ──
 wprop('st_furn', 'a cozy village furniture shop: a two-storey timber cottage with a big display window showing a little armchair, a lamp and a bookshelf, a wooden chair standing by the door, green awning, no writing', 'magenta', 320)
 wprop('st_cloth', 'a charming village clothing boutique cottage with pastel pink walls, a striped awning, a display window with a child dress and a hat on stands, a mannequin by the door, no writing', 'green', 320)

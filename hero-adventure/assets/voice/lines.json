@@ -33445,6 +33445,81 @@
   "pri": 3
  },
  {
+  "text": "어떤 미끼를 쓸까요? 미끼마다 좋아하는 물고기가 달라요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "미끼가 없어요. 땅을 파서 지렁이를 캐거나, 마트에서 미끼를 사 와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "처음 왔으니 지렁이 5마리를 선물로 줄게요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘은 땅을 많이 팠어요. 지렁이도 쉬어야 해요. 내일 또 파요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "땅을 파면 지렁이가 나와요. 하루 세 번까지예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "미끼 가게예요. 지렁이와 떡밥은 열 개에 별 한 개, 새우는 다섯 개에 별 한 개예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "별이 모자라요. 땅을 파면 지렁이는 공짜예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "살짝 흔들려요… 아직이에요. 쏙 들어갈 때까지 기다려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "살짝… 아직이에요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "너무 빨리 당겼어요! 미끼만 떨어졌어요. 입질이 올 때는 기다려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물고기가 미끼만 건드리고 갔어요. 다른 미끼를 써 볼까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물고기가 달아나요! 꽉 잡고 잠깐 기다려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "달아나요! 잠깐 기다려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지금이에요! 톡톡 당겨요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지금이에요! 톡톡!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "연못과 강에 가장 흔한 민물고기예요. 몸이 넓적하고 비늘이 반짝여요.",
   "speaker": "narr",
   "pri": 3
@@ -33665,6 +33740,96 @@
   "pri": 3
  },
  {
+  "text": "지렁이",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "흙 속에 사는 지렁이예요. 연못 물고기가 다 좋아해요. 땅을 파면 공짜로 캘 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지렁이 미끼를 끼웠어요. 흙 속에 사는 지렁이예요. 연못 물고기가 다 좋아해요. 땅을 파면 공짜로 캘 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지렁이 10개를 샀어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지렁이가 없어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "떡밥",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "곡식 가루를 반죽한 미끼예요. 붕어와 잉어가 좋아해요. 메기와 개구리는 안 와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "떡밥 미끼를 끼웠어요. 곡식 가루를 반죽한 미끼예요. 붕어와 잉어가 좋아해요. 메기와 개구리는 안 와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "떡밥 10개를 샀어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "떡밥이 없어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "새우",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "작은 새우예요. 큰 잉어와 메기가 아주 좋아해요. 가재도 따라와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "새우 미끼를 끼웠어요. 작은 새우예요. 큰 잉어와 메기가 아주 좋아해요. 가재도 따라와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "새우 5개를 샀어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "새우가 없어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "흙을 파서 지렁이 3마리를 캤어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 땅 파기는 여기까지예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지렁이 열 마리가 별 한 개면, 지렁이 한 마리는 별 한 개의 십분의 일이에요. 새우는 다섯 마리에 별 한 개라 한 마리가 더 비싸요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "붕어와 잉어는 어디에 사는 물고기일까요?",
   "speaker": "narr",
   "pri": 3
@@ -33741,6 +33906,61 @@
  },
  {
   "text": "연못에 사는 친구들이에요. 잡으면 도감에 모여요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어서 와요! 농장 마트예요. 달걀, 채소, 연못 물고기를 늘 같은 값으로 사 줘요. 씨앗 봉지와 낚시 미끼도 팔아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "마트 값은 날마다 똑같아요. 시장은 날마다 값이 달라서, 어디에 파는 게 나은지 견주어 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "팔 것이 아직 없어요. 밭에서 거둔 것, 목장의 달걀과 우유, 연못에서 잡은 물고기를 바구니에 담아 와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "씨앗 봉지예요. 봉지를 사면 씨앗 주머니에 들어가고, 밭에 심을 때 별 대신 씨앗을 써요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 들어온 씨앗은 다 팔렸어요. 내일 또 들어와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "팔기 전에 받을 별을 먼저 세어 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "또 와요! 거둔 것은 언제든 사 줄게요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다섯 개에 별 한 개면, 씨앗 한 개는 별 한 개를 다섯으로 나눈 만큼이에요. 봉지로 사면 더 싸요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "씨앗 봉지예요. 봉지를 사면 씨앗 주머니에 들어가고, 밭에 심을 때 별 대신 씨앗을 써요. 한 종류 하루 2봉지예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "맞아요! 계산을 잘했어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "씨앗 주머니에 씨앗이 있어요. 별 대신 씨앗을 써요.",
   "speaker": "narr",
   "pri": 3
  },
@@ -42893,6 +43113,2011 @@
   "text": "갑",
   "speaker": "narr",
   "pri": 0
+ },
+ {
+  "text": "친구야! 덩굴 때문에 움직일 수가 없어. 가위를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "고마워! 넌 정말 멋진 친구야!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "도토리가 너무 많아서 다 들 수가 없어. 바구니를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "도토리를 다 담았어! 고마워!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "엄마가 강 건너에 있어. 물이 너무 세서 못 건너겠어. 다리를 놓아 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "엄마를 만났어! 정말 고마워!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "햇볕이 너무 뜨거워서 더는 못 걷겠어. 모자가 있으면 좋겠어!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "아, 시원해! 이제 끝까지 걸을 수 있어!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "나무에서 내려가고 싶은데 배가 고파서 힘이 없어. 바나나를 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "냠냠, 힘이 나! 나도 너랑 같이 모험할래!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "알을 놓을 곳이 없어. 숲 끝에 나무가 한 그루 있으면 좋겠어!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "나무가 자랐어! 숲이 다 살아났어!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "바다가 너무 넓어서 집에 못 가겠어. 배를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "배가 고파서 노래를 못 부르겠어. 새우를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "친구 생일 선물이 필요해. 조개를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "바닷속이 너무 어두워. 해를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "공연을 해야 하는데 부를 게 없어. 노래를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "엄마가 몇 시에 오는지 모르겠어. 시계를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "배가 고파서 꼬리를 못 흔들겠어. 과자를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "점심으로 먹을 게 없어. 사과를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "앉아서 쉴 곳이 없어. 의자를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "수레바퀴가 빠져서 못 가. 바퀴를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "바람이 불어서 너무 추워. 외투를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "시끄러워서 잠을 못 자겠어. 귀마개를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "같이 놀 게 없어. 공을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "알이 굴러가 버렸어. 알을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "배가 고픈데 먹을 게 없어. 풀을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "알을 놓을 곳이 없어. 둥지를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "화산재가 떨어져서 무서워. 우산을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "목이 너무 말라. 물을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "너무 더워서 시원한 게 먹고 싶어. 수박을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "구덩이에 빠졌어! 밧줄을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "말을 더 배우고 싶어. 책을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "발을 다쳐서 아파. 약을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "잠을 잘 곳이 없어. 침대를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "헤엄칠 곳이 없어. 연못을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "배에 꽂을 깃발이 없어. 깃발을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "섬에서 나갈 수가 없어. 뗏목을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "보물섬이 어디 있는지 안 보여. 쌍안경을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "배가 꼬르륵 고파. 빵을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "보물 쪽지가 바람에 날아갔어. 쪽지를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "보물 상자를 열 수가 없어. 열쇠를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "왕관을 잃어버렸어. 왕관을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "공주에게 마음을 전하고 싶어. 편지를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "여왕님 생신 선물이 필요해. 꽃다발을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "달릴 힘이 없어. 당근을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "진짜 내 모습을 보고 싶어. 거울을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "생일 케이크에 꽂을 게 없어. 촛불을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "우리 별로 돌아갈 수가 없어. 로켓을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "힘이 다 떨어졌어. 건전지를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "반짝이는 힘을 잃었어. 별빛을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "달에 꽃을 심고 싶은데 아무것도 없어. 흙을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "배가 너무 고파. 달걀을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "고장 난 우주선을 고쳐야 해. 우주선을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "눈사람 거인이 무서워. 방패를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "동굴이 너무 깜깜해. 횃불을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "손이 꽁꽁 얼었어. 털장갑을 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "바람이 너무 차가워. 목도리를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "길을 잃어버렸어. 보물지도를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "얼음 강을 건널 수가 없어. 무지개다리를 만들어 줄래?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "당근을 담을 곳이 없어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "bag",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "b",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "a",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "g",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "도토리를 넣을 곳이 없어. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "box",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "o",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "x",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "햇볕이 너무 뜨거워. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "hat",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "h",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "t",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "물을 마시고 싶어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "cup",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "c",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "u",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "p",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "길을 잃어버렸어. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "map",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "m",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "알을 놓을 곳이 없어. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "nest",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "n",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "e",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "s",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "배가 고파. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "fish",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "f",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "i",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "같이 놀 게 없어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "ball",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "l",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "친구에게 줄 선물이 필요해. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "shell",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "바다를 건너고 싶어. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "boat",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "밤바다가 너무 어두워. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "star",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "r",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "친구들을 태우고 싶어. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "ship",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "심심해. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "bone",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "목이 말라. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "milk",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "k",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "apple",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "달릴 힘이 없어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "carrot",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "먹을 게 없어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "seed",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "d",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "달콤한 게 먹고 싶어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "honey",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "y",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "알을 잃어버렸어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "egg",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "배가 고파. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "leaf",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "목이 말라. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "water",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "w",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "쉴 곳이 없어. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "tree",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "숨을 곳이 필요해. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "rock",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "신나게 놀고 싶어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "drum",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "banana",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "구덩이에 빠졌어! 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "rope",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "말을 더 배우고 싶어. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "book",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "강을 건너고 싶어. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "bridge",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "너무 졸려. 가 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "pillow",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "밤이 너무 깜깜해. 이 필요해!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "lamp",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "배에 꽂을 깃발이 필요해. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "a red flag",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "보물섬에 가고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "a big ship",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "보물을 찾고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "gold coins",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "지도를 잃어버렸어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "my old map",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "보물 상자가 안 열려. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "open the box",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "섬이 어디 있는지 모르겠어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "look at the sea",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "왕관을 잃어버렸어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "a gold crown",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "마음을 전하고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "a love letter",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "v",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "여왕님께 선물하고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "pretty pink flowers",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "달릴 힘이 없어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "a sweet carrot",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "진짜 모습을 보고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "a magic mirror",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "오늘 내 생일이야. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "a big birthday cake",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "길을 잃었어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "I want to go home.",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "힘이 다 떨어졌어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "I need a battery.",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "다시 반짝이고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "The star is bright.",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "내 집이 어디 있지? 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "I can see the moon.",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "출발 신호가 필요해. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "Let's fly the rocket!",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "친구가 되고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "Hello, my new friend!",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "용기가 필요해. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "I am brave and strong.",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "도움을 부탁하고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "Can you help me, please?",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "엄마에게 말하고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "My hands are very cold.",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "고맙다고 말하고 싶어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "Thank you very much!",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "보물을 찾고 있어. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "Where is the treasure?",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "마지막 인사를 하자. 영어로 말해 볼까?",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "We are best friends forever!",
+  "speaker": "en",
+  "pri": 3
+ },
+ {
+  "text": "옛날 옛적, 곰과 호랑이가 사람이 되고 싶었대.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "곰은 동굴에서 무엇을 먹고 사람이 됐을까?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "곰은 쑥과 마늘을 먹고 견뎌서 사람(웅녀)이 됐대요. 단군 신화 이야기예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우리 역사에서 맨 처음 세워진 나라가 있어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "우리 역사 첫 나라의 이름은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "단군왕검이 세운 고조선이 우리 역사의 첫 나라예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아주 먼 옛날 사람들은 돌로 도구를 만들었대.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "돌을 깨뜨려 만든 옛날 도구는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "돌을 깨뜨려 만든 도구를 뗀석기라고 해요. 구석기 시대 사람들이 썼어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "음식을 담는 그릇도 흙으로 빚었지.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "신석기 사람들이 쓴, 겉에 빗살 같은 줄무늬가 있는 그릇은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "그릇 겉에 빗살처럼 줄을 그어서 빗살무늬 토기라고 불러요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나는 아주 큰 돌로 만든 무덤이란다.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "큰 돌을 탁자처럼 올린 옛날 무덤의 이름은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "고인돌은 청동기 시대의 무덤이에요. 고창·화순·강화 고인돌은 세계유산이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "반짝이는 새 금속으로 거울과 방울을 만들었어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "구리와 주석을 섞어 만든 옛날 금속은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "청동기 시대 사람들은 청동으로 거울, 방울 같은 물건을 만들었어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "고구려는 말을 잘 타는 씩씩한 나라였어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "고구려의 땅을 아주 넓게 넓힌 왕은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "광개토대왕은 고구려 땅을 크게 넓혔어요. 그 이야기를 새긴 광개토대왕릉비가 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "무덤 벽에 그림을 그렸단다.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "고구려 무용총 벽화 속 사람들은 무엇을 하고 있을까?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "무용총 벽화에는 춤추는 사람들이 그려져 있어서 이름도 무용총이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "백제 사람들은 솜씨가 정말 좋았어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "백제 사람들이 만든 향을 피우던 금빛 보물은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "백제 금동대향로에는 용, 봉황, 산과 사람들이 섬세하게 새겨져 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "밤마다 별을 관찰했지.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "신라 사람들이 별을 관찰하던 곳은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "경주에 있는 첨성대는 동양에서 아주 오래된 천문대예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우리 신라 왕은 반짝이는 것을 머리에 썼어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "신라 왕이 머리에 쓴 것은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "신라 금관에는 나뭇가지와 사슴뿔 모양 장식이 달려 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우리는 몸과 마음을 함께 닦았어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "신라에서 무예와 공부를 함께 하던 젊은이들의 이름은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "화랑은 무예와 공부를 함께 하며 나라를 위해 힘썼어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "경주에는 아름다운 절이 있어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "아름다운 돌계단과 두 탑이 있는 경주의 절은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "불국사와 석굴암은 함께 유네스코 세계유산이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "돌을 하나하나 쌓아서 동굴을 만들었어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "돌로 만든 동굴 안에 큰 부처님이 계신 곳은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "석굴암은 돌을 정교하게 쌓아 만든 동굴 사원이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내 주머니 속 동전에도 탑이 있어!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "10원짜리 동전에 그려진 탑은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "10원 동전 속 탑은 불국사에 있는 다보탑이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "바다를 누비던 멋진 사람이 있었어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "청해진을 세우고 바다 무역을 이끈 신라 사람은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "장보고는 완도에 청해진을 세우고 바다를 지키며 무역을 했어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "댕~ 하고 울리는 소리가 정말 아름다워.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "신라 사람들이 만든 아름다운 소리의 큰 종은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "에밀레종이라고도 불리는 성덕대왕신종은 소리가 아름답기로 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "북쪽에는 고구려를 이은 나라가 있었어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "대조영이 세우고 해동성국이라 불린 나라는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "발해는 고구려를 이어 대조영이 세웠고, 바다 동쪽의 번성한 나라(해동성국)라고 불렸어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나는 새 나라를 세웠단다.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "고려를 세운 왕은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "왕건이 918년에 고려를 세웠어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "먼 나라에서 고려까지 장사하러 왔어요.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "우리나라를 코리아(Korea)라고 부르게 된 나라 이름은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "고려 때 외국 상인들이 오가면서 코리아라는 이름이 널리 퍼졌어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "하늘빛 도자기를 빚었지.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "고려 사람들이 만든 푸른빛 도자기는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "고려청자는 맑은 푸른빛(비색)과 상감 무늬로 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나무판에 글자를 하나하나 새겼어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "나무판 8만여 장에 불교 경전을 새긴 것은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "팔만대장경은 합천 해인사에 보관되어 있고 세계기록유산이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "쇠로 만든 글자로 책을 찍었어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "지금 남아 있는 금속활자 책 중 세계에서 가장 오래된 고려 책은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "직지는 1377년 청주 흥덕사에서 금속활자로 찍었어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "거란군이 쳐들어왔을 때 나라를 지켰지.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "귀주 대첩에서 크게 이긴 고려의 장군은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "강감찬 장군은 귀주 대첩에서 크게 이겨 나라를 지켰어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "백성들이 쉽게 쓸 수 있는 글자를 만들고 싶었단다.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "세종대왕이 만든 우리 글자는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "세종대왕은 1443년에 훈민정음을 만들고 1446년에 널리 알렸어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "비가 얼마나 왔는지 재는 기구를 만들었어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "비의 양을 재던 조선의 발명품은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "측우기는 세종 때 만들었어요. 장영실은 해시계와 물시계도 만들었어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "바다에서 나라를 지켰단다.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "이순신 장군이 싸울 때 탄 거북 모양 배는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이순신 장군은 거북선과 함께 바다에서 나라를 지켰어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이 문 뒤에 조선의 으뜸 궁궐이 있어요.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "서울 광화문 뒤에 있는 조선의 으뜸 궁궐은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "경복궁은 조선을 세운 태조 이성계 때 지은 궁궐이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "수원에 튼튼한 성을 쌓았지.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "정조 때 수원에 쌓은 성은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "수원 화성은 정약용이 만든 거중기를 써서 쌓았어요. 세계유산이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나는 풀과 벌레를 그리는 걸 좋아했어요.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "5만 원 지폐에 그려진 조선의 화가는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "신사임당은 그림을 잘 그린 화가이자 율곡 이이의 어머니예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "1919년 3월 1일, 사람들이 태극기를 들고 거리로 나왔어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "그날 사람들이 함께 외친 말은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "3·1 운동은 우리 독립을 바라는 사람들이 함께 만세를 외친 운동이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우리나라가 빛을 되찾은 날이 있단다.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "광복절은 언제일까?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "1945년 8월 15일, 우리나라는 광복을 맞았어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우리나라 국기를 잘 봐!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "태극기 가운데 빨강·파랑 동그라미의 이름은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "태극기는 흰 바탕, 가운데 태극 무늬, 네 모서리의 건곤감리로 되어 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "한글을 기념하는 날도 있어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "한글날은 언제일까?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "10월 9일 한글날은 훈민정음을 널리 알린 일을 기념하는 날이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "1988년에 서울에서 큰 대회가 열렸어.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "1988년 서울에서 열린 세계 운동 대회는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "1988년 서울 올림픽에는 세계 여러 나라 선수들이 모였어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어린이는 나라의 보물이란다.",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "어린이를 소중히 여기자는 뜻으로 만든 날은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "방정환 선생님이 어린이날을 만드는 데 앞장섰어요. 지금은 5월 5일이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "곤니치와!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "일본에서 가장 높은 산은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "일본의 수도는 도쿄예요. 초밥이 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "니하오!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "중국에 있는 아주아주 긴 성벽은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "중국의 수도는 베이징이에요. 판다의 고향이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "신짜오!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "베트남의 유명한 쌀국수 이름은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "베트남의 수도는 하노이예요. 하롱베이 바다가 아름다워요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "사와디캅!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "태국 사람들이 아끼고 사랑하는 큰 동물은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "태국의 수도는 방콕이에요. 화려한 사원이 많아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나마스테!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "인도에 있는 하얀 대리석 건물은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "인도의 수도는 뉴델리예요. 카레가 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "센베노!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "몽골 유목민이 사는 둥근 천막 집은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "몽골의 수도는 울란바토르예요. 넓은 초원에서 말을 타요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "봉주르!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "파리에 있는 높은 철탑은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "프랑스의 수도는 파리예요. 크루아상이 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "헬로!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "런던에 있는 유명한 시계탑은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "영국의 수도는 런던이에요. 빨간 이층 버스가 다녀요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "차오!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "이탈리아에서 시작된 둥근 음식은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이탈리아의 수도는 로마예요. 옛 경기장 콜로세움이 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "구텐 탁!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "독일의 수도는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "독일에는 동화 속 같은 성이 많아요. 그림 형제 동화도 독일에서 나왔어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "올라!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "스페인 사람들이 즐겨 먹는 노란 쌀 요리는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "스페인의 수도는 마드리드예요. 바르셀로나에는 사그라다 파밀리아 성당이 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "야수!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "그리스에서 처음 시작된 세계 운동 대회는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "그리스의 수도는 아테네예요. 파르테논 신전이 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "뉴욕 바다 앞에 있는, 횃불을 든 큰 동상은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "미국의 수도는 워싱턴 D.C.예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "캐나다 국기에 그려진 잎은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "캐나다의 수도는 오타와예요. 메이플 시럽이 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "멕시코에서 유명한, 또르띠야로 싸 먹는 음식은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "멕시코의 수도는 멕시코시티예요. 옛 마야 사람들의 피라미드가 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "브라질에 있는 세계에서 가장 큰 열대 우림은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "브라질의 수도는 브라질리아예요. 축구와 삼바 축제가 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "페루의 높은 산 위에 있는 옛 잉카의 도시는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "페루의 수도는 리마예요. 털이 복슬복슬한 라마가 살아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아르헨티나에서 시작된 두 사람이 추는 춤은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아르헨티나의 수도는 부에노스아이레스예요. 남쪽 끝에는 펭귄도 살아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "마르하바!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "이집트 사막에 있는 세모난 옛 왕의 무덤은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이집트의 수도는 카이로예요. 나일강이 흘러요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잠보!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "초원에서 야생 동물을 구경하는 여행은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "케냐의 수도는 나이로비예요. 기린, 얼룩말, 사자가 살아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아프리카에서 가장 높은 산은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "킬리만자로산은 탄자니아에 있고, 꼭대기에는 눈이 덮여 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "살람!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "모로코 남쪽으로 펼쳐진 세계에서 가장 큰 더운 사막은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "모로코의 수도는 라바트예요. 사하라는 세계에서 가장 큰 더운 사막이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "남아프리카 공화국 국립공원에 사는 동물은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "남아프리카 공화국에는 사자, 코끼리, 코뿔소가 사는 국립공원이 많아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "살라마!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "마다가스카르에 있는, 거꾸로 심은 것 같은 큰 나무는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "마다가스카르에는 여우원숭이처럼 이 섬에만 사는 동물이 많아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "굿데이!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "아기를 배 주머니에 넣고 다니는 호주의 동물은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "호주의 수도는 캔버라예요. 시드니 오페라 하우스가 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "키아 오라!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "뉴질랜드의 날지 못하는 새이면서 과일 이름이기도 한 것은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "뉴질랜드의 수도는 웰링턴이에요. 양이 아주 많이 살아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "불라!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "남태평양 바닷속에서 볼 수 있는 알록달록한 물고기 집은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "피지는 300개가 넘는 섬으로 이루어진 나라예요. 수도는 수바예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "알로하!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "하와이 사람들이 목에 걸어 주는 꽃 목걸이는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "하와이는 미국의 섬 주예요. 알로하는 안녕이라는 뜻이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🧊 남극에 온 걸 환영해! \"안녕!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "남극에 있는 우리나라 과학 기지 이름은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "남극에는 우리나라의 세종 과학기지와 장보고 과학기지가 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "❄️ 북극에 온 걸 환영해! \"안녕!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "북극 밤하늘에 커튼처럼 춤추는 빛은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오로라는 북극과 남극 가까운 곳의 밤하늘에서 볼 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🏙️ 서울에 온 걸 환영해! \"안녕!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "서울 남산 위에 있는 높은 탑은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "서울은 대한민국의 수도예요. 가운데로 한강이 흘러요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🌊 부산에 온 걸 환영해! \"안녕!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "부산에 있는 유명한 바닷가는?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "부산은 우리나라에서 두 번째로 큰 도시이고 큰 항구가 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🍊 제주도에 온 걸 환영해! \"혼저 옵서예!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "제주도에 있는, 남한에서 가장 높은 산은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "제주도는 귤과 돌하르방, 해녀로 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🏛️ 경주에 온 걸 환영해! \"안녕!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "경주에 있는, 신라 사람들이 별을 관찰하던 곳은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "경주는 천 년 동안 신라의 수도였어요. 그래서 역사 유적이 아주 많아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "⛰️ 강원도에 온 걸 환영해! \"안녕!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "강원도에 있는, 단풍이 아름다운 높은 산은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "강원도는 산이 많고 감자와 옥수수가 유명해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🏝️ 독도에 온 걸 환영해! \"안녕!\"",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "울릉도 동쪽에 있는 우리나라 섬은?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "독도는 울릉도 동쪽에 있는 우리 땅이에요. 옛날에는 강치(바다사자)가 살았어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "와, 정말 고마워!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "최고야! 고마워!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "덕분에 살았어!",
+  "speaker": "npc",
+  "pri": 3
+ },
+ {
+  "text": "또 놀러 와 줘서 고마워!",
+  "speaker": "npc",
+  "pri": 3
  },
  {
   "text": "불을 끄면 더 포근하게 잘 수 있어요. 전등을 눌러 꺼 줘요.",
