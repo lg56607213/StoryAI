@@ -362,7 +362,7 @@
     x.fillStyle = '#b08a5a'; x.fillRect(1600, WALL, 12, 250); x.fillRect(1600, 860, 12, RH - 860);
     const g = x.createLinearGradient(0, WALL, 0, WALL + 90); g.addColorStop(0, 'rgba(40,30,20,.2)'); g.addColorStop(1, 'rgba(40,30,20,0)'); x.fillStyle = g; x.fillRect(1612, WALL, RW - 1612, 90);
   }
-  const area = () => ({ id: 'sc', rev: '1', name: '마을 학교', w: RW, h: RH, bg: '#e3c595', walk: [70, WALL + 14, RW - 70, RH - 14], ground: { base: 'meadow', paint }, blocks: [[0, 0, RW, WALL], [1596, WALL, 1616, 580], [1596, 860, 1616, RH]], exits: [{ x: 700, y: RH - 40, w: 200, h: 60, to: 'village', at: [640, 2330] }], deco: [] });
+  const area = () => ({ id: 'sc', rev: '1', indoor: 1, name: '마을 학교', w: RW, h: RH, bg: '#e3c595', walk: [70, WALL + 14, RW - 70, RH - 14], ground: { base: 'meadow', paint }, blocks: [[0, 0, RW, WALL], [1596, WALL, 1616, 580], [1596, 860, 1616, RH]], exits: [{ x: 700, y: RH - 40, w: 200, h: 60, to: 'village', at: [640, 2330] }], deco: [] });
   function ents() {
     const out = [], s = sc(), busy = !!C.errand(), next = BLOCKS.find((b) => !s.day.done.includes(b.id));
     Object.keys(ST).forEach((k) => { const v = ST[k], e = C.art(v[2], v[0], v[1], v[3], { id: `sc_${k}`, name: v[4], nameSize: 17, emoji: v[5], label: `👀 ${v[4]} 보기`, act: () => { C.sfx('pop'); if (k === 'timetable') return teacherSheet(); C.tell(`${v[4]}${C.batchim(v[4]) ? '이에요' : '예요'}. 선생님께 가면 오늘 할 것을 알려 주세요.`); } }); e.col = { box: [Math.round(e.w * 0.7), Math.round(Math.min(56, e.h * 0.22))] }; out.push(e); });

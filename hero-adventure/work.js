@@ -423,7 +423,7 @@
     const g = x.createLinearGradient(0, WALL, 0, WALL + 90); g.addColorStop(0, 'rgba(40,30,20,.22)'); g.addColorStop(1, 'rgba(40,30,20,0)'); x.fillStyle = g; x.fillRect(0, WALL, RW, 90);
     x.fillStyle = '#b5651d'; x.fillRect(690, RH - 74, 220, 74); x.fillStyle = '#e8b25a'; x.fillRect(702, RH - 64, 196, 54); x.fillStyle = 'rgba(120,70,20,.5)'; for (let i = 0; i < 6; i++) x.fillRect(716 + i * 32, RH - 56, 6, 38);
   }
-  const inside = (id) => () => { const P = WP[id]; return { id: aid(id), rev: '1', name: P.name, w: RW, h: RH, bg: P.floor[0], walk: [70, WALL + 14, RW - 70, RH - 14], ground: { base: 'meadow', paint: (x) => paintRoom(x, P) }, blocks: [[0, 0, RW, WALL]], exits: [{ x: 700, y: RH - 40, w: 200, h: 60, to: P.host, at: outAt(id) }], deco: [] }; };
+  const inside = (id) => () => { const P = WP[id]; return { id: aid(id), rev: '1', indoor: 1, name: P.name, w: RW, h: RH, bg: P.floor[0], walk: [70, WALL + 14, RW - 70, RH - 14], ground: { base: 'meadow', paint: (x) => paintRoom(x, P) }, blocks: [[0, 0, RW, WALL]], exits: [{ x: 700, y: RH - 40, w: 200, h: 60, to: P.host, at: outAt(id) }], deco: [] }; };
   const outAt = (id) => { const P = WP[id]; return P.out || [P.lot[0], P.lot[1] + 96]; };
   function insideEnts(id) {
     const P = WP[id], out = [], busy = !!C.errand();

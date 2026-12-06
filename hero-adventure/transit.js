@@ -163,7 +163,7 @@
     x.fillStyle = '#f4d35e'; x.fillRect(PX, WALL + 96, RW - PX, 14);
     x.fillStyle = '#8f6a43'; x.fillRect(PX - 8, 0, 16, WALL + 40); x.fillRect(PX - 8, 0, RW - PX + 8, 18);
   }
-  const sta = () => ({ id: 'sta', rev: '1', name: '기차역', w: RW, h: RH, bg: '#dccfb8', walk: [70, WALL + 14, RW - 70, RH - 14], ground: { base: 'meadow', paint: paintSta }, blocks: [[0, 0, RW, WALL]], exits: [{ x: 700, y: RH - 40, w: 200, h: 60, to: 'street', at: [2700, 780] }], deco: [] });
+  const sta = () => ({ id: 'sta', rev: '1', indoor: 1, name: '기차역', w: RW, h: RH, bg: '#dccfb8', walk: [70, WALL + 14, RW - 70, RH - 14], ground: { base: 'meadow', paint: paintSta }, blocks: [[0, 0, RW, WALL]], exits: [{ x: 700, y: RH - 40, w: 200, h: 60, to: 'street', at: [2700, 780] }], deco: [] });
   const SST = { board: [260, 410, 'tr_board', 200, '기차 시간표', '🕐'], ticket: [620, 410, 'tr_ticket', 220, '표 사는 곳', '🎫'], gate: [1000, 720, 'tr_gate', 120, '개찰구', '🚪'], train: [1330, 380, 'tr_train', 230, '바다 마을 가는 기차', '🚆'] };
   function staEnts() {
     const out = [], busy = !!C.errand(), P = PEOPLE.conductor;

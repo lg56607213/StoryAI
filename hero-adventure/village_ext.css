@@ -53,7 +53,7 @@ div.sc-cand { cursor: default; }
 .tr-ride .tr-bg { position: absolute; inset: 0; background: radial-gradient(circle at 20% 30%, #fff 0 14px, transparent 15px), radial-gradient(circle at 26% 34%, #fff 0 18px, transparent 19px), radial-gradient(circle at 70% 22%, #fff 0 12px, transparent 13px), radial-gradient(circle at 76% 26%, #fff 0 16px, transparent 17px); background-size: 320px 100%; animation: trSlide 5s linear infinite; }
 @keyframes trSlide { from { background-position: 0 0; } to { background-position: -320px 0; } }
 .tr-ride .tr-veh { position: absolute; left: 50%; bottom: 8%; height: 62%; transform: translateX(-50%); display: flex; align-items: flex-end; animation: trBob .7s ease-in-out infinite alternate; }
-.tr-ride .tr-veh img, .tr-ride .tr-veh .vl-art { height: 100%; width: auto; }
+.tr-ride .tr-veh img, .tr-ride .tr-veh .vl-art { height: 100%; width: auto; aspect-ratio: auto; object-fit: contain; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .18)); }
 .tr-ride .tr-veh .vl-emo { font-size: min(16vh, 90px); line-height: 1; }
 @keyframes trBob { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-4px); } }
 .tr-dests { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 4px 0 8px; }

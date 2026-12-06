@@ -295,7 +295,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js'], EXT_VER = '3';
+  const EXT_FILES = ['work.js', 'school.js', 'transit.js'], EXT_VER = '4';
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -1857,7 +1857,7 @@
       NPCS, LOTS: WD.LOTS, GATES: WD.GATES, PG: WD.PG, area: () => area });
     W().init($('#vwCanvas'), {
       art: (id) => (window.EP1_ART || {})[id], suit: () => api.save().suit || 'hero', heroName: () => (api.save().hero && api.save().hero.name) || '',
-      pal: () => BD.pal(), hello: (e) => BD.hello(e), palTap: () => view === 'home' && BD.menu(), sky: () => (area === 'home' ? HM.sky() : sky()), sfx: (n) => S().sfx(n),
+      pal: () => BD.pal(), hello: (e) => BD.hello(e), palTap: () => view === 'home' && BD.menu(), sky: () => (area === 'home' || (curArea && curArea.indoor) ? HM.sky() : sky()), sfx: (n) => S().sfx(n),
       guide: todo,
       speedK: () => ST.speedK(area),
       carry: () => (ST.isRiding(area) && !(errand && errand.hold) ? { src: vsrc('st_bicycle'), h: 104, dx: 36, dy: 2 } : errand && errand.hold ? { src: ART()[errand.hold] ? vsrc(errand.hold) : '' } : carryCount() ? { src: vsrc('tool_basket') } : null),
