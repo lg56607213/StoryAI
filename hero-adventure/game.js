@@ -368,8 +368,9 @@
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
+      if (typeof lang !== 'string' || !/^[a-z]{2}/i.test(lang)) lang = 'ko-KR';
       u.lang = lang; u.rate = lang.startsWith('ko') ? 0.9 : 0.8; u.pitch = 1.15;
-      const v = lang.startsWith('ko') ? null : pickVoice(lang);
+      const v = pickVoice(lang); // 우리말도 한국어 목소리를 꼭 집어 준다(안 집으면 기기가 다른 나라 목소리로 읽기도 한다)
       if (v) { u.voice = v; u.lang = v.lang; }
       if (on) { u.onstart = on.start; u.onend = on.end; u.onerror = on.fail; }
       speechSynthesis.speak(u);
@@ -386,7 +387,7 @@
     const next = () => {
       if (my !== seq) return;
       if (i >= parts.length) { if (on) on.end(); return; }
-      const p = parts[i++], mixed = Array.isArray(p), t = mixed ? p[0] : p, lg = mixed ? p[1] : lang, ko = lg.startsWith('ko'), clip = ko && VO[vkey(t)];
+      const p = parts[i++], mixed = Array.isArray(p), t = mixed ? p[0] : p, lg0 = mixed ? p[1] : lang, lg = typeof lg0 === 'string' && /^[a-z]{2}/i.test(lg0) ? lg0 : 'ko-KR', ko = lg.startsWith('ko'), clip = ko && VO[vkey(t)];
       if (clip) {
         voiceAudio = new Audio(clip);
         voiceAudio.onended = next; if (on) voiceAudio.onplaying = on.start;
@@ -395,7 +396,7 @@
       }
       if (!('speechSynthesis' in window)) return;
       try {
-        const u = new SpeechSynthesisUtterance(t), v = ko ? null : pickVoice(lg);
+        const u = new SpeechSynthesisUtterance(t), v = pickVoice(ko ? 'ko-KR' : lg);
         if (strict && !ko && !v && voices().length) return next(); // 영어 목소리가 없는 기기: 우리말 목소리로 영어를 읽지 않는다
         u.lang = v ? v.lang : lg; if (v) u.voice = v;
         u.rate = mixed && ko ? 0.95 : rate; u.pitch = 1.15;
