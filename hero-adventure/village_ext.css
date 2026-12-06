@@ -119,3 +119,18 @@ div.sc-cand { cursor: default; }
 .sea-tide-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#7fd0ee, #3f9fd0); }
 .sea-tide .vp-facts { flex: 1; text-align: left; margin: 0; }
 @media (max-height: 430px) { .sea-fishing { height: 120px; } .sea-card span .vl-art { height: 70px; } .sea-bins { gap: 4px; } .sea-bin { padding: 4px 2px; } }
+/* 산과 광산(mountain.js) */
+.mt-view { position: relative; height: min(30vh, 170px); width: min(100%, 640px); margin: 2px auto 8px; border-radius: 18px; overflow: hidden; background: linear-gradient(#9fd4f5 0 40%, #cfe9b9 40% 62%, #8fc46a 62% 100%); display: flex; align-items: flex-end; justify-content: space-around; padding: 0 10px 10px; }
+.mt-view .mt-sun { position: absolute; right: 8%; top: 10%; width: 40px; height: 40px; border-radius: 50%; background: #ffe36b; box-shadow: 0 0 24px #ffe36b; }
+.mt-view span { display: grid; justify-items: center; animation: seaPop .5s ease-out both; animation-delay: calc(var(--i) * .12s); }
+.mt-view span b { font-size: clamp(24px, 6vh, 40px); line-height: 1; } .mt-view span small { font-size: 11px; color: #2f4a2a; background: rgba(255,255,255,.75); border-radius: 8px; padding: 0 5px; }
+.mt-sky { height: min(26vh, 150px); width: min(100%, 560px); margin: 2px auto 8px; border-radius: 18px; background: radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 2px) 0 0 / 60px 50px, radial-gradient(circle at 70% 60%, #fff 0 1px, transparent 2px) 0 0 / 90px 70px, linear-gradient(#0d1b3d, #24386b); display: grid; place-items: center; }
+.mt-moon { font-size: min(18vh, 96px); line-height: 1; filter: drop-shadow(0 0 18px rgba(255,240,170,.7)); }
+.mt-stars { position: relative; height: min(40vh, 230px); width: min(100%, 360px); margin: 2px auto 6px; border-radius: 18px; background: linear-gradient(#0d1b3d, #24386b); overflow: hidden; }
+.mt-stars svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mt-cand { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.7); background: radial-gradient(circle, #fff6c8 0 4px, rgba(255,246,200,.2) 5px, transparent 60%); color: #fff; font: inherit; cursor: pointer; }
+.mt-cand b { position: absolute; right: -6px; top: -8px; font-size: 13px; background: #ff9f1c; border-radius: 10px; padding: 0 5px; }
+.mt-cand.ok { border-color: #ffe36b; box-shadow: 0 0 20px #ffe36b; } .mt-cand.no { opacity: .4; }
+.tr-dest[disabled] { opacity: .5; }
+.tr-cnt button.big-btn.small { white-space: nowrap; width: auto; height: auto; min-width: 76px; padding: 8px 14px; border-radius: 14px; font-size: 16px; background: linear-gradient(#5ed39a, #2fae74); color: #fff; }
+.tr-cnt button.big-btn.small[disabled] { opacity: .45; }

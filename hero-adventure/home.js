@@ -923,8 +923,10 @@
     return out;
   }
   function init(c) { C = c; }
+  /** 다른 곳에서 만든 가구(산의 보석 공방 · 전통 체험…)를 목록에 더한다. 상점에 없는 갈래(cat)면 '넣어 둔 것'에만 보인다 */
+  function addFurn(list) { list.forEach((f) => { if (!NEW_FURN.some((x) => x.id === f.id)) NEW_FURN.push(Object.assign({ art: `furn_${f.id}` }, f)); }); CAT = null; }
   window.HomeLife = {
-    foods, useFood, good,
+    foods, useFood, good, addFurn,
     init, area, ents, sky, enter, leave, arrived, chips, chipTap, mapSpots, back, lines, parentHtml, parentDraw, villageEnts, yardClear, extSheet, rev, editStart, editEnd,
     ROOMS, PAPER, FLOOR, CURT, NEW_FURN, MEALS, SAFE, FORMS, EXT, YARD, SAYH, catalog,
     get editing() { return editing; },
