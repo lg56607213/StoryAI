@@ -323,6 +323,14 @@
     return voiceList;
   };
   try { if ('speechSynthesis' in window && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { voiceList = null; }); } catch (e) { /* 무시 */ }
+  /** 목소리 목록이 아직 안 왔으면(안드로이드는 늦게 온다) 잠깐 기다렸다가 fn — 목록 없이 읽으면 기기 기본 목소리(다른 나라 말일 수 있다)로 읽힌다 */
+  function withVoices(fn) {
+    if (voices().length) return fn();
+    let done = false;
+    const run = () => { if (done) return; done = true; voiceList = null; fn(); };
+    try { speechSynthesis.addEventListener('voiceschanged', run, { once: true }); } catch (e) { /* 무시 */ }
+    setTimeout(run, 1200);
+  }
   function pickVoice(lang) {
     const vs = voices(), norm = (l) => String(l || '').replace('_', '-').toLowerCase(), want = norm(lang), base = want.split('-')[0];
     return vs.find((v) => norm(v.lang) === want) || (base === 'en' && vs.find((v) => norm(v.lang) === 'en-gb')) || vs.find((v) => norm(v.lang).split('-')[0] === base) || null;
@@ -363,18 +371,24 @@
       voiceAudio.play().catch(() => { if (on) on.fail(); });
       return;
     }
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window)) { if (on) on.fail(); return; }
     const text = html.replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\s.,!?'’]/gu, ' ');
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      if (typeof lang !== 'string' || !/^[a-z]{2}/i.test(lang)) lang = 'ko-KR';
-      u.lang = lang; u.rate = lang.startsWith('ko') ? 0.9 : 0.8; u.pitch = 1.15;
-      const v = pickVoice(lang); // 우리말도 한국어 목소리를 꼭 집어 준다(안 집으면 기기가 다른 나라 목소리로 읽기도 한다)
-      if (v) { u.voice = v; u.lang = v.lang; }
-      if (on) { u.onstart = on.start; u.onend = on.end; u.onerror = on.fail; }
-      speechSynthesis.speak(u);
-    } catch (e) { /* 무시 */ }
+    if (typeof lang !== 'string' || !/^[a-z]{2}/i.test(lang)) lang = 'ko-KR';
+    try { speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+    const my = seq;
+    withVoices(() => {
+      if (my !== seq) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang; u.rate = lang.startsWith('ko') ? 0.9 : 0.8; u.pitch = 1.15;
+        const v = pickVoice(lang); // 우리말도 한국어 목소리를 꼭 집어 준다
+        // 한국어 목소리가 없는 기기(중국어 목소리만 있는 태블릿 등)에서는 다른 나라 목소리로 읽지 않는다 — 글자로만 보여 주고 읽는 시간만큼 기다린다
+        if (!v && voices().length && lang.startsWith('ko')) { if (on) on.fail(); return; }
+        if (v) { u.voice = v; u.lang = v.lang; }
+        if (on) { u.onstart = on.start; u.onend = on.end; u.onerror = on.fail; }
+        speechSynthesis.speak(u);
+      } catch (e) { if (on) on.fail(); }
+    });
   }
   const speakEn = (t) => speak(t, 'en-US');
   /** 여러 마디를 이어서 말한다(놀이·기초 공부·영어). 마디마다 녹음이 있으면 녹음을, 없으면 기기 음성으로 읽는다.
@@ -394,15 +408,19 @@
         voiceAudio.play().catch(() => { if (on) on.fail(); });
         return;
       }
-      if (!('speechSynthesis' in window)) return;
-      try {
-        const u = new SpeechSynthesisUtterance(t), v = pickVoice(ko ? 'ko-KR' : lg);
-        if (strict && !ko && !v && voices().length) return next(); // 영어 목소리가 없는 기기: 우리말 목소리로 영어를 읽지 않는다
-        u.lang = v ? v.lang : lg; if (v) u.voice = v;
-        u.rate = mixed && ko ? 0.95 : rate; u.pitch = 1.15;
-        u.onend = next; u.onerror = next; if (on) u.onstart = on.start;
-        speechSynthesis.speak(u);
-      } catch (e) { /* 무시 */ }
+      if (!('speechSynthesis' in window)) { if (on) on.fail(); return; }
+      withVoices(() => {
+        if (my !== seq) return;
+        try {
+          const u = new SpeechSynthesisUtterance(t), v = pickVoice(ko ? 'ko-KR' : lg);
+          if (ko && !v && voices().length) { if (on) on.fail(); return; } // 한국어 목소리가 없는 기기: 다른 나라 목소리로 우리말을 읽지 않는다
+          if (strict && !ko && !v && voices().length) return next(); // 영어 목소리가 없는 기기: 우리말 목소리로 영어를 읽지 않는다
+          u.lang = v ? v.lang : lg; if (v) u.voice = v;
+          u.rate = mixed && ko ? 0.95 : rate; u.pitch = 1.15;
+          u.onend = next; u.onerror = next; if (on) u.onstart = on.start;
+          speechSynthesis.speak(u);
+        } catch (e) { if (on) on.fail(); }
+      });
     };
     next();
   }
