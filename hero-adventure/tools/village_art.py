@@ -796,6 +796,10 @@ for _id, _d, _k, _h in [
     wprop(_id, _d, _k, _h)
 npc('cv_mayor', 'a warm middle-aged Korean village head (ijang) man: a light grey cardigan over a white shirt, glasses, a friendly smile, holding a small wooden gavel', h=176)
 npc('cv_clerk', 'a cheerful young Korean woman community hall staff: a mint green vest with a name badge without writing, ponytail, holding a clipboard', key='magenta', h=172)
+# 집 고치기 · 2층
+wprop('home_stairs', 'a wooden indoor staircase going up to the right with a sturdy wooden handrail and six warm wood steps, cozy Korean home interior piece, side three-quarter view', 'magenta', 190)
+wprop('home_chest', 'an old wooden memory chest with brass corners, lid slightly open showing a teddy bear, old photos without faces and a ribbon inside', 'green', 110)
+wprop('home_build', 'a small wooden construction notice board on two legs in a yard with a yellow hard hat, a hammer and a rolled blueprint hanging on it, no writing', 'magenta', 150)
 BY_ID = {p['id']: p for p in P}
 
 

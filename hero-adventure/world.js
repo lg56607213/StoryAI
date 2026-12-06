@@ -785,7 +785,7 @@
   function walkTo(id, look) { const e = ent(id); if (e && !S.busy) { S.hero.chase = 0; goTo(e, look); return true; } return false; } // look: 가기만 하고 누르지는 않는다
 
   window.World = {
-    init, load, setEnts, active, act, tool, fadeOut, walkTo, ent, fit, warm, ride, off, pal: () => S.pal, now: () => T, blocked: (x, y) => blocked(x, y), path: (x, y, from) => findPath(x, y, from),
+    init, load, setEnts, jump: (x, y, dir) => { S.hero.x = x; S.hero.y = y; S.path = null; S.goal = null; if (dir) S.hero.dir = dir; S.pal.x = x - 60; S.pal.y = y + 10; centerCam(true); S.fade = 1; S.fadeTo = 0; }, active, act, tool, fadeOut, walkTo, ent, fit, warm, ride, off, pal: () => S.pal, now: () => T, blocked: (x, y) => blocked(x, y), path: (x, y, from) => findPath(x, y, from),
     burst: (x, y, n, colors) => burst(x, y, n, colors), float: floatText,
     cheer: (t) => { S.hero.cheer = t || 1.2; },
     hero: () => S.hero, pos: () => (S.area ? { area: S.area.id, x: Math.round(S.hero.x), y: Math.round(S.hero.y) } : null),

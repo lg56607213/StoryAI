@@ -22,6 +22,11 @@
     { id: 'living', name: '거실', icon: '🛋️', x0: 720, x1: 1680, y0: 960, y1: 1360, lv: 1, paper: 'w_cream', floor: 'f_wood', win: [880, 1540] },
     { id: 'pet', name: '단짝 방', icon: '🐾', x0: 1720, x1: 2320, y0: 960, y1: 1360, lv: 3, paper: 'w_mint', floor: 'f_wood', win: [2020] },
     { id: 'yard', name: '마당', icon: '🌻', x0: 80, x1: 2320, y0: 1400, y1: 1730, lv: 1, out: 1 },
+    // 2층(집 고치기로 올린다): 계단으로 오르내린다. up = 몇 번째 공사로 열리는가
+    { id: 'hall2', name: '2층 복도', icon: '🪜', x0: 2560, x1: 3080, y0: 320, y1: 720, up: 2, paper: 'w_cream', floor: 'f_wood', win: [2900] },
+    { id: 'study', name: '공부방', icon: '📚', x0: 3120, x1: 3640, y0: 320, y1: 720, up: 2, paper: 'w_sky', floor: 'f_wood', win: [3380] },
+    { id: 'play', name: '단짝 놀이방', icon: '🧸', x0: 2560, x1: 3080, y0: 960, y1: 1360, up: 2, paper: 'w_mint', floor: 'f_wood', win: [2720] },
+    { id: 'attic', name: '다락방', icon: '🔭', x0: 3120, x1: 3640, y0: 960, y1: 1360, up: 3, paper: 'w_wood', floor: 'f_wood', win: [3380] },
   ];
   const ROOM = {}; ROOMS.forEach((r) => { ROOM[r.id] = r; });
   const INDOOR = ROOMS.filter((r) => !r.out);
@@ -30,8 +35,17 @@
     { v: 1, x: 760, y0: 520, y1: 680, a: 'bed', b: 'kitchen' }, { v: 1, x: 1560, y0: 520, y1: 680, a: 'kitchen', b: 'bath' },
     { v: 1, x: 680, y0: 1160, y1: 1320, a: 'art', b: 'living' }, { v: 1, x: 1680, y0: 1160, y1: 1320, a: 'living', b: 'pet' },
     { x0: 1120, x1: 1280, y0: 720, y1: 960, a: 'kitchen', b: 'living' }, { x0: 1120, x1: 1280, y0: 1360, y1: 1400, a: 'living', b: 'yard', front: 1 },
+    { v: 1, x: 3080, y0: 520, y1: 680, a: 'hall2', b: 'study' }, { x0: 2740, x1: 2900, y0: 720, y1: 960, a: 'hall2', b: 'play' }, { v: 1, x: 3080, y0: 1160, y1: 1320, a: 'play', b: 'attic' },
   ];
-  const open = (r) => C.level() >= (ROOM[r] || r).lv;
+  const up = () => (C && C.T().home && C.T().home.up) || 0; // 집 고치기(별로 하는 공사) 몇 번째까지 했나: 1 넓은 집 · 2 이층 · 3 다락방
+  const open = (r) => { const R = ROOM[r] || r; return R.up ? up() >= R.up : C.level() >= R.lv || up() >= 1; };
+  const AW2 = 3720, areaW = () => (up() >= 2 ? AW2 : AW);
+  // 집 고치기: 차례대로 한다. 집이 넓어지고 → 2층이 올라가고 → 다락방이 생긴다
+  const UPS = [
+    { n: 1, name: '넓은 집으로 고치기', icon: '🏠', star: 300, open: '미술방과 단짝 방 · 초가집과 기와집 모양', steps: ['줄자로 넓힐 땅을 재요', '설계도를 그려요', '주춧돌을 놓고 기둥을 세워요', '벽을 쌓고 창문을 달아요', '지붕을 덮어요'] },
+    { n: 2, name: '이층 올리기', icon: '🪜', star: 600, open: '계단 · 2층 복도 · 공부방 · 단짝 놀이방 · 이층집 모양', steps: ['튼튼한지 기둥과 벽을 살펴요', '2층 바닥 들보를 얹어요', '계단을 놓고 난간을 달아요', '2층 벽과 창문을 세워요', '새 지붕을 덮어요'] },
+    { n: 3, name: '다락방 만들기', icon: '🔭', star: 300, open: '다락방(망원경 · 추억 상자)', steps: ['지붕 밑 공간을 재요', '사다리 계단을 놓아요', '바닥에 나무판을 깔아요', '하늘을 보는 지붕 창을 달아요'] },
+  ];
   const roomAt = (x, y) => ROOMS.find((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 - 6 && y <= r.y1 + 6);
   const heroRoom = () => { const p = C.W().hero(); return roomAt(p.x, p.y) || ROOMS.slice().sort((a, b) => Math.hypot((a.x0 + a.x1) / 2 - p.x, (a.y0 + a.y1) / 2 - p.y) - Math.hypot((b.x0 + b.x1) / 2 - p.x, (b.y0 + b.y1) / 2 - p.y))[0]; };
 
@@ -146,7 +160,7 @@
   const SAFEQ = {}; SAFE.forEach((s) => { SAFEQ[s.id] = s; });
   const SAYH = {
     enter: '우리 집이에요! 방마다 걸어 다니며 살펴봐요.', enterNight: '밤이 되어 등이 켜졌어요. 포근한 우리 집이에요.', yard: '마당이에요. 대문으로 나가면 마을이에요.',
-    locked: '이 방은 마을이 삼 단계가 되면 열려요.', whoHome: '순이 할머니',
+    locked: '이 방은 마을이 삼 단계가 되거나, 마당 공사판에서 넓은 집으로 고치면 열려요.', whoHome: '순이 할머니',
     washDone: '뽀득뽀득! 손이 깨끗해졌어요.', teethDone: '치카치카! 이가 반짝반짝해요.', bathDone: '뽀송뽀송! 깨끗하게 씻었어요.',
     basin: '세면대에서 무엇을 할까요?', eatNone: '먹을 것이 없어요. 농장에서 거두거나 부엌에서 요리해 봐요.', eatAsk: '무엇을 먹을까요?', eatDone: '냠냠! 골고루 먹으면 튼튼해져요.', eatAfter: '밥을 먹었으니 이따가 이를 닦아요.',
     goWash: '맞아요! 부엌 개수대에서 손을 씻고 와요.', cookAsk: '무엇을 만들까요?', cookNone: '재료가 모자라요. 농장과 숲에서 재료를 모아 와요.', cookFire: '순이 할머니가 불을 켜 주셨어요. 보글보글 요리해요.', cookDone: '맛있는 요리가 다 됐어요! 식탁에서 먹어요.',
@@ -204,7 +218,7 @@
   const dWall = (r, p) => Math.hypot(Math.max(r.x0 - p.x, 0, p.x - r.x1), Math.max(r.y0 - WALL - p.y, 0, p.y - r.y0));
   const placed = (id) => hm().items.some((it) => it.f === id);
   const count = (k) => { const h = hm(); h.n[k] = (h.n[k] || 0) + 1; };
-  const rev = () => { const h = hm(); return `${C.level() >= 3 ? 'b' : 's'}${INDOOR.map((r) => `${h.paper[r.id] || ''}.${h.floor[r.id] || ''}`).join('|')}`; };
+  const rev = () => { const h = hm(); return `${C.level() >= 3 || up() >= 1 ? 'b' : 's'}${up()}${INDOOR.map((r) => `${h.paper[r.id] || ''}.${h.floor[r.id] || ''}`).join('|')}`; };
 
   // ── 벽 · 바닥 그리기 ──
   function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) | 0; return ((seed >>> 0) % 10000) / 10000; }; }
@@ -246,21 +260,28 @@
   }
   /** 집 한 채를 통째로 그린다(world.js 의 땅 조각 · 보호자 화면의 집 구경이 같이 쓴다) */
   function paintHouse(x) {
-    const h = hm(), lockArt = !open('art'), lockPet = !open('pet');
+    const h = hm(), W2 = areaW();
     // 마당과 집 둘레의 풀
-    x.fillStyle = '#9bd977'; x.fillRect(0, 0, AW, AH);
+    x.fillStyle = '#9bd977'; x.fillRect(0, 0, W2, AH);
     const R = rng(77); for (let i = 0; i < 260; i++) { x.fillStyle = R() < 0.5 ? '#8fd16a' : '#a9e085'; x.beginPath(); x.ellipse(R() * AW, 1400 + R() * 380, 20 + R() * 40, 8 + R() * 14, 0, 0, 7); x.fill(); }
     // 집 몸통(벽 윗면)
     x.fillStyle = '#7a5236'; x.fillRect(40, 80, AW - 80, 1320);
     x.fillStyle = '#93684a'; x.fillRect(40, 80, AW - 80, 10);
+    if (W2 > AW) { // 2층: 오른쪽에 따로 그린다(계단으로 오르내린다)
+      const sky = x.createLinearGradient(0, 0, 0, AH); sky.addColorStop(0, '#bfe6ff'); sky.addColorStop(1, '#eaf7ff'); x.fillStyle = sky; x.fillRect(AW - 40, 0, W2 - AW + 40, AH); // 1층과 2층 사이는 하늘
+      x.fillStyle = '#6b4a33'; x.fillRect(2480, 80, W2 - 2520, 1320); x.fillStyle = '#86603f'; x.fillRect(2480, 80, W2 - 2520, 10);
+      x.fillStyle = '#fff6e0'; x.font = 'bold 64px sans-serif'; x.textAlign = 'center'; x.fillText('2층', 2520 + (W2 - 2560) / 2, 70);
+    }
     INDOOR.forEach((r) => {
-      const dark = (r.id === 'art' && lockArt) || (r.id === 'pet' && lockPet);
+      if (r.up && up() < 2) return;
+      const dark = !open(r);
       paintFloor(x, h.floor[r.id] || r.floor, r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
       paintPaper(x, h.paper[r.id] || r.paper, r.x0, r.y0 - WALL, r.x1 - r.x0, WALL);
       if (dark) { x.fillStyle = 'rgba(40,30,30,.55)'; x.fillRect(r.x0, r.y0 - WALL, r.x1 - r.x0, r.y1 - r.y0 + WALL); }
     });
     // 문
     DOORS.forEach((d) => {
+      if (ROOM[d.a].up && up() < 2) return;
       const fa = h.floor[d.a] || ROOM[d.a].floor;
       if (d.v) { paintFloor(x, fa, d.x, d.y0, 40, d.y1 - d.y0); x.fillStyle = '#b58150'; x.fillRect(d.x, d.y0 - 10, 40, 10); x.fillRect(d.x, d.y1, 40, 10); x.fillStyle = 'rgba(60,40,20,.18)'; x.fillRect(d.x, d.y0, 40, 14); }
       else if (d.front) { x.fillStyle = '#c9965c'; x.fillRect(d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0); x.fillStyle = '#b58150'; x.fillRect(d.x0 - 10, d.y0, 10, 40); x.fillRect(d.x1, d.y0, 10, 40); x.fillStyle = '#e8785a'; if (x.roundRect) { x.beginPath(); x.roundRect(d.x0 + 20, d.y1 + 8, d.x1 - d.x0 - 40, 44, 12); x.fill(); } else x.fillRect(d.x0 + 20, d.y1 + 8, d.x1 - d.x0 - 40, 44); x.fillStyle = '#ffd9a8'; x.fillRect(d.x0 + 34, d.y1 + 20, d.x1 - d.x0 - 68, 20); }
@@ -380,6 +401,17 @@
     fl.forEach((x, i) => out.push(A(`item_${x[0]}`, 420 + i * 110, 1460, 70, { id: `hm_flo${i}`, emoji: x[2], noShadow: 1, deco: 1 })));
     out.push(A('yard_flowerbed', 1700, 1470, 90, { id: 'hm_bed', emoji: '🌷', noShadow: 1, label: '💧 꽃밭에 물 주기', act: editing ? null : () => water('hm_bed', 1), badge: thirsty('hm_bed') ? '💧' : null }));
     out.push({ id: 'hm_gate', x: 1200, y: 1690, h: 60, w: 160, deco: 1, name: '🏡 마을로', draw: () => {} });
+    out.push(A('home_build', 2040, 1530, 150, { id: 'hm_build', emoji: '🔨', col: { box: [120, 30] }, name: up() >= UPS.length ? '집 고치기 · 다 했어요' : '집 고치기', label: '🔨 집 고치기', badge: up() < UPS.length && C.stars() >= UPS[up()].star ? '🔨' : null, act: editing ? null : upSheet }));
+    if (up() >= 2) {
+      out.push(A('home_stairs', STAIR1[0], STAIR1[1], 190, { id: 'hm_up', emoji: '🪜', col: { box: [130, 40] }, name: '2층으로', label: '🪜 계단 올라가기', act: editing ? null : () => climb(1) }));
+      out.push(A('home_stairs', STAIR2[0], STAIR2[1], 190, { id: 'hm_down', emoji: '🪜', col: { box: [130, 40] }, name: '1층으로', face: -1, label: '🪜 계단 내려가기', act: editing ? null : () => climb(0) }));
+      out.push(A('furn_desk', 3380, 420, 150, { id: 'hm_desk2', emoji: '✏️', col: { box: [170, 40] }, noShadow: 1, name: '공부 책상', label: '✏️ 공부하기', act: editing ? null : studyDesk, badge: h.day.study ? null : '✏️' }));
+      out.push(A('home_toybox', 2820, 1240, 110, { id: 'hm_playbox', emoji: '🧸', col: { r: 30 }, name: '놀잇감 상자', label: '🧸 단짝과 놀기', act: editing ? null : () => { if (window.Buddy && window.Buddy.has()) return window.Buddy.care('play'); C.tell(SAYH.noPal); } }));
+      if (open('attic')) {
+        out.push(A('mt_scope', 3500, 1080, 170, { id: 'hm_scope', emoji: '🔭', col: { r: 26 }, name: '망원경', label: '🔭 하늘 보기', act: editing ? null : scope }));
+        out.push(A('home_chest', 3260, 1260, 110, { id: 'hm_chest', emoji: '🧰', col: { box: [110, 30] }, name: '추억 상자', label: '🧰 추억 상자 열기', act: editing ? null : memoryBox }));
+      } else out.push({ id: 'hm_lock_attic', x: 3100, y: 1250, h: 70, w: 70, emoji: '🔒', name: '다락방', col: { box: [40, 150] }, label: '🔒 다락방', act: () => { C.sfx('pop'); C.tell('다락방은 집 고치기에서 만들 수 있어요. 마당의 공사판으로 가 봐요.'); } });
+    }
     // 놓아 둔 가구
     h.items.forEach((it) => { const e = itemEnt(it); if (e) out.push(e); });
     // 오늘 놀러 온 손님
@@ -388,7 +420,7 @@
     return out;
   }
   function area() {
-    const lockArt = !open('art'), lockPet = !open('pet');
+    const lockArt = !open('art'), lockPet = !open('pet'), W2 = areaW();
     const blocks = [
       [0, 0, AW, 320], // 위쪽 벽
       [0, 720, 1120, 960], [1280, 720, AW, 960], [0, 1360, 1120, 1400], [1280, 1360, AW, 1400],
@@ -398,7 +430,12 @@
     ];
     if (lockArt) blocks.push([660, 1160, 720, 1320]);
     if (lockPet) blocks.push([1680, 1160, 1740, 1320]);
-    return { id: 'home', rev: rev(), name: '우리 집', w: AW, h: AH, bg: '#9bd977', walk: [80, 322, 2320, 1740], ground: { base: 'meadow', paint: (x) => paintHouse(x) }, blocks, exits: [{ x: 1100, y: 1700, w: 200, h: 60, to: 'village', at: [900, 812] }], deco: [] };
+    if (W2 > AW) { // 2층의 벽(1층과 이어지지 않는다 — 계단으로만 오간다)
+      blocks.push([2320, 0, 2560, AH], [2400, 0, W2, 320], [2400, 720, 2740, 960], [2900, 720, W2, 960], [2400, 1360, W2, AH], [3640, 320, W2, 1400],
+        [3080, 320, 3120, 520], [3080, 680, 3120, 720], [3080, 960, 3120, 1160], [3080, 1320, 3120, 1360]);
+      if (!open('attic')) blocks.push([3060, 1160, 3140, 1320]);
+    }
+    return { id: 'home', rev: rev(), name: '우리 집', w: W2, h: AH, bg: '#9bd977', walk: [80, 322, W2 - 80, 1740], ground: { base: 'meadow', paint: (x) => paintHouse(x) }, blocks, exits: [{ x: 1100, y: 1700, w: 200, h: 60, to: 'village', at: [900, 812] }], deco: [] };
   }
   /** 집 안의 빛: 낮에는 그대로, 저녁에는 노을빛, 밤에는 어둑하고 등이 켜진다. 비·눈은 창밖에만 보인다 */
   function sky() { const s = C.sky0(); return { part: s.part, icon: s.icon, tint: s.part === 3 ? 'rgb(150,150,196)' : s.part === 2 ? 'rgb(255,228,204)' : '', lamp: s.part === 3 ? 0.55 : s.part === 2 ? 0.3 : 0 }; }
@@ -755,7 +792,8 @@
   ];
   const YRECT = [-336, -250, 336, 130]; // 울타리가 서는 테두리(집 발밑 기준)
   const ext = () => hm().ext;
-  const formNow = () => { const lv = C.level(), e = ext(), pick = FORMS.find((f) => f.id === e.form && f.lv <= lv); return pick || FORMS.filter((f) => f.lv <= lv).pop(); };
+  const formOk = (f) => f.lv <= C.level() || (f.id === 'two' ? up() >= 2 : f.lv <= 3 && up() >= 1); // 집 고치기로도 모양이 열린다
+  const formNow = () => { const e = ext(), pick = FORMS.find((f) => f.id === e.form && formOk(f)); return pick || FORMS.filter(formOk).pop(); };
   const hcv = {}, lum = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
   /** 고른 빛깔로 물들이고 꾸밈을 붙인 집 그림 한 장(같은 차림이면 만들어 둔 것을 다시 쓴다) */
   function houseCanvas(form, e) {
@@ -835,12 +873,13 @@
     const e = ext(), h = hm(), lv = C.level();
     C.sfx('tap');
     const chip = (k, o) => { const own = !o.star || h.has[`x_${k}_${o.id}`], on = (e[k] || '') === o.id, col = o.c && !o.art ? (Array.isArray(o.c[0]) || typeof o.c[0] === 'string' ? o.c[0] : `rgb(${o.c})`) : ''; return `<button class="hm-swatch${on ? ' on' : ''}" data-xt="${k}" data-id="${o.id}"><i ${col ? `style="background:${col};border-color:#fff"` : ''}>${o.art ? C.pic(o.art, o.icon) : col ? '' : o.icon || '·'}</i><b>${o.name}</b><em>${on ? '쓰는 중' : own ? '바꾸기' : `⭐ ${o.star}`}</em></button>`; };
-    const forms = `<h3 class="hm-h3">집 모양</h3><div class="hm-sw">${FORMS.map((f) => { const ok = f.lv <= lv, on = formNow().id === f.id; return `<button class="hm-swatch${on ? ' on' : ''}${ok ? '' : ' lock'}" data-form="${f.id}"><i><img class="vl-art" src="${f.src}" alt="" draggable="false"></i><b>${f.name}</b><em>${on ? '쓰는 중' : ok ? '바꾸기' : `🔒 ${f.lv}단계`}</em></button>`; }).join('')}</div>`;
+    const forms = `<h3 class="hm-h3">집 모양</h3><div class="hm-sw">${FORMS.map((f) => { const ok = formOk(f), on = formNow().id === f.id; return `<button class="hm-swatch${on ? ' on' : ''}${ok ? '' : ' lock'}" data-form="${f.id}"><i><img class="vl-art" src="${f.src}" alt="" draggable="false"></i><b>${f.name}</b><em>${on ? '쓰는 중' : ok ? '바꾸기' : `🔒 ${f.lv}단계`}</em></button>`; }).join('')}</div>`;
     const yard = `<h3 class="hm-h3">마당</h3><div class="hm-sw">${YARD.map((y) => { const own = h.has[`x_yard_${y.id}`], on = e.yard[y.id]; return `<button class="hm-swatch${on ? ' on' : ''}" data-yard="${y.id}"><i>${y.art ? C.pic(y.art, y.icon) : y.icon}</i><b>${y.name}</b><em>${on ? '놓여 있어요 · 치우기' : own ? '놓기' : `⭐ ${y.star}`}</em></button>`; }).join('')}</div>`;
-    C.overlay(`<h2>🏡 집 밖 꾸미기</h2><canvas class="hm-prev" width="420" height="300"></canvas><div class="hm-shop">${forms}${Object.keys(EXT).map((k) => `<h3 class="hm-h3">${EXT[k].name}</h3><div class="hm-sw">${EXT[k].list.map((o) => chip(k, o)).join('')}</div>`).join('')}${yard}</div>`, (ev) => {
+    C.overlay(`<h2>🏡 집 밖 꾸미기</h2><canvas class="hm-prev" width="420" height="300"></canvas><div class="hm-shop"><button class="big-btn go hm-upbtn" data-hmup>🔨 집 고치기${up() >= UPS.length ? ' · 다 했어요' : ` · ${UPS[up()].name}`}</button>${forms}${Object.keys(EXT).map((k) => `<h3 class="hm-h3">${EXT[k].name}</h3><div class="hm-sw">${EXT[k].list.map((o) => chip(k, o)).join('')}</div>`).join('')}${yard}</div>`, (ev) => {
+      if (ev.target.closest('[data-hmup]')) return upSheet();
       const fb = ev.target.closest('[data-form]'), xb = ev.target.closest("[data-xt]"), yb = ev.target.closest('[data-yard]');
       const done = () => { count('ext'); C.api.persist(); C.sfx('good'); C.refresh(); const sc = $('#town .vl-over .vl-sheet'), st = sc ? sc.scrollTop : 0; extSheet(); const s2 = $('#town .vl-over .vl-sheet'); if (s2) s2.scrollTop = st; };
-      if (fb) { const f = byId(FORMS, fb.dataset.form); if (f.lv > lv) { C.sfx('pop'); return C.say(`${f.name}${C.batchim(f.name) ? '은' : '는'} 마을이 ${f.lv}단계가 되면 지을 수 있어요.`); } e.form = f.id; return done(); }
+      if (fb) { const f = byId(FORMS, fb.dataset.form); if (!formOk(f)) { C.sfx('pop'); return C.say(`${f.name}${C.batchim(f.name) ? '은' : '는'} 마을이 ${f.lv}단계가 되면 지을 수 있어요.`); } e.form = f.id; return done(); }
       if (xb) {
         const k = xb.dataset.xt, o = byId(EXT[k].list, xb.dataset.id), key = `x_${k}_${o.id}`;
         if (!o.star || h.has[key]) { e[k] = o.id; return done(); }
@@ -897,7 +936,7 @@
     setTimeout(parentDraw, 60);
     return `<section><h3>집 구경 <em>(지금 아이가 꾸민 집)</em></h3><div class="hm-snaps"><figure><canvas id="hmSnapIn" width="720" height="534"></canvas><figcaption>집 안 · 놓은 가구 ${h.items.length}개</figcaption></figure><figure><canvas id="hmSnapOut" width="420" height="300"></canvas><figcaption>집 밖 · ${formNow().name}</figcaption></figure></div>
       <dl class="vp-facts">${f('손 씻기', `${n.wash || 0}번`)}${f('이 닦기', `${n.teeth || 0}번`)}${f('목욕', `${n.bath || 0}번`)}${f('밥 먹기', `${n.eat || 0}번`)}${f('요리', `${n.cook || 0}번`)}${f('장난감 정리', `${n.tidy || 0}개`)}${f('화분 물 주기', `${n.water || 0}번`)}${f('책 읽기', `${n.read || 0}번`)}${f('단짝 밥 주기', `${n.feed || 0}번`)}${f('손님 초대', `${n.invite || 0}번`)}${f('잠자리에 들기', `${n.sleep || 0}번`)}${f('스스로 지킨 생활 약속', `${solo}/${SAFE.length}가지`)}</dl>
-      <p class="vp-note">집 안 활동은 별을 주지 않고 습관으로만 기록됩니다. 가구·벽지·집 밖 꾸밈은 별로 사며, 한 번 산 것은 치워도 없어지지 않습니다.</p></section>`;
+      <p class="vp-note">집 고치기 ${up()}/${UPS.length}단계(넓은 집 ⭐300 · 이층 ⭐600 · 다락방 ⭐300, 별로 하는 공사)${up() >= 2 ? ` · 공부방에서 공부 ${n.study || 0}번` : ''}. 집 안 활동은 별을 주지 않고 습관으로만 기록됩니다. 가구·벽지·집 밖 꾸밈은 별로 사며, 한 번 산 것은 치워도 없어지지 않습니다.</p></section>`;
   }
   function parentDraw() {
     const a = $('#hmSnapIn'), b = $('#hmSnapOut');
@@ -915,10 +954,79 @@
   }
   const mapSpots = () => [['hm_table', '🍽️', '식탁'], ['hm_stove', '🍳', '요리하는 곳'], ['hm_basin', '🚰', '세면대'], ['hm_bath', '🛁', '욕조'], ['hm_phone', '☎️', '전화기'], ['hm_photo', '🖼️', '사진 벽'], ['hm_toybox', '🧸', '장난감 상자'], ['hm_gate', '🌻', '마당']].concat(open('art') ? [['hm_easel', '🎨', '이젤']] : []);
   function back() { const n = $('#town .hm-night'); if (n) { n.remove(); return true; } if (editing) { editEnd(); return true; } return false; }
+  // ── 집 고치기 · 2층 ──
+  const STAIR1 = [1480, 1010], STAIR2 = [2640, 420];
+  function climb(toUp) {
+    const w = C.W(), [x, y] = toUp ? [STAIR2[0] + 120, STAIR2[1] + 140] : [STAIR1[0] + 120, STAIR1[1] + 120];
+    C.sfx('pop');
+    w.jump(x, y, 'down');
+    C.tell(toUp ? '2층에 올라왔어요. 계단에서는 뛰지 않고 난간을 잡아요.' : '1층으로 내려왔어요.');
+  }
+  function upSheet() {
+    const h = hm(), n = up(), next = UPS[n];
+    C.sfx('tap');
+    C.overlay(`<h2>🔨 집 고치기</h2><div class="tr-dests">${UPS.map((u) => `<button class="tr-dest${u.n === n + 1 ? ' hn-near' : ''}" data-upn="${u.n}"><i>${u.icon}</i><b>${u.name}</b><em>${u.n <= n ? '다 지었어요 ✅' : u.n === n + 1 ? `⭐ ${u.star}` : '앞 공사를 먼저 해요'}</em><small class="vl-sub">${u.open}</small></button>`).join('')}</div><p class="vl-sub">${next ? `가진 별 ⭐${C.stars()} · 꾸민 가구와 벽지는 그대로 남아요.` : '집을 다 고쳤어요! 이제 꾸미기만 남았어요.'}</p>`, (e) => {
+      const b = e.target.closest('[data-upn]'); if (!b) return;
+      const u = UPS.find((x) => x.n === +b.dataset.upn);
+      if (u.n <= n) { C.sfx('pop'); return C.say('이미 다 지었어요.'); }
+      if (u.n > n + 1) { C.sfx('pop'); return C.say('앞 공사를 먼저 해요.'); }
+      if (C.stars() < u.star) { C.sfx('nope'); C.FX().shake(b); return C.say(SAYH.short); }
+      C.pay(u.star, `home:up${u.n}`, (ok) => { if (!ok) return C.payFail(b); C.sfx('buy'); C.hud(); build(u); });
+    });
+    C.later(300, () => C.say(next ? `${next.name}${C.batchim(next.name) ? '을' : '를'} 할 수 있어요. 별 ${next.star}개가 들어요.` : '집을 다 고쳤어요! 이제 꾸미기만 남았어요.'));
+  }
+  function build(u) {
+    let i = 0;
+    const draw = () => C.overlay(`<h2>${u.icon} ${u.name}</h2><div class="wk-mini" style="--k:${i / u.steps.length}"><span class="wk-mini-pic">${C.pic('home_build', '🔨', 'wide')}</span></div><ol class="wk-steps">${u.steps.map((s, k) => `<li class="${k < i ? 'ok' : k === i ? 'now' : ''}">${s}</li>`).join('')}</ol><button class="big-btn go wk-do" data-upd>하기 <small>${i + 1}/${u.steps.length}</small></button>`, (e) => {
+      if (!e.target.closest('[data-upd]')) return;
+      C.sfx('pop'); i++;
+      if (i < u.steps.length) { draw(); return C.say(u.steps[i]); }
+      quizUp(u);
+    });
+    draw(); C.later(300, () => C.say(u.steps[0]));
+  }
+  function quizUp(u) {
+    const tier = window.Grow ? window.Grow.tier() : 0;
+    const Q = tier === 2 ? { ask: '가로 5미터, 세로 4미터인 방의 넓이는 몇 제곱미터일까요?', opts: [['🟩', '20제곱미터'], ['🟨', '9제곱미터'], ['🟥', '18제곱미터']], why: '넓이는 가로 곱하기 세로예요. 5 × 4 = 20이에요.' }
+      : tier ? { ask: '2층을 올리기 전에 가장 먼저 살펴야 할 것은 무엇일까요?', opts: [['🧱', '아래층 기둥과 벽이 무게를 버틸 만큼 튼튼한지'], ['🎨', '벽지 색깔'], ['🪴', '화분 자리']], why: '위층의 무게를 아래층이 받쳐요. 그래서 기초와 기둥이 튼튼해야 해요.' }
+        : { ask: '공사하는 곳 가까이에서는 무엇을 써야 할까요?', opts: [['⛑️', '안전모'], ['🎩', '멋진 모자'], ['🕶️', '선글라스']], why: '물건이 떨어질 수 있어서 공사하는 곳에서는 안전모를 써요.' };
+    C.quiz({ title: `${u.icon} ${u.name}`, ask: Q.ask, opts: Q.opts, ok: 0, num: 0, why: Q.why, good: '', who: '목수 아저씨', whoPic: C.pic('home_build', '🔨') }).then(() => {
+      const h = hm(); h.up = u.n; h.upD = C.today(); count('up'); C.api.persist(); C.refresh();
+      C.sfx('fanfare'); C.api.confetti(50); C.W().cheer(1.6);
+      C.overlay(`<h2>🎉 ${u.name} 끝!</h2><span class="vl-built">${u.icon}</span><p>새로 생긴 것: ${u.open}</p>${u.n === 2 ? '<p class="vl-sub">거실의 계단으로 2층에 올라가요. 집 밖 꾸미기에서 이층집 모양을 고를 수 있어요.</p>' : u.n === 1 ? '<p class="vl-sub">집 밖 꾸미기에서 초가집 · 기와집 모양을 고를 수 있어요.</p>' : '<p class="vl-sub">2층 단짝 놀이방 옆 문으로 다락방에 들어가요.</p>'}<button class="big-btn go" data-x>좋아요!</button>`);
+      C.say(`${u.name}${C.batchim(u.name) ? '을' : '를'} 마쳤어요! 새로 생긴 것은 ${u.open}.`);
+    });
+  }
+  function studyDesk() {
+    const h = hm();
+    C.overlay(`<h2>✏️ 공부 책상</h2><p>무엇을 공부할까요?</p><div class="tr-dests"><button class="tr-dest" data-sd="study"><i>🔤</i><b>기초 공부</b><em>한글 · 숫자</em></button><button class="tr-dest" data-sd="english"><i>🅰️</i><b>영어</b><em>낱말 · 문장</em></button><button class="tr-dest" data-sd="read"><i>📖</i><b>책 읽기</b><em>마을 낱말</em></button></div><p class="vl-sub">공부방에서는 바른 자세로 앉고, 30분마다 눈을 쉬어요.</p>`, (e) => {
+      const b = e.target.closest('[data-sd]'); if (!b) return; C.sfx('tap');
+      h.day.study = (h.day.study || 0) + 1; count('study'); C.api.persist();
+      if (b.dataset.sd === 'read') { C.closeOverlay(); return read(); }
+      C.closeOverlay(); C.api.go(b.dataset.sd);
+    });
+    C.say('무엇을 공부할까요? 바른 자세로 앉아요.');
+  }
+  const STARSKY = ['북두칠성이 보여요. 국자 모양 끝의 두 별을 이어 다섯 배쯤 가면 북극성이 있어요.', '오늘 달이 떴어요. 달은 스스로 빛나지 않고 햇빛을 받아 빛나요.', '반짝이는 별은 아주아주 멀리 있는 해예요. 너무 멀어서 작게 보여요.'];
+  function scope() {
+    const night = C.sky0().part >= 2;
+    count('scope'); C.api.persist();
+    C.tell(night ? STARSKY[(C.dayNo(C.today())) % STARSKY.length] : '지금은 낮이라 별이 안 보여요. 저녁이나 밤에 다시 와서 하늘을 봐요. 해는 망원경으로 절대 보지 않아요.');
+  }
+  function memoryBox() {
+    const t = C.T(), list = [];
+    if (t.hn && t.hn.badge) list.push(['👘', '전통 배지']); if (t.cv && t.cv.badge) list.push(['🏛️', '시민 배지']); if (t.mt && t.mt.badge) list.push(['⛰️', '산 배지']); if (t.sf && t.sf.badge) list.push(['🌊', '바다 배지']);
+    list.push(['🏠', `집 고치기 ${up()}번`], ['🖼️', `그린 그림 ${(t.art || []).length || 0}장`], ['🍳', `요리 ${hm().n.cook || 0}번`]);
+    C.overlay(`<h2>🧰 추억 상자</h2><div class="tr-safe">${list.map((x) => `<div class="ok"><i>${x[0]}</i><b>${x[1]}</b></div>`).join('')}</div><p class="vl-sub">마을에서 해 온 것들이 차곡차곡 모여 있어요.</p><button class="big-btn go" data-x>닫기</button>`);
+    C.say('추억 상자예요. 마을에서 해 온 것들이 차곡차곡 모여 있어요.');
+  }
   function lines() {
     const out = Object.values(SAYH).concat(['맞아요! 참 잘 알고 있어요.', '오늘 집에서 할 일을 모두 했어요! 정말 대단해요.']);
     SAFE.forEach((s) => out.push(s.q, s.ok[1], s.no[1], s.why));
     MEALS.forEach((m) => out.push(`${m.name} 완성! ${SAYH.cookDone}`));
+    UPS.forEach((u) => { out.push(...u.steps, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 할 수 있어요. 별 ${u.star}개가 들어요.`, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 마쳤어요! 새로 생긴 것은 ${u.open}.`); });
+    out.push(...STARSKY, '2층에 올라왔어요. 계단에서는 뛰지 않고 난간을 잡아요.', '1층으로 내려왔어요.', '이미 다 지었어요.', '앞 공사를 먼저 해요.', '집을 다 고쳤어요! 이제 꾸미기만 남았어요.', '무엇을 공부할까요? 바른 자세로 앉아요.', '지금은 낮이라 별이 안 보여요. 저녁이나 밤에 다시 와서 하늘을 봐요. 해는 망원경으로 절대 보지 않아요.', '추억 상자예요. 마을에서 해 온 것들이 차곡차곡 모여 있어요.', '다락방은 집 고치기에서 만들 수 있어요. 마당의 공사판으로 가 봐요.',
+      '가로 5미터, 세로 4미터인 방의 넓이는 몇 제곱미터일까요?', '넓이는 가로 곱하기 세로예요. 5 × 4 = 20이에요.', '2층을 올리기 전에 가장 먼저 살펴야 할 것은 무엇일까요?', '위층의 무게를 아래층이 받쳐요. 그래서 기초와 기둥이 튼튼해야 해요.', '공사하는 곳 가까이에서는 무엇을 써야 할까요?', '물건이 떨어질 수 있어서 공사하는 곳에서는 안전모를 써요.');
     FORMS.forEach((f) => { if (f.lv > 1) out.push(`${f.name}${(f.name.charCodeAt(f.name.length - 1) - 0xac00) % 28 ? '은' : '는'} 마을이 ${f.lv}단계가 되면 지을 수 있어요.`); });
     return out;
   }
