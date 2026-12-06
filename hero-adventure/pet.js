@@ -324,7 +324,7 @@
     const mood = p.asleep ? 'asleep' : p.sulk ? 'sulk' : p.ev && p.ev.type === 'hurt' ? 'hurt' : p.ev ? 'bugged' : sad ? 'sad' : 'happy';
     if (!me.classList.contains(mood)) { me.classList.remove(...MOODS); me.classList.add(mood); }
     $('#petMark').className = `pet-mark ${p.ev && p.ev.type === 'hurt' ? (p.ev.step ? 'wound mild' : 'wound') : p.band && Date.now() - p.band < HOUR ? 'band' : ''}`;
-    const bubble = $('#petBubble'), needIcon = window.PetNeeds ? window.PetNeeds.icon(p) : '';
+    const bubble = $('#petBubble'), needIcon = p.ev ? '' : window.PetNeeds ? window.PetNeeds.icon(p) : ''; // 다쳤거나 모기에 물렸을 때는 그것부터(바람은 뒤에)
     const think = p.asleep ? '💤' : p.sulk ? '💢' : p.ev && p.ev.type === 'hurt' ? '😢' : p.ev ? '😖' : needIcon || (sad ? low.icon : '');
     bubble.textContent = think; bubble.hidden = !think;
     // 응가

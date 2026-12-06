@@ -357,9 +357,10 @@
       let fired = false;
       const live = () => my === s.tok && !fired;
       const set = (ms) => { if (!live()) return; clearTimeout(s.t); s.t = setTimeout(() => { if (!live()) return; if (document.hidden) return set(1500); fired = true; fn(); }, ms); }; // 화면을 안 보고 있을 때는 넘기지 않는다
-      const read = readMs(text), n = plain(String(text || '')).length;
+      const read = readMs(text), n = plain(String(text || '')).length, t0 = Date.now();
       set(read);
-      return { start: () => set(Math.min(30000, 4000 + 260 * n)), end: () => set(o.gap || 1000), fail: () => set(read), live };
+      // fail: 소리를 못 내면 읽는 시간 중 남은 만큼만 더 기다린다(목소리 목록을 기다리느라 늦게 알아도 전체가 길어지지 않게)
+      return { start: () => set(Math.min(30000, 4000 + 260 * n)), end: () => set(o.gap || 1000), fail: () => set(Math.max(400, read - (Date.now() - t0))), live };
     }
     return { arm, cancel, readMs };
   })();
@@ -1065,7 +1066,7 @@
       if (e.code === 'premium') { // 무료로 그릴 수 있는 사진 캐릭터를 이미 그린 계정
         if (AC.user && !AC.user.sheets) AC.user.sheets = 1;
         setPhoto(null);
-        openModal(`<div class="big-em">🔒</div><h2>결제 회원만 그릴 수 있어요</h2><p class="sub">${esc(e.message)}<br>결제 회원(월 9,900원 예정)은 준비 중이에요.</p>
+        openModal(`<div class="big-em">🔒</div><h2>결제 회원만 그릴 수 있어요</h2><p class="sub">${esc(e.message)}<br>결제 회원은 준비 중이에요. 보호자 화면에서 알려 드릴게요.</p>
           <div class="btns"><button class="big-btn go" data-act="skip">${hasArt(save) ? '지금 모습으로 놀기' : '기본 주인공으로 놀기'}</button></div>`, { skip: () => { closeModal(); go('modes'); } }, 'paint');
         return;
       }

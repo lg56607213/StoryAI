@@ -157,7 +157,7 @@
     const tabs = $('#studyTabs');
     tabs.hidden = k.groups.length < 2;
     tabs.style.setProperty('--n', k.groups.length);
-    tabs.innerHTML = k.groups.map((gr, i) => `<button class="study-tab${i === cur.group ? ' on' : ''}${gr.items.every(isDone) ? ' full' : ''}" data-g="${i}">${gr.tab}</button>`).join('');
+    tabs.innerHTML = k.groups.map((gr, i) => `<button class="study-tab${i === cur.group ? ' on' : ''}${gr.items.every(isDone) ? ' full' : ''}" data-g="${i}">${gr.tab || gr.name || ''}</button>`).join('');
     const grid = $('#studyGrid');
     grid.className = `study-grid${g.items[0].pic ? ' words' : ''}${k.en ? ' en' : ''}`;
     grid.style.setProperty('--cols', k.cols);

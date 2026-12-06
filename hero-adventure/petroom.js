@@ -12,7 +12,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const STOP = { stop: 1 };
   const HTALL = 0.74; // 방 높이에 견준 내 캐릭터 키
-  const X = { door: 7, fridge: 12, tub: 20, sink: 27, idle: 17, table: 50, chair: 63, bed: 81 }; // 방 안 자리(왼쪽 %)
+  const X = { door: 7, fridge: 12, tub: 20, sink: 27, idle: 36, table: 50, chair: 63, bed: 81 }; // 방 안 자리(왼쪽 %) — idle 은 세면대와 식탁 사이 빈자리(바구니 위가 아니게)
   const FREE = [{ id: 'milk0', name: '우유', art: 'bd_bottle', icon: '🍼' }, { id: 'porridge', name: '죽', art: 'bd_bowl', icon: '🥣' }, { id: 'rice', name: '밥', art: 'bd_tray', icon: '🍚' }];
   const WORDS = ['별', '달', '꿈', '집', '꽃', '해', '산', '물', '나무', '구름'];
   const R = { // 이 방에서만 쓰는 해설 말
@@ -75,7 +75,7 @@
     return new Promise((res, rej) => { const t = setTimeout(() => { clearInterval(frT); frame(0); e.classList.remove('walk'); if (id !== run) rej(STOP); else res(); }, ms); waits.push({ t, rej }); });
   }
   const petTo = (x, fast, free) => { const id = run; return new Promise((res, rej) => { H.walkTo(x, fast, () => (id === run ? res() : rej(STOP)), free); }); };
-  async function toPet() { const q = H.pos(), s = hero.x <= q ? -1 : 1; await heroTo(q + s * 11); setFace(s < 0 ? 1 : -1); H.face(s < 0 ? -1 : 1); }
+  async function toPet() { const q = H.pos(), s = hero.x <= q ? -1 : 1; await heroTo(q + s * 17); setFace(s < 0 ? 1 : -1); H.face(s < 0 ? -1 : 1); } // 단짝 옆에 선다(몸·말풍선을 가리지 않게)
   const wait = (s) => { const id = run; return new Promise((res, rej) => { const t = setTimeout(() => (id === run ? res() : rej(STOP)), s * 1000); waits.push({ t, rej }); }); };
   const hop = (e, small) => { if (!e) return; const k = e === me() ? 'jump' : small ? 'hop small' : 'hop'; e.classList.remove('jump', 'hop', 'small'); void e.offsetWidth; k.split(' ').forEach((c) => e.classList.add(c)); setTimeout(() => k.split(' ').forEach((c) => e.classList.remove(c)), 650); };
   const float = (e, text, cls) => { if (e) FX().floatAt(e, text, cls || ''); };

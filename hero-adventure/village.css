@@ -39,7 +39,7 @@
 .vl-over { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 10px; background: rgba(30, 50, 40, .5); }
 .vl-sheet { position: relative; width: min(100%, 640px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 16px 18px; border-radius: 26px; border: 5px solid #fff; background: linear-gradient(#fff, #fff8ec); box-shadow: 0 8px 0 rgba(0, 0, 0, .2); animation: play-pop .3s; text-align: center; }
 .vl-sheet h2 { margin: 0; font-weight: 400; font-size: clamp(21px, 3vw, 27px); padding: 6px 50px 0; }
-.vl-sheet p, .vl-step p { font-size: clamp(18px, 2.6vw, 23px); line-height: 1.35; }
+.vl-sheet p, .vl-step p { font-size: clamp(18px, 2.6vw, 23px); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; } /* 낱말 중간에서 줄을 바꾸지 않는다 */
 .vl-x { position: absolute; left: 8px; top: 8px; width: 42px; height: 42px; }
 .vl-seeds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .vl-seed { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; border-radius: 16px; border: 3px solid #6fbf3f; background: #f3fbe9; }
@@ -355,7 +355,7 @@
 .vw-act { position: absolute; z-index: 5; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); min-width: 150px; padding: 14px 24px; border-radius: 99px; border: 5px solid #fff; background: radial-gradient(circle at 35% 25%, #fff6c9, #ffc93c 75%); box-shadow: 0 7px 0 #c98f12, 0 12px 18px rgba(0, 0, 0, .25); font-size: clamp(21px, 3.4vw, 30px); color: #5a3a00; white-space: nowrap; animation: vw-act 1s ease-in-out infinite; }
 .vw-act:active { transform: translateY(4px); box-shadow: 0 3px 0 #c98f12; animation: none; }
 @keyframes vw-act { 50% { transform: translateY(-5px); } }
-.vw-say { position: absolute; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 380px)); padding: 9px 18px 10px; border-radius: 22px; border: 4px solid #fff; background: rgba(255, 253, 244, .96); box-shadow: 0 5px 0 rgba(0, 0, 0, .16); text-align: center; pointer-events: none; animation: vw-say .25s ease-out; }
+.vw-say { position: absolute; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 520px)); padding: 9px 18px 10px; border-radius: 22px; border: 4px solid #fff; background: rgba(255, 253, 244, .96); box-shadow: 0 5px 0 rgba(0, 0, 0, .16); text-align: center; pointer-events: none; animation: vw-say .25s ease-out; }
 .vw-say b { display: inline-block; font-weight: 400; font-size: 15px; color: #fff; background: #f08a3c; border-radius: 99px; padding: 1px 12px; margin-bottom: 2px; }
 .vw-say p { margin: 0; font-size: clamp(16px, 2.3vw, 21px); line-height: 1.3; color: var(--ink); }
 @keyframes vw-say { from { opacity: 0; transform: translate(-50%, 12px); } }
@@ -532,7 +532,7 @@ div.vl-ani { cursor: default; }
 @media (max-height: 460px) {
   .pg-opt { min-height: 84px; padding: 6px; } .pg-opt i { font-size: 34px; } .pg-banner { display: none; } .pg-rules li { padding: 3px 10px; }
   .pg-bar { flex-direction: row; width: min(780px, calc(100vw - 24px)); padding: 6px 10px 8px 16px; gap: 10px; bottom: max(6px, env(safe-area-inset-bottom, 0px)); } .pg-tip { flex: 1; font-size: 15px; text-align: left; } .pg-row { width: auto; gap: 8px; flex-direction: row-reverse; } .pg-dots { min-width: 0; font-size: 12px; letter-spacing: 0; }
-  .pg-btn { min-width: 150px; min-height: 50px; padding: 6px 18px; font-size: 20px; } .pg-quit { min-height: 40px; padding: 4px 10px; font-size: 13px; } .pg-kid img { height: 96px; } .pg-badge { font-size: 60px; }
+  .pg-btn { min-width: 150px; min-height: 50px; padding: 6px 18px; font-size: 20px; } .pg-quit { min-height: 40px; padding: 4px 10px; font-size: 13px; } .pg-kid img { height: 64px; } .pg-pick { gap: 6px; } .pg-eq { min-height: 56px; padding: 4px 2px; border-width: 3px; } .pg-eq i { font-size: 24px; } .pg-badge { font-size: 60px; }
   .town-world:has(.pg-bar:not([hidden])) .vw-say { bottom: 78px; }
   .pg-rules { grid-template-columns: 1fr 1fr; } .pg-rules li { font-size: 14px; } .pg-rules i { font-size: 19px; } .pg-safe span { width: 28px; height: 28px; font-size: 15px; }
 }
@@ -622,7 +622,7 @@ div.vl-ani { cursor: default; }
 /* 단짝 옷장 · 집 모양 고르기 */
 .bd-wrs { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(92px, 17vh, 124px), 1fr)); gap: 8px; margin: 4px 0 8px; }
 .bd-wr { border: 0; border-radius: 14px; padding: 6px 4px; background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.12); display: grid; gap: 1px; justify-items: center; font-family: inherit; cursor: pointer; }
-.bd-wr span { width: clamp(44px, 10vh, 70px); height: clamp(44px, 10vh, 70px); display: grid; place-items: center; }
+.bd-wr span { width: clamp(44px, 10vh, 70px); height: clamp(44px, 10vh, 70px); display: grid; place-items: center; overflow: hidden; } /* 그림이 커도 이름·값을 덮지 않는다 */
 .bd-wr span .vl-art { width: 100%; height: 100%; object-fit: contain; }
 .bd-wr span .vl-emo { font-size: clamp(30px, 7vh, 48px); }
 .bd-wr b { font-size: clamp(12px, 2.2vh, 15px); color: #3d3128; }
@@ -821,3 +821,12 @@ div.vl-ani { cursor: default; }
 .vq-way b { display: block; font-size: clamp(13px, 2.5vh, 17px); color: #3d3128; word-break: keep-all; }
 .vq-way em { font-style: normal; font-size: clamp(11px, 2vh, 14px); color: #7a6d62; word-break: keep-all; }
 .vq-way u { text-decoration: none; font-weight: 800; color: #c26a00; font-size: clamp(13px, 2.4vh, 17px); white-space: nowrap; }
+
+/* 단짝 메뉴(할 수 있는 일이 열 가지 가까이): 낮은 화면에서는 세 줄로 놓고 단짝 그림을 줄여 마지막 단추까지 보이게 */
+@media (max-height: 460px) {
+  .bd-opts.vl-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .bd-opts .vl-opt { min-height: 42px; padding: 4px 8px; gap: 6px; border-width: 3px; }
+  .bd-opts .vl-opt i { font-size: 22px; }
+  .bd-opts .vl-opt b { font-size: clamp(13px, 1.9vw, 16px); }
+  .vl-sheet .bd-big.sm { width: 56px; height: 56px; }
+}
