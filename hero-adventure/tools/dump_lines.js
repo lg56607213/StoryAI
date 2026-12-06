@@ -56,7 +56,7 @@ window.Study.lines().forEach((t) => add(t, 'narr'));
 require('../english_data.js'); require('../english.js');
 window.English.lines().forEach(([t, l]) => { if (l !== 'en') return add(t, 'narr'); const c = clean(t); if (c && !out.has(`en|${c}`)) out.set(`en|${c}`, { text: c, speaker: 'en', lang: 'en' }); });
 // 마을 (village.js 의 lines) — 부탁·마을 일·지혜 이야기·주민이 하는 말
-require('../village_data.js'); require('../grow_req.js'); require('../village_life.js'); require('../grow.js'); require('../world_data.js'); require('../street.js'); require('../playground.js'); require('../home.js'); require('../buddy.js'); require('../forest.js'); require('../work.js'); require('../school.js'); require('../transit.js'); require('../sea.js'); require('../mountain.js'); require('../village.js');
+require('../village_data.js'); require('../grow_req.js'); require('../village_life.js'); require('../grow.js'); require('../world_data.js'); require('../street.js'); require('../playground.js'); require('../home.js'); require('../buddy.js'); require('../forest.js'); require('../work.js'); require('../school.js'); require('../transit.js'); require('../sea.js'); require('../mountain.js'); require('../heritage.js'); require('../village.js');
 window.Village.lines().forEach((t) => add(t, 'narr'));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');

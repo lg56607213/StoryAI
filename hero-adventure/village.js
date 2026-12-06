@@ -295,7 +295,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js'], EXT_VER = '6';
+  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js'], EXT_VER = '7';
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
