@@ -235,7 +235,7 @@
   // 목소리와 이야기 그림은 같은 종류의 친구 것을 그대로 쓴다.
   const myPet = () => (save.pet && save.pet.born ? save.pet : null);
   const petPal = () => { const p = myPet(); return save.palPet && p && p.kind === save.pal ? p : null; };
-  const petLook = (p) => { const a = EP[`pet_${p.kind}_${p.stage}`] || EP[`npc_${p.kind}`]; return a ? a.src : ''; };
+  const petLook = (p) => { const a = EP[`pet_${p.kind}_${window.Pet && Pet.lookStage ? Pet.lookStage(p) : p.stage}`] || EP[`npc_${p.kind}`]; return a ? a.src : ''; }; // 걸음마를 뗀 유아는 껍데기 없는 모습
   const palName = () => (petPal() ? Pet.name() : MASCOTS[pal()].name);
   // {name}가 / {name}는 / {name}야 / {name}를 → 받침에 맞게 ({pal} 도 같다)
   const PAIRS = { 가: '이', 는: '은', 야: '아', 를: '을', 와: '과' };

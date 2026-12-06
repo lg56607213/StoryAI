@@ -404,7 +404,7 @@
       if (ok && Math.random() < dt * 5) S.parts.push({ x: h.x, y: h.y, vx: (Math.random() - 0.5) * 40, vy: -20, g: 0, life: 0, max: 0.45, color: 'rgba(255,255,255,.55)', size: 6, dust: 1 });
     } else h.moving = false;
     // 단짝이 뒤따라온다
-    const p = S.pal, back = h.dir === 'left' ? [70, 8] : h.dir === 'right' ? [-70, 8] : h.dir === 'up' ? [46, 50] : [-56, -34];
+    const p = S.pal, back = h.dir === 'left' ? [86, 10] : h.dir === 'right' ? [-86, 10] : h.dir === 'up' ? [74, 42] : [-80, -28]; // 내 캐릭터와 그림이 겹치지 않을 만큼 떨어져 따라온다
     const st = p.stay, tx = st ? st.x : h.x + back[0], ty = st ? st.y : h.y + back[1], pd = Math.hypot(tx - p.x, ty - p.y); // stay: 집 안에서 제 자리에 머문다(밤에는 잠자리)
     p.moving = pd > 26;
     if (p.ctl) { const o = p.ctl(dt) || {}; p.pose = o; if (o.x != null) { p.x = o.x; p.y = o.y; } if (o.face) p.face = o.face; p.moving = !!o.mv; if (p.moving) p.bob += dt * 12; } // 돌보는 장면(buddy.js)이 단짝의 자리와 몸짓을 정한다

@@ -351,7 +351,7 @@
     if (!k || !p) return k;
     if (p.asleep && C.area() !== 'home') return null;
     if (bd().stay && C.area() !== 'home') return null; // 집에서 쉬게 했다
-    if (lvOf(p) <= 1 && k.name) k.name = `${k.name} · 아기 단짝`; // 알 껍데기를 쓴 아기가 누구인지 한눈에
+    // 이름표는 지어 준 이름만(걸음마 전 아기는 🐣 표시). 모습은 pet.js lookStage 규칙대로 — 걸음마를 뗀 뒤에는 껍데기를 벗은 그림
     const id = `pal_${p.kind}_${p.stage}_sleep`;
     if (ART()[id]) k.sleep = C.vsrc(id);
     k.wear = wearList(wr().on);
@@ -984,7 +984,7 @@
     C.sfx('tap');
     const draw = () => {
       const cards = WEAR.map((x) => { const own = w.own[x.id], worn = p && w.on[x.slot] === x.id; return `<button class="bd-wr${worn ? ' on' : ''}${own ? ' own' : ''}" data-wr="${x.id}"><span>${C.pic(`wr_${x.id}`, x.icon)}</span><b>${x.name}</b><em>${worn ? '입었어요 ✅' : own ? (p ? `${SLOTN[x.slot]}에 입히기` : '가졌어요') : `⭐ ${x.star}`}</em></button>`; }).join('');
-      C.overlay(`<h2>${shop ? '👗 단짝 옷가게' : `👗 ${p ? esc(pname()) : '단짝'}의 옷장`}</h2>${p ? `<span class="bd-big sm"><img src="${petSrc(p.kind, p.stage)}" alt="" draggable="false"></span>` : ''}<p class="vl-sub">머리 · 목 · 등에 하나씩 입힐 수 있어요. 한 번 산 옷은 계속 입혀요. · 가진 별 ⭐${C.stars()}</p><div class="bd-wrs">${cards}</div>`, (e) => {
+      C.overlay(`<h2>${shop ? '👗 단짝 옷가게' : `👗 ${p ? esc(pname()) : '단짝'}의 옷장`}</h2>${p ? `<span class="bd-big sm"><img src="${petSrc(p.kind, Pet().lookStage(p))}" alt="" draggable="false"></span>` : ''}<p class="vl-sub">머리 · 목 · 등에 하나씩 입힐 수 있어요. 한 번 산 옷은 계속 입혀요. · 가진 별 ⭐${C.stars()}</p><div class="bd-wrs">${cards}</div>`, (e) => {
         const b = e.target.closest('[data-wr]'); if (!b) return;
         const x = WR[b.dataset.wr];
         if (w.own[x.id]) {
@@ -1160,7 +1160,7 @@
       .concat(p.poop && l <= 1 ? [o('potty', l ? '🚽' : '🧷', l ? '변기에 같이 가기' : '기저귀 갈아 주기', 1)] : []).concat(p.ev ? [o('sick', p.ev.type === 'mosq' ? '🪰' : '🩹', p.ev.type === 'mosq' ? '모기 쫓아 주기' : '아플 때 돌봐 주기', 1)] : []);
     opts.push(o('album', '📔', '추억 앨범'), o('wear', '👗', '옷 입히기'), o('stay', b.stay ? '🚶' : '🏡', b.stay ? '같이 다니기' : '집에서 쉬게 하기'));
     const trs = TRK.filter((k) => b.tr[k]).map((k) => `<span class="bd-tr${learned(k) ? ' on' : ''}">${TR[k].icon} ${TR[k].name} <b>${learned(k) ? '배웠어요' : `${b.tr[k]}/${LEARN}`}</b></span>`).join('');
-    C.overlay(`<h2>${esc(pname())} <small>${LV[l]} · ${Pet().dayOf()}일째</small></h2><span class="bd-big sm"><img src="${petSrc(p.kind, p.stage)}" alt="" draggable="false">${n ? `<u>${n}</u>` : ''}</span>${p.stage < 4 ? `<p class="vl-sub">🍚 이번 단계에 먹은 밥 ${Math.min(p.meals || 0, Pet().MEALS[p.stage])}/${Pet().MEALS[p.stage]} · 한 주에 한 단계씩 자라요</p>` : ''}<div class="vl-opts bd-opts">${opts.join('')}</div>${trs ? `<p class="vl-sub">친구를 보고 배우는 중</p><div class="bd-trs">${trs}</div>` : ''}`, (e) => {
+    C.overlay(`<h2>${esc(pname())} <small>${LV[l]} · ${Pet().dayOf()}일째</small></h2><span class="bd-big sm"><img src="${petSrc(p.kind, Pet().lookStage(p))}" alt="" draggable="false">${n ? `<u>${n}</u>` : ''}</span>${p.stage < 4 ? `<p class="vl-sub">🍚 이번 단계에 먹은 밥 ${Math.min(p.meals || 0, Pet().MEALS[p.stage])}/${Pet().MEALS[p.stage]} · 한 주에 한 단계씩 자라요</p>` : ''}<div class="vl-opts bd-opts">${opts.join('')}</div>${trs ? `<p class="vl-sub">친구를 보고 배우는 중</p><div class="bd-trs">${trs}</div>` : ''}`, (e) => {
       const k = (e.target.closest('[data-bdc]') || { dataset: {} }).dataset.bdc; if (!k) return;
       C.closeOverlay(); care(k);
     });

@@ -130,6 +130,9 @@
     const EP = api.EP, a = EP[`pet_${kind}_${stage || 'egg'}`] || EP[`npc_${kind}`];
     return a ? a.src : (api.MASCOTS[kind] || {}).img || '';
   };
+  /** 보이는 모습: 유아 단계는 껍데기 없는 아장아장 모습(2단계 그림, 키만 작게)으로 보인다 — 방·마을·판 어디서나 같은 규칙.
+      반쯤 깨진 알을 쓴 그림(pet_*_1)은 알에서 깨어나는 순간에만 쓴다. */
+  const lookStage = (p) => (p && p.stage === 1 ? 2 : p ? p.stage : 0);
   const stageDays = (p, now = Date.now()) => (now - (p.stageAt || p.born)) / DAY; // 이 단계가 된 지 며칠
   const mealsLeft = (p) => Math.max(0, MEALS[p.stage] - (p.meals || 0)); // 자라려면 더 먹어야 하는 밥
   const canGrow = (p, now = Date.now()) => p.stage >= 1 && p.stage < 4 && (stageDays(p, now) >= GROW_LATE || (stageDays(p, now) >= GROW_DAY && !mealsLeft(p)));
@@ -297,7 +300,7 @@
     const p = P();
     const toys = GIFTS.filter((g) => p.gifts.includes(g.id)).map((g) => `<button class="pet-toy${g.at[1] ? '' : ' front'}" data-toy="${g.id}" style="left:${g.at[0]}%;bottom:${g.at[1]}%">${g.icon}</button>`).join('');
     $('#petStage').innerHTML = `${toys}<div class="pet-floor" id="petFloor"></div><div class="pet-floor" id="petFinds"></div>
-      <div class="pet-me" id="petMe" style="--tall:${TALL[p.stage]};--face:${face};left:${pos}%"><span class="pet-shadow"></span><img src="${artOf(p.kind, p.stage)}" alt="" draggable="false"><span class="pet-talk" id="petTalk" hidden></span><span class="pet-bubble" id="petBubble" hidden></span><span class="pet-mark" id="petMark"></span></div>`;
+      <div class="pet-me" id="petMe" style="--tall:${TALL[p.stage]};--face:${face};left:${pos}%"><span class="pet-shadow"></span><img src="${artOf(p.kind, lookStage(p))}" alt="" draggable="false"><span class="pet-talk" id="petTalk" hidden></span><span class="pet-bubble" id="petBubble" hidden></span><span class="pet-mark" id="petMark"></span></div>`;
     itch = null;
     $('#petStats').innerHTML = STATS.map((s) => `<div class="pet-stat" data-stat="${s.id}"><i>${s.icon}</i><span><u></u></span></div>`).join('');
     bindPat($('#petMe'));
@@ -391,7 +394,7 @@
       S().sfx('levelup'); api.confetti(50);
       const key = p.stage === 4 ? 'adult' : 'grow';
       api.openModal(`<h2>🎉 ${esc(petName(p))}${josa(petName(p), '이', '가')} ${STAGES[p.stage]}${josa(STAGES[p.stage], '이', '가')} 되었어요!</h2>
-        <img class="pet-grown" src="${artOf(p.kind, p.stage)}" alt="">
+        <img class="pet-grown" src="${artOf(p.kind, lookStage(p))}" alt="">
         <p class="sub">${p.stage === 4 ? '다 자랐어요! 사흘 뒤에는 마을에 제 집을 짓고 이웃이 돼요.<br>그동안 많이 놀아 주세요.' : `한 주 동안 밥을 ${MEALS[p.stage]}번 먹으면 ${STAGES[p.stage + 1]}${josa(STAGES[p.stage + 1], '이', '가')} 돼요.`}</p>
         <div class="btns"><button class="big-btn go" data-act="ok">좋아!</button></div>`, { ok: () => { api.closeModal(); api.hush(); } });
       api.speak(SAY[key]);
@@ -414,7 +417,7 @@
     setBar(`<div class="pet-hint">💌 ${esc(name)}${josa(name, '이', '가')} 할 말이 있대요</div>`);
     const say = (i) => {
       const last = i === lines.length - 1;
-      api.openModal(`<img class="pet-grown bye" src="${artOf(p.kind, p.stage)}" alt="">
+      api.openModal(`<img class="pet-grown bye" src="${artOf(p.kind, lookStage(p))}" alt="">
         <p class="pet-bye"><b>${esc(name)}</b>${TALK[lines[i]]}</p>
         <div class="btns">${last ? '<button class="big-btn ghost" data-act="no">조금 이따가</button>' : ''}<button class="big-btn go" data-act="ok">${last ? '이사 도와주러 가기 🏡' : '다음 ▶'}</button></div>`,
       { ok: () => { if (!last) return say(i + 1); api.closeModal(); api.hush(); job = null; api.care('move'); }, no: () => { api.closeModal(); api.hush(); job = null; refresh(); } });
@@ -463,7 +466,7 @@
       if (first) setTimeout(() => { if (active && mode === 'idle' && !job && !said) caption('born'); }, 3400);
     };
     api.openModal(`<h2>${first ? '🎉 아기가 태어났어요!' : '✏️ 이름 바꾸기'}</h2>
-      <img class="pet-grown naming" src="${artOf(p.kind, p.stage)}" alt="">
+      <img class="pet-grown naming" src="${artOf(p.kind, lookStage(p))}" alt="">
       <p class="sub">단짝의 이름을 지어 주세요</p>
       <input id="petNameIn" class="name-input" maxlength="${NAME_MAX}" value="${esc(petName(p))}" placeholder="이름" autocomplete="off" enterkeyhint="done" aria-label="단짝 이름">
       <div class="btns">${first ? '' : '<button class="big-btn ghost" data-act="no">그만</button>'}<button class="big-btn go" data-act="ok">이 이름으로!</button></div>`,
@@ -921,7 +924,7 @@
     if (m) swat(m);
   }
 
-  window.Pet = {
+  window.Pet = { lookStage,
     SAY, TALK,
     init(a) {
       api = a;
@@ -929,7 +932,7 @@
       $('#pet').addEventListener('pointerdown', onDown);
       if (window.PetRoom) window.PetRoom.init(a, {
         P, name: () => petName(P()), walkTo, slide, face: setFace, pos: () => pos, pose, joy, setBar, talkText, sayText, settle, refresh, free: () => free(),
-        fed, played, washed, sleep, wake, art: () => { const p = P(); return artOf(p.kind, p.stage); }, come: (x) => { idleAt = Date.now() + 6000; walkTo(x); },
+        fed, played, washed, sleep, wake, art: () => { const p = P(); return artOf(p.kind, lookStage(p)); }, come: (x) => { idleAt = Date.now() + 6000; walkTo(x); },
         start: () => { mode = 'care'; settle(); said = ''; caption(''); setBar(''); },
         boost: (k, n) => { const p = P(); if (p && p.st[k] != null) { p.st[k] = Math.min(100, p.st[k] + n); refreshStats(); } }, care,
         end: () => { mode = 'idle'; said = ''; refresh(); },
@@ -944,7 +947,7 @@
       const p = update();
       if (!p) return { src: artOf(api.save().pal || 'byeol'), name: '', stage: STAGES[0], alert: true, none: true, tall: TALL[0], grow: 0 };
       const born = !!p.born;
-      return { src: artOf(p.kind, born ? p.stage : 0), kind: p.kind, name: petName(p), stage: born ? stageName(p) : STAGES[0], n: born ? p.stage : 0, born, tall: TALL[born ? p.stage : 0],
+      return { src: artOf(p.kind, born ? lookStage(p) : 0), kind: p.kind, name: petName(p), stage: born ? stageName(p) : STAGES[0], n: born ? p.stage : 0, born, tall: TALL[born ? p.stage : 0],
         grow: !born ? p.crack / CRACKS : growRate(p),
         alert: !born || !!p.ev || !!p.sulk || p.poop > 0 || p.found > 0 || (!p.asleep && p.st[lowest(p).id] < 35) || (born && (canGrow(p) || leaving(p))) };
     },
