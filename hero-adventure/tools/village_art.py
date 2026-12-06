@@ -583,6 +583,96 @@ for _k2 in ('byeol', 'buri', 'kkamnyang', 'pado', 'choco'):
             refs=[f'pet_{_k2}_{_n}'], key='magenta' if _k2 == "buri" else "green", h=_h)
 BY_ID.update({p['id']: p for p in P})
 
+# ── 일터 · 학교 · 탈것(work.js · school.js · transit.js) ──
+IN = 'seen straight from the front and slightly above, one single object for the inside of a room in a cozy kids game, no people, no writing, no letters, no numbers'
+for _id, _d, _k, _h in [
+    ('wk_bld_police', 'a small friendly village police station: a tidy two-story cream building with a navy blue roof, a round blue lamp above the door, a little flag pole and a bench in front, no writing', 'green', 310),
+    ('wk_bld_diner', 'a cozy little family restaurant building: warm wooden walls, a red and white striped awning, a big window showing tables inside, potted herbs by the door and a blank hanging sign shaped like a bowl with a spoon, no writing', 'green', 300),
+    ('wk_bld_salon', 'a cute little hair salon shop: pastel pink walls, a lilac roof, a big round window, a spinning barber pole with red white and blue stripes by the door, and a blank sign shaped like scissors and a comb, no writing', 'green', 300),
+    ('wk_bld_tv', 'a small village broadcasting station: a modern white and orange building with a tall red and white antenna tower and a round satellite dish on the roof, big glass doors, no writing', 'green', 340),
+    ('wk_bld_vet', 'a small friendly animal hospital cottage: white walls, a sky blue roof, a round sign with a simple paw print shape, a little dog door flap and a water bowl by the entrance, no writing, no cross symbol', 'green', 300),
+    ('wk_bld_lib', 'a small children library building: warm brick walls, a teal roof, tall arched windows showing bookshelves inside, wide front steps and a blank sign shaped like an open book, no writing', 'green', 320),
+    ('wk_phone', 'an emergency dispatch desk: a sturdy desk with a big red telephone, a notepad with a pencil, and a small desk lamp, ' + IN, 'green', 150),
+    ('wk_locker', 'an open metal locker holding a firefighter outfit: a yellow fire jacket with silver stripes on a hanger, a red helmet on the shelf and black boots at the bottom, ' + IN, 'green', 220),
+    ('wk_truck', 'a cute chunky red fire engine seen exactly from the side, with a silver ladder on top, a coiled hose on its side and blue lights, no people, no writing', 'green', 230),
+    ('wk_drillfire', 'a firefighter training target: a round low steel fire pan standing on short legs with a bright orange cartoon flame burning in it, safe and friendly looking, ' + IN, 'green', 150),
+    ('wk_fireout', 'a firefighter training target after the fire is put out: a round low steel fire pan standing on short legs, wet and dripping, with a little puff of white steam and no flame, ' + IN, 'green', 130),
+    ('wk_evacmap', 'a wall notice board on two legs showing a simple building floor plan with green arrows leading to a door and a green running-person exit pictogram, ' + IN, 'magenta', 190),
+    ('wk_desk', 'a friendly reception counter desk: a curved light wooden counter with a small bell, a clipboard, a pen cup and a potted plant, ' + IN, 'magenta', 150),
+    ('wk_sink', 'a hand washing sink station: a white sink with a steel faucet, a pump bottle of soap, and a paper towel holder above it, ' + IN, 'green', 190),
+    ('wk_bed', 'a doctor examination bed: a padded pale blue examination couch with a pillow and a paper sheet, a small stool next to it and a stethoscope lying on it, ' + IN, 'green', 150),
+    ('wk_medshelf', 'a medicine cabinet: a white glass-door cabinet with tidy rows of small medicine bottles, bandage boxes and a first aid kit, ' + IN, 'green', 220),
+    ('wk_vtable', 'a veterinary examination table: a steel table with a soft mat, and a happy small brown puppy sitting on it wearing a blue collar, ' + IN, 'green', 170),
+    ('wk_vscale', 'a pet weighing scale on the floor: a low wide platform scale with a round dial with a needle and blank face, ' + IN, 'green', 110),
+    ('wk_cage', 'a clean veterinary recovery kennel: a white kennel box with a wire door, a soft blanket inside and a sleepy grey kitten resting in it, with a food bowl and a water bowl in front, ' + IN, 'green', 170),
+    ('wk_counter_post', 'a post office counter: a wooden counter with a glass window panel, a stack of envelopes, a rubber stamp with an ink pad and a small brass bell, ' + IN, 'green', 180),
+    ('wk_scale', 'a post office parcel scale: a red weighing scale with a flat tray, a round dial with a needle and a blank face, and a small brown parcel sitting on the tray, ' + IN, 'green', 130),
+    ('wk_sorter', 'a mail sorting shelf: a wooden shelf with three large open pigeonhole compartments, each with a different colored blank tag (red, yellow, blue) and some letters inside, ' + IN, 'green', 210),
+    ('wk_parcels', 'a tidy stack of brown cardboard parcels tied with string, one with a blank label and a red fragile-glass pictogram sticker, ' + IN, 'green', 130),
+    ('wk_desk_police', 'a police help desk: a navy blue desk with a desk lamp, a telephone, a logbook and a little toy police car on it, ' + IN, 'green', 150),
+    ('wk_lostbox', 'a lost and found shelf: a wooden shelf holding a small umbrella, a red mitten, a teddy bear, a water bottle and a little coin purse, each with a blank paper tag, ' + IN, 'green', 200),
+    ('wk_radio', 'a police radio station: a small table with a chunky two-way radio set, a microphone on a stand and a pair of headphones, ' + IN, 'green', 150),
+    ('wk_townmap', 'a big wall map on a stand showing a simple cute village from above with roads, a river and little houses, with a few colored pins, ' + IN, 'magenta', 210),
+    ('wk_dtable', 'a small restaurant dining table for two with a checkered tablecloth, two wooden chairs, a little vase with a flower, napkins and a blank menu card, ' + IN, 'green', 150),
+    ('wk_kitchen', 'a restaurant kitchen prep counter: a steel counter with a wooden cutting board, chopped colorful vegetables in bowls, a knife block and hanging ladles, ' + IN, 'green', 190),
+    ('wk_stove', 'a restaurant kitchen stove: a steel gas range with a steaming pot and a frying pan on it and an extractor hood above, ' + IN, 'green', 220),
+    ('wk_till', 'a shop checkout counter: a small wooden counter with a cute cash register with a blank display, a receipt, and a little dish of candies, ' + IN, 'green', 150),
+    ('wk_schair', 'a hair salon station: a comfy pink hairdresser chair in front of a big round mirror with light bulbs around it, a small shelf with a brush and a spray bottle, ' + IN, 'green', 230),
+    ('wk_wash', 'a hair salon shampoo station: a reclining chair attached to a white shampoo basin with a hand shower, shampoo bottles and folded towels, ' + IN, 'green', 170),
+    ('wk_stools', 'a hairdresser tool trolley: a small wheeled cart holding scissors, combs, hair clips, a hair dryer and a glass jar of blue disinfectant with combs in it, ' + IN, 'green', 150),
+    ('wk_newsdesk', 'a TV news anchor desk: a curved blue and white desk with a microphone, a sheet of paper, and a big screen behind it showing a simple sun and cloud weather picture, ' + IN, 'green', 220),
+    ('wk_camera', 'a big television studio camera on a wheeled tripod with a red light on top, seen from the side, ' + IN, 'green', 200),
+    ('wk_wmap', 'a weather forecast board on a stand: a simple map shape with weather icons on it: a sun, a cloud, a rain cloud and a snowflake, and a pointer stick leaning on it, ' + IN, 'magenta', 220),
+    ('wk_script', 'a writer desk with a stack of paper sheets, a clipboard, a red pencil, a stopwatch and a cup of tea, ' + IN, 'green', 140),
+    ('wk_shelf_books', 'a tall library bookshelf full of colorful children books neatly arranged, with three blank colored category tags on the shelves, ' + IN, 'green', 240),
+    ('wk_libdesk', 'a library lending desk: a wooden desk with a stack of books, a date stamp with an ink pad, a card box and a small quiet-please lamp, ' + IN, 'green', 150),
+    ('wk_readtable', 'a low round library reading table with four small colorful chairs and two open picture books on it, ' + IN, 'green', 130),
+    ('wk_dog', 'a cute fluffy white puppy sitting and looking up with big eyes, wearing a red collar with a round blank tag', 'green', 90),
+    ('wk_car_a', 'a cute small rounded yellow car seen exactly from the side, driving, tinted windows so no people are visible, no writing', 'green', 120),
+    ('wk_car_b', 'a cute small rounded sky blue delivery van seen exactly from the side, driving, tinted windows so no people are visible, no writing', 'green', 130),
+    ('wk_bus', 'a cute chunky green village bus seen exactly from the side, with a row of big windows and one open door near the front, tinted windows so no people are visible, no writing', 'magenta', 190),
+    ('wk_busstop', 'a village bus stop: a small glass shelter with a red roof, a bench inside and a round blank bus stop sign on a pole with a simple bus pictogram, no writing', 'green', 230),
+    ('sc_board', 'a wide green classroom chalkboard on the wall with a wooden frame, a chalk tray with colored chalk and an eraser, and simple chalk doodles of a sun, a flower and shapes on it, ' + IN, 'magenta', 220),
+    ('sc_desk', 'one small wooden school desk with an attached chair, an open notebook and a pencil case on top, ' + IN, 'green', 110),
+    ('sc_tdesk', 'a teacher desk with an apple, a stack of notebooks, a globe and a cup of pencils, ' + IN, 'green', 140),
+    ('sc_lunch', 'a school lunch serving counter: a steel counter with four steaming food trays of rice, soup, vegetables and fruit, a stack of lunch trays and a ladle, ' + IN, 'green', 170),
+    ('sc_ltable', 'a long school cafeteria table with a bench on each side and two lunch trays with food on it, ' + IN, 'green', 130),
+    ('sc_broom', 'an open classroom cleaning cupboard with a broom, a dustpan, a mop, a blue bucket and folded cleaning cloths, ' + IN, 'green', 210),
+    ('sc_timetable', 'a classroom notice board on the wall with a blank weekly timetable grid made of colored squares with small subject pictograms (a book, shapes, a ball, a paint palette, a music note), ' + IN, 'green', 170),
+    ('sc_ballot', 'a classroom voting station: a small table with a wooden ballot box with a slot, a few folded paper slips and a pencil, with a little privacy screen, ' + IN, 'green', 150),
+    ('sc_cubby', 'a row of school cubby lockers with colorful backpacks and indoor shoes in the compartments, ' + IN, 'green', 180),
+    ('sc_bag', 'a cute red school backpack with a yellow star keychain, a notebook sticking out of it, ' + IN, 'green', 90),
+    ('tr_train', 'a cute chunky storybook passenger train seen exactly from the side: a rounded blue and cream locomotive pulling one passenger car, big windows tinted so no people are visible, on a short piece of track, no writing', 'green', 210),
+    ('tr_ticket', 'a train station ticket office: a small wooden booth with a round window, a brass grille, a roll of blank tickets and a little clock with no numbers on top, ' + IN, 'green', 220),
+    ('tr_board', 'a train station departure board on a stand with blank flip panels in rows and a small analog clock with no numbers, ' + IN, 'green', 200),
+    ('tr_gate', 'a train station ticket gate: two low silver turnstile posts with green arrow lights and a small swinging barrier, ' + IN, 'magenta', 120),
+    ('tr_bld_fish', 'a seaside fish market hall: an open-front building with a blue and white striped canopy, crates of ice with fish, baskets of clams and seaweed, hanging buoys and nets, no writing', 'green', 300),
+    ('tr_lighthouse', 'a tall cute red and white striped lighthouse on a small rocky base with a little door, a balcony rail and a glowing lamp room on top, no writing', 'green', 420),
+    ('tr_house_a', 'a small seaside cottage with white walls, a blue roof, round porthole window, fishing nets and a lifebuoy hanging on the wall, no writing', 'green', 270),
+    ('tr_house_b', 'a small seaside shop house with pale yellow walls, an orange tiled roof, wooden shutters and drying fish hanging on a line by the door, no writing', 'green', 270),
+    ('tr_bld_sta2', 'a small seaside train station house: white wooden walls, a teal roof, a clock with no numbers, a platform canopy and seagull weather vane, no writing', 'green', 320),
+    ('tr_pier', 'a short wooden pier dock seen from the front and slightly above, with rope posts, a lifebuoy on a stand and a small gangway, no boat, no writing', 'green', 170),
+    ('tr_ferry', 'a cute chunky white and blue passenger ferry boat seen exactly from the side, with a cabin, a round funnel, lifebuoys along the rail and a little flag, tinted windows so no people are visible, no writing', 'green', 230),
+    ('tr_vest', 'one bright orange child life jacket with buckles and a whistle, ' + IN, 'green', 100),
+    ('tr_rack', 'a bicycle parking rack with one small red child bicycle and a yellow helmet hanging on the handlebar, ' + IN, 'green', 130),
+    ('tr_crate', 'a wooden market crate filled with ice, shiny fish, seaweed and clams, ' + IN, 'green', 110),
+]:
+    wprop(_id, _d, _k, _h)
+npc('wk_fire', 'a kind strong Korean man who is a fire chief: a navy firefighter uniform with yellow reflective stripes, a red helmet under one arm', h=176)
+npc('wk_doc', 'a kind Korean woman doctor: a white coat over a mint blouse, a stethoscope around her neck, hair in a low bun', h=174)
+npc('wk_vet', 'a cheerful young Korean man veterinarian: light blue scrubs with small paw print shapes, a stethoscope, holding nothing', h=174)
+npc('wk_post', 'a friendly older Korean woman postmaster: a navy uniform vest with a red scarf, a cap with a simple envelope badge, glasses', h=170)
+npc('wk_police', 'a friendly Korean woman police officer: a light blue uniform shirt, navy pants, a police cap with a simple star badge, a warm trustworthy smile', h=176)
+npc('wk_chef', 'a jolly round Korean man chef: a white chef coat, a tall white chef hat, a red neckerchief and a checkered apron', h=176)
+npc('wk_hair', 'a stylish kind Korean woman hairdresser: a lilac apron with pockets holding combs, short wavy hair with a hair clip', h=172)
+npc('wk_pd', 'a lively Korean woman TV producer: a headset with a microphone, an orange jacket, holding a clipboard', h=172)
+npc('wk_lib', 'a gentle Korean man librarian: round glasses, a moss green cardigan over a shirt, holding one closed book against his chest', key='magenta', h=174)
+npc('sc_teacher', 'a warm young Korean woman elementary school teacher: a soft yellow cardigan, a long navy skirt, hair in a ponytail, holding a closed book', h=176)
+npc('tr_conductor', 'a friendly Korean man train station attendant: a navy uniform with gold buttons, a flat conductor cap, white gloves, one hand raised', h=176)
+npc('tr_seller', 'a hearty Korean woman fish market seller: a floral headscarf, rubber apron, rubber boots and long pink gloves, big laugh', h=170)
+npc('tr_captain', 'a kind old Korean ferry captain: a white captain cap, a navy coat with gold buttons and a short white beard', h=174)
+BY_ID = {p['id']: p for p in P}
+
 
 def main():
     ap = argparse.ArgumentParser()

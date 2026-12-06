@@ -259,9 +259,29 @@
   const vsrc = WD.V, esrc = WD.EP;
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
+  // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
+  const EXT_FILES = ['work.js'], EXT_VER = '1';
+  let extState = 0, extWait = [];
+  const EXTS = () => window.VillageExt || [];
+  const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
+  const extOwner = (id) => EXTS().find((m) => m.areas && m.areas[id]);
+  function extInit() {
+    EXTS().forEach((m) => { if (m._on) return; m._on = 1; m.init(extCtx()); Object.assign(WD.AREAS, m.areas || {}); Object.assign(START, m.START || {}); Object.assign(AREA_NAME, m.NAMES || {}); Object.assign(AREA_ICON, m.ICONS || {}); });
+  }
+  function extLoad(done) {
+    if (extState === 2) return done && done();
+    if (done) extWait.push(done);
+    if (extState === 1) return;
+    extState = 1;
+    const fin = () => { if (extState === 2) return; extState = 2; try { extInit(); } catch (e) { console.error(e); } extWait.splice(0).forEach((f) => f()); };
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `village_ext.css?v=${EXT_VER}`; document.head.appendChild(css);
+    let left = EXT_FILES.length;
+    EXT_FILES.forEach((f) => { const s = document.createElement('script'); s.src = `${f}?v=${EXT_VER}`; s.async = false; s.onload = s.onerror = () => { if (--left <= 0) fin(); }; document.head.appendChild(s); });
+    setTimeout(fin, 8000); // 통신이 끊겨도 마을은 열린다(확장 없이)
+  }
   let area = 'village', curArea = null, loaded = ''; // 지금 있는 곳 · 그 땅 · 그려 둔 모습(다리·목장 문이 바뀌면 다시 그린다)
   const START = { village: [900, 812], farm: [2740, 850], forest: [200, 900], river: [200, 640], hill: [2200, 800], beach: [200, 640], playground: [230, 790], home: [1200, 1600], trail: [1100, 4120], street: [250, 860] };
-  const sig = () => `${area}|${hasBuilt('bridge') ? 1 : 0}|${level()}|${season().id}|${area === 'home' ? HM.rev() : ''}|${G.sig()}|${T().plots.length > 8 ? "x" : ""}`;
+  const sig = () => `${area}|${hasBuilt('bridge') ? 1 : 0}|${level()}|${season().id}|${area === 'home' ? HM.rev() : ''}|${G.sig()}|${T().plots.length > 8 ? "x" : ""}|${extCall('sig', area).join('')}`;
   let partShown = -1; // 주민을 세워 둔 때(아침·낮·저녁·밤). 때가 바뀌면 다시 세운다
   const rainToday = () => rainy(dayNo(today()));
   /** 하루의 빛과 날씨: 기기의 시계로 아침·낮·저녁·밤, 날짜로 비 */
@@ -395,16 +415,18 @@
     return out.concat(curArea.deco);
   }
   const buildEnts = () => { partShown = sky0().part; return buildEnts0(); };
-  const buildEnts0 = () => BD.ents(area, applyErrand(buildBase().concat(area === 'street' ? [] : ST.ents(area))));
-  const buildBase = () => (({ street: () => ST.streetEnts(curArea.deco), village: villageEnts, farm: farmEnts, forest: forestEnts, river: riverEnts, hill: hillEnts, beach: beachEnts, playground: () => PGM.ents().concat(curArea.deco), home: () => HM.ents(), trail: () => FR.ents() })[area]());
+  const buildEnts0 = () => { let out = buildBase().concat(area === 'street' ? [] : ST.ents(area)); EXTS().forEach((m) => { if (m.patchEnts) out = m.patchEnts(area, out) || out; }); return BD.ents(area, applyErrand(out)); };
+  const buildBase = () => (({ street: () => ST.streetEnts(curArea.deco), village: villageEnts, farm: farmEnts, forest: forestEnts, river: riverEnts, hill: hillEnts, beach: beachEnts, playground: () => PGM.ents().concat(curArea.deco), home: () => HM.ents(), trail: () => FR.ents() })[area] || (() => extOwner(area).areaEnts(area, curArea.deco || [])))();
   function loadArea(id, x, y) {
     area = id;
     const sn = season().id;
     curArea = id === 'home' ? HM.area() : ST.patchArea(id, G.patchArea(id, WD.AREAS[id]({ bridge: hasBuilt('bridge'), ranch: level() >= 2, lv: level(), season: sn })));
+    EXTS().forEach((m) => { if (m.patchArea) curArea = m.patchArea(id, curArea) || curArea; });
     if (id === 'home') HM.enter(); else HM.leave(); // 집 안: 단짝이 제자리에 머물고, 꾸미던 것은 마무리한다
     BD.enter(id); // 단짝: 반겨 주기 · 자는 자리 · 아침 인사 · 스스로 하는 일
     if (curArea.ground) curArea.ground.season = sn;
     if (id === 'playground') PGM.enter(); else PGM.leave(); // 놀이터에 들어서면 친구들이 놀고 있다
+    extCall('enter', id);
     loaded = sig();
     W().load(curArea, buildEnts(), x == null ? START[id][0] : x, y == null ? START[id][1] : y);
   }
@@ -434,7 +456,7 @@
       did = 1; going = null;
       loadArea(to, at && at[0], at && at[1]); chips(); hud();
       if (r !== run) return; // 그사이 다른 화면으로 갔으면 말은 하지 않는다
-      if (then) later(500, then); else if (to === 'playground') later(450, PGM.arrived); else if (to === 'home') later(450, HM.arrived); else if (to === 'trail') later(450, FR.arrived); else if (to === 'street') later(450, ST.arrived); else later(350, () => (SAY[to] ? tell(SAY[to]) : say(to === 'farm' ? '농장에 왔어요.' : '마을에 왔어요.')));
+      if (then) later(500, then); else if (to === 'playground') later(450, PGM.arrived); else if (to === 'home') later(450, HM.arrived); else if (to === 'trail') later(450, FR.arrived); else if (to === 'street') later(450, ST.arrived); else if (extOwner(to)) later(450, () => extOwner(to).arrived && extOwner(to).arrived(to)); else later(350, () => (SAY[to] ? tell(SAY[to]) : say(to === 'farm' ? '농장에 왔어요.' : '마을에 왔어요.')));
     };
     W().fadeOut(arrive);
     setTimeout(arrive, 1500); // 화면이 쉬고 있어 그림이 멈춰도(다른 창·느린 기기) 반드시 도착한다
@@ -454,7 +476,9 @@
     if (!e) { // 다른 곳에 할 일이 남아 있으면 그곳으로 가는 길목을 가리킨다
       const st = erStage(), rs = reqState(), r = todaysRequests().find((x) => !rs.done.includes(x.id));
       const want = st && st.k === 'go' ? areaOf(erAt(st)) : r ? WD.FOLK[r.npc].area : area === 'village' ? null : storyToday() ? 'village' : null;
-      if (want && want !== area) e = ents.find((x) => x.id === (want === 'farm' ? 'toFarm' : area === 'beach' ? 'toRiver' : area === 'hill' ? 'toFarm' : 'toVillage')) || null;
+      const via = want && want !== area ? extCall('route', want, area)[0] : null;
+      if (via) e = ents.find((x) => x.id === via) || null;
+      if (!e && want && want !== area) e = ents.find((x) => x.id === (want === 'farm' ? 'toFarm' : area === 'beach' ? 'toRiver' : area === 'hill' ? 'toFarm' : 'toVillage')) || null;
     }
     if (!e) e = BD.todo(area, ents); // 단짝과 보내는 하루(아침밥 → 놀기 → 씻기 → 잠). 안 해도 아무 일 없다
     return (todoEnt = e);
@@ -485,7 +509,7 @@
   const erStage = () => (errand ? errand.def.stages[errand.i] : null);
   /** 단계가 가리키는 곳(세워 둔 것의 id 또는 잠깐 놓이는 spot). 아직 안 지은 시설이면 대신할 곳(alt)을 쓴다 */
   const erAt = (st) => (typeof st.at === 'string' && st.at.startsWith('site_') && !hasBuilt(st.at.slice(5)) && st.alt ? st.alt : st.at);
-  const areaOf = (at) => (typeof at !== 'string' ? at.area : at.startsWith('npc_') ? WD.FOLK[at.slice(4)].area : FARM_IDS.includes(at) || /^(plot|ani_)/.test(at) ? 'farm' : 'village');
+  const areaOf = (at) => (typeof at !== 'string' ? at.area : extCall('areaOf', at)[0] ? extCall('areaOf', at)[0] : at.startsWith('npc_') ? WD.FOLK[at.slice(4)].area : FARM_IDS.includes(at) || /^(plot|ani_)/.test(at) ? 'farm' : 'village');
   const jobLock = (j) => (j.lv && level() < j.lv ? `마을이 ${j.lv}단계가 되면 열려요` : j.need && !hasBuilt(j.need) ? `${eul(SITES.find((x) => x.id === j.need).name)} 지으면 열려요` : '');
   /** 오늘의 마음 이야기 하나(날마다 하나, 안 해 본 것부터) */
   function storyToday() {
@@ -527,12 +551,13 @@
     const fin = () => {
       S().sfx('good');
       if (st.hold) errand.hold = st.hold;
-      if (st.say) tell(st.say, st.who ? NPCS[st.who].name : '');
+      if (st.say) tell(st.say, st.whoName || (st.who ? NPCS[st.who].name : ''));
       const h = W().hero(); W().burst(h.x, h.y - 90, 10);
       errand.i++;
       refreshWorld();
       later(st.say ? Math.min(6000, 1200 + st.say.length * 110) : 300, erNext);
     };
+    if (st.run) return st.run(fin); // 제 장면이 있는 단계(호스로 불 끄기 · 체온 재기…): 다 하면 fin 을 부른다
     if (st.tool) W().tool({ src: st.tool.art && ART()[st.tool.art] ? vsrc(st.tool.art) : '', emoji: st.tool.emoji, h: 62, dur: 1.3, swings: 2, amp: 0.4, drops: st.tool.drops, dig: st.tool.dig, done: fin }); else fin();
   }
   /** 다음 단계로: 물음이면 물음 판을 열고, 갈 곳이면 땅에 표시한다. 다 했으면 마친다 */
@@ -547,6 +572,7 @@
     refreshWorld();
   }
   function erDone() {
+    if (errand.def.finish) { const f = errand.def; errand = null; refreshWorld(); return f.finish(); } // 일터·학교처럼 제 마무리가 있는 일
     const t = T(), d = errand.def, kind = errand.kind, rec = t.er[d.id] || (t.er[d.id] = { n: 0, d: '' }), first = rec.d !== today();
     const was = d.npc ? friendOf(d.npc) : 0;
     errand = null;
@@ -571,7 +597,7 @@
     body().innerHTML = `${banner('village', '마을의 일을 직접 해 봐요. 일터로 걸어가서 차례대로 하면 돼요.')}
       <div class="vl-jobs">${list.map((j) => { const lock = jobLock(j), rec = t.er[j.id], e = edu(j.g); return `<button class="vl-job${rec ? ' done' : ''}${lock ? ' lock' : ''}" data-job="${j.id}"><span class="vl-job-pic"><span class="vl-emo">${lock ? '🔒' : j.icon}</span></span><b>${j.name}</b>
         <span class="vl-tags"><i style="--gc:${e.color}">${e.name}</i></span>
-        <em>${lock || (rec && rec.d === today() ? '✅ 오늘 해 봤어요 · 다시 해 보기' : `오늘 처음 하면 ⭐ ${j.coins}`)}</em></button>`; }).join('')}</div>`;
+        <em>${j.moved ? `🚪 ${j.movedName}에 들어가서 일해요` : lock || (rec && rec.d === today() ? '✅ 오늘 해 봤어요 · 다시 해 보기' : `오늘 처음 하면 ⭐ ${j.coins}`)}</em></button>`; }).join('')}</div>`;
   }
   // 마을 회의 — 한 주에 한 번. 틀린 답이 없다. 내 생각을 말하고, 함께 정한 것을 따른다
   function meetState() { const t = T(); if (t.meet.k !== weekKey()) t.meet = { k: weekKey() }; return t.meet; }
@@ -668,12 +694,13 @@
     if (area === 'playground') $('#vwChips').insertAdjacentHTML('beforeend', PGM.chips());
     if (area === 'trail') $('#vwChips').insertAdjacentHTML('beforeend', `${FR.chips()}<button class="vw-chip" data-wc="fbook">📒 숲 도감</button>`);
     if (area === 'home') $('#vwChips').insertAdjacentHTML('beforeend', `${HM.chips()}<button class="vw-chip" data-wc="hbook">📒 도감</button><button class="vw-chip" data-wc="hcard">🏅 자랑 카드</button>`);
-    $('#vwChips').insertAdjacentHTML('beforeend', ST.chips(area) + G.chips() + BD.chips());
+    $('#vwChips').insertAdjacentHTML('beforeend', extCall('chips', area).join('') + ST.chips(area) + G.chips() + BD.chips());
     $('#vwGo').innerHTML = area !== 'village' ? '<i>🏡</i><b>마을 가기</b>' : '<i>🌱</i><b>농장 가기</b>';
   }
   function chipTap(k) {
     const t = T();
     S().sfx('tap');
+    if (k[0] === 'x') return void EXTS().some((m) => m.chipTap && m.chipTap(k));
     if (k === 'bdalbum') return BD.albumOpen();
     if (k.startsWith('bd')) return BD.chipTap(k);
     if (k.startsWith('gw')) return G.chipTap(k);
@@ -716,9 +743,10 @@
     if (area === 'beach') return [go('river'), go('village')];
     if (area === 'playground') return PGM.mapSpots().concat([go('village')]);
     if (area === 'home') return HM.mapSpots().concat([go('village')]);
-    if (area === 'street') return ST.mapSpots().concat([go('village')]);
+    if (area === 'street') return ST.mapSpots().concat(extCall('mapSpots', area).flat(), [go('village')]);
+    if (extOwner(area)) return extOwner(area).mapSpots(area).concat([go('village')]);
     return [['house', '🏠', '우리 집'], ['site_fountain', '⛲', '분수대'], ['site_well', '🪣', '우물'], ['bank', '🐷', '저금통 은행'], ['market', '🧺', '시장'], ['bakery', '🍞', '빵집'], ['board', '🔨', '마을 일'], ['works', '👔', '직업 체험'], ['post', '📮', '우체국'], ['fire', '🚒', '소방서'], ['podium', '🔔', '마을 회의'], ['wisetree', '🦉', '지혜 나무']]
-      .concat(br ? [['museum', '🏛️', '박물관'], ['clinic', '🏥', '병원'], ['school', '🏫', '학교']] : [], [go('playground'), go('street'), go('farm')], gate('forest') ? [go('forest')] : [], br && gate('river') ? [go('river')] : []);
+      .concat(br ? [['museum', '🏛️', '박물관'], ['clinic', '🏥', '병원'], ['school', '🏫', '학교']] : [], extCall('mapSpots', 'village').flat(), [go('playground'), go('street'), go('farm')], gate('forest') ? [go('forest')] : [], br && gate('river') ? [go('river')] : []);
   }
   /** 지도: 가고 싶은 곳을 누르면 알아서 걸어간다 */
   function mapSheet() {
@@ -994,7 +1022,8 @@
   }
   function intro() {
     if (cur.i >= 0) return drawStep();
-    body().innerHTML = `<div class="vl-talk"><span class="vl-npc">${npic(cur.npc)}</span><b class="vl-who">${NPCS[cur.npc].name}</b><p>${cur.ask}</p><button class="big-btn go" data-next>좋아요, 도울게요!</button></div>`;
+    const who = cur.who || { name: NPCS[cur.npc].name, pic: npic(cur.npc) };
+    body().innerHTML = `<div class="vl-talk"><span class="vl-npc">${who.pic}</span><b class="vl-who">${who.name}</b><p>${cur.ask}</p><button class="big-btn go" data-next>${who.go || '좋아요, 도울게요!'}</button></div>`;
     later(350, () => say(cur.ask));
   }
   /** 단계 하나를 그린다. 틀리면 까닭이나 힌트를 주고 다시 — 벌은 없다. 한 번에 맞혔는지는 보호자 기록에 남는다 */
@@ -1623,6 +1652,7 @@
   // ── 보호자: 교육 목표 · 놀이 시간 · 기록 ────────────────────
   // 보호자 화면(꾹 눌러 들어오는 곳)에서 연다. 고른 목표 쪽 부탁과 마을 일이 더 자주, 더 앞에 나온다.
   function parent() {
+    if (extState !== 2) return extLoad(parent);
     const old = $('.vl-parent'); if (old) old.remove();
     const el = document.createElement('div');
     el.className = 'vl-parent';
@@ -1646,6 +1676,7 @@
         <section><h3>마을 생활 <em>(직접 걸어가서 한 일)</em></h3><dl class="vp-facts"><div><dt>밭 갈기</dt><dd>${t.stat.till || 0}번</dd></div><div><dt>물 주기</dt><dd>${t.stat.water || 0}번</dd></div><div><dt>거두고 모은 것</dt><dd>${sum(t.stat.harvest)}개</dd></div><div><dt>동물 먹이 주기</dt><dd>${t.stat.feed || 0}번</dd></div><div><dt>주민에게 먼저 인사</dt><dd>${t.stat.greet || 0}번</dd></div><div><dt>창고에 둔 것</dt><dd>${sum(t.bag)}개</dd></div></dl>
           <p class="vp-note">농사는 밭 갈기 → 씨앗 심기 → 물 주기 → 기다리기 → 거두기 → 창고 → 시장의 차례로 합니다. 물이 마르면 자라기를 멈추고 기다릴 뿐, 시들거나 잃지 않습니다.</p></section>
         ${ST.parentHtml()}
+        ${extCall('parentHtml').join('')}
         ${PGM.parentHtml()}
         ${HM.parentHtml()}
         ${BD.parentHtml()}
@@ -1741,6 +1772,7 @@
     FR.lines().forEach(add);
     G.lines().forEach(add);
     ST.lines().forEach(add);
+    extCall('lines').forEach((l) => l.forEach(add));
     ['맞아요!', '다시 들어 봐요.', '딱 맞아요!', '모두 몇 개일까요?', '같이 세어 볼까요?', '천천히 다시 생각해 봐요.', '다시 생각해 볼까요?', '무엇을 가장 먼저 할까요? 다시 생각해 봐요.', '그건 조금 뒤에 해요. 그다음에는 무엇을 할까요?',
       ...FIRST_HI, '화면을 누르면 그곳으로 걸어가요.', '마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.',
       '오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.', '농장에 왔어요.', '마을에 왔어요.', '도움이 필요하면 꼭 말할게요.', '지난번에 도와줘서 고마웠어요.', '차곡차곡 저금해서 짓는 곳이에요. 저금통 은행에 가 볼까요?',
@@ -1755,13 +1787,14 @@
   }
 
   function open() { api.go('town'); }
-  function enter() { const t = T(); if (window.EnBoot) window.EnBoot.warm(t.edu.goals, t.edu.age); show('home'); }
-  function stop() { run++; ST.leave(); PGM.leave(); HM.leave(); BD.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
+  function enter() { const t = T(); if (window.EnBoot) window.EnBoot.warm(t.edu.goals, t.edu.age); if (extState !== 2) { const r = ++run; $('#townWorld').hidden = true; return extLoad(() => { if (r === run && api.screen() === 'town') enter(); }); } show('home'); }
+  function stop() { run++; extCall('leave'); ST.leave(); PGM.leave(); HM.leave(); BD.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
   function back() {
     S().sfx('tap'); api.hush();
     if (BD.back()) return;  // 단짝 돌보기: 하던 장면을 그만둔다
     if (PGM.back()) return; // 놀이터: 고르는 판을 닫거나 타던 것을 그만둔다
     if (HM.back()) return;  // 우리 집: 꾸미기를 마친다
+    if (EXTS().some((m) => m.back && m.back())) return;
     if ($('#town .vl-over')) { run++; return closeOverlay(); }
     if ((view === 'quest' || view === 'task' || view === 'tale') && cur) return show(cur.back);
     if (view === 'book' || view === 'card') return show('room');
@@ -1770,7 +1803,9 @@
     api.go('modes');
   }
   /** 다른 곳(프로젝트…)에서 배우는 단계 한 묶음을 돌린다: 주민의 말 → 단계들 → end() */
-  function runSteps(o) { cur = { kind: 'gw', title: o.title, def: { id: o.id, g: o.g, steps: o.steps }, i: -1, miss: 0, back: 'home', npc: o.npc, ask: o.ask, end: o.end }; show('task'); }
+  function runSteps(o) { cur = { kind: 'gw', title: o.title, def: { id: o.id, g: o.g, steps: o.steps }, i: -1, miss: 0, back: 'home', npc: o.npc, who: o.who, ask: o.ask, end: o.end }; show('task'); }
+  const extCtx = () => ({ api, T, W, sfx: (n) => S().sfx(n), FX, say, sayEn, tell, bubble, later, overlay, closeOverlay, pic, ipic, npic, art, box, vsrc, esrc, item, NPCS, body, hud, refresh: refreshWorld, travel, today, dayNo, dayStr, hash, weekKey, addCoins, pay, payFail, stars: coins, level, batchim, eul, gstat, wk, mon, todayPrice, sky0: sky, rain: rainToday, season: () => season().id, runSteps, hasBuilt, checkLevel, friendOf, FRIEND, NUM, learned, edu, EDU,
+    quiz: PGM.quiz, startErrand, errand: () => errand, show, goIn, area: () => area, deco: () => (curArea && curArea.deco) || [], view: () => view, chips, ART });
   function init(a) {
     api = a;
     setInterval(tick, 5000);
@@ -1817,7 +1852,7 @@
       const g = t.closest('[data-vgo]');
       if (g) { S().sfx('tap'); return show(g.dataset.vgo); }
       const jb = t.closest('[data-job]');
-      if (jb) { const j = JOBS.find((x) => x.id === jb.dataset.job), lock = jobLock(j); if (lock) { S().sfx('pop'); return say(`${j.name} 체험은 ${lock}.`); } return startErrand(j, 'job'); }
+      if (jb) { const j = JOBS.find((x) => x.id === jb.dataset.job), lock = jobLock(j); if (j.moved && extCall('jobMoved', j)[0]) return; if (lock) { S().sfx('pop'); return say(`${j.name} 체험은 ${lock}.`); } return startErrand(j, 'job'); }
       const fm = t.closest('[data-firm]');
       if (fm) return firmDo(fm.dataset.firm, fm.dataset.id, fm);
       const dl = t.closest('[data-deal]');
@@ -1858,5 +1893,5 @@
     });
   }
 
-  window.Village = { care: (k) => BD.ask(k), init, open, enter, stop, lobby, summary, parent, rest, lines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at) };
+  window.Village = { care: (k) => BD.ask(k), init, open, enter, stop, lobby, summary, parent, rest, lines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
 })();
