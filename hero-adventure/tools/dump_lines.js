@@ -32,9 +32,10 @@ const MATH_HINT = ['하나씩 세어 볼까요? 모두 몇 개인지 세어 봐�
 
 const out = new Map();
 const clean = (text) => text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-const add = (text, speaker) => { const t = clean(text); if (t && !out.has(t)) out.set(t, { text: t, speaker }); };
+let SEC = 1; // 녹음 차례(pri): 0 기초 한글 소리 · 1 처음 듣는 말과 마을의 핵심 · 2 이야기 모험 · 3 그 밖 — tools/gen_voices.py 가 이 차례로 녹음한다
+const add = (text, speaker) => { const t = clean(text); if (t && !out.has(t)) out.set(t, { text: t, speaker, pri: SEC }); };
 // 단짝 p 가 하는 말
-const addPal = (text, p) => { const t = clean(text), id = `${p}|${t}`; if (t && !out.has(id)) out.set(id, { text: t, speaker: p, key: vkey(id) }); };
+const addPal = (text, p) => { const t = clean(text), id = `${p}|${t}`; if (t && !out.has(id)) out.set(id, { text: t, speaker: p, key: vkey(id), pri: SEC }); };
 const MAPS = window.MAPS.maps;
 const entOf = (id) => Object.values(MAPS).flatMap((m) => m.ents).find((e) => e.id === id);
 const voiceOf = (who, s) => (who === 'npc' ? (s.npc && s.npc.voice) || 'npc' : who && who.npc ? who.voice || 'npc' : who || 'pal');
@@ -50,6 +51,8 @@ Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
 Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => addPal(t, p)));
 // 놀이 (play.js 의 lines) · 기초 공부 (study.js 의 lines)
 require('../hangul.js'); require('../play.js'); require('../study.js');
+SEC = 0; window.Study.sounds().forEach((t) => add(t, 'narr')); // 기초 한글: 낱자 이름 · 글자 하나하나 소리 (태블릿에 한국어 목소리가 없어도 들리게)
+SEC = 3;
 window.Play.lines().forEach((t) => add(t, 'narr'));
 window.Study.lines().forEach((t) => add(t, 'narr'));
 // 영어 (english.js 의 lines) — 영어 글은 speaker 'en' · lang 'en' 으로 적어 둔다(원어민 목소리로 따로 녹음할 것). 우리말 안내는 narr
@@ -57,12 +60,14 @@ require('../english_data.js'); require('../english.js');
 window.English.lines().forEach(([t, l]) => { if (l !== 'en') return add(t, 'narr'); const c = clean(t); if (c && !out.has(`en|${c}`)) out.set(`en|${c}`, { text: c, speaker: 'en', lang: 'en' }); });
 // 마을 (village.js 의 lines) — 부탁·마을 일·지혜 이야기·주민이 하는 말
 require('../village_data.js'); require('../grow_req.js'); require('../village_life.js'); require('../grow.js'); require('../world_data.js'); require('../street.js'); require('../playground.js'); require('../home.js'); require('../buddy.js'); require('../forest.js'); require('../work.js'); require('../school.js'); require('../transit.js'); require('../sea.js'); require('../mountain.js'); require('../heritage.js'); require('../civic.js'); require('../nbtown.js'); require('../village.js');
-window.Village.lines().forEach((t) => add(t, 'narr'));
+SEC = 1; window.Village.coreLines().forEach((t) => add(t, 'narr'));
+SEC = 3; window.Village.lines().forEach((t) => add(t, 'narr'));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));
 
 // 이야기 모험 · 영어 이야기 · 수학 탐험 · 역사 탐험 · 세계 여행
+SEC = 2;
 MATH_HINT.forEach((t) => add(t, 'narr'));
 [...window.STORY, ...(window.STORY_EN || []), ...(window.STORY_MATH || []), ...(window.STORY_HIST || []), ...(window.STORY_TRIP || [])].forEach((ch) => {
   if (!(ch.steps || []).length) return;
@@ -115,6 +120,9 @@ MATH_HINT.forEach((t) => add(t, 'narr'));
   });
 });
 
+// 한글 모험에서 글자를 다 쓰면 그 글자 하나를 읽어 준다(game.js 의 letterDone → speak(ch)) — 기초 한글과 같은 차례로
+SEC = 0; window.CONTENT.modes.filter((m) => m.id === 'hangul').forEach((m) => m.worlds.forEach((w) => w.quests.forEach((q) => [...q.word].forEach((c) => add(c, 'narr')))));
+SEC = 3;
 if (ALL) {
   window.CONTENT.modes.forEach((m) => m.worlds.forEach((w) => w.quests.forEach((q) => {
     if (m.id === 'english') { add(q.ask.replace(/<b>.*<\/b>/, '').replace(/\(.*?\)/, ''), 'npc'); add(q.word, 'en'); [...q.word.toLowerCase()].forEach((c) => /[a-z]/.test(c) && add(c, 'en')); }
@@ -127,6 +135,7 @@ if (ALL) {
   ['고마워! 넌 정말 멋진 친구야!', '와, 정말 고마워!', '최고야! 고마워!', '덕분에 살았어!', '또 놀러 와 줘서 고마워!'].forEach((t) => add(t, 'npc'));
 }
 const lines = [...out.values()];
+const np = {}; lines.forEach((l) => { np[l.pri] = (np[l.pri] || 0) + 1; }); console.log('녹음 차례별 줄 수', np);
 fs.writeFileSync(path.join(__dirname, '..', 'assets', 'voice', 'lines.json'), JSON.stringify(lines, null, 1));
 const by = {};
 lines.forEach((l) => { by[l.speaker] = (by[l.speaker] || 0) + l.text.length; });

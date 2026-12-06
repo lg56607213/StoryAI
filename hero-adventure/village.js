@@ -1810,7 +1810,12 @@
     G.lines().forEach(add);
     ST.lines().forEach(add);
     extCall('lines').forEach((l) => l.forEach(add));
-    ['맞아요!', '다시 들어 봐요.', '딱 맞아요!', '모두 몇 개일까요?', '같이 세어 볼까요?', '천천히 다시 생각해 봐요.', '다시 생각해 볼까요?', '무엇을 가장 먼저 할까요? 다시 생각해 봐요.', '그건 조금 뒤에 해요. 그다음에는 무엇을 할까요?',
+    coreLines().forEach(add);
+    return [...out];
+  }
+  /** 먼저 녹음할 마을의 핵심 말(처음 들어와 듣는 말 · 농장 · 집 · 단짝 돌보기 · 주민 인사) — tools/gen_voices.py 의 녹음 차례 */
+  function coreLines() {
+    return ['맞아요!', '다시 들어 봐요.', '딱 맞아요!', '모두 몇 개일까요?', '같이 세어 볼까요?', '천천히 다시 생각해 봐요.', '다시 생각해 볼까요?', '무엇을 가장 먼저 할까요? 다시 생각해 봐요.', '그건 조금 뒤에 해요. 그다음에는 무엇을 할까요?',
       ...FIRST_HI, '화면을 누르면 그곳으로 걸어가요.', '마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.',
       '오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.', '농장에 왔어요.', '마을에 왔어요.', '도움이 필요하면 꼭 말할게요.', '지난번에 도와줘서 고마웠어요.', '차곡차곡 저금해서 짓는 곳이에요. 저금통 은행에 가 볼까요?',
       '물뿌리개가 가득 차 있어요. 밭에 물을 주러 가요.', '물을 가득 받았어요. 밭에 물을 주러 가요.', '이 밭은 마을이 자라면 열려요. 주민의 부탁을 들어주면 마을이 자라요.', '밭을 갈았어요! 이제 씨앗을 심어요.',
@@ -1819,8 +1824,9 @@
       '여기는 창고예요. 바구니에 담아 온 것을 넣어 두고, 시장에 갈 때 다시 꺼내요.',
       '마을이 자랐어요!', '필요할 때 쓰는 것도 좋은 생각이에요.', '재료로 새것을 만들면 값이 올라요.', '이번 주 목표도 채웠어요! 정말 대단해요.', '여기는 친구의 방이에요. 농장에서 번 별로 가구를 놓아 볼까요?',
       '지혜 배지를 받았어요!', '다시 들어도 좋은 이야기예요.', '수상한 약속을 만나면 멈추고, 싫어요 하고 말하고, 어른에게 알려요.', '친구가 만든 마을이에요. 엄마 아빠에게 보여 주고 자랑해 봐요!',
-      '오늘은 여기까지 놀아요.', '눈도 쉬고, 몸도 쭉 펴 볼까요? 마을은 그대로 기다리고 있을게요. 내일 또 만나요!'].forEach(add);
-    return [...out];
+      '오늘은 여기까지 놀아요.', '눈도 쉬고, 몸도 쭉 펴 볼까요? 마을은 그대로 기다리고 있을게요. 내일 또 만나요!',
+      ...Object.values(SAY), ...HELLO, ...FRIEND_SAY, ...Object.values(NPCS).map((n) => n.thanks), ...CROPS.map((c) => c.name), ...HM.lines(), ...BD.lines()]
+      .filter((s) => s && typeof s === 'string');
   }
 
   function open() { api.go('town'); }
@@ -1930,5 +1936,5 @@
     });
   }
 
-  window.Village = { care: (k) => BD.ask(k), init, open, enter, stop, lobby, summary, parent, rest, lines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
+  window.Village = { care: (k) => BD.ask(k), init, open, enter, stop, lobby, summary, parent, rest, lines, coreLines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
 })();

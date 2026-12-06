@@ -111,6 +111,8 @@
   const DONE_SAY = '참 잘했어요!';
   const say = (text, lang = 'ko-KR') => api.speak([text], { lang, rate: 0.75 });
   /** 성우가 읽을 말. 한 글자짜리는 녹음이 어색해질 수 있어 뺀다 */
+  /** 기초 공부에서 한 글자씩 읽어 주는 소리(모음 이름 · 기초 한글 글자 · 낱말의 글자 하나하나) — 성우 녹음 목록(tools/dump_lines.js)으로 보낸다. 녹음이 있으면 기기 음성 대신 녹음을 튼다 */
+  const sounds = () => { const out = new Set(); Object.values(KINDS).forEach((k) => { if (k.en) return; k.groups.forEach((g) => g.items.forEach((it) => { if (!it.lang) { out.add(it.say); it.units.forEach((u) => out.add(u.say)); } })); }); return [...out].filter(Boolean); };
   const lines = () => [DONE_SAY, ...JAUM.map(([, name]) => name), ...[...WORDS, ...BATCHIM].flatMap(([, ...ws]) => ws.map((t) => t.split(' ')[0])).filter((w) => w.length > 1)];
 
   // ── 대기실 카드 ───────────────────────────────────────────
@@ -250,7 +252,7 @@
       S().sfx('tap');
       cur.group = +b.dataset.g;
       enter();
-      say(list()[0].label[0]);
+      { const u0 = list()[0].units[0]; say(u0.say, u0.lang); } // 낱자 모양(ㄱ)이 아니라 읽는 소리(기역 · 가)로
     });
     $('#studyGrid').addEventListener('click', (e) => {
       const b = e.target.closest('[data-i]');
@@ -264,5 +266,5 @@
     $('#swRedo').addEventListener('click', () => { S().sfx('tap'); run++; startUnit(); });
   }
 
-  window.Study = { doneKey: (key) => !!state().done[key], rewardKey: (key) => reward({ key }), lines, init, open, enter, write, stop, cards, summary, progress, fresh: () => !state().seen, KINDS, get cur() { return cur; } };
+  window.Study = { doneKey: (key) => !!state().done[key], rewardKey: (key) => reward({ key }), lines, sounds, init, open, enter, write, stop, cards, summary, progress, fresh: () => !state().seen, KINDS, get cur() { return cur; } };
 })();
