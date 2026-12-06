@@ -2690,5 +2690,7 @@
       });
     },
     cards, open, enter, stop, lines,
+    /** 우리 집 부엌(cook.js)이 같은 손맛으로 요리하게 그릇 안 그림 엔진과 재료 손질법을 내어 준다 */
+    kitchen: () => ({ scene, ING, HOW, SH, SHEET, LEVELS, COOK_N, spoon, ICON, EGG, bag, ico, ORD }),
   };
 })();

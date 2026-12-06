@@ -8270,6 +8270,1591 @@
   "pri": 1
  },
  {
+  "text": "무엇을 만들까요? 재료가 모자라면 그 자리에서 살 수 있어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "냉장고와 선반이에요. 농장에서 거둔 것과 산 재료가 있어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "꼭 필요한 것만 사요. 농장에서 거둔 것은 공짜예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "냉장고에서 재료를 꺼내 와요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "재료를 다 꺼냈어요! 가스레인지 앞으로 가요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "처음 만든 요리라 별 세 개를 받았어요!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "설거지까지 다 했어요. 부엌이 깨끗해요!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "식탁에서 먹어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "단짝과 나눠 먹어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "냉장고에 넣어 두었어요. 식탁에서 꺼내 먹을 수 있어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "맞아요! 참 잘 셈했어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다시 세어 볼까요?",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "뜨거워요! 냄비와 팬은 맨손으로 잡지 않아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선이 없어요. 농장 연못에서 낚시를 하거나 바다에서 잡아 와요. 살 수도 있어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "달걀프라이 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "달걀프라이 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "달걀에는 몸을 튼튼하게 하는 단백질이 많아요. 노른자는 해처럼 동그랗지요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "첫째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "불을 켠 뒤에는 팬 손잡이와 냄비를 맨손으로 잡지 않아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 프라이팬에 식용유를 쪼르르 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 달걀을 가져와 팬 가장자리에 톡톡 깨요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 지글지글 익혀요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 뒤집개로 살짝 뒤집어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 소금을 솔솔 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 접시에 예쁘게 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 쓴 그릇을 설거지해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "꿀 토스트 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "꿀 토스트 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "빵은 밀로 만들어요. 밀은 농장에서 자라서 방앗간에서 가루가 되지요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 팬에 버터를 올려 녹여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 빵을 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 휙 뒤집어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 꿀을 지그재그로 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "딸기 우유 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "딸기 우유 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "우유에는 뼈를 튼튼하게 하는 칼슘이 들어 있어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "첫째, 칼은 어른이 함께 잡아 줘요. 손가락은 칼날에서 멀리!.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "썰 때는 재료를 꼭 잡고, 칼날이 가는 쪽에 손을 두지 않아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 딸기를 씻어서 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 컵에 우유를 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 꿀을 한 숟가락 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 믹서로 윙 갈아요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 컵에 빨대를 꽂아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 쓴 그릇을 설거지해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "과일 샐러드 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "과일 샐러드 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "과일은 색깔마다 몸에 좋은 것이 달라요. 골고루 먹으면 더 좋아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 사과를 씻어서 깍둑 썰어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 딸기를 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 바나나를 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 꿀을 한 숟가락 떠 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 살살 섞어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "채소 샐러드 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "채소 샐러드 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "채소를 날로 먹으면 비타민이 그대로 남아요. 꼭꼭 씹어 먹어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 상추를 씻어서 그릇에 깔아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 당근을 썰어 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 올리브유를 살짝 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "주먹밥 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "주먹밥 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "주먹밥은 손으로 꼭꼭 뭉쳐 만들어서 소풍 갈 때 들고 가기 좋아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 당근을 잘게 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 참깨를 솔솔 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 소금을 조금만 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 골고루 섞어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 손에 물을 묻히고 동글동글 뭉쳐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "샌드위치 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "샌드위치는 빵 사이에 여러 재료를 넣어 한 손에 들고 먹을 수 있게 만든 음식이에요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "첫째, 접시에 빵을 놓아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 칼은 어른이 함께 잡아 줘요. 손가락은 칼날에서 멀리!.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 토마토를 썰어 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 치즈를 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 햄을 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 빵으로 덮어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 반으로 잘라요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 접시에 예쁘게 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 쓴 그릇을 설거지해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "팬케이크 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "반죽을 익히면 안의 공기가 부풀어서 팬케이크가 두툼해져요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 팬에 반죽을 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 휙 뒤집어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 버터를 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 시럽을 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열한째, 접시에 예쁘게 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열두째, 쓴 그릇을 설거지해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "김밥 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "김밥은 소풍과 운동회 날의 음식이에요. 김은 바다에서 자라는 해조류예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 당근을 길게 썰어 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 오이를 길게 썰어 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 달걀지단을 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 돌돌 말아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 칼로 썰어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "당근 수프 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "당근 수프 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "당근의 주황빛은 눈을 밝게 하는 비타민 에이가 되는 색소예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 냄비에 물을 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 당근을 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 우유를 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 소금을 조금 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 잘 저어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 그릇에 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "버섯 수프 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "버섯 수프 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "버섯은 식물도 동물도 아닌 균류예요. 숲의 그늘진 곳에서 자라요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 버섯을 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 우유를 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 소금을 조금 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 잘 저어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 그릇에 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 쓴 그릇을 설거지해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "감자전 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "감자전 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "감자는 땅속에서 자라는 줄기예요. 비 오는 날 전을 부치는 소리는 빗소리와 닮았대요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 감자를 잘게 썰어요(강판에 갈아도 좋아요).",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 밀가루를 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 달걀을 톡톡 깨 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 반죽을 섞어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 팬에 식용유를 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 반죽을 동그랗게 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 노릇노릇 부쳐요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 뒤집개로 뒤집어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "볶음밥 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "볶음밥 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "볶음밥은 남은 밥과 채소를 알뜰하게 쓰는 요리예요. 음식을 남기지 않는 지혜지요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 팬에 식용유를 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 양파를 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 당근을 잘게 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 밥을 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 달걀을 톡톡 깨 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 달달 볶아요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 주걱으로 골고루 섞어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 소금을 조금 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "떡볶이 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "떡볶이는 쫄깃한 떡을 매콤달콤한 양념에 볶은 우리나라 간식이에요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 고추장을 풀어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 떡을 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 칼은 어른이 함께 잡아 줘요. 손가락은 칼날에서 멀리!.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 어묵을 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 양파를 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 삶은 달걀을 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 접시에 예쁘게 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열한째, 쓴 그릇을 설거지해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "된장국 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "된장국 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "된장은 콩을 삭혀서 만들어요. 오래 두어도 상하지 않는 조상들의 지혜예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 된장을 한 숟가락 풀어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 칼은 어른이 함께 잡아 줘요. 손가락은 칼날에서 멀리!.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 감자를 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 양파를 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 국그릇에 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "미역국 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "미역국 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생일날 미역국을 먹는 건 아기를 낳은 엄마가 미역국으로 몸을 돌본 데서 왔어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 냄비에 참기름을 살짝 둘러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 불린 미역을 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 물을 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 소금으로 간을 해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 국그릇에 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "카레 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "카레 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "카레는 인도에서 온 음식이에요. 여러 향신료를 섞어서 노란빛이 나요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 냄비에 식용유를 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 당근을 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 달달 볶아요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 물을 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 카레를 떠 넣어 풀어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열한째, 접시에 밥을 담고 카레를 끼얹어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열두째, 접시에 예쁘게 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열셋째, 쓴 그릇을 설거지해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "수제비 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "수제비 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "수제비는 반죽을 손으로 뚝뚝 떼어 넣어 끓이는 음식이에요. 손 맛이 담겨요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 물을 조금씩 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 반죽을 치대요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 냄비에 물을 끓여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 물이 끓어요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 칼은 어른이 함께 잡아 줘요. 손가락은 칼날에서 멀리!.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 감자를 썰어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 반죽을 뚝뚝 떼어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 소금으로 간을 해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열한째, 국그릇에 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "떡국 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "떡국 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "설날에 떡국을 먹으면 한 살 더 먹는대요. 하얀 가래떡은 새해를 깨끗하게 맞는 마음이에요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 가래떡을 어슷하게 썰어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 냄비에 물을 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 김 가루를 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "송편 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "송편 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "추석에는 그해 거둔 햅쌀로 송편을 빚어요. 반달 모양은 점점 차오르는 달처럼 좋아지라는 뜻이에요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "첫째, 쌀가루를 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 뜨거운 물을 조금씩 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 참깨와 설탕을 섞어 소를 만들어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 설탕을 조금 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 반달 모양으로 빚어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 찜통에 쪄요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "호떡 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "호떡 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "호떡은 겨울 길거리의 따끈한 간식이에요. 안의 설탕이 녹아 뜨거우니 호호 불어 먹어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 물을 부어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 반죽을 섞어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 설탕을 넣어 소를 만들어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 팬에 식용유를 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 반죽을 팬에 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 누르개로 꾹꾹 눌러 펴요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 휙 뒤집어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "쿠키 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "쿠키는 오븐에서 구우면 반죽 속 버터가 녹아 바삭해져요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 초콜릿을 잘게 부숴 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 오븐에 구워요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "유부초밥 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "유부초밥 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "유부는 두부를 얇게 썰어 튀긴 것이에요. 콩으로 만들어서 몸에 좋아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 참깨를 뿌려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 골고루 섞어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 유부 주머니를 접시에 놓아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 밥을 유부 속에 채워요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 접시에 예쁘게 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선구이 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선구이 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선에는 머리를 좋게 하는 오메가 삼이 들어 있어요. 가시는 조심해서 골라내요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 손질한 생선을 올려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 뒤집개로 살짝 뒤집어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선 꼬치 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선 꼬치 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "꼬치는 재료를 한입 크기로 썰어 꿰어요. 꼬치 끝은 뾰족하니 조심해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "둘째, 생선을 한입 크기로 썰어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "셋째, 양파를 썰어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 꼬치에 번갈아 꿰어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 접시에 예쁘게 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "매운탕 만들기를 시작해요. 차례대로 해 봐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "매운탕 완성! 맛있겠다!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "매운탕은 갓 잡은 물고기로 끓이는 얼큰한 국이에요. 민물고기로도 바닷물고기로도 끓여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 생선을 토막 내어 넣어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 뚝배기에 담아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "반죽을 눌러서 부어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 생선 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선을 눌러서 올려요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 사과 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "사과를 눌러서 톡톡 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 식용유 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "식용유를 눌러서 부어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 감자 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "감자를 눌러서 톡톡 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 딸기 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "딸기를 눌러서 톡톡 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 된장 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "된장을 눌러서 떠 넣어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 미역 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "미역을 눌러서 넣어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 카레 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "카레를 눌러서 떠 넣어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선을 눌러서 톡톡 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 유부 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "유부를 눌러서 놓아요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 쌀가루 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "쌀가루를 눌러서 부어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 가래떡 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "가래떡을 눌러서 톡톡 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 참깨 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "참깨를 눌러서 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "지금은 김 가루 차례예요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "김 가루를 눌러서 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "달걀을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "우유를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "당근을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "토마토를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "감자를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "사과를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "딸기를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "꿀을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "빵을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "버섯을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "쌀밥을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "밀가루를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "식용유를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "소금을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "설탕을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "버터를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "치즈를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "햄을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "김을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "떡을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "어묵을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "양파를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "오이를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "상추를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "고추장을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "된장을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "미역을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "카레를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "유부를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "가래떡을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "쌀가루를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "참깨를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "시럽을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "초콜릿을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "바나나를 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선을 샀어요. 선반에 두었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "요리를 멈췄어요. 꺼낸 재료는 냉장고에 다시 넣었어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "모자란 재료를 모두 샀어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "이 요리에 들어간 재료는 모두 몇 가지일까요?",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
   "text": "단짝에게 어떤 옷을 입혀 줄까요? 머리, 목, 등에 하나씩 입힐 수 있어요.",
   "speaker": "narr",
   "pri": 1
@@ -31701,6 +33286,461 @@
  },
  {
   "text": "아기 호랑이",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못이에요. 붕어, 잉어, 메기가 살아요. 낚싯대를 던져 볼까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "밤 연못이에요. 밤에는 메기가 잘 잡혀요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "비 오는 날 연못이에요. 미꾸라지가 물 위로 올라와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "겨울 연못이에요. 물고기들이 깊은 데서 천천히 움직여서 잘 안 잡혀요. 개구리는 겨울잠을 자요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 담을 수 있는 물고기는 3마리까지예요. 작은 물고기는 놓아줘요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 바구니는 벌써 채웠어요. 잡았다 놓아주기 연습을 해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못을 눌러 낚싯줄을 던져요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못을 눌러요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "찌를 잘 보세요. 쏙 들어가면 당겨요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "찌를 잘 보세요…",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물었어요! 당겨요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "당겨요! 톡톡 눌러요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "톡톡 눌러요! 빙글빙글 돌려도 돼요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "톡톡 당기고, 줄이 빨개지면 잠깐 쉬어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "줄이 팽팽해요! 잠깐 쉬어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "줄이 끊어졌어요. 괜찮아요, 놓쳤어요, 다시!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "놓쳤어요, 다시! 물고기가 미끼만 먹고 갔어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물고기가 빠져나갔어요. 놓쳤어요, 다시!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못으로 돌려보냈어요. 필요한 만큼만 가져가는 마음, 멋져요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘했어요! 어린 물고기를 연못으로 돌려보냈어요. 무럭무럭 자라렴!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못으로 돌려보냈어요. 다음에 또 만나자!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "바구니에는 3마리까지만 담기로 했어요. 연못으로 돌려보내요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 처음 담은 물고기예요! 별 5개를 받았어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "바구니에 담았어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못으로 돌려보냈어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "몸길이가 몇 센티미터쯤일까요? 자를 보고 어림해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "맞아요! 자를 잘 읽었어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "빨간 약속 줄보다 길면 가져가고, 짧으면 놓아줘요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이 물고기는 크기 약속이 없어요. 필요한 만큼만 가져가요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물고기가 아니라서 바구니에 담지 않아요. 살살 놓아줘요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "낚싯대를 거두었어요. 바구니의 물고기는 집 부엌에서 요리해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못과 강에 가장 흔한 민물고기예요. 몸이 넓적하고 비늘이 반짝여요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "붕어",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "붕어예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "붕어를 잡았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어, 붕어예요! 물고기가 아니네요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자란 붕어예요. 바구니에 담았어요. 집 부엌에서 요리할 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아직 어린 붕어예요. 약속한 15센티미터보다 작아요. 연못으로 돌려보내면 자라서 알을 낳아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "몸길이는 15센티미터예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아주 크게 자라고 오래 사는 물고기예요. 입가에 수염이 두 쌍 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잉어예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잉어를 잡았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어, 잉어예요! 물고기가 아니네요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자란 잉어예요. 바구니에 담았어요. 집 부엌에서 요리할 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아직 어린 잉어예요. 약속한 30센티미터보다 작아요. 연못으로 돌려보내면 자라서 알을 낳아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "몸길이는 30센티미터예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "밤에 돌아다니는 물고기예요. 긴 수염으로 어두운 물속에서 먹이를 찾아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "메기예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "메기를 잡았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어, 메기예요! 물고기가 아니네요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자란 메기예요. 바구니에 담았어요. 집 부엌에서 요리할 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아직 어린 메기예요. 약속한 25센티미터보다 작아요. 연못으로 돌려보내면 자라서 알을 낳아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "몸길이는 25센티미터예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "진흙 속에 사는 미끌미끌한 물고기예요. 비 오는 날 물 위로 올라와요. 추어탕의 재료예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "미꾸라지",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "미꾸라지예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "미꾸라지를 잡았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어, 미꾸라지예요! 물고기가 아니네요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자란 미꾸라지예요. 바구니에 담았어요. 집 부엌에서 요리할 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "손가락 한 마디만 한 아주 작은 물고기예요. 눈이 커요. 작아서 늘 놓아줘요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "송사리",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "송사리예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "송사리를 잡았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어, 송사리예요! 물고기가 아니네요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자란 송사리예요. 바구니에 담았어요. 집 부엌에서 요리할 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물고기가 아니에요! 집게발이 두 개 있는 민물 가재예요. 뒤로 헤엄쳐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "가재예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "가재를 잡았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어, 가재예요! 물고기가 아니네요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자란 가재예요. 바구니에 담았어요. 집 부엌에서 요리할 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물고기가 아니에요! 개구리가 미끼를 물었네요. 개굴개굴, 연못으로 돌려보내요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "개구리예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "개구리를 잡았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어, 개구리예요! 물고기가 아니네요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자란 개구리예요. 바구니에 담았어요. 집 부엌에서 요리할 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "붕어와 잉어는 어디에 사는 물고기일까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "붕어와 잉어는 민물고기예요. 연못, 강, 호수처럼 소금기 없는 물에 살아요. 고등어나 갈치는 바닷물고기예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못과 강 같은 민물",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "소금물인 바다",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "민물고기를 바다에 넣으면 어떻게 될까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "민물고기는 소금기 없는 물에 맞게 태어났어요. 바다의 소금물에서는 살 수 없어요. 그래서 물고기마다 사는 곳이 달라요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "소금물이라 살 수 없어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "더 잘 살아요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "작은 물고기를 놓아주는 까닭은 무엇일까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어린 물고기를 돌려보내면 자라서 알을 낳아요. 그래야 연못에 물고기가 계속 살아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "자라서 알을 낳게 하려고",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "맛이 없어서",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "놓쳤어요, 다시!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다음에 또 낚시하러 와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못과 강에 사는 물고기는 민물고기, 바다에 사는 물고기는 바닷물고기예요. 민물고기는 소금물에서 살 수 없어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "연못에 사는 친구들이에요. 잡으면 도감에 모여요.",
   "speaker": "narr",
   "pri": 3
  },

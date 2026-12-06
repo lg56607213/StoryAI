@@ -523,7 +523,12 @@
     });
     C.later(300, () => C.say(SAYH.eatAsk));
   }
-  function fridge() {
+  /** 부엌 요리(cook.js: 재료를 꺼내 손수 만들고, 모자란 재료는 별로 산다)는 처음 쓸 때 받아 온다. 못 받으면 예전의 간단한 요리로 */
+  let ckLoad = null;
+  function cookJs() { if (window.Cook) return Promise.resolve(true); if (!ckLoad) ckLoad = new Promise((res) => { const s = document.createElement('script'); s.src = 'cook.js?v=1'; s.onload = () => res(!!window.Cook); s.onerror = () => res(false); document.head.appendChild(s); }); return ckLoad; }
+  function fridge() { cookJs().then((ok) => (ok ? window.Cook.pantry(C) : fridge0())); }
+  function cook() { cookJs().then((ok) => (ok ? window.Cook.open(C) : cook0())); }
+  function fridge0() {
     C.sfx('tap');
     const t = C.T(), ids = C.ITEMS.map((c) => c.id).filter((id) => stock(id)), h = hm();
     const cells = ids.map((id) => `<span class="hm-cell"><i>${gpic(id)}</i><b>${good(id).name}</b><em>${stock(id)}</em></span>`).concat(MEALS.filter((m) => h.meals[m.id]).map((m) => `<span class="hm-cell meal"><i>${gpic(m.id)}</i><b>${m.name}</b><em>${h.meals[m.id]}</em></span>`)).join('');
@@ -531,7 +536,7 @@
     void t;
   }
   const canCook = (m) => Object.keys(m.need).every((k) => stock(k) >= m.need[k]);
-  function cook() {
+  function cook0() {
     C.sfx('tap');
     const cards = MEALS.map((m) => `<button class="vl-rec${canCook(m) ? ' can' : ''}" data-cook="${m.id}"><span class="vl-rec-pic">${gpic(m.id)}</span><b>${m.name}</b><div class="vl-needs">${Object.keys(m.need).map((k) => `<span class="${stock(k) >= m.need[k] ? 'ok' : 'no'}">${gpic(k)} ${Math.min(stock(k), m.need[k])}/${m.need[k]}</span>`).join('')}</div></button>`).join('');
     C.overlay(`<h2>🍳 ${SAYH.cookAsk}</h2><div class="vl-recs">${cards}</div><p class="vl-sub">재료는 농장 창고와 바구니, 숲 바구니에서 꺼내요.</p>`, async (e) => {
@@ -943,7 +948,7 @@
     setTimeout(parentDraw, 60);
     return `<section><h3>집 구경 <em>(지금 아이가 꾸민 집)</em></h3><div class="hm-snaps"><figure><canvas id="hmSnapIn" width="720" height="534"></canvas><figcaption>집 안 · 놓은 가구 ${h.items.length}개</figcaption></figure><figure><canvas id="hmSnapOut" width="420" height="300"></canvas><figcaption>집 밖 · ${formNow().name}</figcaption></figure></div>
       <dl class="vp-facts">${f('손 씻기', `${n.wash || 0}번`)}${f('이 닦기', `${n.teeth || 0}번`)}${f('목욕', `${n.bath || 0}번`)}${f('밥 먹기', `${n.eat || 0}번`)}${f('요리', `${n.cook || 0}번`)}${f('장난감 정리', `${n.tidy || 0}개`)}${f('화분 물 주기', `${n.water || 0}번`)}${f('책 읽기', `${n.read || 0}번`)}${f('단짝 밥 주기', `${n.feed || 0}번`)}${f('손님 초대', `${n.invite || 0}번`)}${f('잠자리에 들기', `${n.sleep || 0}번`)}${f('스스로 지킨 생활 약속', `${solo}/${SAFE.length}가지`)}</dl>
-      <p class="vp-note">집 고치기 ${up()}/${UPS.length}단계(넓은 집 ⭐300 · 이층 ⭐600 · 다락방 ⭐300, 별로 하는 공사)${up() >= 2 ? ` · 공부방에서 공부 ${n.study || 0}번` : ''}. 집 안 활동은 별을 주지 않고 습관으로만 기록됩니다. 가구·벽지·집 밖 꾸밈은 별로 사며, 한 번 산 것은 치워도 없어지지 않습니다.</p></section>`;
+      <p class="vp-note">집 고치기 ${up()}/${UPS.length}단계(넓은 집 ⭐300 · 이층 ⭐600 · 다락방 ⭐300, 별로 하는 공사)${up() >= 2 ? ` · 공부방에서 공부 ${n.study || 0}번` : ''}. 집 안 활동은 별을 주지 않고 습관으로만 기록됩니다. 가구·벽지·집 밖 꾸밈은 별로 사며, 한 번 산 것은 치워도 없어지지 않습니다.</p></section>${window.Cook ? window.Cook.parentHtml() : ''}`;
   }
   function parentDraw() {
     const a = $('#hmSnapIn'), b = $('#hmSnapOut');
@@ -1035,6 +1040,7 @@
     out.push(...STARSKY, '2층에 올라왔어요. 계단에서는 뛰지 않고 난간을 잡아요.', '1층으로 내려왔어요.', '이미 다 지었어요.', '앞 공사를 먼저 해요.', '집을 다 고쳤어요! 이제 꾸미기만 남았어요.', '무엇을 공부할까요? 바른 자세로 앉아요.', '지금은 낮이라 별이 안 보여요. 저녁이나 밤에 다시 와서 하늘을 봐요. 해는 망원경으로 절대 보지 않아요.', '추억 상자예요. 마을에서 해 온 것들이 차곡차곡 모여 있어요.', '다락방은 집 고치기에서 만들 수 있어요. 마당의 공사판으로 가 봐요.',
       '가로 5미터, 세로 4미터인 방의 넓이는 몇 제곱미터일까요?', '넓이는 가로 곱하기 세로예요. 5 × 4 = 20이에요.', '2층을 올리기 전에 가장 먼저 살펴야 할 것은 무엇일까요?', '위층의 무게를 아래층이 받쳐요. 그래서 기초와 기둥이 튼튼해야 해요.', '공사하는 곳 가까이에서는 무엇을 써야 할까요?', '물건이 떨어질 수 있어서 공사하는 곳에서는 안전모를 써요.');
     FORMS.forEach((f) => { if (f.lv > 1) out.push(`${f.name}${(f.name.charCodeAt(f.name.length - 1) - 0xac00) % 28 ? '은' : '는'} 마을이 ${f.lv}단계가 되면 지을 수 있어요.`); });
+    if (window.Cook) out.push(...window.Cook.lines()); // 부엌 요리(cook.js)
     return out;
   }
   function init(c) { C = c; }

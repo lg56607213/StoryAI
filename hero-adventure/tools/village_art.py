@@ -158,6 +158,7 @@ wprop('prop_pump', 'an old cast-iron hand water pump on a round stone base with 
 wprop('prop_mailbox', 'a cute red village mailbox on a wooden post with a little flag', 'green', 110)
 wprop('prop_signpost', 'a wooden signpost with two blank arrow boards pointing left and right, no writing', 'green', 120)
 wprop('prop_board', 'a wooden village notice board with a tiny roof and a few blank paper notes pinned to it, no writing', 'green', 150)
+wprop('fm_fishspot', 'a small wooden fishing pier edge at a pond: a few weathered planks, a wooden bucket, a fishing rod leaning on a short post with a red bobber, and a tin of bait, no people, no writing', 'green', 120)
 # ── 상점 거리(street.js) · 프로젝트(grow.js) ──
 wprop('st_furn', 'a cozy village furniture shop: a two-storey timber cottage with a big display window showing a little armchair, a lamp and a bookshelf, a wooden chair standing by the door, green awning, no writing', 'magenta', 320)
 wprop('st_cloth', 'a charming village clothing boutique cottage with pastel pink walls, a striped awning, a display window with a child dress and a hat on stands, a mannequin by the door, no writing', 'green', 320)
@@ -540,6 +541,30 @@ for _id, _d, _k in [
     ('meal_shake', 'a tall glass of pink strawberry milk with a straw', 'green'),
     ('meal_bibim', 'a bowl of mixed rice with colorful wild vegetables and a fried egg on top (bibimbap)', 'green'),
     ('meal_mushsoup', 'a bowl of creamy mushroom soup with sliced mushrooms on top', 'green'),
+    # 우리 집 부엌(cook.js)에서 손수 만드는 요리
+    ('meal_fruitsalad', 'a glass bowl of fruit salad with apple cubes, strawberry halves and banana slices drizzled with honey', 'green'),
+    ('meal_jumeok', 'a plate with three round Korean rice balls (jumeokbap) speckled with carrot bits and sesame seeds', 'green'),
+    ('meal_sandwich', 'a plate with a sandwich cut in half showing lettuce, tomato, cheese and ham between two bread slices', 'green'),
+    ('meal_pancake', 'a plate with a stack of three fluffy golden pancakes topped with a melting butter pat and syrup', 'green'),
+    ('meal_gimbap', 'a plate with six sliced gimbap rolls showing rice, carrot, cucumber and yellow egg inside dark seaweed', 'green'),
+    ('meal_bokkeum', 'a plate of golden fried rice with egg, carrot and onion bits and a spoon', 'green'),
+    ('meal_tteokbokki', 'a bowl of red spicy tteokbokki: chewy rice cake sticks, fish cake slices and half a boiled egg in red sauce', 'green'),
+    ('meal_doenjang', 'a bowl of Korean soybean paste soup (doenjangguk) with potato and onion pieces, steam rising', 'green'),
+    ('meal_miyeok', 'a bowl of Korean seaweed soup (miyeokguk) with dark green seaweed in clear broth, steam rising', 'green'),
+    ('meal_curry', 'a plate with white rice on one side and golden curry with potato and carrot chunks on the other', 'green'),
+    ('meal_sujebi', 'a bowl of Korean hand-torn dough soup (sujebi) with soft white dough pieces and potato in clear broth', 'green'),
+    ('meal_tteokguk', 'a bowl of Korean New Year rice cake soup (tteokguk) with white oval rice cake slices, egg strips and seaweed flakes', 'green'),
+    ('meal_songpyeon', 'a plate of pale green and white half-moon shaped Korean rice cakes (songpyeon) on a pine needle', 'green'),
+    ('meal_hotteok', 'a plate with two golden brown round Korean sweet pancakes (hotteok), one torn showing melted brown sugar', 'green'),
+    ('meal_cookie', 'a plate with four round golden chocolate chip cookies', 'green'),
+    ('meal_yubu', 'a plate with four Korean fried tofu pockets stuffed with rice and sesame (yubu chobap)', 'green'),
+    ('meal_fishgrill', 'a plate with one whole grilled fish, golden brown with grill marks, and a lemon slice', 'green'),
+    ('meal_fishskewer', 'a plate with two wooden skewers of grilled fish chunks and onion pieces', 'green'),
+    ('meal_maeuntang', 'an earthen pot of red spicy Korean fish stew (maeuntang) with fish pieces, potato and onion, steam rising', 'green'),
+    # 농장 연못 낚시(fish.js)
+    ('fish_bungeo', 'a cute chubby silver-gold crucian carp fish with big round scales', 'green'),
+    ('fish_mikku', 'a cute long slender yellow-brown loach fish with tiny whiskers, slightly curved', 'green'),
+    ('fish_songsari', 'a tiny cute pale silver ricefish with a big eye, very small', 'green'),
     ('bampang', 'a round golden-brown chestnut bread bun with a whole chestnut on top', 'green'),
     ('sanjam', 'a small glass jar of dark red wild raspberry jam with a checkered cloth lid', 'green'),
     ('muk', 'a plate with a wobbly brown block of acorn jelly (dotori-muk) cut into squares', 'green'),
