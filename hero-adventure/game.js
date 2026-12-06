@@ -65,6 +65,7 @@
   const EM_ART = Object.assign({ '🎒': 'prop_item_bag', '🧴': 'prop_item_medicine', '🩹': 'prop_item_bandage', '🐰': 'npc_rabbit' }, window.STORY_EM);
   const em = (e) => (EP[EM_ART[e]] ? `<img class="em-art" src="${EP[EM_ART[e]].src}" alt="${e}" draggable="false">` : e);
   const RPG = window.RPG;
+  const EN = window.EnBoot; // 영어 쪽 문지기(en_boot.js) — 큰 것은 필요할 때 받아 온다
 
   // 이야기로 하는 모드(story.js)가 앞에 온다. 화(장)마다 장면을 차례로 진행한다.
   const TALES = [
@@ -314,6 +315,20 @@
     for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
     return h.toString(36);
   };
+  // 기기 목소리 고르기 — 영어는 en-US 를 먼저, 없으면 다른 영어 목소리. 목소리 목록은 늦게 오기도 해서 바뀔 때마다 다시 본다
+  let voiceList = null;
+  const voices = () => {
+    if (!('speechSynthesis' in window)) return [];
+    if (!voiceList || !voiceList.length) { try { voiceList = speechSynthesis.getVoices() || []; } catch (e) { voiceList = []; } }
+    return voiceList;
+  };
+  try { if ('speechSynthesis' in window && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { voiceList = null; }); } catch (e) { /* 무시 */ }
+  function pickVoice(lang) {
+    const vs = voices(), norm = (l) => String(l || '').replace('_', '-').toLowerCase(), want = norm(lang), base = want.split('-')[0];
+    return vs.find((v) => norm(v.lang) === want) || (base === 'en' && vs.find((v) => norm(v.lang) === 'en-gb')) || vs.find((v) => norm(v.lang).split('-')[0] === base) || null;
+  }
+  /** 그 말의 목소리가 기기에 있는가: 'yes' · 'none'(없다 → 글자로 보여 준다) · 'unknown'(목록을 아직 못 받았다 → 일단 말해 본다) */
+  const voiceState = (lang) => (!('speechSynthesis' in window) ? 'none' : !voices().length ? 'unknown' : pickVoice(lang) ? 'yes' : 'none');
   let voiceAudio = null, seq = 0; // seq: 이어 말하기(speakParts)의 차례표 — 다른 말이 시작되거나 hush 하면 끊긴다
   /** by 는 말하는 단짝. 단짝의 말은 같은 글이라도 단짝마다 따로 녹음해 두어서 '단짝|글'로 찾는다. */
   function speak(html, lang = 'ko-KR', by) {
@@ -334,19 +349,22 @@
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang; u.rate = lang.startsWith('ko') ? 0.9 : 0.8; u.pitch = 1.15;
+      const v = lang.startsWith('ko') ? null : pickVoice(lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
       speechSynthesis.speak(u);
     } catch (e) { /* 무시 */ }
   }
   const speakEn = (t) => speak(t, 'en-US');
-  /** 여러 마디를 이어서 말한다(놀이·기초 공부). 마디마다 녹음이 있으면 녹음을, 없으면 기기 음성으로 읽는다. */
-  function speakParts(parts, { lang = 'ko-KR', rate = 0.9 } = {}) {
+  /** 여러 마디를 이어서 말한다(놀이·기초 공부·영어). 마디마다 녹음이 있으면 녹음을, 없으면 기기 음성으로 읽는다.
+      마디는 글이거나 [글, 말] 이다(우리말 안내 뒤에 영어를 잇는 영어 쪽). strict: 그 말의 목소리가 기기에 없으면 읽지 않고 넘어간다. */
+  function speakParts(parts, { lang = 'ko-KR', rate = 0.9, strict = false } = {}) {
     hush();
     if (save.muted) return;
     const my = seq;
     let i = 0;
     const next = () => {
       if (my !== seq || i >= parts.length) return;
-      const t = parts[i++], clip = lang.startsWith('ko') && VO[vkey(t)];
+      const p = parts[i++], mixed = Array.isArray(p), t = mixed ? p[0] : p, lg = mixed ? p[1] : lang, ko = lg.startsWith('ko'), clip = ko && VO[vkey(t)];
       if (clip) {
         voiceAudio = new Audio(clip);
         voiceAudio.onended = next;
@@ -355,9 +373,11 @@
       }
       if (!('speechSynthesis' in window)) return;
       try {
-        const u = new SpeechSynthesisUtterance(t);
-        u.lang = lang; u.rate = rate; u.pitch = 1.15;
-        u.onend = next;
+        const u = new SpeechSynthesisUtterance(t), v = ko ? null : pickVoice(lg);
+        if (strict && !ko && !v && voices().length) return next(); // 영어 목소리가 없는 기기: 우리말 목소리로 영어를 읽지 않는다
+        u.lang = v ? v.lang : lg; if (v) u.voice = v;
+        u.rate = mixed && ko ? 0.95 : rate; u.pitch = 1.15;
+        u.onend = next; u.onerror = next;
         speechSynthesis.speak(u);
       } catch (e) { /* 무시 */ }
     };
@@ -367,7 +387,7 @@
 
   // ── 화면 전환 ─────────────────────────────────────────────
   let screen = '';
-  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', math: 'write', pet: 'write', study: 'town', town: 'town', swrite: 'write', play: 'town' };
+  const MUSIC = { title: 'title', setup: 'title', heroes: 'title', modes: 'town', pals: 'town', map: 'town', write: 'write', arrange: 'write', quiz: 'forge', cut: 'title', care: 'write', math: 'write', pet: 'write', study: 'town', town: 'town', swrite: 'write', play: 'town', english: 'town' };
   let rpgMusic = 'town', heroesFrom = 'title';
   const taleMode = (id = save.mode) => TALES.some((m) => m.id === id);
   // 로그인 대답(계정의 캐릭터)은 놀이를 끊지 않는 화면에서만 반영한다. 놀이 중에 오면 pendingMe 에 두었다가 나올 때 반영한다.
@@ -385,6 +405,7 @@
     if (screen === 'swrite' && name !== 'swrite') Study.stop();
     if (screen === 'play' && name !== 'play') Play.stop();
     if (screen === 'town' && name !== 'town') Village.stop();
+    if (screen === 'english' && name !== 'english') EN.stop();
     screen = name;
     document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === name));
     RPG.active(name === 'rpg');
@@ -400,6 +421,7 @@
     if (name === 'play') Play.enter();
     if (name === 'town') Village.enter();
     if (name === 'swrite') Study.write();
+    if (name === 'english') EN.enter();
     if (name === 'world') { renderScene(); guide(); if (save.lvPending) setTimeout(levelUp, 600); }
   }
   document.addEventListener('click', (e) => {
@@ -1031,7 +1053,7 @@
   function modeProgress(m) {
     return { done: m.worlds.filter((w) => save.done[w.id]).length, total: m.worlds.length };
   }
-  // 대기실 오른쪽은 네 쪽이다: 기초 공부(낱자부터 따라 쓰기) · 모험 · 놀이(play.js) · 마을(village.js). 아직 아무 모험도 안 한 아이는 기초 공부부터 보여 준다.
+  // 대기실 오른쪽은 네 쪽이다: 기초 공부(낱자부터 따라 쓰기) · 영어(en_boot.js → english.js) · 모험 · 놀이(play.js). 마을은 큰 단추로 들어간다. 아직 아무 모험도 안 한 아이는 기초 공부부터 보여 준다.
   const lobbyTab = () => (save.tab && save.tab !== 'town' ? save.tab : null) || (Object.keys(save.done).length || Object.keys(save.words).length ? 'adv' : 'study');
   function renderModes() {
     const pet = Pet.info(), tab = lobbyTab();
@@ -1052,7 +1074,7 @@
     $('#modeCards').dataset.tab = tab;
     const vg = Village.lobby(); // 마을은 쪽이 아니라 큰 단추 하나로 들어간다(들어가면 걸어 다닌다)
     $('#villageNote').textContent = vg.note; $('#villageAlert').hidden = !vg.alert;
-    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'play' ? Play.cards() : MODES.map((m) => {
+    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'en' ? EN.cards() : tab === 'play' ? Play.cards() : MODES.map((m) => {
       const pr = modeProgress(m);
       return `<button class="mode-card" data-mode="${m.id}" style="--mc:${m.color}">
         <span class="mc-icon">${m.icon}</span>
@@ -1080,6 +1102,10 @@
   $('#modeCards').addEventListener('click', (e) => {
     const st = e.target.closest('[data-study]');
     if (st) { S.sfx('good'); Study.open(st.dataset.study); return; }
+    const mv = e.target.closest('[data-enmove]'); // 기초 공부에 있던 알파벳은 영어 쪽으로 옮겼다
+    if (mv) { S.sfx('good'); save.tab = 'en'; persist(); renderModes(); return; }
+    const es = e.target.closest('[data-ensec]');
+    if (es) { S.sfx('good'); EN.open(es.dataset.ensec); return; }
     const pl = e.target.closest('[data-play]');
     if (pl) { S.sfx('good'); Play.open(pl.dataset.play); return; }
     const b = e.target.closest('[data-mode]');
@@ -2509,7 +2535,7 @@
     let sure = false, sureDel = false;
     openModal(`
       <h2>보호자 화면</h2>
-      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd>${rows}</dl>
+      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd>${rows}</dl>
       <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
       <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 이야기 이용권이 있으면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : `모험마다 처음 두 편은 무료예요. 나머지는 이야기 이용권을 사거나 별 ${STORY_PRICE}개로 한 편씩 열 수 있어요.`}</div>
       <div class="btns">
@@ -2706,6 +2732,10 @@
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
+  EN.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, voice: voiceState, S, FX, confetti, go, today, name: heroName, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src),
+    lobby: () => { if (screen === 'modes') renderModes(); }, villageRefresh: () => { if (screen === 'town' && Village._refresh) Village._refresh(); },
+    study: { done: (k) => Study.doneKey(k), reward: (k) => Study.rewardKey(k) },
+    story: () => { save.mode = 'storyen'; persist(); go('map'); } }); // 읽기 쪽에서 예전 영어 이야기로 건너간다(따로 잠그지 않는다)
   // 마을에서 뒤따라오는 단짝: 키우는 단짝이 있으면 지금 자란 모습과 지어 준 이름으로, 없으면 모험의 단짝으로
   const townPal = () => { const p = myPet(); if (p && p.stage >= 1) return { src: petLook(p), h: [0, 74, 90, 106, 132][p.stage] || 100, name: Pet.name() }; const a = EP[`npc_${pal()}`]; return a ? { src: a.src, h: 96, right: 1 } : null; };
   Village.init({ wardrobe: () => openWardrobe(), save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal, paid: paidN });

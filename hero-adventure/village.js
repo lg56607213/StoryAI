@@ -208,6 +208,12 @@
       if (!cand.length) cand = free;
       picks.push(cand[hash(`${d}|${i}`) % cand.length]);
     }
+    // 보호자가 영어 목표를 골랐고 아이가 영어 쪽에서 배운 낱말이 있으면, 영어 부탁은 요즘 배우는 단원의 낱말로 바꾼다(단계 수와 받는 별은 그대로).
+    // 오늘 이미 들어준 부탁은 바꾸지 않는다
+    if (goals.includes('en') && window.EnBoot) {
+      const done = t.req.d === d ? t.req.done : [];
+      picks.forEach((r, i) => { if (r.g !== 'en' || done.includes(r.id)) return; const x = window.EnBoot.request(r, d, i); if (x) picks[i] = x; });
+    }
     return picks;
   }
   const reqState = () => { const t = T(); if (t.req.d !== today()) t.req = { d: today(), done: [] }; return t.req; };
@@ -333,6 +339,13 @@
     }
     villageExtra(out);
     G.ents('village').forEach((e) => out.push(e));
+    // 영어 쪽과 잇기: 배운 낱말은 건물 이름표에 영어가 함께 붙고, 8세부터는 외국에서 온 손님이 광장에 서 있다
+    if (window.EnBoot) {
+      out.forEach((e) => { if (!e.name || /자리/.test(e.name)) return; const s = window.EnBoot.sign(e.id); if (s) e.name = `${e.name} · ${s}`; });
+      const v = window.EnBoot.visitor();
+      if (v) out.push(Object.assign({ x: 2030, y: 1090, h: 170, w: Math.round((170 * v.wh[0]) / v.wh[1]) }, v.src ? { src: v.src } : { emoji: '🧳' },
+        { id: 'en_visitor', name: '여행 온 손님 샘', nameBg: 'rgba(214,232,255,.95)', col: { r: 20 }, label: '💬 손님과 영어로 이야기하기', badge: v.done ? null : '💬', act: () => { S().sfx('good'); v.open(); } }));
+    }
     folk(out, reqBy);
     const yr = HM.yardClear(L.house); // 마당을 꾸몄으면 그 안에 자라던 나무·덤불은 치운다
     return out.concat(yr ? curArea.deco.filter((e) => e.glow || !(e.x > yr[0] && e.x < yr[2] && e.y > yr[1] && e.y < yr[3])) : curArea.deco);
@@ -873,7 +886,7 @@
     const t = T(), have = ITEMS.filter((c) => t.carry[c.id]), stored = sum(t.bag), fair = item(fairItem());
     const rows = have.map((c) => {
       const p = todayPrice(c), n = t.carry[c.id];
-      return `<div class="vl-stall"><div class="vl-stall-top"><span class="vl-stall-pic">${ipic(c)}</span><b>${c.name} ${n}개</b></div>
+      return `<div class="vl-stall"><div class="vl-stall-top"><span class="vl-stall-pic">${ipic(c)}</span><b>${c.name} ${n}개</b>${window.EnBoot ? window.EnBoot.tag(c.id) : ''}</div>
         <p class="vl-why ${p.dir}">${p.dir === 'up' ? '▲' : p.dir === 'down' ? '▼' : '●'} 오늘은 한 개에 ⭐ ${p.price} — ${p.why}</p>
         <div class="vl-sell"><button class="big-btn small go" data-sell="${c.id}" data-to="market">시장에 팔기 ⭐ ${p.price * n}</button>
           <button class="big-btn small ghost" data-sell="${c.id}" data-to="bakery">단골 가게 ⭐ ${c.price * n}</button></div></div>`;
@@ -976,7 +989,7 @@
     intro();
   }
   function drawTask(id) {
-    if (id) { const r = REQUESTS.find((x) => x.id === id); cur = { kind: 'req', title: `${NPCS[r.npc].name}의 부탁`, def: r, i: -1, miss: 0, back: 'home', npc: r.npc, ask: r.ask, end: reqDone }; }
+    if (id) { const r = REQUESTS.find((x) => x.id === id) || todaysRequests().find((x) => x.id === id); cur = { kind: 'req', title: `${NPCS[r.npc].name}의 부탁`, def: r, i: -1, miss: 0, back: 'home', npc: r.npc, ask: r.ask, end: reqDone }; }
     if (cur.i < 0) intro(); else drawStep();
   }
   function intro() {
@@ -1742,7 +1755,7 @@
   }
 
   function open() { api.go('town'); }
-  function enter() { T(); show('home'); }
+  function enter() { const t = T(); if (window.EnBoot) window.EnBoot.warm(t.edu.goals, t.edu.age); show('home'); }
   function stop() { run++; ST.leave(); PGM.leave(); HM.leave(); BD.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
   function back() {
     S().sfx('tap'); api.hush();

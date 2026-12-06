@@ -112,6 +112,7 @@
       <div class="lobby-side">
         <div id="lobbyTabs" class="lobby-tabs" role="tablist" aria-label="무엇을 할까?">
           <button class="lobby-tab" data-tab="study" role="tab">✏️ 기초 공부<i class="lobby-new" hidden>NEW</i></button>
+          <button class="lobby-tab" data-tab="en" role="tab">🔤 영어</button>
           <button class="lobby-tab" data-tab="adv" role="tab">🗺️ 모험</button>
           <button class="lobby-tab" data-tab="play" role="tab">🎮 놀이</button>
         </div>
@@ -133,6 +134,16 @@
   </main>
 
   <!-- 기초 공부: 쓰는 화면 -->
+  <!-- 영어: 단원 지도 · 단원 · 복습 놀이 (english.js 가 #enBody 에 그린다. 영어 쪽 파일은 en_boot.js 가 필요할 때 받아 온다) -->
+  <main id="english" class="screen">
+    <header class="hud">
+      <button id="enBack" class="round-btn" aria-label="돌아가기">←</button>
+      <div id="enTitle" class="bar-title"></div>
+      <span class="star-pill"><i>⭐</i><b id="enStars">0</b></span>
+    </header>
+    <div id="enBody" class="en-body"></div>
+  </main>
+
   <!-- 놀이: 볼링 · 탁구 · 요리 학원 · 운전 (play.js 가 #playBody 에 그린다) -->
   <main id="play" class="screen">
     <div id="playBody" class="play-body"></div>
@@ -405,6 +416,7 @@
   <script src="buddy.js"></script>
   <script src="forest.js"></script>
   <script src="village.js"></script>
+  <script src="en_boot.js"></script>
   <script src="flags.js"></script>
   <script src="account.js"></script>
   <script src="game.js"></script>

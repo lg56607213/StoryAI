@@ -711,9 +711,9 @@ p { margin: 0; }
 .me-hero svg { width: 100%; display: block; }
 .me-card b { font-weight: 400; font-size: 20px; display: block; }
 .lv-chip { font-size: 13px; color: var(--gold); background: var(--navy); border-radius: 6px; padding: 0 8px; }
-.lobby-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; padding: 2px 4px 0; flex: none; }
+.lobby-tabs { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 8px; width: 100%; padding: 2px 4px 0; flex: none; }
 .lobby-tab {
-  position: relative; min-height: 50px; border-radius: 18px; font-size: clamp(19px, 2.5vw, 27px); white-space: nowrap;
+  position: relative; min-height: 50px; border-radius: 18px; font-size: clamp(15px, 2.2vw, 26px); white-space: nowrap;
   color: #fff; background: rgba(42, 111, 184, .5); border: 3px solid rgba(255, 255, 255, .75); text-shadow: 0 2px 0 rgba(0, 0, 0, .2); transition: transform .1s;
 }
 .lobby-tab.on { color: var(--ink); background: linear-gradient(#fffdf6, #ffe9a8); border-color: #fff; text-shadow: none; box-shadow: 0 5px 0 var(--gold-deep); }
@@ -1082,7 +1082,7 @@ p { margin: 0; }
   .math-choices { gap: 10px; }
   .math-choice { width: 66px; height: 56px; font-size: 32px; border-radius: 18px; box-shadow: 0 5px 0 #c9a86a; }
   .lobby-tabs { gap: 8px; padding-top: 0; }
-  .lobby-tab { min-height: 38px; font-size: 19px; border-radius: 14px; }
+  .lobby-tab { min-height: 38px; font-size: clamp(14px, 2.3vw, 19px); border-radius: 14px; }
   .lobby-tab.on { box-shadow: 0 4px 0 var(--gold-deep); }
   .mode-cards { gap: 10px; padding: 0 4px 8px; }
   .mode-card { padding: 8px 8px 8px; gap: 2px; }
@@ -1499,3 +1499,9 @@ p { margin: 0; }
   .sw-btns .round-btn { width: 50px; height: 50px; font-size: 23px; }
   .sw-dots i { width: 10px; height: 10px; }
 }
+
+/* ── 영어 쪽: 처음부터 실리는 것만(대기실 카드 · 마을의 영어 이름표). 나머지는 english.css 로 나중에 받는다 ── */
+.en-lobby-note { grid-column: 1 / -1; align-self: start; text-align: center; font-size: 14px; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.study-card.moved { opacity: .92; }
+.study-card.moved em { color: #2f6fd0; }
+.en-tag { font-style: normal; font-family: 'Andika', 'Comic Sans MS', 'Trebuchet MS', sans-serif; font-size: 15px; line-height: 1.5; padding: 0 9px; border-radius: 99px; background: #e5f2ff; color: #1f5fae; border: 2px solid #b9d8f7; }

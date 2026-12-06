@@ -52,6 +52,9 @@ Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => a
 require('../hangul.js'); require('../play.js'); require('../study.js');
 window.Play.lines().forEach((t) => add(t, 'narr'));
 window.Study.lines().forEach((t) => add(t, 'narr'));
+// 영어 (english.js 의 lines) — 영어 글은 speaker 'en' · lang 'en' 으로 적어 둔다(원어민 목소리로 따로 녹음할 것). 우리말 안내는 narr
+require('../english_data.js'); require('../english.js');
+window.English.lines().forEach(([t, l]) => { if (l !== 'en') return add(t, 'narr'); const c = clean(t); if (c && !out.has(`en|${c}`)) out.set(`en|${c}`, { text: c, speaker: 'en', lang: 'en' }); });
 // 마을 (village.js 의 lines) — 부탁·마을 일·지혜 이야기·주민이 하는 말
 require('../village_data.js'); require('../grow_req.js'); require('../village_life.js'); require('../grow.js'); require('../world_data.js'); require('../street.js'); require('../playground.js'); require('../home.js'); require('../buddy.js'); require('../forest.js'); require('../village.js');
 window.Village.lines().forEach((t) => add(t, 'narr'));

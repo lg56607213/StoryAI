@@ -78,7 +78,7 @@
       groups: BATCHIM.map(([tab, ...ws]) => ({ tab, items: ws.map((t) => wordItem('b', t)) })),
     },
   };
-  const ORDER = ['jaum', 'moum', 'abc', 'gana', 'word', 'batchim'];
+  const ORDER = ['jaum', 'moum', 'gana', 'word', 'batchim']; // 알파벳(abc)은 대기실의 영어 쪽으로 옮겼다 — 쓴 기록(done 의 a:글자)과 별 기록은 그대로 함께 쓴다
   const TILE = ['#ff8a5c', '#f0a020', '#3fbf8f', '#38b6e8', '#8a6fe8', '#ff6fa5', '#e0669a'];
 
   // ── 진행 ──────────────────────────────────────────────────
@@ -123,7 +123,12 @@
         <span class="mc-prog"><i style="width:${(pr.done / pr.total) * 100}%"></i></span>
         <em>⭐ ${pr.done}/${pr.total}</em>
       </button>`;
-    }).join('');
+    }).join('') + `<button class="mode-card study-card moved" data-enmove="abc" style="--mc:${KINDS.abc.color}">
+        <span class="mc-icon en">Aa</span>
+        <b>알파벳</b><small>영어 쪽으로 이사했어요</small>
+        <span class="mc-prog"><i style="width:${(progress('abc').done / 26) * 100}%"></i></span>
+        <em>🔤 영어에서 이어 해요 ▶</em>
+      </button>`;
   }
   const summary = () => ORDER.map((id) => { const pr = progress(id); return `${KINDS[id].name} ${pr.done}/${pr.total}`; }).join(' · ');
 
@@ -259,5 +264,5 @@
     $('#swRedo').addEventListener('click', () => { S().sfx('tap'); run++; startUnit(); });
   }
 
-  window.Study = { lines, init, open, enter, write, stop, cards, summary, progress, fresh: () => !state().seen, KINDS, get cur() { return cur; } };
+  window.Study = { doneKey: (key) => !!state().done[key], rewardKey: (key) => reward({ key }), lines, init, open, enter, write, stop, cards, summary, progress, fresh: () => !state().seen, KINDS, get cur() { return cur; } };
 })();
