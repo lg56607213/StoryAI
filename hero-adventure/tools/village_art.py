@@ -289,6 +289,7 @@ wprop('prop_fest_summer', 'a summer water festival decoration: a round blue padd
 wprop('prop_fest_fall', 'an autumn harvest festival decoration: a wooden cart heaped with pumpkins, corn, apples and sheaves of golden wheat, with paper lanterns, no writing', 'green', 290)
 wprop('prop_fest_winter', 'a winter lantern festival decoration: a wooden frame hung with many glowing warm paper lanterns in red, yellow and orange, a little snow on top, no writing', 'green', 300)
 
+
 BY_ID = {p['id']: p for p in P}
 
 
@@ -768,6 +769,33 @@ for _id, _d in [
 npc('hn_grandma', 'a gentle elderly Korean grandmother in a soft lilac hanbok with a white jeogori, grey hair in a neat bun with a binyeo hairpin, warm smile', h=170)
 npc('hn_master', 'a kind elderly Korean village scholar teacher (hunjang) in a white hanbok and a black gat horsehair hat, a long white beard, holding a calligraphy brush', key='magenta', h=176)
 npc('hn_cook', 'a cheerful Korean woman rice cake shop owner in a navy hanbok-style apron and a headscarf, holding a wooden rice cake mallet', h=172)
+
+# ── 마을 운영 참여(civic.js): 마을 회관 · 회의 · 기금 · 청원 · 신문 · 봉사 · 회의로 세우는 것 ──
+for _id, _d, _k, _h in [
+    ('cv_hall', 'a friendly two-story Korean village community hall building: cream walls, a dark blue tiled roof, a small clock and a bell on top, wide glass double doors with a few steps and a gentle ramp beside them, flower boxes, no writing', 'magenta', 320),
+    ('cv_chairs', 'three neat rows of simple wooden folding chairs facing forward, seen from behind and slightly above, on a wooden floor area', 'green', 160),
+    ('cv_fund', 'a standing notice board on two legs showing a big colorful pie chart pictogram with six colored slices and little icons (road, fire truck, book, tree, lamp, bell) around it, no writing, no numbers', 'green', 200),
+    ('cv_petition', 'a cork bulletin board on legs with several pinned paper notes with simple drawings (a swing, a lamp, a trash bin), red pushpins and a pen on a string, no writing', 'green', 200),
+    ('cv_news', 'a small wooden newspaper stand rack with folded newspapers showing only pictures and grey lines instead of text, no readable writing', 'green', 160),
+    ('cv_desk', 'a volunteer sign-up desk: a wooden table with folded bright yellow safety vests, a small yellow crossing flag, cotton gloves, trash grabbers and a clipboard, no writing', 'green', 150),
+    ('cv_shelf', 'a tall wooden bookshelf full of colorful children books with a little rolling book cart beside it, no writing', 'green', 210),
+    ('cv_work', 'a small construction site fence: orange and white striped barriers, two traffic cones, a little pile of bricks and a shovel, no writing', 'green', 120),
+    ('cv_bench', 'a sturdy wooden park bench with green iron legs', 'green', 100),
+    ('cv_pavilion', 'a small traditional Korean wooden pavilion (jeongja) with a curved tile roof and a raised wooden floor, open sides', 'magenta', 240),
+    ('cv_drink', 'a public outdoor drinking water fountain made of grey stone with a shiny metal spout and a little step for children', 'green', 120),
+    ('cv_crosswalk', 'yellow painted footprints pair on grey pavement at a crosswalk edge with a small yellow box holding crossing flags on a pole, seen from slightly above, no writing', 'magenta', 90),
+    ('cv_sign', 'an outdoor village map sign board with simple pictogram map, raised dots tactile area at the bottom and pictogram icons, no letters, no writing', 'green', 160),
+    ('cv_bins', 'a set of four colorful recycling bins (blue, yellow, green, brown) with pictogram icons of paper, bottle, can and apple core, no writing', 'green', 120),
+    ('cv_ramp', 'a short gentle concrete accessibility ramp with yellow edge lines and a metal handrail on both sides, seen from the side front', 'green', 90),
+    ('cv_bookbox', 'a little free library: a small wooden house-shaped book box on a post with a glass door showing colorful books inside, no writing', 'green', 140),
+    ('cv_banner', 'two tall poles with long colorful festival banners and a string of little triangle flags between them, no writing', 'magenta', 220),
+    ('cv_mural', 'a short garden wall painted with a cheerful community mural of a sun, hills, flowers and birds, no people, no writing', 'green', 160),
+    ('cv_shelter', 'a small bus stop shelter with a curved green roof, a bench inside and a round bus stop pole with a bus pictogram, no writing', 'magenta', 220),
+    ('cv_bikerack', 'a metal bicycle rack with two colorful kids bicycles parked in it', 'green', 100),
+]:
+    wprop(_id, _d, _k, _h)
+npc('cv_mayor', 'a warm middle-aged Korean village head (ijang) man: a light grey cardigan over a white shirt, glasses, a friendly smile, holding a small wooden gavel', h=176)
+npc('cv_clerk', 'a cheerful young Korean woman community hall staff: a mint green vest with a name badge without writing, ponytail, holding a clipboard', key='magenta', h=172)
 BY_ID = {p['id']: p for p in P}
 
 

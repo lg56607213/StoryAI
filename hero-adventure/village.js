@@ -174,7 +174,7 @@
   function plotCount(lv) { return 4 + Math.min(4, Math.max(0, lv - 1)); }
   // 마을 점수가 나오는 곳(여기 한 군데): 등급 계산도, 화면의 '다음 목표' 카드도 이것을 쓴다. 처음 해 본 직업 · 마음 이야기도 한 점씩
   const BUILD_PTS = 3;
-  const PT_SRC = { built: (t) => t.built.length * BUILD_PTS, req: (t) => t.reqN, tales: (t) => Object.keys(t.tales).length, er: (t) => Object.keys(t.er).length };
+  const PT_SRC = { built: (t) => t.built.length * BUILD_PTS, req: (t) => t.reqN, tales: (t) => Object.keys(t.tales).length, er: (t) => Object.keys(t.er).length, ext: (t) => extCall('points', t).reduce((a, b) => a + b, 0) }; // ext: 늦게 받는 확장이 주는 점수(마을 회관의 처음 해 본 시민 활동)
   const points = () => { const t = T(); return Object.values(PT_SRC).reduce((a, f) => a + f(t), 0); };
   const levelOf = (pts) => LEVELS.filter((l) => pts >= l.pts).pop();
   const level = () => T().lv;
@@ -189,6 +189,7 @@
     if (q) ways.push({ k: 'build', icon: '🔨', head: q.name, text: `마을 일 알림판에서 ${q.name}`, sub: q.id === 'bridge' ? '다리를 놓으면 병원 · 학교 · 강가 가는 길이 열려요' : `지을 것이 ${left.length}가지 남았어요`, pts: BUILD_PTS, at: 'board' });
     if (rq) ways.push({ k: 'req', icon: '📋', head: '주민의 부탁 들어주기', text: '느낌표가 뜬 주민의 부탁 들어주기', sub: `오늘 ${rq}가지 남았어요`, pts: 1, at: null });
     if (tl) ways.push({ k: 'tale', icon: '🦉', head: '지혜 이야기 듣기', text: '지혜 나무에서 새 이야기 듣기', sub: `새 이야기 ${tl}가지`, pts: 1, at: 'wisetree' });
+    extCall('goalWays').flat().forEach((w) => ways.push(w));
     if (jb) ways.push({ k: 'job', icon: '👔', head: '새 일 해 보기', text: '처음 해 보는 직업 체험 · 마음 이야기', sub: `안 해 본 것 ${jb}가지`, pts: 1, at: 'works' });
     if (gl) ways.push({ k: 'save', icon: '🐷', head: `${gl.name} 짓기`, text: `저금통에 별을 모아 ${gl.name} 짓기`, sub: `별 ${gl.cost}개가 모이면 지어요`, pts: BUILD_PTS, at: 'bank' });
     return { next, have, need: next.pts, from: LV().pts, ways };
@@ -295,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js'], EXT_VER = '7';
+  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js'], EXT_VER = '8';
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
