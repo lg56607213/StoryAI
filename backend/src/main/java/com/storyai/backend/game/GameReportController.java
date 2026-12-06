@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class GameReportController {
 
-    private static final Pattern EMAIL = Pattern.compile("^[^\s@<>\"']{1,64}@[^\s@<>\"']{1,120}\.[a-zA-Z]{2,}$");
+    private static final Pattern EMAIL = Pattern.compile("^[^\\s@<>\"']{1,64}@[^\\s@<>\"']{1,120}\\.[a-zA-Z]{2,}$");
     private static final int MAX_HTML = 400 * 1024;
 
     private final GameAdminClient gameAdminClient;
