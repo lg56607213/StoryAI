@@ -295,7 +295,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js'], EXT_VER = '4';
+  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js'], EXT_VER = '5';
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -1471,7 +1471,7 @@
     const secs = Object.keys(COLLECT).map((k) => { const C = COLLECT[k], n = C.list.filter((x) => t.col[x[0]]).length; return `<h3>${C.icon} ${C.name} <em>${n}/${C.list.length}</em>${gate(C.area) ? '' : ` <small>🔒 ${AREA_NAME[C.area]}에서 찾아요</small>`}</h3><div class="vl-cells">${C.list.map((x) => cell(t.col[x[0]], pic(`item_${x[0]}`, x[2]), x[1], `${t.col[x[0]]}번 만남`, x[1])).join('')}</div>`; }).join('');
     const ex = EXHIBITS.map((x) => cell(hasEx(x), pic(x.art, x.icon), x.name, '모험에서 찾음', x.say)).join('');
     const fests = Object.keys(t.fest).length;
-    body().innerHTML = `${banner('village', SAY.museum)}<div class="vl-book">${secs}${FR.bookHtml(cell)}<h3>🚀 모험에서 가져온 것 <em>${EXHIBITS.filter(hasEx).length}/${EXHIBITS.length}</em></h3><div class="vl-cells">${ex}</div><p class="vl-sub">이야기 모험(공룡 · 바다 · 별)을 끝내면 전시물이 놓여요.${fests ? ` · 🎉 잔치 도장 ${fests}개` : ''}</p></div>`;
+    body().innerHTML = `${banner('village', SAY.museum)}<div class="vl-book">${secs}${FR.bookHtml(cell)}${extCall('museumHtml', cell).join('')}<h3>🚀 모험에서 가져온 것 <em>${EXHIBITS.filter(hasEx).length}/${EXHIBITS.length}</em></h3><div class="vl-cells">${ex}</div><p class="vl-sub">이야기 모험(공룡 · 바다 · 별)을 끝내면 전시물이 놓여요.${fests ? ` · 🎉 잔치 도장 ${fests}개` : ''}</p></div>`;
     if (!t.seenMuseum) { t.seenMuseum = 1; api.persist(); later(400, () => say(SAY.museum)); }
   }
 

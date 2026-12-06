@@ -671,6 +671,103 @@ npc('sc_teacher', 'a warm young Korean woman elementary school teacher: a soft y
 npc('tr_conductor', 'a friendly Korean man train station attendant: a navy uniform with gold buttons, a flat conductor cap, white gloves, one hand raised', h=176)
 npc('tr_seller', 'a hearty Korean woman fish market seller: a floral headscarf, rubber apron, rubber boots and long pink gloves, big laugh', h=170)
 npc('tr_captain', 'a kind old Korean ferry captain: a white captain cap, a navy coat with gold buttons and a short white beard', h=174)
+
+# ── 강과 바다(sea.js): 갯벌 바닷가 · 고깃배 · 바닷가 청소 · 물놀이 안전 ──
+for _id, _d, _k, _h in [
+    ('sea_boat', 'a cute chunky small Korean fishing boat seen exactly from the side: a white and red wooden hull, a little blue wheelhouse cabin with tinted windows so no people are visible, a mast with colorful flags, fishing rods and a coiled net on deck, lifebuoys on the rail, no writing', 'green', 230),
+    ('sea_dock', 'a small wooden fishing dock seen from the front and slightly above, with rope posts, stacked fish crates, a coiled fishing net, orange buoys and a rack of child life jackets, no boat, no writing', 'green', 170),
+    ('sea_tideboard', 'a seaside information board on two wooden legs showing a big round dial with a wave picture half blue (sea) and half brown (mud flat), a moon and a sun pictogram and an arrow hand, no letters, no numbers', 'green', 170),
+    ('sea_mud', 'a flat patch of shiny grey brown tidal mud seen from slightly above with many small round holes, a few tiny clam shells, a little crab peeking out of one hole and a small hand rake lying beside it', 'magenta', 90),
+    ('sea_trash', 'a small pile of beach litter on sand seen from slightly above: a plastic bottle, a crushed can, a tangle of old fishing net, a plastic bag and a glass bottle, no writing', 'magenta', 80),
+    ('sea_bins', 'a row of four colorful recycling bins with lids: blue with a bottle pictogram, yellow with a can pictogram, green with a glass jar pictogram and grey with a trash bag pictogram, no writing', 'magenta', 160),
+    ('sea_cleanbox', 'an open wooden supply box on the beach holding rubber gloves, litter picker tongs and folded cloth bags, with a small flag on it, no writing', 'green', 120),
+    ('sea_tower', 'a cute wooden lifeguard watch tower on stilts with a little red roof, a red and yellow flag on top, an orange rescue tube hanging on the side and a lifebuoy, no writing', 'green', 300),
+    ('sea_web', 'a seaside nature information board on wooden legs showing pictures connected by arrows: tiny green plankton dots, a small shrimp, a little anchovy fish, a mackerel and a seagull, no letters, no numbers', 'green', 180),
+    ('sea_rock', 'a cluster of dark seaside rocks with barnacles, small limpets, a starfish and seaweed, seen from slightly above', 'green', 110),
+    ('sea_flagpole', 'a beach safety flag pole with three small flags: green, yellow and red, on a sandy base, no writing', 'magenta', 190),
+]:
+    wprop(_id, _d, _k, _h)
+for _id, _d in [
+    ('f_dodari', 'a flat brown spotted flounder fish (dodari)'), ('f_jjukkumi', 'a small cute reddish baby octopus (jjukkumi) with curled legs'),
+    ('f_jeongaengi', 'a silver blue horse mackerel fish'), ('f_godeungeo', 'a mackerel fish with blue green wavy stripes on its back and a silver belly'),
+    ('f_jeoneo', 'a shiny silver gizzard shad fish (jeoneo) with a small dark spot behind its gill'), ('f_galchi', 'a long thin shiny silver ribbon-like hairtail fish (galchi)'),
+    ('f_daegu', 'a big round pale brown cod fish with a small chin whisker'), ('f_bangeo', 'a sleek yellowtail amberjack fish with a yellow side stripe'),
+    ('f_nolaemi', 'a greenish brown mottled greenling fish (noraemi)'), ('f_ureok', 'a dark grey rockfish with big eyes and spiky fins'),
+    ('c_bajirak', 'a short-necked clam (bajirak) with a patterned brown and cream shell, slightly open'), ('c_mat', 'a long thin razor clam (matjogae) poking out of its narrow shell'),
+    ('c_chilge', 'a small grey brown mud crab (chilge) with raised eyes'), ('c_nongge', 'a fiddler crab with one big bright red claw'),
+    ('c_jjangttung', 'a cute mudskipper fish (jjangttungeo) with big bulging eyes on top of its head'), ('c_nakji', 'a small cute long-armed octopus (nakji) peeking out'),
+    ('c_worm', 'a cute friendly cartoon lugworm, soft pink and wiggly, smiling'), ('c_godung', 'a small spiral sea snail shell (godung) with a little snail peeking out'),
+]:
+    item(_id, _d, 'magenta' if _id in ('f_nolaemi',) else 'green')
+npc('sea_guide', 'a cheerful Korean woman tidal flat guide teacher: a wide straw sun hat, a teal vest with many pockets, rubber boots and a small hand rake', h=172)
+npc('sea_fisher', 'a strong friendly Korean man fisherman: a yellow waterproof jacket, an orange life vest, rubber boots and a woolly hat, tanned smiling face', h=176)
+npc('sea_guard', 'a sporty friendly Korean woman lifeguard: a red top with a white cross pictogram, yellow shorts, a whistle on a cord and a red rescue tube under her arm', h=174)
+
+# ── 산과 광산(mountain.js): 높은 산길 · 정상 · 광산 · 보석 공방 · 별 보는 밤 ──
+for _id, _d, _k, _h in [
+    ('mt_sign', 'a wooden mountain trail junction signpost with three blank arrow boards, colorful hiking ribbons (red, yellow, blue) tied to it, on a rocky base, no writing', 'green', 170),
+    ('mt_shelter', 'a small wooden mountain rest pavilion with a dark tiled roof, a bench inside, a water bottle refill tap, a first aid box on the post and a coiled rescue rope, no writing', 'green', 280),
+    ('mt_peak', 'a mountain summit: a tall standing natural stone marker with a blank smooth face next to a neat stacked stone cairn, small alpine flowers around, no writing', 'green', 240),
+    ('mt_mine', 'a cute old mine entrance tunnel in a rocky hillside: a sturdy wooden frame, a lantern hanging at the top, rail tracks going into the dark, a yellow and black safety barrier with a helmet pictogram, no writing', 'green', 320),
+    ('mt_cart', 'a small rusty red mine cart on rails filled with grey rocks and a few sparkling purple and white crystals', 'green', 130),
+    ('mt_wall', 'a rocky cave wall section with layers of grey, beige and dark rock and glittering purple, white and green crystals poking out, seen from the front', 'magenta', 200),
+    ('mt_rack', 'a wall rack holding three yellow safety helmets with head lamps, and orange safety vests on hooks, ' + IN, 'green', 170),
+    ('mt_shop', 'a cozy mountain gem workshop cabin made of logs with a stone chimney, a big front window glittering with colorful gems, a little bell over the door, no writing', 'green', 300),
+    ('mt_wheel', 'a jeweler polishing bench: a wooden workbench with a round spinning grinding wheel, a small water bowl, a magnifying glass on a stand and a few colorful gems in a tray, ' + IN, 'green', 160),
+    ('mt_dome', 'a small cute white observatory with a round dome roof opened in a slit, a telescope peeking out, on a stone base, starry little flag on top, no writing', 'green', 300),
+    ('mt_scope', 'a children telescope on a sturdy wooden tripod pointing up at the sky, ' + IN, 'green', 160),
+    ('mt_rocks', 'a wooden display board on legs with four labeled-free rock samples in boxes: speckled grey granite, black holey basalt, pale limestone with a tiny shell fossil, white veined marble, no writing', 'green', 170),
+    ('mt_cloud', 'a soft fluffy grey rain cloud with a few rain drops, cute and gentle', 'green', 120),
+    ('mt_hut', 'a small mountain ranger station cabin with a red roof, a radio antenna, a first aid flag pictogram and a bench outside, no writing', 'green', 280),
+]:
+    wprop(_id, _d, _k, _h)
+for _id, _d, _k in [
+    ('r_granite', 'a chunk of speckled grey and white granite rock', 'green'), ('r_basalt', 'a chunk of black basalt rock full of small holes', 'green'),
+    ('r_limestone', 'a pale cream limestone rock with a tiny spiral shell fossil', 'green'), ('r_marble', 'a smooth white marble block with soft grey veins', 'green'),
+    ('m_quartz', 'a cluster of clear white quartz crystal points', 'green'), ('m_feldspar', 'a pinkish feldspar mineral chunk with flat shiny faces', 'green'), ('m_mica', 'a stack of thin shiny flaky silver mica sheets', 'green'),
+    ('g_amethyst', 'a polished purple amethyst gem, sparkling', 'green'), ('g_crystal', 'a polished clear crystal gem, sparkling', 'green'), ('g_jade', 'a polished smooth green jade stone, glossy', 'magenta'),
+    ('g_agate', 'a polished agate stone with orange and cream stripes, glossy', 'green'), ('g_garnet', 'a polished deep red garnet gem, sparkling', 'green'),
+    ('g_raw', 'a rough uncut gemstone: a grey rock with a glittering purple crystal inside', 'green'),
+]:
+    item(_id, _d, _k)
+furn('gem_lamp', 'a glowing crystal table lamp made of a big clear quartz cluster on a wooden base, soft warm light')
+furn('gem_case', 'a small glass display cabinet with wooden frame showing polished colorful gems and crystals on little stands')
+furn('gem_frame', 'a framed mosaic picture of one big flower and leaves made of tiny polished colorful gem pieces, to hang on a wall, only the flower, no people, no faces', h=104)
+furn('gem_tree', 'a little decorative tree sculpture with a twisted golden wire trunk and polished gem leaves in purple, green and red, on a stone base')
+npc('mt_ranger', 'a sturdy kind Korean man mountain ranger: an orange rescue jacket, a green cap, a radio on his chest and a coiled rope over one shoulder', h=176)
+npc('mt_miner', 'a friendly older Korean man mine tour guide: a yellow safety helmet with a head lamp, a navy work jacket with reflective stripes and grey gloves', h=174)
+npc('mt_jeweler', 'a gentle Korean woman jeweler craftswoman: a brown leather apron, magnifying loupe glasses pushed up on her head, sleeves rolled up', h=172)
+npc('mt_astro', 'a cheerful Korean man astronomer: round glasses, a navy jacket with a little star pin, holding a rolled star map', key='magenta', h=174)
+
+# ── 전통 체험(heritage.js): 전통 마을 · 한복 · 떡 · 김장 · 전통 놀이 · 서예 · 명절 ──
+for _id, _d, _k, _h in [
+    ('hn_gate', 'a traditional Korean village gate: a wooden roofed gate with a dark curved tile roof and two red painted pillars, with a pair of carved wooden village guardian posts beside it, no writing', 'green', 320),
+    ('hn_hall', 'a traditional Korean hanok hall with a wide wooden floor porch (maru), dark curved tile roof, paper lattice doors and a few hanging lanterns, no writing', 'green', 340),
+    ('hn_rack', 'a wooden clothes stand displaying a colorful Korean hanbok for a child: a yellow jeogori jacket with rainbow saekdong sleeves and a pink skirt, with small flower shoes below, no person', 'green', 190),
+    ('hn_tteok', 'a traditional Korean rice cake making set: a long wooden board (anban) with a lump of white rice dough and a big wooden mallet (tteokme) leaning on it, a bowl of yellow bean powder', 'green', 130),
+    ('hn_kimchi', 'a kimchi making station: a big red rubber basin with salted napa cabbages, a bowl of red chili radish filling, garlic, green onions and an onggi jar beside it', 'green', 150),
+    ('hn_jars', 'a traditional Korean jangdokdae: a raised stone platform with several round brown onggi earthenware jars of different sizes with lids', 'green', 190),
+    ('hn_yut', 'four traditional Korean yut sticks lying on a straw mat next to a cloth yut board with a square path of dots and four little round tokens', 'green', 90),
+    ('hn_tuho', 'a traditional Korean tuho game: a tall bronze pot with a narrow neck and two side rings, and a few long wooden arrows with feather ends standing in it and lying next to it', 'green', 150),
+    ('hn_desk', 'a traditional Korean calligraphy low desk: a wooden low table with white hanji paper, an ink stone with an ink stick, brushes on a brush stand and a paper weight', 'green', 110),
+    ('hn_mat', 'a traditional Korean folding screen with painted plum blossoms and mountains, with two cushion mats (bangseok) in front on a wooden floor, no writing', 'green', 190),
+    ('hn_swing', 'a tall traditional Korean geune swing hanging from a big wooden frame decorated with colorful cloth strips, on grass', 'magenta', 300),
+    ('hn_moon', 'a big round warm yellow full moon with a soft glow and a tiny rabbit silhouette pounding rice cake on it', 'green', 140),
+    ('hn_fire', 'a traditional Korean daljip: a tall cone-shaped hut made of straw and pine branches with colorful paper wishes tied on it, not burning', 'magenta', 260),
+    ('hn_board', 'a wooden notice board shaped like a traditional hanok roof with a blank paper calendar showing a moon, a pine branch and a persimmon pictogram, no writing', 'green', 160),
+]:
+    wprop(_id, _d, _k, _h)
+for _id, _d in [
+    ('hn_songpyeon', 'a plate of colorful Korean songpyeon half-moon rice cakes (white, pink, green) on pine needles'), ('hn_tteokguk', 'a bowl of Korean tteokguk rice cake soup with sliced oval rice cakes, egg strips and seaweed'),
+    ('hn_injeolmi', 'a plate of Korean injeolmi rice cake squares coated in yellow bean powder'), ('hn_kimchi', 'a small onggi jar bowl of fresh red napa cabbage kimchi'),
+    ('hn_bureom', 'a little wooden bowl of nuts in shells: walnuts, peanuts and chestnuts'), ('hn_garae', 'long white cylinder garaetteok rice cake sticks on a wooden board'),
+    ('hn_jegi', 'a Korean jegi shuttlecock toy made of a coin wrapped in colorful paper tassels'), ('hn_top', 'a Korean wooden spinning top (paengi) with a little whip'),
+    ('hn_brush', 'a Korean calligraphy brush with a bamboo handle and black ink tip'), ('hn_fan', 'a folded traditional Korean paper fan with a plum blossom painting'),
+]:
+    item(_id, _d)
+npc('hn_grandma', 'a gentle elderly Korean grandmother in a soft lilac hanbok with a white jeogori, grey hair in a neat bun with a binyeo hairpin, warm smile', h=170)
+npc('hn_master', 'a kind elderly Korean village scholar teacher (hunjang) in a white hanbok and a black gat horsehair hat, a long white beard, holding a calligraphy brush', key='magenta', h=176)
+npc('hn_cook', 'a cheerful Korean woman rice cake shop owner in a navy hanbok-style apron and a headscarf, holding a wooden rice cake mallet', h=172)
 BY_ID = {p['id']: p for p in P}
 
 

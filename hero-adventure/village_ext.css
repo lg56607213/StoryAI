@@ -82,3 +82,40 @@ div.sc-cand { cursor: default; }
 .tr-safe i { font-style: normal; font-size: clamp(20px, 4.2vh, 28px); }
 .tr-safe b { font-size: clamp(13px, 2.3vh, 17px); color: #3d3128; }
 .tr-safe em { font-style: normal; color: #7a6d62; font-size: clamp(12px, 2vh, 15px); }
+/* 강과 바다(sea.js) */
+.tr-row i .vl-art { height: clamp(24px, 5vh, 34px); width: auto; }
+.sea-pool { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 auto 6px; max-width: 720px; }
+.sea-pool span { display: grid; justify-items: center; background: #fff; border-radius: 14px; padding: 4px 10px; min-width: 92px; }
+.sea-pool .vl-art { height: clamp(30px, 6vh, 46px); width: auto; } .sea-pool .vl-emo { font-size: 30px; }
+.sea-pool b { font-size: clamp(13px, 2.2vh, 16px); color: #3d3128; } .sea-pool small { font-size: 11px; color: #7a6d62; }
+.sea-fishing { position: relative; height: min(30vh, 180px); width: min(100%, 620px); margin: 2px auto 8px; border-radius: 18px; overflow: hidden; background: linear-gradient(#bfe6f7 0 38%, #5cb6e0 38% 100%); }
+.sea-fishing .sea-wave { position: absolute; left: 0; right: 0; top: 38%; height: 14px; background: radial-gradient(circle at 10px -2px, transparent 9px, rgba(255,255,255,.7) 10px, transparent 12px) 0 0 / 28px 14px repeat-x; animation: trSlide 3s linear infinite; }
+.sea-fishing .sea-boat { position: absolute; left: 4%; top: 6%; height: 52%; animation: trBob .9s ease-in-out infinite alternate; }
+.sea-fishing .sea-boat .vl-art { height: 100%; width: auto; } .sea-fishing .sea-boat .vl-emo { font-size: 60px; }
+.sea-fishing .sea-bob { position: absolute; left: 62%; top: 52%; font-size: 26px; opacity: 0; transition: opacity .3s; }
+.sea-fishing.cast .sea-bob, .sea-fishing.bite .sea-bob { opacity: 1; animation: seaBob 1.2s ease-in-out infinite alternate; }
+.sea-fishing.bite .sea-bob { animation: seaBite .18s linear infinite alternate; }
+.sea-fishing .sea-bang { position: absolute; left: 63%; top: 18%; font-size: 40px; color: #ff4d4d; opacity: 0; text-shadow: 0 2px 0 #fff; }
+.sea-fishing.bite .sea-bang { opacity: 1; animation: seaPop .4s ease-out; }
+@keyframes seaBob { from { transform: translateY(0); } to { transform: translateY(6px); } }
+@keyframes seaBite { from { transform: translateY(4px) rotate(-8deg); } to { transform: translateY(14px) rotate(8deg); } }
+@keyframes seaPop { from { transform: scale(.3); } to { transform: scale(1); } }
+.sea-card { display: grid; justify-items: center; gap: 2px; margin: 0 auto 6px; }
+.sea-card span .vl-art { height: min(18vh, 110px); width: auto; } .sea-card span .vl-emo { font-size: 70px; }
+.sea-card b { font-size: clamp(18px, 3vh, 24px); color: #3d3128; } .sea-card small { color: #6f6359; font-size: clamp(12px, 2vh, 15px); max-width: 520px; }
+.sea-en { font-style: normal; color: #2f7fd0; font-weight: 800; font-size: clamp(14px, 2.4vh, 18px); }
+.sea-ruler { position: relative; width: min(100%, 520px); height: 30px; margin: 4px auto; border-radius: 10px; background: repeating-linear-gradient(90deg, #fff7e0 0 18px, #f1e3bd 18px 20px); box-shadow: 0 0 0 2px #d8c08a inset; }
+.sea-ruler i { position: absolute; left: 0; top: 7px; bottom: 7px; border-radius: 8px; background: linear-gradient(90deg, #6fb6e8, #3f8fd0); }
+.sea-ruler u { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #ff4d4d; border-radius: 2px; }
+.sea-ruler span { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-weight: 800; color: #3d3128; font-size: 14px; }
+.sea-item { display: grid; justify-items: center; margin: 0 auto 4px; } .sea-item i { font-style: normal; font-size: min(14vh, 72px); line-height: 1.1; } .sea-item b { font-size: clamp(16px, 2.8vh, 22px); color: #3d3128; }
+.sea-bins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(100%, 640px); margin: 0 auto 6px; }
+.sea-bin { display: grid; justify-items: center; gap: 2px; border: 0; border-radius: 16px; padding: 8px 4px; font: inherit; cursor: pointer; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.sea-bin i { font-style: normal; font-size: 26px; } .sea-bin b { font-size: clamp(13px, 2.2vh, 16px); }
+.sea-bin.b-plastic { background: #3f8fd0; } .sea-bin.b-can { background: #e3a81d; } .sea-bin.b-glass { background: #3fa45a; } .sea-bin.b-trash { background: #77706a; }
+.sea-bin.ok { outline: 4px solid #ffe36b; } .sea-bin.no { opacity: .55; }
+.sea-tide { display: flex; gap: 14px; align-items: stretch; justify-content: center; margin: 0 auto 6px; max-width: 640px; }
+.sea-tide-bar { width: 34px; border-radius: 12px; background: #8f7d62; position: relative; overflow: hidden; min-height: 110px; }
+.sea-tide-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#7fd0ee, #3f9fd0); }
+.sea-tide .vp-facts { flex: 1; text-align: left; margin: 0; }
+@media (max-height: 430px) { .sea-fishing { height: 120px; } .sea-card span .vl-art { height: 70px; } .sea-bins { gap: 4px; } .sea-bin { padding: 4px 2px; } }
