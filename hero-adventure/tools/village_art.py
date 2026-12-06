@@ -413,6 +413,7 @@ for _id, _d, _k, _h in [
     ('home_table', 'a wooden dining table with a red checkered tablecloth and two small wooden chairs, the table top is empty', 'green', 150),
     ('home_bath', 'a white bathtub full of soap bubbles with a steel faucet and a yellow rubber duck', 'green', 140),
     ('home_basin', 'a child-height bathroom washbasin with a round mirror above it, a cup with two toothbrushes and a bar of soap', 'green', 210),
+    ('home_toilet', 'a cute white ceramic toilet for a child bathroom, the lid closed and painted mint green, a small round silver flush button on top of the tank, a tiny roll of toilet paper on a holder beside it, seen straight from the front', 'magenta', 150),
     ('home_toybox', 'an open wooden toy chest painted sky blue with yellow stars, the lid open, empty inside', 'green', 110),
     ('home_yo', 'a Korean floor mattress bed (yo) with a neatly spread pastel yellow quilt blanket and a small white pillow, lying on the floor, seen from the front and slightly above', 'green', 90),
     ('home_toy_bear', 'a small brown teddy bear toy sitting', 'green', 60),

@@ -16,7 +16,7 @@
   const LV = ['아기', '유아', '어린이', '청소년', '성인'];
   const TALLK = [0, 74, 90, 106, 132];
   // 집 안의 자리(home.js 의 방 좌표)
-  const K = { fridge: [1310, 462], sink: [1130, 458], chair: [1010, 652], table: [1180, 640], bedA: [610, 486], bedB: [2140, 1092], tub: [1950, 540], potty: [1690, 668], mat: [1210, 1250], album: [1050, 1052], basin: [1740, 460], bath: [2150, 500], towel: [1850, 446] };
+  const K = { fridge: [1310, 462], sink: [1130, 458], chair: [1010, 652], table: [1180, 640], bedA: [610, 486], bedB: [2140, 1092], tub: [1950, 540], potty: [1690, 668], toilet: [1905, 418], mat: [1210, 1250], album: [1050, 1052], basin: [1740, 460], bath: [2150, 500], towel: [1850, 446] };
   // 마을의 빈터(이웃이 된 단짝의 집) — 다리를 안 고쳐도 갈 수 있는 곳
   const NL = [[1190, 1052], [1610, 664], [2046, 664], [2836, 1048]];
   // 마을 빈터가 다 차면 '단짝 마을'(nbtown.js — 마을 북쪽 꽃 아치 너머 이웃 동네)에 집을 짓는다
@@ -72,6 +72,8 @@
     lookAsk: '단짝이 사는 집이니까 단짝이 좋아하는 모양으로 같이 골라요.', lookSame: '지금 사는 집 모양이에요.', lookDone: '집 모양이 바뀌었어요! 목수 아저씨들이 뚝딱뚝딱 고쳐 주었어요.', visitGo: '단짝네 집으로 가요.',
     menu: '단짝이랑 무엇을 할까요?', asleep: '쉿, 단짝이 코 자고 있어요. 잠자리에 가면 깨워 줄 수 있어요.', full: '단짝은 지금 배가 불러요. 조금 뒤에 먹어요.', notSleepy: '단짝은 아직 안 졸린가 봐요. 조금 더 놀아 줄까요?', tired: '단짝이 너무 졸려요. 먼저 재워 줄까요?',
     goHome: '집에 가서 해 줘요.', noPal: '아직 키우는 단짝이 없어요. 알을 골라 볼까요?', egg: '알이 친구를 기다리고 있어요. 톡톡 두드려 깨워 줘요.',
+    follow: '알에서 깨어난 아기 단짝이 친구를 따라와요! 머리에 알 껍데기를 쓴 아기예요. 단짝을 누르면 밥 주기, 놀기 같은 할 일이 열려요.',
+    stayOn: '단짝이 집에서 쉬어요. 우리 집에 가면 만날 수 있고, 단짝을 눌러 같이 다니기를 고르면 다시 따라와요.', stayOff: '단짝이 다시 친구를 따라다녀요!',
     welcome: '단짝이 달려와요! 보고 싶었대요. 다시 와 줘서 정말 기뻐해요.',
     foodAsk: '단짝에게 무엇을 줄까요?',
     fd0a: '냉장고에서 우유를 꺼내 따뜻하게 데워요.', fd0b: '아기를 살며시 안고 젖병을 물려 줘요.', fd0c: '다 먹었어요! 등을 토닥토닥 해 주면 트림을 해요.', fd0d: '꺼억! 아기가 배부르게 잘 먹었어요.',
@@ -85,7 +87,7 @@
     ws0a: '아기를 안고 작은 욕조로 가요. 물이 따뜻한지 먼저 만져 봐요.', ws0b: '거품을 내서 살살 씻겨 줘요.', ws0c: '수건으로 폭 감싸서 닦아 줘요. 뽀송뽀송해졌어요!',
     ws1a: '손을 잡고 욕조로 가요.', ws1b: '이는 이렇게 닦는 거야. 치카치카 보여 줘요.', ws2a: '세면대 앞에 나란히 서요. 같이 손을 씻고 이를 닦아요.', ws2b: '나란히 서서 깨끗이 씻었어요!',
     ws3a: '단짝은 이제 혼자서도 씻어요. 수건을 건네줄까요?', ws3b: '혼자서도 깨끗이 씻었어요. 수건을 받고 고마워해요.',
-    dp0: '기저귀가 젖었어요. 눕히고 새 기저귀로 갈아 줘요.', dp0b: '뽀송뽀송! 아기가 기분이 좋아졌어요.', pt1: '쉬가 마려운가 봐요. 손을 잡고 변기로 가요.', pt1b: '변기에서 성공했어요! 손뼉을 쳐 줘요.', pt2: '단짝이 혼자서 화장실에 다녀왔어요.',
+    dp0: '기저귀가 젖었어요. 눕히고 새 기저귀로 갈아 줘요.', dp0b: '뽀송뽀송! 아기가 기분이 좋아졌어요.', pt1: '쉬가 마려운가 봐요. 손을 잡고 변기로 가요.', pt1b: '변기에서 성공했어요! 손뼉을 쳐 줘요.', pt1c: '물을 내리고 세면대에서 손을 씻어요. 화장실에 다녀오면 꼭 손을 씻어요!', pt2: '단짝이 혼자서 화장실에 다녀왔어요.',
     mq: '앗, 모기가 단짝을 괴롭혀요! 쫓아 줘요.', mqDone: '모기를 다 쫓았어요! 단짝이 고마워해요.', hurt: '단짝이 넘어져서 아파해요. 호 불어 주고 꼭 안아 줘요.', hurtGo: '약과 밴드는 글자를 써서 발라 줘요. 같이 가 볼까요?',
     playAsk: '단짝이랑 무엇을 하고 놀까요?', playDone: '단짝이 깔깔 웃어요. 참 재미있게 놀아 주었어요!',
     walk0: '단짝이 일어서려고 해요! 두 손을 잡고 걸음마를 도와줘요.', walk1: '한 발, 또 한 발! 단짝이 처음으로 걸었어요!', walkAuto: '단짝이 혼자서 걸음마를 뗐어요!',
@@ -348,6 +350,8 @@
     const k = C.api.pal(), p = P();
     if (!k || !p) return k;
     if (p.asleep && C.area() !== 'home') return null;
+    if (bd().stay && C.area() !== 'home') return null; // 집에서 쉬게 했다
+    if (lvOf(p) <= 1 && k.name) k.name = `${k.name} · 아기 단짝`; // 알 껍데기를 쓴 아기가 누구인지 한눈에
     const id = `pal_${p.kind}_${p.stage}_sleep`;
     if (ART()[id]) k.sleep = C.vsrc(id);
     k.wear = wearList(wr().on);
@@ -546,11 +550,16 @@
         const d = prop({ id: 'bd_diaper', emo: '🧷', on: 'h', hand: 1, h: 34 });
         await tapN('🧷 기저귀 갈아 주기', 2, async (i) => { C.sfx('blip'); ft(q, ['영차', '뽀송!'][i], '#fff'); await hop(a, 5, 0.3); });
         drop(d); await tw(q, { rot: 0, lift: 0 }, 0.3, 1); C.tell(L.dp0b);
-      } else {
-        await toPal(); q.mode = 'hand'; C.tell(L.pt1); await hgo(K.potty[0] + 96, K.potty[1] + 20); a.dir = 'left';
-        q.mode = 'free'; q.z = K.potty[1] + 1; q.face = 1; await tw(q, { x: K.potty[0], y: K.potty[1] - 2, lift: 26 }, 0.4, 1);
+      } else { // 손을 잡고 욕실 변기로 → 앉아서 쉬 → 물 내리기 → 세면대에서 손 씻기
+        const T = K.toilet;
+        await toPal(); q.mode = 'hand'; C.tell(L.pt1); await hgo(T[0] + 96, T[1] + 44); a.dir = 'left';
+        q.mode = 'free'; q.z = T[1] + 1; q.face = 1; await tw(q, { x: T[0], y: T[1] - 2, lift: 44 }, 0.4, 1);
         await tapN('👏 응원해 주기', 2, async (i) => { C.sfx('good'); ft(q, ['쉬~', '성공!'][i], '#fff'); await hop(a, 14, 0.3); });
-        q.z = null; await tw(q, { x: K.potty[0] + 50, y: K.potty[1] + 30, lift: 0 }, 0.4, 1); C.tell(L.pt1b);
+        q.z = null; await tw(q, { x: T[0] + 50, y: T[1] + 44, lift: 0 }, 0.4, 1); C.tell(L.pt1b);
+        await tapN('💧 물 내리기', 1, async () => { C.sfx('whoosh'); W().burst(T[0], T[1] - 40, 10, ['#bfe8ff', '#8fd0f0', '#fff']); ft(a, '쏴아~', '#bfe8ff'); await wait(0.6); });
+        C.tell(L.pt1c); await Promise.all([pgo(K.basin[0] + 56, K.basin[1] + 14, 300), hgo(K.basin[0] - 44, K.basin[1] + 14)]); a.dir = 'up'; q.face = -1;
+        await tapN('🧼 같이 손 씻기', 2, async () => { C.sfx('blip'); foam(a); foam(q); await hop(a, 5, 0.3); });
+        saw('teeth'); a.dir = 'right';
       }
       Pet().swept(); did('potty'); C.sfx('fanfare'); hearts(q); await wait(0.6);
     });
@@ -595,7 +604,7 @@
     { id: 'park', icon: '🛝', name: '놀이터에서 같이 놀기', lv: [1, 4], at: 'playground' },
     { id: 'forest', icon: '🌰', name: '숲길 같이 걷기', lv: [1, 4], at: 'trail' },
   ];
-  const playsHere = () => { const p = P(), l = lv(), ar = C.area(); return PLAYS.filter((x) => l >= x.lv[0] && l <= x.lv[1] && (!x.at || x.at === ar) && (!x.ok || x.ok(p))); };
+  const playsHere = () => { const p = P(), l = lv(), ar = C.area(); return PLAYS.filter((x) => !x.room && l >= x.lv[0] && l <= x.lv[1] && (!x.at || x.at === ar) && (!x.ok || x.ok(p))); }; // room: 단짝 방에서만(petneeds.js)
   async function playMenu() {
     const p = P();
     if (!p) return noPal();
@@ -1032,7 +1041,7 @@
     const dirty = !p.asleep && (p.st.clean < 35 || (nt && !b.day.did.wash));
     if (l <= 1) out.push(C.art('bd_tub', K.tub[0], K.tub[1], 96, { id: 'bd_tub', emoji: '🛁', col: { r: 40 }, label: '🫧 단짝 씻겨 주기', badge: dirty ? '🫧' : null, act: washStart }));
     else out.push(C.art('bd_towel', K.towel[0], K.towel[1], 70, { id: 'bd_wash', emoji: '🧺', noShadow: 1, col: { r: 14 }, label: l === 2 ? '🧼 단짝이랑 같이 씻기' : '🧺 단짝 수건 챙겨 주기', badge: dirty ? '🫧' : null, act: washStart }));
-    if (l === 1) out.push(C.art('bd_potty', K.potty[0], K.potty[1], 74, { id: 'bd_potty', emoji: '🚽', col: { r: 20 }, label: '🚽 변기에 같이 가기', badge: p.poop && !p.asleep ? '🚽' : null, act: () => (p.poop ? pottyStart() : C.tell('쉬가 마려우면 여기로 같이 와요.')) }));
+    // 유아의 쉬는 욕실 변기(home.js 의 hm_toilet)에서 같이 한다 — 변기를 누르면 pottyTap() 이 먼저 본다
     out.push(C.art('bd_playmat', K.mat[0], K.mat[1], 84, { id: 'bd_mat', emoji: '🧸', noShadow: 1, flat: 1, d: 84, label: '🧸 단짝이랑 놀기', badge: !p.asleep && (p.st.fun < 35 || !b.day.did.play) ? '🎈' : null, act: playMenu }));
     const sb = todayNb();
     if (sb && !ov && !b.day.did.sib && l <= 2 && part() < 3 && C.hash(`${C.today()}|sib`) % 3 !== 1) out.push({ id: 'bd_sib', x: 1010, y: 1200, h: 132, w: 110, src: petSrc(sb.kind, 4), wear: wearList(sb.wear), name: sb.name, hi: '동생 보러 왔어!', badge: '🧸', label: '🧸 같이 동생 돌보기', act: () => sibling(sb) });
@@ -1149,7 +1158,7 @@
     const o = (k, i, t, hot) => `<button class="vl-opt${hot ? ' hot' : ''}" data-bdc="${k}"><i>${i}</i><b>${t}</b></button>`, n = need();
     const opts = p.asleep ? [o('sleep', '☀️', '깨워 주기')] : [o('feed', l ? '🍚' : '🍼', l >= 2 ? '같이 밥 먹기' : l ? '밥 먹여 주기' : '우유 먹여 주기', p.st.food < 35), o('play', '🧸', '놀아 주기', p.st.fun < 35), o('wash', '🫧', l >= 3 ? '씻을 때 도와주기' : l === 2 ? '같이 씻기' : '씻겨 주기', p.st.clean < 35), o('sleep', '🌙', l >= 4 ? '잘 자 인사하기' : '재워 주기', p.st.rest < 35)]
       .concat(p.poop && l <= 1 ? [o('potty', l ? '🚽' : '🧷', l ? '변기에 같이 가기' : '기저귀 갈아 주기', 1)] : []).concat(p.ev ? [o('sick', p.ev.type === 'mosq' ? '🪰' : '🩹', p.ev.type === 'mosq' ? '모기 쫓아 주기' : '아플 때 돌봐 주기', 1)] : []);
-    opts.push(o('album', '📔', '추억 앨범'), o('wear', '👗', '옷 입히기'));
+    opts.push(o('album', '📔', '추억 앨범'), o('wear', '👗', '옷 입히기'), o('stay', b.stay ? '🚶' : '🏡', b.stay ? '같이 다니기' : '집에서 쉬게 하기'));
     const trs = TRK.filter((k) => b.tr[k]).map((k) => `<span class="bd-tr${learned(k) ? ' on' : ''}">${TR[k].icon} ${TR[k].name} <b>${learned(k) ? '배웠어요' : `${b.tr[k]}/${LEARN}`}</b></span>`).join('');
     C.overlay(`<h2>${esc(pname())} <small>${LV[l]} · ${Pet().dayOf()}일째</small></h2><span class="bd-big sm"><img src="${petSrc(p.kind, p.stage)}" alt="" draggable="false">${n ? `<u>${n}</u>` : ''}</span>${p.stage < 4 ? `<p class="vl-sub">🍚 이번 단계에 먹은 밥 ${Math.min(p.meals || 0, Pet().MEALS[p.stage])}/${Pet().MEALS[p.stage]} · 한 주에 한 단계씩 자라요</p>` : ''}<div class="vl-opts bd-opts">${opts.join('')}</div>${trs ? `<p class="vl-sub">친구를 보고 배우는 중</p><div class="bd-trs">${trs}</div>` : ''}`, (e) => {
       const k = (e.target.closest('[data-bdc]') || { dataset: {} }).dataset.bdc; if (!k) return;
@@ -1158,7 +1167,12 @@
     C.later(300, () => C.say(p.asleep ? L.asleep : L.menu));
     return true;
   }
-  const START = { feed: feedStart, sleep: sleepStart, wash: washStart, play: playMenu, potty: pottyStart, sick: sickStart, album: albumOpen, wear: () => wardrobe(false), move: () => moveOffer(true) };
+  const START = { feed: feedStart, sleep: sleepStart, wash: washStart, play: playMenu, potty: pottyStart, sick: sickStart, album: albumOpen, wear: () => wardrobe(false), move: () => moveOffer(true), stay: stayToggle };
+  /** 단짝을 집에서 쉬게 하거나 다시 데리고 다닌다(따라다니는 게 불편할 때) */
+  function stayToggle() { const b = bd(); b.stay = !b.stay; C.api.persist(); C.sfx(b.stay ? 'pop' : 'good'); stayFix(); C.refresh(); C.tell(b.stay ? L.stayOn : L.stayOff); }
+  /** 집 욕실 변기를 눌렀을 때(home.js): 유아 단짝이 쉬가 마려우면 같이 간다. 했으면 true */
+  function pottyTap() { const p = P(); if (!p || p.asleep || !p.poop || lv() !== 1 || A.on) return false; pottyStart(); return true; }
+  const pottyNeed = () => { const p = P(); return !!(p && !p.asleep && p.poop && lv() === 1); };
   /** 돌보기를 시작한다. 집에서 하는 일이면 집으로 먼저 간다(pet.js 의 단추도 여기로 온다) */
   function care(k) {
     if (!C || !START[k]) return;
@@ -1181,6 +1195,7 @@
       album('met');
       if (p.poop && lv() >= 2) Pet().swept();
       p.seen = Date.now();
+      if (area !== 'home' && !p.asleep && !b.stay && b.intro !== p.born && lvOf(p) <= 1) { b.intro = p.born; C.api.persist(); C.later(2200, () => { if (A.on || C.area() === 'home') return; const q = W().pal(); q.hopT = 1.2; W().float(q.x, q.y - 124, '🐣 나야!', '#ffe08a'); C.tell(L.follow); }); }
       if (p.missed) { p.missed = 0; C.api.persist(); C.later(1300, () => { const q = W().pal(); q.hopT = 1.6; W().burst(q.x, q.y - 60, 14, ['#ff8fb4', '#ffd0e4', '#fff']); W().float(q.x, q.y - 130, PT.miss, '#ffe08a'); C.sfx('fanfare'); C.tell(L.welcome); }); }
     }
     C.later(60, stayFix);
@@ -1252,6 +1267,8 @@
   window.Buddy = {
     init, ents, enter, leave, back, tick, todo, chips, chipTap, menu, care, ask, saw, hello, grew, pal, lines, parentHtml, albumHtml, albumOpen, mailNew, mailHtml, mailTap, lvOf,
     has: () => !!(C && P()), LV, TR, PLAYS, ALB, NL, LEARN, NBLOTS: NB2, WEAR, LOOKS, LOOKN, wardrobe, houseLook,
+    L, PT, did, count, album, learned, own, // 단짝 방(petroom.js)이 같은 말·같은 기록을 쓴다
+    pottyTap, pottyNeed, // 집 욕실 변기(home.js)
     get busy() { return A.on; },
     _A: A, _bd: () => bd(), _tap: (e) => (A.tap ? (A.tap.hit(e), true) : false), _fast: (k) => { A.fast = k; }, _play: (id) => play(id), _scene: scene, _visit: visit, _meet: meet, _nbMenu: nbMenu, _invite: invite, _sleepover: sleepover, _sibling: sibling, _migrate: migrate, _moveOffer: moveOffer, _checkGrow: checkGrow, _mailTick: mailTick, _nbs: nbs, _need: need,
   };

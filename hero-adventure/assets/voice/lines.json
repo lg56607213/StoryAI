@@ -120,7 +120,7 @@
   "pri": 1
  },
  {
-  "text": "밥 주기, 놀아 주기, 씻기기, 재우기는 우리 집에서 친구가 직접 해 줘요.",
+  "text": "밥 주기, 놀아 주기, 씻기기, 재우기는 이 방에서 친구가 단짝이랑 같이 해요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -7600,6 +7600,16 @@
   "pri": 1
  },
  {
+  "text": "변기에 앉아 쉬를 하고 물을 내렸어요. 쏴아!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "화장실에 다녀오면 꼭 손을 씻어요. 세면대로 가요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
   "text": "먹을 것이 없어요. 농장에서 거두거나 부엌에서 요리해 봐요.",
   "speaker": "narr",
   "pri": 1
@@ -8345,6 +8355,21 @@
   "pri": 1
  },
  {
+  "text": "알에서 깨어난 아기 단짝이 친구를 따라와요! 머리에 알 껍데기를 쓴 아기예요. 단짝을 누르면 밥 주기, 놀기 같은 할 일이 열려요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "단짝이 집에서 쉬어요. 우리 집에 가면 만날 수 있고, 단짝을 눌러 같이 다니기를 고르면 다시 따라와요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "단짝이 다시 친구를 따라다녀요!",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
   "text": "단짝이 달려와요! 보고 싶었대요. 다시 와 줘서 정말 기뻐해요.",
   "speaker": "narr",
   "pri": 1
@@ -8536,6 +8561,11 @@
  },
  {
   "text": "변기에서 성공했어요! 손뼉을 쳐 줘요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "물을 내리고 세면대에서 손을 씻어요. 화장실에 다녀오면 꼭 손을 씻어요!",
   "speaker": "narr",
   "pri": 1
  },
@@ -40823,5 +40853,1615 @@
   "text": "갑",
   "speaker": "narr",
   "pri": 0
+ },
+ {
+  "text": "불을 끄면 더 포근하게 잘 수 있어요. 전등을 눌러 꺼 줘요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구가 왔어요! 단짝이 반가워서 폴짝 뛰어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지금은 단짝이랑 하던 일을 마저 해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "좋은 아침!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "목이 마르면 물을 마셔요. 달콤한 음료보다 물이 몸에 제일 좋아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "쉬가 마려우면 참지 말고 화장실에 가요. 물을 내리고, 꼭 손을 씻어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "단짝이 혼자 화장실에 다녀왔어요. 손 씻는 것만 챙겨 줘요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "밥을 먹고 나면 이를 닦아요. 위아래 구석구석 치카치카!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "깨끗이 씻고 머리를 잘 말려야 감기에 안 걸려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "콧물은 휴지로 닦고, 쓴 휴지는 쓰레기통에 버려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이마가 뜨거우면 체온을 재요. 아플 때는 꼭 어른에게 말해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "열이 조금 내렸어요. 물을 마시고 푹 쉬면 나아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "배가 아플 때는 따뜻하게 하고 쉬어요. 찬 것은 조금만 먹어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "무서울 때는 꼭 안아 달라고 말해도 돼요. 불을 켜면 어둠도 괜찮아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "추우면 옷을 하나 더 입고 따뜻한 것을 마셔요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "더우면 그늘에서 쉬고 물을 자주 마셔요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "과일은 깨끗이 씻어서 먹어요. 나눠 먹으면 더 맛있어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "깨끗한 옷으로 갈아입어요. 벗은 옷은 빨래 바구니에!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아침에 머리를 빗으면 단정해요. 거울을 보고 살살 빗어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "발톱이 길면 다칠 수 있어요. 발톱은 어른과 같이 조심조심 다듬어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "마당을 한 바퀴 걸으면 몸도 마음도 가벼워져요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "노래를 부르면 기분이 좋아져요. 같이 불러요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "꼭 안아 주면 마음이 따뜻해져요. 사랑해 하고 말해 줘요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구와 싸웠을 때는 먼저 마음을 말해 봐요. 그리고 미안해 하고 사과해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내 마음도 말하고, 미안해도 말했어요. 내일 친구와 다시 놀 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "재채기는 팔꿈치로 가려요. 그리고 손을 씻어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "햇빛을 쬐면 뼈가 튼튼해져요. 커튼을 열고 기지개!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "놀고 난 장난감은 제자리에 정리해요. 같이 하면 금방이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "화분도 목이 말라요. 흙이 마르면 물을 줘요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "쓰레기는 쓰레기통에. 종이는 종이끼리, 병은 병끼리 나눠 버려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "생일 축하해요! 태어나 줘서 고마워요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "비 오는 날 젖은 발은 수건으로 닦아요. 그래야 감기에 안 걸려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "참 잘 돌봐 주었어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "심심하대요. 무엇을 하고 놀까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구야, 안녕! 같이 놀자!",
+  "speaker": "byeol",
+  "key": "un0y6c",
+  "pri": 3
+ },
+ {
+  "text": "나 여기 있어!",
+  "speaker": "byeol",
+  "key": "1rtvojh",
+  "pri": 3
+ },
+ {
+  "text": "고마워!",
+  "speaker": "byeol",
+  "key": "arild",
+  "pri": 3
+ },
+ {
+  "text": "제일 좋아하는 거야!",
+  "speaker": "byeol",
+  "key": "g6fqmi",
+  "pri": 3
+ },
+ {
+  "text": "잘 자, 친구! 내일 또 놀자.",
+  "speaker": "byeol",
+  "key": "116x0dz",
+  "pri": 3
+ },
+ {
+  "text": "잘 잤다! 좋은 아침!",
+  "speaker": "byeol",
+  "key": "nqsnp7",
+  "pri": 3
+ },
+ {
+  "text": "오늘은 내가 차렸어! 같이 먹자.",
+  "speaker": "byeol",
+  "key": "ksbjgj",
+  "pri": 3
+ },
+ {
+  "text": "안녕하세요!",
+  "speaker": "byeol",
+  "key": "l4ym7g",
+  "pri": 3
+ },
+ {
+  "text": "이거 반 나눠 줄게!",
+  "speaker": "byeol",
+  "key": "iytrih",
+  "pri": 3
+ },
+ {
+  "text": "보고 싶었어!",
+  "speaker": "byeol",
+  "key": "yfbri3",
+  "pri": 3
+ },
+ {
+  "text": "내가 도와줄게!",
+  "speaker": "byeol",
+  "key": "j003rx",
+  "pri": 3
+ },
+ {
+  "text": "나 혼자서도 할 수 있어!",
+  "speaker": "byeol",
+  "key": "1mlfal",
+  "pri": 3
+ },
+ {
+  "text": "목말라. 물 마시고 싶어!",
+  "speaker": "byeol",
+  "key": "vt8ztw",
+  "pri": 3
+ },
+ {
+  "text": "쉬 마려워. 화장실 가고 싶어!",
+  "speaker": "byeol",
+  "key": "15p6qc0",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹었으니까 이 닦을래. 같이 해 줘!",
+  "speaker": "byeol",
+  "key": "1fpqweg",
+  "pri": 3
+ },
+ {
+  "text": "끈적끈적해. 씻고 싶어!",
+  "speaker": "byeol",
+  "key": "61xdgm",
+  "pri": 3
+ },
+ {
+  "text": "훌쩍. 콧물이 나.",
+  "speaker": "byeol",
+  "key": "1w1dq0i",
+  "pri": 3
+ },
+ {
+  "text": "머리가 뜨거워. 힘이 없어.",
+  "speaker": "byeol",
+  "key": "1qiyqfu",
+  "pri": 3
+ },
+ {
+  "text": "배가 아파. 꾸르륵.",
+  "speaker": "byeol",
+  "key": "9bos1x",
+  "pri": 3
+ },
+ {
+  "text": "심심해. 같이 놀자!",
+  "speaker": "byeol",
+  "key": "he096q",
+  "pri": 3
+ },
+ {
+  "text": "무서워. 깜깜해.",
+  "speaker": "byeol",
+  "key": "14oocpg",
+  "pri": 3
+ },
+ {
+  "text": "추워. 덜덜.",
+  "speaker": "byeol",
+  "key": "1yd3x0c",
+  "pri": 3
+ },
+ {
+  "text": "더워. 땀이 나.",
+  "speaker": "byeol",
+  "key": "pwvguo",
+  "pri": 3
+ },
+ {
+  "text": "간식 먹고 싶어!",
+  "speaker": "byeol",
+  "key": "1786jif",
+  "pri": 3
+ },
+ {
+  "text": "옷 갈아입을래!",
+  "speaker": "byeol",
+  "key": "11vnczr",
+  "pri": 3
+ },
+ {
+  "text": "머리가 엉켰어. 빗어 줘!",
+  "speaker": "byeol",
+  "key": "137a4p",
+  "pri": 3
+ },
+ {
+  "text": "발톱이 길어졌어.",
+  "speaker": "byeol",
+  "key": "eduyav",
+  "pri": 3
+ },
+ {
+  "text": "산책 가고 싶어!",
+  "speaker": "byeol",
+  "key": "16o4qpe",
+  "pri": 3
+ },
+ {
+  "text": "책 읽어 줘!",
+  "speaker": "byeol",
+  "key": "1gfupht",
+  "pri": 3
+ },
+ {
+  "text": "노래 불러 줘!",
+  "speaker": "byeol",
+  "key": "pf14m1",
+  "pri": 3
+ },
+ {
+  "text": "안아 줘!",
+  "speaker": "byeol",
+  "key": "18c0er5",
+  "pri": 3
+ },
+ {
+  "text": "친구랑 싸웠어. 속상해.",
+  "speaker": "byeol",
+  "key": "czp0c1",
+  "pri": 3
+ },
+ {
+  "text": "에취! 에취!",
+  "speaker": "byeol",
+  "key": "ys2nic",
+  "pri": 3
+ },
+ {
+  "text": "햇빛 쬐고 싶어!",
+  "speaker": "byeol",
+  "key": "1l7y8y3",
+  "pri": 3
+ },
+ {
+  "text": "방이 어질러졌어. 같이 치울래?",
+  "speaker": "byeol",
+  "key": "i5xnsl",
+  "pri": 3
+ },
+ {
+  "text": "화분이 목말라 보여.",
+  "speaker": "byeol",
+  "key": "157gf77",
+  "pri": 3
+ },
+ {
+  "text": "쓰레기가 있어. 같이 버리자!",
+  "speaker": "byeol",
+  "key": "1ap3mlm",
+  "pri": 3
+ },
+ {
+  "text": "오늘 내 생일이야!",
+  "speaker": "byeol",
+  "key": "wjlnl0",
+  "pri": 3
+ },
+ {
+  "text": "발이 젖었어. 축축해.",
+  "speaker": "byeol",
+  "key": "1224otu",
+  "pri": 3
+ },
+ {
+  "text": "고마워! 기분이 좋아졌어.",
+  "speaker": "byeol",
+  "key": "1hqcpko",
+  "pri": 3
+ },
+ {
+  "text": "미안해. 내가 먼저 말할게.",
+  "speaker": "byeol",
+  "key": "49d4c4",
+  "pri": 3
+ },
+ {
+  "text": "내 장난감을 안 빌려줘서 화가 났어.",
+  "speaker": "byeol",
+  "key": "grh2ij",
+  "pri": 3
+ },
+ {
+  "text": "이제 괜찮아!",
+  "speaker": "byeol",
+  "key": "11w82bf",
+  "pri": 3
+ },
+ {
+  "text": "개운하다!",
+  "speaker": "byeol",
+  "key": "8w1ij5",
+  "pri": 3
+ },
+ {
+  "text": "맛있다!",
+  "speaker": "byeol",
+  "key": "2xc6qa",
+  "pri": 3
+ },
+ {
+  "text": "따뜻해!",
+  "speaker": "byeol",
+  "key": "1bx4e2",
+  "pri": 3
+ },
+ {
+  "text": "시원해!",
+  "speaker": "byeol",
+  "key": "3q4wsd",
+  "pri": 3
+ },
+ {
+  "text": "나도 사랑해!",
+  "speaker": "byeol",
+  "key": "38d8z4",
+  "pri": 3
+ },
+ {
+  "text": "친구야, 안녕! 같이 놀자!",
+  "speaker": "buri",
+  "key": "zpquc5",
+  "pri": 3
+ },
+ {
+  "text": "나 여기 있어!",
+  "speaker": "buri",
+  "key": "8fr3gs",
+  "pri": 3
+ },
+ {
+  "text": "고마워!",
+  "speaker": "buri",
+  "key": "vx8rtc",
+  "pri": 3
+ },
+ {
+  "text": "제일 좋아하는 거야!",
+  "speaker": "buri",
+  "key": "qa8kgr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자, 친구! 내일 또 놀자.",
+  "speaker": "buri",
+  "key": "pfwug6",
+  "pri": 3
+ },
+ {
+  "text": "잘 잤다! 좋은 아침!",
+  "speaker": "buri",
+  "key": "n8j1fu",
+  "pri": 3
+ },
+ {
+  "text": "오늘은 내가 차렸어! 같이 먹자.",
+  "speaker": "buri",
+  "key": "1y9hgtu",
+  "pri": 3
+ },
+ {
+  "text": "안녕하세요!",
+  "speaker": "buri",
+  "key": "18wax5p",
+  "pri": 3
+ },
+ {
+  "text": "이거 반 나눠 줄게!",
+  "speaker": "buri",
+  "key": "1cj3fo8",
+  "pri": 3
+ },
+ {
+  "text": "보고 싶었어!",
+  "speaker": "buri",
+  "key": "ygcp4a",
+  "pri": 3
+ },
+ {
+  "text": "내가 도와줄게!",
+  "speaker": "buri",
+  "key": "1fz0d0s",
+  "pri": 3
+ },
+ {
+  "text": "나 혼자서도 할 수 있어!",
+  "speaker": "buri",
+  "key": "1ks0tzw",
+  "pri": 3
+ },
+ {
+  "text": "목말라. 물 마시고 싶어!",
+  "speaker": "buri",
+  "key": "1wmrjyt",
+  "pri": 3
+ },
+ {
+  "text": "쉬 마려워. 화장실 가고 싶어!",
+  "speaker": "buri",
+  "key": "1cydekh",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹었으니까 이 닦을래. 같이 해 줘!",
+  "speaker": "buri",
+  "key": "192xmih",
+  "pri": 3
+ },
+ {
+  "text": "끈적끈적해. 씻고 싶어!",
+  "speaker": "buri",
+  "key": "1ribwc7",
+  "pri": 3
+ },
+ {
+  "text": "훌쩍. 콧물이 나.",
+  "speaker": "buri",
+  "key": "87z9fn",
+  "pri": 3
+ },
+ {
+  "text": "머리가 뜨거워. 힘이 없어.",
+  "speaker": "buri",
+  "key": "1jlmurv",
+  "pri": 3
+ },
+ {
+  "text": "배가 아파. 꾸르륵.",
+  "speaker": "buri",
+  "key": "15p26c4",
+  "pri": 3
+ },
+ {
+  "text": "심심해. 같이 놀자!",
+  "speaker": "buri",
+  "key": "160dekz",
+  "pri": 3
+ },
+ {
+  "text": "무서워. 깜깜해.",
+  "speaker": "buri",
+  "key": "hz9z0l",
+  "pri": 3
+ },
+ {
+  "text": "추워. 덜덜.",
+  "speaker": "buri",
+  "key": "1c7j0r1",
+  "pri": 3
+ },
+ {
+  "text": "더워. 땀이 나.",
+  "speaker": "buri",
+  "key": "1250fr5",
+  "pri": 3
+ },
+ {
+  "text": "간식 먹고 싶어!",
+  "speaker": "buri",
+  "key": "wz5z2u",
+  "pri": 3
+ },
+ {
+  "text": "옷 갈아입을래!",
+  "speaker": "buri",
+  "key": "1klhmpi",
+  "pri": 3
+ },
+ {
+  "text": "머리가 엉켰어. 빗어 줘!",
+  "speaker": "buri",
+  "key": "avbnw8",
+  "pri": 3
+ },
+ {
+  "text": "발톱이 길어졌어.",
+  "speaker": "buri",
+  "key": "32janq",
+  "pri": 3
+ },
+ {
+  "text": "산책 가고 싶어!",
+  "speaker": "buri",
+  "key": "1p3szdv",
+  "pri": 3
+ },
+ {
+  "text": "책 읽어 줘!",
+  "speaker": "buri",
+  "key": "cuxx1c",
+  "pri": 3
+ },
+ {
+  "text": "노래 불러 줘!",
+  "speaker": "buri",
+  "key": "nzl44o",
+  "pri": 3
+ },
+ {
+  "text": "안아 줘!",
+  "speaker": "buri",
+  "key": "1qlt1sw",
+  "pri": 3
+ },
+ {
+  "text": "친구랑 싸웠어. 속상해.",
+  "speaker": "buri",
+  "key": "pwcwbk",
+  "pri": 3
+ },
+ {
+  "text": "에취! 에취!",
+  "speaker": "buri",
+  "key": "hw0p91",
+  "pri": 3
+ },
+ {
+  "text": "햇빛 쬐고 싶어!",
+  "speaker": "buri",
+  "key": "gtzzru",
+  "pri": 3
+ },
+ {
+  "text": "방이 어질러졌어. 같이 치울래?",
+  "speaker": "buri",
+  "key": "4tbsro",
+  "pri": 3
+ },
+ {
+  "text": "화분이 목말라 보여.",
+  "speaker": "buri",
+  "key": "19r5wrm",
+  "pri": 3
+ },
+ {
+  "text": "쓰레기가 있어. 같이 버리자!",
+  "speaker": "buri",
+  "key": "1b8n8pn",
+  "pri": 3
+ },
+ {
+  "text": "오늘 내 생일이야!",
+  "speaker": "buri",
+  "key": "5hhnpx",
+  "pri": 3
+ },
+ {
+  "text": "발이 젖었어. 축축해.",
+  "speaker": "buri",
+  "key": "a43fur",
+  "pri": 3
+ },
+ {
+  "text": "고마워! 기분이 좋아졌어.",
+  "speaker": "buri",
+  "key": "b866yx",
+  "pri": 3
+ },
+ {
+  "text": "미안해. 내가 먼저 말할게.",
+  "speaker": "buri",
+  "key": "okvaat",
+  "pri": 3
+ },
+ {
+  "text": "내 장난감을 안 빌려줘서 화가 났어.",
+  "speaker": "buri",
+  "key": "19vfruy",
+  "pri": 3
+ },
+ {
+  "text": "이제 괜찮아!",
+  "speaker": "buri",
+  "key": "qjykoa",
+  "pri": 3
+ },
+ {
+  "text": "개운하다!",
+  "speaker": "buri",
+  "key": "1akxj5s",
+  "pri": 3
+ },
+ {
+  "text": "맛있다!",
+  "speaker": "buri",
+  "key": "yk50df",
+  "pri": 3
+ },
+ {
+  "text": "따뜻해!",
+  "speaker": "buri",
+  "key": "yjyfez",
+  "pri": 3
+ },
+ {
+  "text": "시원해!",
+  "speaker": "buri",
+  "key": "q6f68c",
+  "pri": 3
+ },
+ {
+  "text": "나도 사랑해!",
+  "speaker": "buri",
+  "key": "hgr2xt",
+  "pri": 3
+ },
+ {
+  "text": "친구야, 안녕! 같이 놀자!",
+  "speaker": "kkamnyang",
+  "key": "n2gdt6",
+  "pri": 3
+ },
+ {
+  "text": "나 여기 있어!",
+  "speaker": "kkamnyang",
+  "key": "10755cj",
+  "pri": 3
+ },
+ {
+  "text": "고마워!",
+  "speaker": "kkamnyang",
+  "key": "1w0i5e7",
+  "pri": 3
+ },
+ {
+  "text": "제일 좋아하는 거야!",
+  "speaker": "kkamnyang",
+  "key": "hkxe04",
+  "pri": 3
+ },
+ {
+  "text": "잘 자, 친구! 내일 또 놀자.",
+  "speaker": "kkamnyang",
+  "key": "d95t09",
+  "pri": 3
+ },
+ {
+  "text": "잘 잤다! 좋은 아침!",
+  "speaker": "kkamnyang",
+  "key": "tdfjv9",
+  "pri": 3
+ },
+ {
+  "text": "오늘은 내가 차렸어! 같이 먹자.",
+  "speaker": "kkamnyang",
+  "key": "19926zx",
+  "pri": 3
+ },
+ {
+  "text": "안녕하세요!",
+  "speaker": "kkamnyang",
+  "key": "w3kl36",
+  "pri": 3
+ },
+ {
+  "text": "이거 반 나눠 줄게!",
+  "speaker": "kkamnyang",
+  "key": "1urjvjb",
+  "pri": 3
+ },
+ {
+  "text": "보고 싶었어!",
+  "speaker": "kkamnyang",
+  "key": "1v9q0t1",
+  "pri": 3
+ },
+ {
+  "text": "내가 도와줄게!",
+  "speaker": "kkamnyang",
+  "key": "14w792r",
+  "pri": 3
+ },
+ {
+  "text": "나 혼자서도 할 수 있어!",
+  "speaker": "kkamnyang",
+  "key": "1kkxslf",
+  "pri": 3
+ },
+ {
+  "text": "목말라. 물 마시고 싶어!",
+  "speaker": "kkamnyang",
+  "key": "115daq2",
+  "pri": 3
+ },
+ {
+  "text": "쉬 마려워. 화장실 가고 싶어!",
+  "speaker": "kkamnyang",
+  "key": "6hc9mm",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹었으니까 이 닦을래. 같이 해 줘!",
+  "speaker": "kkamnyang",
+  "key": "1wsuysm",
+  "pri": 3
+ },
+ {
+  "text": "끈적끈적해. 씻고 싶어!",
+  "speaker": "kkamnyang",
+  "key": "qh2oco",
+  "pri": 3
+ },
+ {
+  "text": "훌쩍. 콧물이 나.",
+  "speaker": "kkamnyang",
+  "key": "1ixlw64",
+  "pri": 3
+ },
+ {
+  "text": "머리가 뜨거워. 힘이 없어.",
+  "speaker": "kkamnyang",
+  "key": "192sy44",
+  "pri": 3
+ },
+ {
+  "text": "배가 아파. 꾸르륵.",
+  "speaker": "kkamnyang",
+  "key": "zqdga3",
+  "pri": 3
+ },
+ {
+  "text": "심심해. 같이 놀자!",
+  "speaker": "kkamnyang",
+  "key": "9yznzg",
+  "pri": 3
+ },
+ {
+  "text": "무서워. 깜깜해.",
+  "speaker": "kkamnyang",
+  "key": "1rbp5fe",
+  "pri": 3
+ },
+ {
+  "text": "추워. 덜덜.",
+  "speaker": "kkamnyang",
+  "key": "j8z92q",
+  "pri": 3
+ },
+ {
+  "text": "더워. 땀이 나.",
+  "speaker": "kkamnyang",
+  "key": "1tdqku6",
+  "pri": 3
+ },
+ {
+  "text": "간식 먹고 싶어!",
+  "speaker": "kkamnyang",
+  "key": "1atbjd",
+  "pri": 3
+ },
+ {
+  "text": "옷 갈아입을래!",
+  "speaker": "kkamnyang",
+  "key": "w29a21",
+  "pri": 3
+ },
+ {
+  "text": "머리가 엉켰어. 빗어 줘!",
+  "speaker": "kkamnyang",
+  "key": "1rzafon",
+  "pri": 3
+ },
+ {
+  "text": "발톱이 길어졌어.",
+  "speaker": "kkamnyang",
+  "key": "1tfjvyh",
+  "pri": 3
+ },
+ {
+  "text": "산책 가고 싶어!",
+  "speaker": "kkamnyang",
+  "key": "1akuhi4",
+  "pri": 3
+ },
+ {
+  "text": "책 읽어 줘!",
+  "speaker": "kkamnyang",
+  "key": "1hh4xof",
+  "pri": 3
+ },
+ {
+  "text": "노래 불러 줘!",
+  "speaker": "kkamnyang",
+  "key": "uscgc7",
+  "pri": 3
+ },
+ {
+  "text": "안아 줘!",
+  "speaker": "kkamnyang",
+  "key": "18sonvj",
+  "pri": 3
+ },
+ {
+  "text": "친구랑 싸웠어. 속상해.",
+  "speaker": "kkamnyang",
+  "key": "16o6bj3",
+  "pri": 3
+ },
+ {
+  "text": "에취! 에취!",
+  "speaker": "kkamnyang",
+  "key": "1l5cgve",
+  "pri": 3
+ },
+ {
+  "text": "햇빛 쬐고 싶어!",
+  "speaker": "kkamnyang",
+  "key": "1x7k1np",
+  "pri": 3
+ },
+ {
+  "text": "방이 어질러졌어. 같이 치울래?",
+  "speaker": "kkamnyang",
+  "key": "csp4uz",
+  "pri": 3
+ },
+ {
+  "text": "화분이 목말라 보여.",
+  "speaker": "kkamnyang",
+  "key": "rvgsv1",
+  "pri": 3
+ },
+ {
+  "text": "쓰레기가 있어. 같이 버리자!",
+  "speaker": "kkamnyang",
+  "key": "wk3v2c",
+  "pri": 3
+ },
+ {
+  "text": "오늘 내 생일이야!",
+  "speaker": "kkamnyang",
+  "key": "14x17gq",
+  "pri": 3
+ },
+ {
+  "text": "발이 젖었어. 축축해.",
+  "speaker": "kkamnyang",
+  "key": "1v14xjw",
+  "pri": 3
+ },
+ {
+  "text": "고마워! 기분이 좋아졌어.",
+  "speaker": "kkamnyang",
+  "key": "140ndxy",
+  "pri": 3
+ },
+ {
+  "text": "미안해. 내가 먼저 말할게.",
+  "speaker": "kkamnyang",
+  "key": "44a34q",
+  "pri": 3
+ },
+ {
+  "text": "내 장난감을 안 빌려줘서 화가 났어.",
+  "speaker": "kkamnyang",
+  "key": "1qxtqxh",
+  "pri": 3
+ },
+ {
+  "text": "이제 괜찮아!",
+  "speaker": "kkamnyang",
+  "key": "1nvseol",
+  "pri": 3
+ },
+ {
+  "text": "개운하다!",
+  "speaker": "kkamnyang",
+  "key": "11s911b",
+  "pri": 3
+ },
+ {
+  "text": "맛있다!",
+  "speaker": "kkamnyang",
+  "key": "fsvek",
+  "pri": 3
+ },
+ {
+  "text": "따뜻해!",
+  "speaker": "kkamnyang",
+  "key": "1ykflck",
+  "pri": 3
+ },
+ {
+  "text": "시원해!",
+  "speaker": "kkamnyang",
+  "key": "1i2q5sj",
+  "pri": 3
+ },
+ {
+  "text": "나도 사랑해!",
+  "speaker": "kkamnyang",
+  "key": "1pgzqou",
+  "pri": 3
+ },
+ {
+  "text": "친구야, 안녕! 같이 놀자!",
+  "speaker": "pado",
+  "key": "ajd62r",
+  "pri": 3
+ },
+ {
+  "text": "나 여기 있어!",
+  "speaker": "pado",
+  "key": "149bnkq",
+  "pri": 3
+ },
+ {
+  "text": "고마워!",
+  "speaker": "pado",
+  "key": "pyxjwm",
+  "pri": 3
+ },
+ {
+  "text": "제일 좋아하는 거야!",
+  "speaker": "pado",
+  "key": "k3sl8t",
+  "pri": 3
+ },
+ {
+  "text": "잘 자, 친구! 내일 또 놀자.",
+  "speaker": "pado",
+  "key": "1m9cqwg",
+  "pri": 3
+ },
+ {
+  "text": "잘 잤다! 좋은 아침!",
+  "speaker": "pado",
+  "key": "6wmfvg",
+  "pri": 3
+ },
+ {
+  "text": "오늘은 내가 차렸어! 같이 먹자.",
+  "speaker": "pado",
+  "key": "1tkmgpw",
+  "pri": 3
+ },
+ {
+  "text": "안녕하세요!",
+  "speaker": "pado",
+  "key": "133etxn",
+  "pri": 3
+ },
+ {
+  "text": "이거 반 나눠 줄게!",
+  "speaker": "pado",
+  "key": "rfu4jy",
+  "pri": 3
+ },
+ {
+  "text": "보고 싶었어!",
+  "speaker": "pado",
+  "key": "1jqhxoc",
+  "pri": 3
+ },
+ {
+  "text": "내가 도와줄게!",
+  "speaker": "pado",
+  "key": "111qqt6",
+  "pri": 3
+ },
+ {
+  "text": "나 혼자서도 할 수 있어!",
+  "speaker": "pado",
+  "key": "qp10cq",
+  "pri": 3
+ },
+ {
+  "text": "목말라. 물 마시고 싶어!",
+  "speaker": "pado",
+  "key": "1p12t4z",
+  "pri": 3
+ },
+ {
+  "text": "쉬 마려워. 화장실 가고 싶어!",
+  "speaker": "pado",
+  "key": "lt0zdj",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹었으니까 이 닦을래. 같이 해 줘!",
+  "speaker": "pado",
+  "key": "b27p0v",
+  "pri": 3
+ },
+ {
+  "text": "끈적끈적해. 씻고 싶어!",
+  "speaker": "pado",
+  "key": "1ajjdgh",
+  "pri": 3
+ },
+ {
+  "text": "훌쩍. 콧물이 나.",
+  "speaker": "pado",
+  "key": "2gj785",
+  "pri": 3
+ },
+ {
+  "text": "머리가 뜨거워. 힘이 없어.",
+  "speaker": "pado",
+  "key": "1mbldgd",
+  "pri": 3
+ },
+ {
+  "text": "배가 아파. 꾸르륵.",
+  "speaker": "pado",
+  "key": "1wm56v6",
+  "pri": 3
+ },
+ {
+  "text": "심심해. 같이 놀자!",
+  "speaker": "pado",
+  "key": "13zqgat",
+  "pri": 3
+ },
+ {
+  "text": "무서워. 깜깜해.",
+  "speaker": "pado",
+  "key": "1581f9v",
+  "pri": 3
+ },
+ {
+  "text": "추워. 덜덜.",
+  "speaker": "pado",
+  "key": "z8e9i3",
+  "pri": 3
+ },
+ {
+  "text": "더워. 땀이 나.",
+  "speaker": "pado",
+  "key": "evq2qf",
+  "pri": 3
+ },
+ {
+  "text": "간식 먹고 싶어!",
+  "speaker": "pado",
+  "key": "1lhsog0",
+  "pri": 3
+ },
+ {
+  "text": "옷 갈아입을래!",
+  "speaker": "pado",
+  "key": "ucrq8",
+  "pri": 3
+ },
+ {
+  "text": "머리가 엉켰어. 빗어 줘!",
+  "speaker": "pado",
+  "key": "1g6sktq",
+  "pri": 3
+ },
+ {
+  "text": "발톱이 길어졌어.",
+  "speaker": "pado",
+  "key": "1etiae8",
+  "pri": 3
+ },
+ {
+  "text": "산책 가고 싶어!",
+  "speaker": "pado",
+  "key": "1mtl5x1",
+  "pri": 3
+ },
+ {
+  "text": "책 읽어 줘!",
+  "speaker": "pado",
+  "key": "1u4nhqu",
+  "pri": 3
+ },
+ {
+  "text": "노래 불러 줘!",
+  "speaker": "pado",
+  "key": "1vnq1a6",
+  "pri": 3
+ },
+ {
+  "text": "안아 줘!",
+  "speaker": "pado",
+  "key": "94wwom",
+  "pri": 3
+ },
+ {
+  "text": "친구랑 싸웠어. 속상해.",
+  "speaker": "pado",
+  "key": "1j9avcm",
+  "pri": 3
+ },
+ {
+  "text": "에취! 에취!",
+  "speaker": "pado",
+  "key": "76ohxf",
+  "pri": 3
+ },
+ {
+  "text": "햇빛 쬐고 싶어!",
+  "speaker": "pado",
+  "key": "1clm5os",
+  "pri": 3
+ },
+ {
+  "text": "방이 어질러졌어. 같이 치울래?",
+  "speaker": "pado",
+  "key": "10khl9u",
+  "pri": 3
+ },
+ {
+  "text": "화분이 목말라 보여.",
+  "speaker": "pado",
+  "key": "1q2n9dg",
+  "pri": 3
+ },
+ {
+  "text": "쓰레기가 있어. 같이 버리자!",
+  "speaker": "pado",
+  "key": "9ry00d",
+  "pri": 3
+ },
+ {
+  "text": "오늘 내 생일이야!",
+  "speaker": "pado",
+  "key": "1vqe4jn",
+  "pri": 3
+ },
+ {
+  "text": "발이 젖었어. 축축해.",
+  "speaker": "pado",
+  "key": "givtg5",
+  "pri": 3
+ },
+ {
+  "text": "고마워! 기분이 좋아졌어.",
+  "speaker": "pado",
+  "key": "1q11y8v",
+  "pri": 3
+ },
+ {
+  "text": "미안해. 내가 먼저 말할게.",
+  "speaker": "pado",
+  "key": "1currsj",
+  "pri": 3
+ },
+ {
+  "text": "내 장난감을 안 빌려줘서 화가 났어.",
+  "speaker": "pado",
+  "key": "jxokyk",
+  "pri": 3
+ },
+ {
+  "text": "이제 괜찮아!",
+  "speaker": "pado",
+  "key": "1x7ag1o",
+  "pri": 3
+ },
+ {
+  "text": "개운하다!",
+  "speaker": "pado",
+  "key": "1sz4fva",
+  "pri": 3
+ },
+ {
+  "text": "맛있다!",
+  "speaker": "pado",
+  "key": "tfkdx1",
+  "pri": 3
+ },
+ {
+  "text": "따뜻해!",
+  "speaker": "pado",
+  "key": "r1a5p9",
+  "pri": 3
+ },
+ {
+  "text": "시원해!",
+  "speaker": "pado",
+  "key": "lmxbiy",
+  "pri": 3
+ },
+ {
+  "text": "나도 사랑해!",
+  "speaker": "pado",
+  "key": "1wajr93",
+  "pri": 3
+ },
+ {
+  "text": "친구야, 안녕! 같이 놀자!",
+  "speaker": "choco",
+  "key": "1eivynl",
+  "pri": 3
+ },
+ {
+  "text": "나 여기 있어!",
+  "speaker": "choco",
+  "key": "1x5bgrs",
+  "pri": 3
+ },
+ {
+  "text": "고마워!",
+  "speaker": "choco",
+  "key": "d5ns8k",
+  "pri": 3
+ },
+ {
+  "text": "제일 좋아하는 거야!",
+  "speaker": "choco",
+  "key": "16urzlr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자, 친구! 내일 또 놀자.",
+  "speaker": "choco",
+  "key": "lbtruq",
+  "pri": 3
+ },
+ {
+  "text": "잘 잤다! 좋은 아침!",
+  "speaker": "choco",
+  "key": "8zl97y",
+  "pri": 3
+ },
+ {
+  "text": "오늘은 내가 차렸어! 같이 먹자.",
+  "speaker": "choco",
+  "key": "usf8ye",
+  "pri": 3
+ },
+ {
+  "text": "안녕하세요!",
+  "speaker": "choco",
+  "key": "71rx2x",
+  "pri": 3
+ },
+ {
+  "text": "이거 반 나눠 줄게!",
+  "speaker": "choco",
+  "key": "38fl8c",
+  "pri": 3
+ },
+ {
+  "text": "보고 싶었어!",
+  "speaker": "choco",
+  "key": "19a668e",
+  "pri": 3
+ },
+ {
+  "text": "내가 도와줄게!",
+  "speaker": "choco",
+  "key": "letgqw",
+  "pri": 3
+ },
+ {
+  "text": "나 혼자서도 할 수 있어!",
+  "speaker": "choco",
+  "key": "1oyuiwo",
+  "pri": 3
+ },
+ {
+  "text": "목말라. 물 마시고 싶어!",
+  "speaker": "choco",
+  "key": "5e03ch",
+  "pri": 3
+ },
+ {
+  "text": "쉬 마려워. 화장실 가고 싶어!",
+  "speaker": "choco",
+  "key": "e65qjp",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹었으니까 이 닦을래. 같이 해 줘!",
+  "speaker": "choco",
+  "key": "1actdy5",
+  "pri": 3
+ },
+ {
+  "text": "끈적끈적해. 씻고 싶어!",
+  "speaker": "choco",
+  "key": "1kk2gpf",
+  "pri": 3
+ },
+ {
+  "text": "훌쩍. 콧물이 나.",
+  "speaker": "choco",
+  "key": "f30p47",
+  "pri": 3
+ },
+ {
+  "text": "머리가 뜨거워. 힘이 없어.",
+  "speaker": "choco",
+  "key": "1tp4pkf",
+  "pri": 3
+ },
+ {
+  "text": "배가 아파. 꾸르륵.",
+  "speaker": "choco",
+  "key": "17io1yo",
+  "pri": 3
+ },
+ {
+  "text": "심심해. 같이 놀자!",
+  "speaker": "choco",
+  "key": "vtq9kn",
+  "pri": 3
+ },
+ {
+  "text": "무서워. 깜깜해.",
+  "speaker": "choco",
+  "key": "ia3k0x",
+  "pri": 3
+ },
+ {
+  "text": "추워. 덜덜.",
+  "speaker": "choco",
+  "key": "16t6h7t",
+  "pri": 3
+ },
+ {
+  "text": "더워. 땀이 나.",
+  "speaker": "choco",
+  "key": "1filvfp",
+  "pri": 3
+ },
+ {
+  "text": "간식 먹고 싶어!",
+  "speaker": "choco",
+  "key": "xn2tpu",
+  "pri": 3
+ },
+ {
+  "text": "옷 갈아입을래!",
+  "speaker": "choco",
+  "key": "1igln4i",
+  "pri": 3
+ },
+ {
+  "text": "머리가 엉켰어. 빗어 줘!",
+  "speaker": "choco",
+  "key": "1ggt7h8",
+  "pri": 3
+ },
+ {
+  "text": "발톱이 길어졌어.",
+  "speaker": "choco",
+  "key": "qqmaj6",
+  "pri": 3
+ },
+ {
+  "text": "산책 가고 싶어!",
+  "speaker": "choco",
+  "key": "1ske4hz",
+  "pri": 3
+ },
+ {
+  "text": "책 읽어 줘!",
+  "speaker": "choco",
+  "key": "anqkkk",
+  "pri": 3
+ },
+ {
+  "text": "노래 불러 줘!",
+  "speaker": "choco",
+  "key": "1rwkll8",
+  "pri": 3
+ },
+ {
+  "text": "안아 줘!",
+  "speaker": "choco",
+  "key": "v7id6s",
+  "pri": 3
+ },
+ {
+  "text": "친구랑 싸웠어. 속상해.",
+  "speaker": "choco",
+  "key": "op99vo",
+  "pri": 3
+ },
+ {
+  "text": "에취! 에취!",
+  "speaker": "choco",
+  "key": "1sztzzl",
+  "pri": 3
+ },
+ {
+  "text": "햇빛 쬐고 싶어!",
+  "speaker": "choco",
+  "key": "11etvzy",
+  "pri": 3
+ },
+ {
+  "text": "방이 어질러졌어. 같이 치울래?",
+  "speaker": "choco",
+  "key": "p3b96o",
+  "pri": 3
+ },
+ {
+  "text": "화분이 목말라 보여.",
+  "speaker": "choco",
+  "key": "1dvw746",
+  "pri": 3
+ },
+ {
+  "text": "쓰레기가 있어. 같이 버리자!",
+  "speaker": "choco",
+  "key": "fua1mn",
+  "pri": 3
+ },
+ {
+  "text": "오늘 내 생일이야!",
+  "speaker": "choco",
+  "key": "1kz15f5",
+  "pri": 3
+ },
+ {
+  "text": "발이 젖었어. 축축해.",
+  "speaker": "choco",
+  "key": "1n7ds13",
+  "pri": 3
+ },
+ {
+  "text": "고마워! 기분이 좋아졌어.",
+  "speaker": "choco",
+  "key": "1ukryul",
+  "pri": 3
+ },
+ {
+  "text": "미안해. 내가 먼저 말할게.",
+  "speaker": "choco",
+  "key": "1yhthvl",
+  "pri": 3
+ },
+ {
+  "text": "내 장난감을 안 빌려줘서 화가 났어.",
+  "speaker": "choco",
+  "key": "1ev3wby",
+  "pri": 3
+ },
+ {
+  "text": "이제 괜찮아!",
+  "speaker": "choco",
+  "key": "1orqjgu",
+  "pri": 3
+ },
+ {
+  "text": "개운하다!",
+  "speaker": "choco",
+  "key": "brcsis",
+  "pri": 3
+ },
+ {
+  "text": "맛있다!",
+  "speaker": "choco",
+  "key": "bm7dvr",
+  "pri": 3
+ },
+ {
+  "text": "따뜻해!",
+  "speaker": "choco",
+  "key": "9kqiy7",
+  "pri": 3
+ },
+ {
+  "text": "시원해!",
+  "speaker": "choco",
+  "key": "1vmooq0",
+  "pri": 3
+ },
+ {
+  "text": "나도 사랑해!",
+  "speaker": "choco",
+  "key": "mrant1",
+  "pri": 3
  }
 ]

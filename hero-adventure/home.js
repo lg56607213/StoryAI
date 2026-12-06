@@ -162,7 +162,7 @@
     enter: '우리 집이에요! 방마다 걸어 다니며 살펴봐요.', enterNight: '밤이 되어 등이 켜졌어요. 포근한 우리 집이에요.', yard: '마당이에요. 대문으로 나가면 마을이에요.',
     locked: '이 방은 마을이 삼 단계가 되거나, 마당 공사판에서 넓은 집으로 고치면 열려요.', whoHome: '순이 할머니',
     washDone: '뽀득뽀득! 손이 깨끗해졌어요.', teethDone: '치카치카! 이가 반짝반짝해요.', bathDone: '뽀송뽀송! 깨끗하게 씻었어요.',
-    basin: '세면대에서 무엇을 할까요?', eatNone: '먹을 것이 없어요. 농장에서 거두거나 부엌에서 요리해 봐요.', eatAsk: '무엇을 먹을까요?', eatDone: '냠냠! 골고루 먹으면 튼튼해져요.', eatAfter: '밥을 먹었으니 이따가 이를 닦아요.',
+    basin: '세면대에서 무엇을 할까요?', toilet: '변기에 앉아 쉬를 하고 물을 내렸어요. 쏴아!', toiletWash: '화장실에 다녀오면 꼭 손을 씻어요. 세면대로 가요.', eatNone: '먹을 것이 없어요. 농장에서 거두거나 부엌에서 요리해 봐요.', eatAsk: '무엇을 먹을까요?', eatDone: '냠냠! 골고루 먹으면 튼튼해져요.', eatAfter: '밥을 먹었으니 이따가 이를 닦아요.',
     goWash: '맞아요! 부엌 개수대에서 손을 씻고 와요.', cookAsk: '무엇을 만들까요?', cookNone: '재료가 모자라요. 농장과 숲에서 재료를 모아 와요.', cookFire: '순이 할머니가 불을 켜 주셨어요. 보글보글 요리해요.', cookDone: '맛있는 요리가 다 됐어요! 식탁에서 먹어요.',
     tidy: '장난감을 상자에 쏙 넣었어요.', tidyAll: '장난감을 모두 정리했어요! 방이 깨끗해졌어요.', toybox: '장난감 상자예요. 바닥에 있는 장난감을 눌러 정리해요.', toyboxDone: '오늘은 장난감이 모두 제자리에 있어요.',
     water: '쪼르르! 화분이 물을 마셨어요.', watered: '오늘은 물을 주었어요. 흙이 촉촉해요.', read: '책을 읽어요. 마을에서 배운 낱말이 나와요.', readDone: '책을 다 읽었어요! 읽을수록 아는 낱말이 늘어나요.',
@@ -382,6 +382,8 @@
     // 욕실
     out.push(A('home_basin', 1740, 410, 210, { id: 'hm_basin', emoji: '🚰', col: { box: [110, 36] }, noShadow: 1, name: '세면대', label: '🪥 씻기', act: editing ? null : basin, badge: h.day.teeth ? null : '🪥' }));
     out.push(A('home_bath', 2150, 440, 150, { id: 'hm_bath', emoji: '🛁', col: { box: [210, 50] }, noShadow: 1, name: '욕조', label: '🛁 목욕하기', act: editing ? null : bath, badge: h.day.bath ? null : '🫧' }));
+    const BD = window.Buddy; // 변기: 유아 단짝이 쉬가 마려우면 buddy.js 가 같이 데려간다
+    out.push(A('home_toilet', 1905, 418, 150, { id: 'hm_toilet', emoji: '🚽', col: { box: [90, 36] }, noShadow: 1, name: '변기', label: BD && BD.pottyNeed() ? '🚽 단짝 변기에 데려가기' : '🚽 화장실 가기', act: editing ? null : () => { if (!(BD && BD.pottyTap())) toilet(); }, badge: BD && BD.pottyNeed() ? '🚽' : null }));
     // 거실
     out.push({ id: 'hm_clock', x: 1380, y: 960, z: 959.5, h: 150, w: 90, deco: 1, draw: drawClock });
     out.push({ id: 'hm_photo', x: 1200, y: 990, z: 959.4, h: 170, w: 330, draw: drawPhotos, reach: 60, label: '🖼️ 사진 벽 보기', act: editing ? null : photos });
@@ -485,6 +487,11 @@
     if (!h.day.teeth) { const r = await ask('teeth'); if (r.skip) return; }
     C.sfx('magic'); sparkle(['#ffffff', '#c9f0ff']);
     act('🪥', 2.2, () => { did('teeth'); C.sfx('good'); C.tell(SAYH.teethDone); if (then) C.later(900, then); });
+  }
+  /** 변기: 쉬 → 물 내리기 → 손 씻기(생활 습관) */
+  function toilet() {
+    C.sfx('tap');
+    act('🚽', 1.4, () => { C.sfx('whoosh'); sparkle(['#bfe8ff', '#ffffff', '#8fd0f0']); did('toilet'); C.tell(SAYH.toilet); C.later(1500, () => { C.tell(SAYH.toiletWash); C.W().walkTo('hm_basin', true); }); });
   }
   async function bath() {
     const h = hm();
@@ -922,7 +929,7 @@
     const c = cv.getContext('2d'), k = cv.width / AW, h = hm(), cat = catalog();
     c.setTransform(k, 0, 0, k, 0, 0); paintHouse(c);
     let ok = true;
-    const FIX = [['home_stove', 940, 404, 170], ['home_sink', 1130, 404, 170], ['home_fridge', 1310, 408, 220], ['home_table', 1180, 640, 150], ['home_basin', 1740, 410, 210], ['home_bath', 2150, 440, 150], ['home_phone', 1560, 1050, 120], ['home_toybox', 800, 1300, 110], ['home_plantpot', 1640, 1320, 120]];
+    const FIX = [['home_stove', 940, 404, 170], ['home_sink', 1130, 404, 170], ['home_fridge', 1310, 408, 220], ['home_table', 1180, 640, 150], ['home_basin', 1740, 410, 210], ['home_toilet', 1905, 418, 150], ['home_bath', 2150, 440, 150], ['home_phone', 1560, 1050, 120], ['home_toybox', 800, 1300, 110], ['home_plantpot', 1640, 1320, 120]];
     const list = FIX.map(([a, x, y, hh]) => ({ a, x, y, hh, z: y })).concat(h.items.map((it) => { const f = cat[it.f]; return f ? { a: f.art, x: it.x, y: it.y, hh: f.h, z: f.kind === 'rug' ? -1 : f.kind === 'wall' ? it.y + 39 : it.y, fl: it.fl } : null; }).filter(Boolean));
     INDOOR.forEach((r) => { if (open(r)) r.win.forEach((wx) => { c.fillStyle = '#fffaf0'; c.fillRect(wx - 84, r.y0 - 189, 168, 130); c.fillStyle = '#9fd4f5'; c.fillRect(wx - 75, r.y0 - 180, 150, 112); const cu = byId(CURT, h.curt[r.id] || 'c_yellow') || CURT[0]; c.fillStyle = cu.c[0]; c.fillRect(wx - 96, r.y0 - 196, 40, 150); c.fillRect(wx + 56, r.y0 - 196, 40, 150); }); });
     list.sort((a, b) => a.z - b.z).forEach((o) => { const im = img(`assets/village/${o.a}.webp`); if (!im) { ok = false; return; } const w = (im.naturalWidth / im.naturalHeight) * o.hh; c.save(); c.translate(o.x, o.y); if (o.fl === -1) c.scale(-1, 1); c.drawImage(im, -w / 2, -o.hh, w, o.hh); c.restore(); });

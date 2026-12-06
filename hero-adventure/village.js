@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js'], EXT_VER = '10';
+  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js'], EXT_VER = '10';
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -1745,7 +1745,7 @@
         ${extCall('parentHtml').join('')}
         ${PGM.parentHtml()}
         ${HM.parentHtml()}
-        ${BD.parentHtml()}
+        ${BD.parentHtml()}${window.PetNeeds ? window.PetNeeds.parentHtml() : ''}
         ${FR.parentHtml()}
         ${monthHtml()}
         <section><h3>오늘 아이와 나눌 이야기</h3><ul class="vp-talk">${talkList().map((q) => `<li>${q}</li>`).join('')}</ul></section>
@@ -1966,5 +1966,5 @@
     });
   }
 
-  window.Village = { care: (k) => BD.ask(k), init, open, enter, stop, lobby, summary, parent, rest, lines, coreLines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
+  window.Village = { care: (k) => BD.ask(k), weather: () => ({ part: sky().part, rain: rainToday(), season: season().id }), init, open, enter, stop, lobby, summary, parent, rest, lines, coreLines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
 })();

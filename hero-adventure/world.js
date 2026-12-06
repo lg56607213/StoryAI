@@ -302,7 +302,7 @@
     S.hero.chase = 0;
     if (hit) return goTo(hit);
     const q = S.pal; // 단짝을 누르면 단짝과 할 수 있는 일이 열린다
-    if (hooks.palTap && hooks.pal && hooks.pal() && Math.abs(wx - q.x) < 52 && wy > q.y - (q.h || 100) - 24 && wy < q.y + 24 && hooks.palTap()) return;
+    if (hooks.palTap && hooks.pal && hooks.pal() && Math.abs(wx - q.x) < Math.max(64, (q.h || 100) * 0.6) && wy > q.y - (q.h || 100) - 44 && wy < q.y + 30 && hooks.palTap()) return; // 아이 손가락에 맞게 넉넉히
     S.goal = null; S.dest = [wx, wy]; S.path = findPath(wx, wy); S.tap = { x: wx, y: wy, t: 0 }; S.hero.stuck = 0; S.hero.retry = 0;
   }
   function bind() {
