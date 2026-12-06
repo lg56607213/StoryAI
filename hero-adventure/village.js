@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js'], EXT_VER = '8';
+  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js'], EXT_VER = '9';
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -1854,7 +1854,7 @@
       built: () => SITES.filter((s) => s.id !== 'house' && hasBuilt(s.id)) });
     HM.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, later, overlay, closeOverlay, pic, ipic, npic, art, vsrc, esrc, item, ITEMS, NPCS, FOLK: WD.FOLK, COLLECT, ALL_FURN, travel, refresh: refreshWorld, today, dayNo, hash, rain: rainToday, sky0: sky, level, stars: coins, pay, payFail, hud,
       gstat, wk, mon, learned, friendOf, FRIEND, NUM, batchim, quiz: PGM.quiz, pick, paint, reqDone: () => reqState().done.length });
-    BD.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, later, overlay, closeOverlay, pic, art, vsrc, esrc, travel, refresh: refreshWorld, today, dayNo, hash, sky0: sky, level, hud, batchim,
+    BD.init({ api, T, W, sfx: (n) => S().sfx(n), FX, say, tell, later, overlay, closeOverlay, pic, art, vsrc, esrc, travel, refresh: refreshWorld, today, dayNo, hash, sky0: sky, level, hud, batchim, pay, payFail, stars: coins,
       NPCS, LOTS: WD.LOTS, GATES: WD.GATES, PG: WD.PG, area: () => area });
     W().init($('#vwCanvas'), {
       art: (id) => (window.EP1_ART || {})[id], suit: () => api.save().suit || 'hero', heroName: () => (api.save().hero && api.save().hero.name) || '',

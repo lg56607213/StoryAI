@@ -19,7 +19,31 @@
   const K = { fridge: [1310, 462], sink: [1130, 458], chair: [1010, 652], table: [1180, 640], bedA: [610, 486], bedB: [2140, 1092], tub: [1950, 540], potty: [1690, 668], mat: [1210, 1250], album: [1050, 1052], basin: [1740, 460], bath: [2150, 500], towel: [1850, 446] };
   // 마을의 빈터(이웃이 된 단짝의 집) — 다리를 안 고쳐도 갈 수 있는 곳
   const NL = [[1190, 1052], [1610, 664], [2046, 664], [2836, 1048]];
-  const LOOKS = ['bd_house_a', 'bd_house_b', 'bd_house_c'];
+  // 마을 빈터가 다 차면 '단짝 마을'(nbtown.js — 마을 북쪽 꽃 아치 너머 이웃 동네)에 집을 짓는다
+  const NB2 = [[520, 640], [980, 640], [1440, 640], [1900, 640], [520, 1280], [980, 1280], [1440, 1280], [1900, 1280]], NB_IN = [260, 980];
+  const LOTN = NL.length + NB2.length;
+  const lotPos = (i) => (i < NL.length ? NL[i] : NB2[i - NL.length]);
+  const lotArea = (i) => (i < NL.length ? 'village' : 'nbtown');
+  // 이웃 단짝의 집 모양: 앞의 셋은 처음부터, 나머지는 별로 한 번 사면 어느 단짝 집에나 쓸 수 있다
+  const LOOKS = ['bd_house_a', 'bd_house_b', 'bd_house_c', 'bd_house_d', 'bd_house_e', 'bd_house_f', 'bd_house_g', 'bd_house_h'];
+  const LOOKN = [['버섯 지붕 집', 0], ['파란 지붕 집', 0], ['풀잎 지붕 집', 0], ['작은 한옥', 150], ['나무 위 오두막', 200], ['동그란 흙집', 150], ['등대 집', 250], ['케이크 집', 200]];
+  // 단짝 옷 · 장신구: 별로 사서(한 번 사면 계속) 머리 · 목 · 등에 하나씩 입힌다. 돌보기 · 놀이 장면에서도 입고 있다
+  const WEAR = [
+    { id: 'ribbon', slot: 'head', name: '리본 머리핀', icon: '🎀', star: 40, sc: 0.7, dx: 0.14, tip: '리본 머리핀을 꽂았어요. 참 귀여워요!' },
+    { id: 'party', slot: 'head', name: '고깔모자', icon: '🥳', star: 60, sc: 1.1, tip: '고깔모자를 썼어요. 오늘은 신나는 날이에요!' },
+    { id: 'straw', slot: 'head', name: '밀짚모자', icon: '👒', star: 80, tip: '햇볕이 뜨거운 날에는 모자를 써서 머리를 지켜요.' },
+    { id: 'beanie', slot: 'head', name: '털모자', icon: '🧶', star: 80, tip: '추운 날에는 털모자로 머리를 따뜻하게 해요.' },
+    { id: 'flower', slot: 'head', name: '꽃 화관', icon: '🌼', star: 100, sc: 0.8, dy: -0.04, tip: '꽃 화관을 썼어요. 꽃은 꺾지 않고 떨어진 꽃잎으로 만들었대요.' },
+    { id: 'helmet', slot: 'head', name: '자전거 안전모', icon: '⛑️', star: 120, tip: '자전거나 킥보드를 탈 때는 꼭 안전모를 써요.' },
+    { id: 'bowtie', slot: 'neck', name: '나비넥타이', icon: '🎗️', star: 50, tip: '나비넥타이를 맸어요. 멋진 날에 어울려요.' },
+    { id: 'bell', slot: 'neck', name: '방울 목걸이', icon: '🔔', star: 60, tip: '딸랑딸랑! 어디 있는지 소리로 알 수 있어요.' },
+    { id: 'scarf', slot: 'neck', name: '목도리', icon: '🧣', star: 80, tip: '목도리로 목을 감싸면 감기에 덜 걸려요.' },
+    { id: 'cape', slot: 'back', name: '망토', icon: '🦸', star: 150, tip: '망토를 둘렀어요. 남을 돕는 마음이 진짜 힘이에요.' },
+    { id: 'bag', slot: 'back', name: '꼬마 가방', icon: '🎒', star: 100, tip: '꼬마 가방을 멨어요. 소풍 갈 준비 끝!' },
+    { id: 'wings', slot: 'back', name: '나비 날개', icon: '🦋', star: 200, tip: '나비 날개를 달았어요. 진짜 나비는 날개를 만지면 다치니까 눈으로만 봐요.' },
+  ];
+  const WR = Object.fromEntries(WEAR.map((w) => [w.id, w]));
+  const SLOTN = { head: '머리', neck: '목', back: '등' };
   // 본을 보인 습관 → 단짝이 스스로 하는 일. job: 이웃이 되어 맡는 일 [이름, 일하는 곳(world_data LOTS), 하는 말]
   const TR = {
     greet: { icon: '👋', name: '먼저 인사하기', learn: '단짝이 친구를 보고 먼저 인사하는 법을 배웠어요!', own: '단짝이 주민에게 먼저 인사했어요.', job: ['편지 배달 도우미', 'post', '나는 요즘 우체국에서 편지를 날라. 만나는 이웃마다 먼저 인사해!'] },
@@ -36,13 +60,16 @@
     met: ['🐣', '처음 만난 날'], walk: ['👣', '첫 걸음마를 뗀 날'], spoon: ['🥄', '처음 숟가락으로 먹은 날'], meal: ['🍚', '처음 식탁에서 같이 먹은 날'], book: ['📖', '처음 그림책을 읽어 준 밤'],
     stroll: ['🌳', '처음 같이 산책한 날'], park: ['🛝', '놀이터에 처음 같이 간 날'], forest: ['🌰', '숲에 처음 같이 간 날'], harvest: ['🥕', '처음 같이 거둔 날'], friend: ['👋', '주민과 친구가 된 날'], learn: ['🌟', '본 대로 스스로 해낸 날'],
     s2: ['🎒', '어린이가 된 날'], s3: ['🚲', '청소년이 된 날'], s4: ['🎓', '다 자란 날'], move: ['📦', '이사하는 날'], warm: ['🏡', '집들이 한 날'], back: ['💌', '다시 돌아온 날'],
-    visit: ['🍽️', '단짝의 집에 처음 놀러 간 날'], meet: ['🎈', '밖에서 만나 같이 논 날'], over: ['🌙', '우리 집에서 같이 잔 밤'], sib: ['🧸', '동생을 같이 돌본 날'], letter: ['✉️', '첫 편지를 받은 날'],
+    visit: ['🍽️', '단짝의 집에 처음 놀러 간 날'], meet: ['🎈', '밖에서 만나 같이 논 날'], over: ['🌙', '우리 집에서 같이 잔 밤'], sib: ['🧸', '동생을 같이 돌본 날'], letter: ['✉️', '첫 편지를 받은 날'], look: ['🏠', '집 모양을 같이 고른 날'], dress: ['👗', '처음 옷을 입혀 준 날'],
   };
   const KEEPS = [['pebble', '🪨', '반들반들 조약돌'], ['clover', '🍀', '네 잎 클로버'], ['acorn', '🌰', '도토리 목걸이'], ['shell', '🐚', '예쁜 조개'], ['feather', '🪶', '고운 깃털'], ['leaf', '🍁', '빨간 단풍잎'], ['ring', '💍', '꽃반지'], ['draw', '🖼️', '단짝이 그린 그림']];
   const NLET = ['친구야, 잘 지내? 오늘 일을 하다가 친구 생각이 났어. 나를 키워 줘서 고마워.', '오늘은 하늘이 참 예뻤어. 다음에 같이 구름 구경 하자!', '친구가 가르쳐 준 대로 했더니 모두가 칭찬해 줬어. 다 친구 덕분이야.', '내 집 창가에 꽃을 심었어. 꽃이 피면 꼭 보러 와!',
     '어제 재워 줘서 고마웠어. 친구네 집은 참 포근해.', '보고 싶어서 편지를 써. 내일 아침에 또 인사하러 갈게!'];
   // 해설이 읽는 말
   const L = {
+    wrMenu: '단짝에게 어떤 옷을 입혀 줄까요? 머리, 목, 등에 하나씩 입힐 수 있어요.', wrShop: '단짝 옷가게예요! 단짝에게 어울리는 옷을 골라 봐요.', wrOff: '옷을 벗어서 옷장에 잘 넣어 두었어요.', wrShort: '별이 조금 모자라요. 마을 일을 하고 다시 와요.',
+    wrThink: '사기 전에 생각해요. 꼭 필요한 건가요, 갖고 싶은 건가요? 둘 다 괜찮아요. 별이 얼마 남는지도 살펴봐요.',
+    lookAsk: '단짝이 사는 집이니까 단짝이 좋아하는 모양으로 같이 골라요.', lookSame: '지금 사는 집 모양이에요.', lookDone: '집 모양이 바뀌었어요! 목수 아저씨들이 뚝딱뚝딱 고쳐 주었어요.', visitGo: '단짝네 집으로 가요.',
     menu: '단짝이랑 무엇을 할까요?', asleep: '쉿, 단짝이 코 자고 있어요. 잠자리에 가면 깨워 줄 수 있어요.', full: '단짝은 지금 배가 불러요. 조금 뒤에 먹어요.', notSleepy: '단짝은 아직 안 졸린가 봐요. 조금 더 놀아 줄까요?', tired: '단짝이 너무 졸려요. 먼저 재워 줄까요?',
     goHome: '집에 가서 해 줘요.', noPal: '아직 키우는 단짝이 없어요. 알을 골라 볼까요?', egg: '알이 친구를 기다리고 있어요. 톡톡 두드려 깨워 줘요.',
     welcome: '단짝이 달려와요! 보고 싶었대요. 다시 와 줘서 정말 기뻐해요.',
@@ -79,6 +106,7 @@
   const PT = { thanks: '고마워!', yum: '제일 좋아하는 거야!', night: '잘 자, 친구! 내일 또 놀자.', morning: '잘 잤다! 좋은 아침!', table: '오늘은 내가 차렸어! 같이 먹자.', hi: '안녕하세요!', share: '이거 반 나눠 줄게!', miss: '보고 싶었어!', help: '내가 도와줄게!', self: '나 혼자서도 할 수 있어!' };
   // 이웃이 된 단짝이 하는 말
   const NT = {
+    look: '와, 새 집이 정말 마음에 들어! 같이 골라 줘서 고마워.',
     hi: ['좋은 아침! 인사하러 왔어.', '친구야, 안녕! 오늘도 반가워.', '잘 잤어? 얼굴 보러 왔지!'], miss: '오랜만이야! 정말 보고 싶었어. 와 줘서 기뻐!', baby: '동생은 잘 잤어? 내가 많이 도와줄게.',
     inv: { playground: '오늘 같이 놀이터에 갈래?', trail: '오늘 같이 숲에 갈래?', river: '오늘 같이 개울에 갈래?' }, invYes: '좋아! 먼저 가서 기다릴게.', invNo: '괜찮아! 다음에 같이 놀자.',
     meet: '와 줬구나! 기다리고 있었어.', bye: '오늘 정말 재미있었어! 또 놀자.', home: '어서 와! 우리 집에 놀러 와 줘서 고마워.', eat: '많이 먹어! 내가 차렸어.', over: '우와, 신난다! 저녁에 갈게.', overHi: '초대해 줘서 고마워! 같이 자자.',
@@ -322,6 +350,7 @@
     if (p.asleep && C.area() !== 'home') return null;
     const id = `pal_${p.kind}_${p.stage}_sleep`;
     if (ART()[id]) k.sleep = C.vsrc(id);
+    k.wear = wearList(wr().on);
     return k;
   }
 
@@ -720,15 +749,15 @@
   }
 
   // ── 독립 = 이웃 되기 ──
-  const freeLot = () => { const used = nbs().map((g) => g.lot); return [0, 1, 2, 3].find((i) => !used.includes(i)); };
-  const lookOf = (g) => LOOKS[(g.look == null ? C.hash(String(g.born)) : g.look) % LOOKS.length];
+  const freeLot = () => { const used = nbs().map((g) => g.lot); for (let i = 0; i < LOTN; i++) if (!used.includes(i)) return i; return null; };
+  const lookOf = (g) => LOOKS[(g.look == null ? C.hash(String(g.born)) % 3 : g.look) % LOOKS.length];
   const topTrait = () => { const b = bd(); return TRK.slice().sort((x, y) => (b.tr[y] || 0) + (b.own[y] || 0) * 2 - (b.tr[x] || 0) - (b.own[x] || 0) * 2)[0]; };
   /** 예전 방식으로 떠났던 단짝이 돌아와 집을 짓는다(잃는 것 없이 옮긴다) */
   function migrate() {
     const b = bd(), list = gone().filter((g) => g.lot == null);
     if (!list.length) return false;
     list.forEach((g) => { g.lot = -1; }); // 일단 모두 '옆 마을'로 적고, 가까운 차례대로 빈터에 집을 짓는다
-    list.slice(-4).reverse().forEach((g) => { const f = freeLot(); if (f == null) return; g.lot = f; g.look = C.hash(String(g.born)) % 3; g.job = TRK[C.hash(`${g.kind}${g.born}`) % TRK.length]; g.moved = C.today(); album('back', { born: g.born, kind: g.kind, stage: 4, name: g.name }); });
+    list.slice(-LOTN).reverse().forEach((g) => { const f = freeLot(); if (f == null) return; g.lot = f; g.look = C.hash(String(g.born)) % 3; g.job = TRK[C.hash(`${g.kind}${g.born}`) % TRK.length]; g.moved = C.today(); album('back', { born: g.born, kind: g.kind, stage: 4, name: g.name }); });
     b.day.did.back = 1; C.api.persist();
     return true;
   }
@@ -744,13 +773,15 @@
     C.overlay(`<h2>📦 ${esc(nm)}의 이사하는 날</h2><span class="bd-big"><img src="${petSrc(p.kind, 4)}" alt="" draggable="false"></span><p>${L.moveAsk}</p><div class="vl-row center"><button class="big-btn small ghost" data-x>조금 이따가</button><button class="big-btn small go" data-bdmv>도와줄게! ▶</button></div>`, (e) => {
       if (!e.target.closest('[data-bdmv]')) return;
       C.closeOverlay(); C.sfx('good');
-      if (C.area() !== 'village') C.travel('village', null, () => scene(moveScene)); else scene(moveScene);
+      const ar = lotArea(freeLot());
+      if (C.area() !== ar) C.travel(ar, null, () => scene(moveScene)); else scene(moveScene);
     });
     C.later(300, () => C.say(L.moveAsk));
   }
   async function moveScene() {
-    const p = P(), a = A.h, q = A.q, lot = freeLot(), N = NL[lot], H = C.LOTS.house, nm = pname(), look = C.hash(String(p.born)) % 3;
-    await hgo(H[0] + 20, H[1] + 110); a.dir = 'down'; await pgo(a.x + 70, a.y + 4);
+    const p = P(), a = A.h, q = A.q, lot = freeLot(), N = lotPos(lot), H = C.LOTS.house, nm = pname(), look = C.hash(String(p.born)) % 3;
+    const S0 = lotArea(lot) === 'village' ? [H[0] + 20, H[1] + 110] : NB_IN;
+    await hgo(S0[0], S0[1]); a.dir = 'down'; await pgo(a.x + 70, a.y + 4);
     const b1 = prop({ id: 'bd_box', emo: '📦', on: 'h', hand: 1, h: 44 }), b2 = prop({ id: 'bd_box', emo: '📦', on: 'q', dx: 0, dy: -70, h: 40 });
     C.tell(L.moveGo); await wait(0.8); q.mode = 'hand';
     await hgo(N[0] - 150, N[1] + 96, 320); a.dir = 'right'; q.mode = 'free'; await pgo(N[0] + 150, N[1] + 96); q.face = -1;
@@ -769,7 +800,8 @@
     C.tell(NT.move2, nm); await wait(2.2);
     void house;
     const kind = p.kind, job = topTrait();
-    Pet().depart({ lot, look, job, moved: C.today() });
+    const wear = Object.assign({}, wr().on); wr().on = {}; // 입던 옷은 그대로 입고 이사 간다(산 옷은 옷장에 남아 다음 단짝에게도 입힐 수 있다)
+    Pet().depart({ lot, look, job, moved: C.today(), wear });
     A.q.hide = 1; // 이제 단짝은 제 집에 산다(그 자리에 이웃으로 선다)
     bd().day.hi = 1; C.api.persist();
     C.later(600, () => { C.overlay(`<h2>🏡 ${esc(nm)}${C.batchim(nm) ? '이' : '가'} 이웃이 되었어요!</h2><span class="bd-big"><img src="${petSrc(kind, 4)}" alt="" draggable="false"></span><p>${L.moveDone}</p><p class="vl-sub">맡은 일: ${TR[job].icon} ${TR[job].job[0]} — 친구가 본을 보여 준 '${TR[job].name}'${C.batchim(TR[job].name) ? '을' : '를'} 살려요.</p><div class="vl-row center"><button class="big-btn small ghost" data-x>마을에 있을래요</button><button class="big-btn small go" data-bdegg>🥚 새 알 고르기</button></div>`, (e) => { if (e.target.closest('[data-bdegg]')) { C.closeOverlay(); C.api.go('pet'); } }); C.say(L.moveDone); });
@@ -807,12 +839,14 @@
     if (!b.day.inv || b.day.inv.st !== 1) opts.push('<button class="vl-opt" data-bdm="play"><i>🎈</i><b>놀이터에서 만나자</b></button>');
     if (!night) opts.push('<button class="vl-opt" data-bdm="visit"><i>🍽️</i><b>집에 놀러 가기</b></button>');
     if (!b.day.over) opts.push('<button class="vl-opt" data-bdm="over"><i>🌙</i><b>우리 집에서 자고 가</b></button>');
+    if (!night) opts.push('<button class="vl-opt" data-bdm="look"><i>🏠</i><b>집 모양 같이 고르기</b></button>');
     C.overlay(`<h2>${esc(g.name)}</h2><span class="bd-big sm"><img src="${petSrc(g.kind, 4)}" alt="" draggable="false"></span><p>${j.job[2]}</p><p class="vl-sub">${j.icon} ${j.job[0]}</p><div class="vl-opts">${opts.join('')}</div>`, (e) => {
       const k = (e.target.closest('[data-bdm]') || { dataset: {} }).dataset.bdm; if (!k) return;
       C.closeOverlay();
       if (k === 'hi') { C.sfx('good'); saw('greet'); g.hi = (g.hi || 0) + 1; C.api.persist(); return C.tell([NT.hi[g.hi % 3], NT.talk], g.name); }
       if (k === 'play') return invite(g, 'playground');
       if (k === 'visit') return visit(g);
+      if (k === 'look') return houseLook(g);
       if (k === 'over') { b.day.over = { id: g.born }; C.api.persist(); C.sfx('fanfare'); C.tell(NT.over, g.name); C.later(2600, () => C.tell(L.overAsk)); }
     });
     C.later(300, () => C.say(j.job[2]));
@@ -820,8 +854,9 @@
   /** 놀러 가기: 문을 두드리면 단짝이 나와 상을 차려 준다 */
   function visit(g) {
     if (part() === 3) { C.sfx('pop'); return C.tell(L.visitNight); }
-    if (C.area() !== 'village') return;
-    const N = NL[g.lot], e = W().ent(`bd_nb_${g.born}`);
+    const ar = lotArea(g.lot);
+    if (C.area() !== ar) { C.tell(L.visitGo); return C.travel(ar, null, () => C.later(900, () => visit(g))); }
+    const N = lotPos(g.lot), e = W().ent(`bd_nb_${g.born}`);
     scene(async () => {
       const a = A.h, q = A.q;
       await hgo(N[0] - 40, N[1] + 70); a.dir = 'up'; C.tell(L.visitKnock);
@@ -922,6 +957,65 @@
   // ── 세워 두는 것 ──
   function noPal() { const sv = C.api.save(); C.sfx('pop'); C.overlay(`<h2>🥚 단짝</h2><p>${sv.pet ? L.egg : L.noPal}</p><div class="vl-row center"><button class="big-btn small ghost" data-x>다음에</button><button class="big-btn small go" data-bdegg>${sv.pet ? '알 깨우러 가기 ▶' : '알 고르러 가기 ▶'}</button></div>`, (e) => { if (e.target.closest('[data-bdegg]')) { C.closeOverlay(); C.api.go('pet'); } }); C.say(sv.pet ? L.egg : L.noPal); }
   const need = () => { const p = P(); if (!p || p.asleep) return ''; const l = lv(); return p.ev ? '🩹' : p.poop && l <= 1 ? (l ? '🚽' : '🧷') : p.st.food < 35 ? (l ? '🍚' : '🍼') : p.st.rest < 35 ? '💤' : p.st.clean < 35 ? '🫧' : p.st.fun < 35 ? '🎈' : ''; };
+  // ── 단짝 옷 · 집 모양 ──
+  function wr() { const b = bd(); if (!b.wr) b.wr = {}; ['own', 'on', 'hs'].forEach((k) => { if (!b.wr[k] || typeof b.wr[k] !== 'object') b.wr[k] = {}; }); return b.wr; }
+  function wearList(on) {
+    if (!on || !C) return null;
+    const l = ['back', 'neck', 'head'].map((s) => WR[on[s]]).filter(Boolean);
+    return l.length ? l.map((w) => ({ slot: w.slot, src: C.vsrc(`wr_${w.id}`), emoji: w.icon, sc: w.sc, dx: w.dx, dy: w.dy })) : null;
+  }
+  /** 사기 전에 한 번 생각한다: 꼭 필요한가, 갖고 싶은가 · 사고 나면 별이 얼마 남나 */
+  function think(name, star, icon, buy) {
+    const left = C.stars() - star;
+    C.overlay(`<h2>${icon} ${name}</h2><p>별 ⭐${star}개를 쓸까요?</p><div class="tr-safe"><div class="ok"><i>⭐</i><b>지금 별 ${C.stars()}개</b></div><div class="ok"><i>➡️</i><b>사고 나면 ${left}개</b></div></div><p class="vl-sub">${L.wrThink}</p><div class="vl-row center"><button class="big-btn small ghost" data-x>다음에 할래요</button><button class="big-btn small go" data-wrbuy>살래요 ▶</button></div>`, (e) => { if (e.target.closest('[data-wrbuy]')) buy(e.target.closest('[data-wrbuy]')); });
+    C.say(L.wrThink);
+  }
+  function wardrobe(shop) {
+    const p = P(), w = wr();
+    C.sfx('tap');
+    const draw = () => {
+      const cards = WEAR.map((x) => { const own = w.own[x.id], worn = p && w.on[x.slot] === x.id; return `<button class="bd-wr${worn ? ' on' : ''}${own ? ' own' : ''}" data-wr="${x.id}"><span>${C.pic(`wr_${x.id}`, x.icon)}</span><b>${x.name}</b><em>${worn ? '입었어요 ✅' : own ? (p ? `${SLOTN[x.slot]}에 입히기` : '가졌어요') : `⭐ ${x.star}`}</em></button>`; }).join('');
+      C.overlay(`<h2>${shop ? '👗 단짝 옷가게' : `👗 ${p ? esc(pname()) : '단짝'}의 옷장`}</h2>${p ? `<span class="bd-big sm"><img src="${petSrc(p.kind, p.stage)}" alt="" draggable="false"></span>` : ''}<p class="vl-sub">머리 · 목 · 등에 하나씩 입힐 수 있어요. 한 번 산 옷은 계속 입혀요. · 가진 별 ⭐${C.stars()}</p><div class="bd-wrs">${cards}</div>`, (e) => {
+        const b = e.target.closest('[data-wr]'); if (!b) return;
+        const x = WR[b.dataset.wr];
+        if (w.own[x.id]) {
+          if (!p) { C.sfx('pop'); return C.say(L.noPal); }
+          if (w.on[x.slot] === x.id) { delete w.on[x.slot]; C.sfx('pop'); C.say(L.wrOff); } else { w.on[x.slot] = x.id; C.sfx('good'); C.say(x.tip); const q = W().pal(); q.hopT = 1; count('wr_on'); album('dress'); }
+          C.api.persist(); return draw();
+        }
+        if (C.stars() < x.star) { C.sfx('nope'); C.FX().shake(b); return C.say(L.wrShort); }
+        think(x.name, x.star, x.icon, (btn) => C.pay(x.star, `buddy:wear:${x.id}`, (ok) => {
+          if (!ok) return C.payFail(btn);
+          w.own[x.id] = 1; if (p) { w.on[x.slot] = x.id; album('dress'); } count('wr_buy'); C.api.persist(); C.hud();
+          C.sfx('fanfare'); if (p) { const q = W().pal(); q.hopT = 1.4; W().burst(q.x, q.y - 70, 12, ['#ffd0e4', '#fff', '#ffe08a']); }
+          draw(); C.say(p ? `${x.name}${C.batchim(x.name) ? '을' : '를'} 샀어요! ${x.tip}` : `${x.name}${C.batchim(x.name) ? '을' : '를'} 샀어요! 단짝이 생기면 입혀 줘요.`);
+        }));
+      });
+    };
+    draw();
+    C.later(300, () => C.say(shop ? L.wrShop : L.wrMenu));
+  }
+  function houseLook(g) {
+    const w = wr();
+    C.sfx('tap');
+    const cur = g.look == null ? C.hash(String(g.born)) % 3 : g.look;
+    const draw = () => C.overlay(`<h2>🏠 ${esc(g.name)}의 집 모양</h2><p>${L.lookAsk}</p><div class="bd-wrs">${LOOKS.map((id, i) => { const own = LOOKN[i][1] === 0 || w.hs[i]; return `<button class="bd-wr${i === cur ? ' on' : ''}${own ? ' own' : ''}" data-lk="${i}"><span>${C.pic(id, '🏠')}</span><b>${LOOKN[i][0]}</b><em>${i === cur ? '지금 집 ✅' : own ? '이걸로 바꾸기' : `⭐ ${LOOKN[i][1]}`}</em></button>`; }).join('')}</div><p class="vl-sub">한 번 산 모양은 다른 단짝 집에도 쓸 수 있어요. · 가진 별 ⭐${C.stars()}</p>`, (e) => {
+      const b = e.target.closest('[data-lk]'); if (!b) return;
+      const i = +b.dataset.lk, nm = LOOKN[i][0];
+      if (i === cur) { C.sfx('pop'); return C.say(L.lookSame); }
+      const apply = () => {
+        g.look = i; C.api.persist(); C.closeOverlay(); C.refresh(); C.sfx('fanfare');
+        const N = lotPos(g.lot); if (C.area() === lotArea(g.lot)) W().burst(N[0], N[1] - 120, 18);
+        album('look', { born: g.born, kind: g.kind, stage: 4, name: g.name }); count('look');
+        C.tell([L.lookDone, NT.look], g.name);
+      };
+      if (LOOKN[i][1] === 0 || w.hs[i]) return apply();
+      if (C.stars() < LOOKN[i][1]) { C.sfx('nope'); C.FX().shake(b); return C.say(L.wrShort); }
+      think(nm, LOOKN[i][1], '🏠', (btn) => C.pay(LOOKN[i][1], `buddy:house:${LOOKS[i]}`, (ok) => { if (!ok) return C.payFail(btn); w.hs[i] = 1; C.hud(); apply(); }));
+    });
+    draw();
+    C.later(300, () => C.say(L.lookAsk));
+  }
   function homeEnts(out) {
     const p = P(), l = lv(), b = bd(), sv = C.api.save(), nt = part() >= 2;
     const B = bedAt(Math.max(0, l)), cradle = l <= 1;
@@ -930,7 +1024,7 @@
     out.push(C.art('bd_album', K.album[0], K.album[1], 86, { id: 'bd_album', emoji: '📔', col: { r: 18 }, label: '📔 추억 앨범 보기', act: albumOpen }));
     out.push({ id: 'bd_fx', x: 0, y: 0, h: 10, w: 10, z: 99990, deco: 1, upd: fxUpd, draw: drawFx });
     const ov = b.day.over && !b.day.over.done ? nbOf(b.day.over.id) : null;
-    if (ov) out.push({ id: 'bd_over', x: 470, y: 640, h: 132, w: 110, src: petSrc(ov.kind, 4), name: ov.name, hi: '안녕!', badge: '🌙', label: '🌙 같이 잘 준비하기', act: () => sleepover(ov) });
+    if (ov) out.push({ id: 'bd_over', x: 470, y: 640, h: 132, w: 110, src: petSrc(ov.kind, 4), wear: wearList(ov.wear), name: ov.name, hi: '안녕!', badge: '🌙', label: '🌙 같이 잘 준비하기', act: () => sleepover(ov) });
     if (!p) return;
     const hungry = !p.asleep && p.st.food < 95 && (p.st.food < 35 || !b.day.did.feed);
     if (l <= 1) out.push(C.art('bd_chair', K.chair[0], K.chair[1], 128, { id: 'bd_chair', emoji: '🪑', col: { r: 22 }, label: l ? '🥣 밥 먹여 주기' : '🍼 우유 먹여 주기', badge: hungry ? (l ? '🥣' : '🍼') : null, act: feedStart }));
@@ -941,19 +1035,20 @@
     if (l === 1) out.push(C.art('bd_potty', K.potty[0], K.potty[1], 74, { id: 'bd_potty', emoji: '🚽', col: { r: 20 }, label: '🚽 변기에 같이 가기', badge: p.poop && !p.asleep ? '🚽' : null, act: () => (p.poop ? pottyStart() : C.tell('쉬가 마려우면 여기로 같이 와요.')) }));
     out.push(C.art('bd_playmat', K.mat[0], K.mat[1], 84, { id: 'bd_mat', emoji: '🧸', noShadow: 1, flat: 1, d: 84, label: '🧸 단짝이랑 놀기', badge: !p.asleep && (p.st.fun < 35 || !b.day.did.play) ? '🎈' : null, act: playMenu }));
     const sb = todayNb();
-    if (sb && !ov && !b.day.did.sib && l <= 2 && part() < 3 && C.hash(`${C.today()}|sib`) % 3 !== 1) out.push({ id: 'bd_sib', x: 1010, y: 1200, h: 132, w: 110, src: petSrc(sb.kind, 4), name: sb.name, hi: '동생 보러 왔어!', badge: '🧸', label: '🧸 같이 동생 돌보기', act: () => sibling(sb) });
+    if (sb && !ov && !b.day.did.sib && l <= 2 && part() < 3 && C.hash(`${C.today()}|sib`) % 3 !== 1) out.push({ id: 'bd_sib', x: 1010, y: 1200, h: 132, w: 110, src: petSrc(sb.kind, 4), wear: wearList(sb.wear), name: sb.name, hi: '동생 보러 왔어!', badge: '🧸', label: '🧸 같이 동생 돌보기', act: () => sibling(sb) });
   }
-  function villageEnts(out) {
+  function lotEnts(area, out) {
     const b = bd(), pt = part(), list = nbs(), tn = todayNb(), H = C.LOTS.house;
     out.push({ id: 'bd_fx', x: 0, y: 0, h: 10, w: 10, z: 99990, deco: 1, upd: fxUpd, draw: drawFx });
     list.forEach((g) => {
-      const N = NL[g.lot], j = TR[g.job] || TR.greet, jl = C.LOTS[j.job[1]];
-      out.push(C.art(lookOf(g), N[0], N[1], 236, { id: `bd_house_${g.born}`, emoji: '🏠', col: { box: [170, 50] }, name: `${g.name}의 집`, nameBg: 'rgba(255,240,246,.95)', glow: 190, glowY: 0.4, label: pt === 3 ? '🌙 자고 있어요' : '🚪 놀러 가기', act: () => visit(g) }));
+      const N = lotPos(g.lot), j = TR[g.job] || TR.greet, jl = C.LOTS[j.job[1]], home = lotArea(g.lot);
+      if (home === area) out.push(C.art(lookOf(g), N[0], N[1], 236, { id: `bd_house_${g.born}`, emoji: '🏠', col: { box: [170, 50] }, name: `${g.name}의 집`, nameBg: 'rgba(255,240,246,.95)', glow: 190, glowY: 0.4, label: pt === 3 ? '🌙 자고 있어요' : '🚪 놀러 가기', act: () => visit(g) }));
       if (pt === 3) return;
       const inv = b.day.inv && b.day.inv.st === 1 && b.day.inv.id === g.born, comes = !b.day.hi && tn === g && new Date().getHours() < 12;
       if (inv) return; // 약속한 곳에 먼저 가 있다
+      if ((comes || (pt === 1 && jl) ? 'village' : home) !== area) return; // 아침 인사 · 일하는 때는 마을에, 그 밖에는 제 집 앞에
       const at = comes ? [H[0] + 70, H[1] + 150] : pt === 1 && jl ? [jl[0] + 150, jl[1] + 70] : [N[0] + 100, N[1] + 86];
-      const e = { id: `bd_nb_${g.born}`, x: at[0], y: at[1], h: 132, w: 110, src: petSrc(g.kind, 4), name: `${g.name}${comes ? '' : pt === 1 ? ` · ${j.job[0]}` : ''}`, hi: comes ? null : '안녕!', badge: comes ? '👋' : null, label: '💬 이야기하기', act: () => nbMenu(g) };
+      const e = { id: `bd_nb_${g.born}`, x: at[0], y: at[1], h: 132, w: 110, src: petSrc(g.kind, 4), wear: wearList(g.wear), name: `${g.name}${comes ? '' : pt === 1 ? ` · ${j.job[0]}` : ''}`, hi: comes ? null : '안녕!', badge: comes ? '👋' : null, label: '💬 이야기하기', act: () => nbMenu(g) };
       if (comes) e.upd = (en, dt) => { // 나를 보면 달려와 인사한다
         if (A.on || bd().day.hi || performance.now() - enterAt < 2600) return; // 도착 인사가 끝난 뒤에
         const h = W().hero(), d = Math.hypot(h.x - en.x, h.y - en.y);
@@ -970,14 +1065,14 @@
     if (!inv || inv.st !== 1 || inv.to !== area) return;
     const g = nbOf(inv.id); if (!g) return;
     const at = MEET[area]();
-    out.push({ id: 'bd_meet', x: at[0], y: at[1], h: 132, w: 110, src: petSrc(g.kind, 4), name: g.name, hi: '여기야!', badge: '🎈', label: '🎈 같이 놀기', act: () => meet(g) });
+    out.push({ id: 'bd_meet', x: at[0], y: at[1], h: 132, w: 110, src: petSrc(g.kind, 4), wear: wearList(g.wear), name: g.name, hi: '여기야!', badge: '🎈', label: '🎈 같이 놀기', act: () => meet(g) });
   }
   /** 그곳에 세울 것을 더한다(village.js 의 buildEnts 가 부른다) */
   function ents(area, list) {
     if (!C) return list;
     const out = [];
-    if (area === 'home') homeEnts(out); else if (area === 'village') villageEnts(out); else meetEnts(area, out);
-    if (area === 'village') { const hs = nbs().map((g) => NL[g.lot]); if (hs.length) list = list.filter((e) => !e.deco || e.glow || !hs.some((N) => Math.abs(e.x - N[0]) < 190 && e.y > N[1] - 150 && e.y < N[1] + 250)); }
+    if (area === 'home') homeEnts(out); else if (area === 'village' || area === 'nbtown') lotEnts(area, out); else meetEnts(area, out);
+    if (area === 'village' || area === 'nbtown') { const hs = nbs().filter((g) => lotArea(g.lot) === area).map((g) => lotPos(g.lot)); if (hs.length) list = list.filter((e) => !e.deco || e.glow || !hs.some((N) => Math.abs(e.x - N[0]) < 190 && e.y > N[1] - 150 && e.y < N[1] + 250)); }
     return list.concat(out);
   }
   function fxUpd(e, dt) { step(dt); const h = W().hero(); e.x = h.x; e.y = h.y; }
@@ -1054,7 +1149,7 @@
     const o = (k, i, t, hot) => `<button class="vl-opt${hot ? ' hot' : ''}" data-bdc="${k}"><i>${i}</i><b>${t}</b></button>`, n = need();
     const opts = p.asleep ? [o('sleep', '☀️', '깨워 주기')] : [o('feed', l ? '🍚' : '🍼', l >= 2 ? '같이 밥 먹기' : l ? '밥 먹여 주기' : '우유 먹여 주기', p.st.food < 35), o('play', '🧸', '놀아 주기', p.st.fun < 35), o('wash', '🫧', l >= 3 ? '씻을 때 도와주기' : l === 2 ? '같이 씻기' : '씻겨 주기', p.st.clean < 35), o('sleep', '🌙', l >= 4 ? '잘 자 인사하기' : '재워 주기', p.st.rest < 35)]
       .concat(p.poop && l <= 1 ? [o('potty', l ? '🚽' : '🧷', l ? '변기에 같이 가기' : '기저귀 갈아 주기', 1)] : []).concat(p.ev ? [o('sick', p.ev.type === 'mosq' ? '🪰' : '🩹', p.ev.type === 'mosq' ? '모기 쫓아 주기' : '아플 때 돌봐 주기', 1)] : []);
-    opts.push(o('album', '📔', '추억 앨범'));
+    opts.push(o('album', '📔', '추억 앨범'), o('wear', '👗', '옷 입히기'));
     const trs = TRK.filter((k) => b.tr[k]).map((k) => `<span class="bd-tr${learned(k) ? ' on' : ''}">${TR[k].icon} ${TR[k].name} <b>${learned(k) ? '배웠어요' : `${b.tr[k]}/${LEARN}`}</b></span>`).join('');
     C.overlay(`<h2>${esc(pname())} <small>${LV[l]} · ${Pet().dayOf()}일째</small></h2><span class="bd-big sm"><img src="${petSrc(p.kind, p.stage)}" alt="" draggable="false">${n ? `<u>${n}</u>` : ''}</span>${p.stage < 4 ? `<p class="vl-sub">🍚 이번 단계에 먹은 밥 ${Math.min(p.meals || 0, Pet().MEALS[p.stage])}/${Pet().MEALS[p.stage]} · 한 주에 한 단계씩 자라요</p>` : ''}<div class="vl-opts bd-opts">${opts.join('')}</div>${trs ? `<p class="vl-sub">친구를 보고 배우는 중</p><div class="bd-trs">${trs}</div>` : ''}`, (e) => {
       const k = (e.target.closest('[data-bdc]') || { dataset: {} }).dataset.bdc; if (!k) return;
@@ -1063,12 +1158,12 @@
     C.later(300, () => C.say(p.asleep ? L.asleep : L.menu));
     return true;
   }
-  const START = { feed: feedStart, sleep: sleepStart, wash: washStart, play: playMenu, potty: pottyStart, sick: sickStart, album: albumOpen, move: () => moveOffer(true) };
+  const START = { feed: feedStart, sleep: sleepStart, wash: washStart, play: playMenu, potty: pottyStart, sick: sickStart, album: albumOpen, wear: () => wardrobe(false), move: () => moveOffer(true) };
   /** 돌보기를 시작한다. 집에서 하는 일이면 집으로 먼저 간다(pet.js 의 단추도 여기로 온다) */
   function care(k) {
     if (!C || !START[k]) return;
     if (k === 'move') { if (Pet().leaving()) return moveOffer(true); k = 'play'; }
-    if (!P() && k !== 'album') return noPal();
+    if (!P() && k !== 'album' && k !== 'wear') return noPal();
     if (NEEDS_HOME.includes(k) && C.area() !== 'home') { C.tell(L.goHome); return C.travel('home', null, () => START[k]()); }
     START[k]();
   }
@@ -1129,6 +1224,7 @@
       <h3>아이가 본을 보인 것 <em>(단짝이 곁에서 보고 배웁니다)</em></h3>
       <table class="vp-table"><thead><tr><th></th><th>본을 보인 날</th><th>단짝의 배움</th><th>단짝이 스스로</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="vp-note">아이가 단짝 곁에서 인사·정리·양치·차례 지키기·나눔·고마워 말하기를 하면 하루에 한 번씩 적히고, ${LEARN}일이 쌓이면 단짝이 스스로 따라 합니다. 돌봄은 모두 무료이고, 오래 쉬어도 단짝이 아프거나 떠나지 않습니다.${ng ? ` 이웃이 된 단짝: ${ng}.` : ''}</p>
+      ${n.wr_buy || n.look ? `<p class="vp-note">단짝 옷 · 장신구 ${Object.keys(wr().own).length}가지(입혀 본 횟수 ${n.wr_on || 0}번) · 이웃 단짝 집 모양 고르기 ${n.look || 0}번 — 살 때마다 '꼭 필요한가, 갖고 싶은가'와 남는 별을 함께 보여 줍니다.</p>` : ''}
       <h3>추억 앨범 <em>(${b.al.length}장)</em></h3>${b.al.length ? `<div class="bd-cards">${b.al.slice().reverse().map(albCard).join('')}</div>` : '<p class="vp-note">단짝과 처음 한 일이 여기에 모입니다.</p>'}</section>`;
   }
   function lines() {
@@ -1136,6 +1232,8 @@
     const add = (v) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(add); };
     [L, PT, NT, NLET, TRN].forEach(add);
     TRK.forEach((k) => { add(TR[k].learn); add(TR[k].own); add(TR[k].job[2]); });
+    const j = (w, a, b) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b);
+    WEAR.forEach((x) => { add(x.tip); add(`${x.name}${j(x.name, '을', '를')} 샀어요! ${x.tip}`); add(`${x.name}${j(x.name, '을', '를')} 샀어요! 단짝이 생기면 입혀 줘요.`); });
     ['마을 산책은 마을에 가면 할 수 있어요.', '놀이터에서 같이 놀기는 놀이터에 가면 할 수 있어요.', '숲길 같이 걷기는 숲길에 가면 할 수 있어요.'].forEach(add);
     ['쉬가 마려우면 여기로 같이 와요.', '놀이터에서 단짝이 기다리고 있어요.', '숲길에서 단짝이 기다리고 있어요.', '개울에서 단짝이 기다리고 있어요.', '하나', '둘', '셋', '넷'].forEach(add);
     return out;
@@ -1153,7 +1251,7 @@
 
   window.Buddy = {
     init, ents, enter, leave, back, tick, todo, chips, chipTap, menu, care, ask, saw, hello, grew, pal, lines, parentHtml, albumHtml, albumOpen, mailNew, mailHtml, mailTap, lvOf,
-    has: () => !!(C && P()), LV, TR, PLAYS, ALB, NL, LEARN,
+    has: () => !!(C && P()), LV, TR, PLAYS, ALB, NL, LEARN, NBLOTS: NB2, WEAR, LOOKS, LOOKN, wardrobe, houseLook,
     get busy() { return A.on; },
     _A: A, _bd: () => bd(), _tap: (e) => (A.tap ? (A.tap.hit(e), true) : false), _fast: (k) => { A.fast = k; }, _play: (id) => play(id), _scene: scene, _visit: visit, _meet: meet, _nbMenu: nbMenu, _invite: invite, _sleepover: sleepover, _sibling: sibling, _migrate: migrate, _moveOffer: moveOffer, _checkGrow: checkGrow, _mailTick: mailTick, _nbs: nbs, _need: need,
   };

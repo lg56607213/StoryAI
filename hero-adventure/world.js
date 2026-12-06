@@ -527,7 +527,8 @@
     const im = pic(e.src), hop = e.hop > 0 ? Math.sin((0.4 - e.hop) * 7.85) * 12 : 0, bob = (e.wander || e.upd) && e.wm ? Math.abs(Math.sin(e.wb || 0)) * 6 : 0;
     const y = e.y - hop - bob - (e.lift || 0), flip = e.face === -1 !== !!e.flipArt;
     if (!e.flat && !e.noShadow) shadow(e.x, e.y, (e.col && (e.col.r || e.col.box[0] / 2.4)) || e.h * 0.26, 0.2);
-    if (im) sprite(im, e.x, y + (e.sink || 0), e.h, flip, e.alpha, e.rot || (e.wander && e.wm ? Math.sin(e.wb || 0) * 0.05 : 0));
+    if (im && e.wear) drawWear(e.wear, e.x, y + (e.sink || 0), e.h, flip, true);
+    if (im) { sprite(im, e.x, y + (e.sink || 0), e.h, flip, e.alpha, e.rot || (e.wander && e.wm ? Math.sin(e.wb || 0) * 0.05 : 0)); if (e.wear) drawWear(e.wear, e.x, y + (e.sink || 0), e.h, flip, false); }
     else if (e.emoji) { c.globalAlpha = e.alpha == null ? 1 : e.alpha; emoji(e.emoji, e.x, y, e.h * (e.emo || 0.8), flip); c.globalAlpha = 1; }
   }
   function drawTag(e) {
@@ -577,6 +578,17 @@
       if (h.dir !== 'up') { if (cim) sprite(cim, h.x + side * (carry.dx == null ? 44 : carry.dx), y - (carry.dy == null ? 30 : carry.dy), carry.h || 46, false); else emoji('🧺', h.x + side * 44, y - 30, 44); }
     }
   }
+  // 단짝 옷·장신구: 단짝 그림의 머리·목 위에, 등(망토·가방·날개)은 그림 뒤에 덧그린다. list = [{ slot, src, emoji, dy }]
+  const WEAR_AT = { head: [0.8, 0.34], neck: [0.3, 0.22], back: [0.12, 0.72] };
+  function drawWear(list, x, y, h, flip, back) {
+    if (!list || !list.length) return;
+    list.forEach((o) => {
+      if ((o.slot === 'back') !== back) return;
+      const A = WEAR_AT[o.slot] || WEAR_AT.head, wh = h * A[1] * (o.sc || 1), wy = y - h * (A[0] + (o.dy || 0)), im = o.src ? pic(o.src) : null;
+      if (im) sprite(im, x + (o.dx || 0) * h * (flip ? -1 : 1), wy, wh, flip, back ? 0.96 : 1);
+      else if (o.emoji) emoji(o.emoji, x, wy - wh / 2, wh * 0.9, flip);
+    });
+  }
   function drawPal() {
     const k = hooks.pal && hooks.pal();
     if (!k) return;
@@ -585,7 +597,10 @@
     const im = snooze || pic(o.src || k.src), kh = (k.h || 96) * (snooze ? (snooze.naturalWidth > snooze.naturalHeight * 1.15 ? 0.62 : 0.92) : 1) * (o.sc || 1); // 누운 그림은 낮게, 앉아서 조는 그림은 제 키로
     const lift = (o.lift || 0) + (snooze ? 0 : (k.fly ? 34 + Math.sin(T * 3) * 8 : p.moving ? Math.abs(Math.sin(p.bob)) * (o.bob == null ? 18 : o.bob) : 0) + (p.hopT > 0 ? Math.abs(Math.sin(p.hopT * 9)) * 22 : 0));
     if (!o.air) shadow(p.x, p.y, 28, 0.18);
-    if (im) sprite(im, p.x, p.y - lift, kh, snooze ? p.face === 1 : (p.face === -1) !== !!k.right, 1, o.rot || 0);
+    const fl = snooze ? p.face === 1 : (p.face === -1) !== !!k.right, wear = snooze || o.noWear ? null : k.wear;
+    if (im && wear) drawWear(wear, p.x, p.y - lift, kh, fl, true);
+    if (im) sprite(im, p.x, p.y - lift, kh, fl, 1, o.rot || 0);
+    if (im && wear) drawWear(wear, p.x, p.y - lift, kh, fl, false);
     else emoji(k.emoji || '🐣', p.x, p.y - lift, kh, p.face === 1);
     p.top = p.y - lift - kh - 12; p.name = o.noName || snooze ? '' : k.name; p.h = kh;
   }

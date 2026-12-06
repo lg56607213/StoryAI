@@ -800,6 +800,35 @@ npc('cv_clerk', 'a cheerful young Korean woman community hall staff: a mint gree
 wprop('home_stairs', 'a wooden indoor staircase going up to the right with a sturdy wooden handrail and six warm wood steps, cozy Korean home interior piece, side three-quarter view', 'magenta', 190)
 wprop('home_chest', 'an old wooden memory chest with brass corners, lid slightly open showing a teddy bear, old photos without faces and a ribbon inside', 'green', 110)
 wprop('home_build', 'a small wooden construction notice board on two legs in a yard with a yellow hard hat, a hammer and a rolled blueprint hanging on it, no writing', 'magenta', 150)
+# 단짝 옷 · 집 모양 · 단짝 마을
+for _id, _d, _k in [
+    ('ribbon', 'a big pink satin hair ribbon bow on a tiny clip', 'green'),
+    ('party', 'a cone-shaped birthday party hat with colorful polka dots and a fluffy pom-pom on top', 'green'),
+    ('straw', 'a small round straw sun hat with a red ribbon band, seen from the front slightly above', 'magenta'),
+    ('beanie', 'a cozy knitted wool beanie hat in red and cream stripes with a pom-pom on top', 'green'),
+    ('flower', 'a round flower crown wreath of small daisies, pink blossoms and green leaves', 'magenta'),
+    ('helmet', 'a small rounded kids bicycle helmet in bright yellow with air vents and a chin strap', 'magenta'),
+    ('bowtie', 'a cute red bow tie with white polka dots', 'green'),
+    ('bell', 'a soft blue collar ribbon with a shiny round golden jingle bell hanging in the middle', 'magenta'),
+    ('scarf', 'a short cozy knitted scarf in mustard yellow with tassels, wrapped in a loop as if around a small neck', 'magenta'),
+    ('cape', 'a little red hero cape seen from the back, flowing, with a small gold star, no person', 'green'),
+    ('bag', 'a tiny round kids backpack in mint green with two straps and a front pocket, seen from the back', 'magenta'),
+    ('wings', 'a pair of small sparkly costume butterfly wings in pastel pink and lilac, seen from the back, no person', 'green'),
+]:
+    wprop(f'wr_{_id}', f'a single small dress-up accessory for a cute pet, only the item with no animal and no person: {_d}', _k, 90)
+for _id, _d, _k in [
+    ('bd_house_d', 'a small cozy traditional Korean hanok cottage for a little animal friend: curved grey tile roof, white walls with wooden beams, a round paper-window door and a tiny stone step', 'magenta'),
+    ('bd_house_e', 'a small cozy treehouse for a little animal friend: a wooden hut with a red roof built in a leafy green tree, a little ladder and a rope swing', 'magenta'),
+    ('bd_house_f', 'a small cozy round adobe clay hut for a little animal friend: warm terracotta walls, a domed roof with a little grass on top, a round blue door and round windows', 'green'),
+    ('bd_house_g', 'a small cozy lighthouse-shaped home for a little animal friend: a short round tower with red and white stripes, a glass lamp room on top, a round yellow door', 'green'),
+    ('bd_house_h', 'a small cozy cake-shaped house for a little animal friend: a pink frosting roof with a cherry chimney, cookie walls, a chocolate door and candy windows', 'green'),
+]:
+    wprop(_id, _d, _k, 240)
+wprop('nb_shop', 'a charming small boutique clothes shop for pets: pastel pink walls, a striped mint awning, a big shop window showing a tiny scarf, hats and a cape on stands, a round sign with a hanger icon, no writing', 'green', 270)
+wprop('nb_arch', 'a wooden garden arch covered with climbing pink roses and little white flowers, a stepping stone path through it', 'magenta', 210)
+wprop('nb_board', 'a small wooden neighborhood notice board on two posts with a little roof, pinned cute drawings of small houses and animal friends, no writing', 'magenta', 150)
+wprop('nb_lot', 'an empty little lot marker: a small wooden picket fence corner with a blank wooden sign on a stake and a few wild flowers, no writing', 'magenta', 110)
+npc('nb_tailor', 'a kind middle-aged Korean woman tailor: a lavender apron with a measuring tape around her neck, a pincushion on her wrist, short permed hair, warm smile', key='green', h=168)
 BY_ID = {p['id']: p for p in P}
 
 

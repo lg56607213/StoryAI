@@ -609,6 +609,16 @@ div.vl-ani { cursor: default; }
 .bd-big { position: relative; display: block; width: clamp(110px, 24vh, 180px); height: clamp(110px, 24vh, 180px); margin: 2px auto 4px; }
 .bd-big.sm { width: clamp(84px, 18vh, 130px); height: clamp(84px, 18vh, 130px); }
 .bd-big img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .12)); }
+/* 단짝 옷장 · 집 모양 고르기 */
+.bd-wrs { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(92px, 17vh, 124px), 1fr)); gap: 8px; margin: 4px 0 8px; }
+.bd-wr { border: 0; border-radius: 14px; padding: 6px 4px; background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.12); display: grid; gap: 1px; justify-items: center; font-family: inherit; cursor: pointer; }
+.bd-wr span { width: clamp(44px, 10vh, 70px); height: clamp(44px, 10vh, 70px); display: grid; place-items: center; }
+.bd-wr span .vl-art { width: 100%; height: 100%; object-fit: contain; }
+.bd-wr span .vl-emo { font-size: clamp(30px, 7vh, 48px); }
+.bd-wr b { font-size: clamp(12px, 2.2vh, 15px); color: #3d3128; }
+.bd-wr em { font-style: normal; font-size: clamp(11px, 2vh, 13px); color: #a06a2a; }
+.bd-wr.own em { color: #3c8f5a; }
+.bd-wr.on { outline: 3px solid #ff9fc0; background: #fff2f7; }
 .bd-big u { position: absolute; right: -6px; top: -4px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 3px solid #ffb7cf; font-size: 24px; text-decoration: none; }
 .bd-opts .vl-opt.hot, .bd-pick .vl-seed.hot { border-color: #ff7fae; background: #fff0f6; }
 .bd-trs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
