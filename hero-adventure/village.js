@@ -731,11 +731,40 @@
     if (area === 'trail') $('#vwChips').insertAdjacentHTML('beforeend', `${FR.chips()}<button class="vw-chip" data-wc="fbook">📒 숲 도감</button>`);
     if (area === 'home') $('#vwChips').insertAdjacentHTML('beforeend', `${HM.chips()}<button class="vw-chip" data-wc="hbook">📒 도감</button><button class="vw-chip" data-wc="hcard">🏅 자랑 카드</button>`);
     $('#vwChips').insertAdjacentHTML('beforeend', extCall('chips', area).join('') + ST.chips(area) + G.chips() + BD.chips());
+    foldApply();
     $('#vwGo').innerHTML = area !== 'village' ? '<i>🏡</i><b>마을 가기</b>' : '<i>🌱</i><b>농장 가기</b>';
+  }
+  // ── 왼쪽 위 알림 접기 · 펴기: 돌아다닐 때 화면을 가리지 않게 한 줄 탭으로 접는다(기기에 기억). 새 소식이 오면 탭이 잠깐 깜빡인다 ──
+  const FOLD_KEY = 'hero-adventure-fold';
+  const folded = () => { try { return localStorage.getItem(FOLD_KEY) === '1'; } catch (e) { return false; } };
+  const setFold = (v) => { try { localStorage.setItem(FOLD_KEY, v ? '1' : '0'); } catch (e) { /* 무시 */ } foldApply(); };
+  let foldSig = '', foldPulseT = 0;
+  function foldApply() {
+    const box = $('#vwChips'), on = folded();
+    const chipsEl = [...box.querySelectorAll('.vw-chip:not(.vw-fold)')];
+    const sig = chipsEl.map((c) => c.textContent).join('|');
+    let tab = box.querySelector('.vw-fold');
+    if (!tab) { tab = document.createElement('button'); tab.className = 'vw-chip vw-fold'; tab.dataset.wc = 'fold'; }
+    box.prepend(tab);
+    const hot = chipsEl.find((c) => c.classList.contains('er') || c.classList.contains('hot')) || chipsEl.find((c) => c.classList.contains('goal'));
+    const hint = hot ? hot.textContent.replace(/\s+/g, ' ').trim().slice(0, 22) : '알림';
+    tab.innerHTML = on ? `<i>▸</i><span>${hint}</span>` : '<i>◂</i><span>접기</span>';
+    tab.setAttribute('aria-label', on ? '알림 펴기' : '알림 접기');
+    tab.title = on ? '알림 펴기' : '알림 접기';
+    box.classList.toggle('folded', on);
+    if (on && foldSig && sig !== foldSig) { tab.classList.remove('pulse'); void tab.offsetWidth; tab.classList.add('pulse'); clearTimeout(foldPulseT); foldPulseT = setTimeout(() => tab.classList.remove('pulse'), 2400); }
+    foldSig = sig;
+  }
+  /** 작은 화면에서 걷기 시작하면(땅을 누르면) 알림이 두 줄 넘게 펴져 있을 때 저절로 접는다 */
+  function foldOnWalk() {
+    if (folded() || window.innerWidth > 844 || view !== 'home') return;
+    const box = $('#vwChips');
+    if (box.offsetHeight > 60) setFold(true);
   }
   function chipTap(k) {
     const t = T();
     S().sfx('tap');
+    if (k === 'fold') return setFold(!folded());
     if (k === 'goal') return goalSheet();
     if (k[0] === 'x') return void EXTS().some((m) => m.chipTap && m.chipTap(k));
     if (k === 'bdalbum') return BD.albumOpen();
@@ -1889,6 +1918,7 @@
     $('#vwMap').addEventListener('click', mapSheet);
     $('#vwGo').addEventListener('click', () => { S().sfx('tap'); travel(area !== 'village' ? 'village' : 'farm'); });
     $('#vwChips').addEventListener('click', (e) => { const c = e.target.closest('[data-wc]'); if (c) chipTap(c.dataset.wc); });
+    $('#vwCanvas').addEventListener('pointerdown', foldOnWalk, { passive: true });
     $('#townBack').addEventListener('click', back);
     $('#townBody').addEventListener('click', (e) => {
       const t = e.target;

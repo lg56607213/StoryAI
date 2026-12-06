@@ -454,6 +454,16 @@ div.vl-ani { cursor: default; }
 #town.walk .bar-title { color: var(--ink); text-shadow: none; }
 /* 걸어 다니는 화면의 단추: 어린 손가락에 맞게 더 크게 */
 .vw-chip, .vw-btn { min-height: 44px; display: inline-flex; align-items: center; }
+/* 알림 접기 탭: 접으면 다른 알림은 숨고 한 줄 탭만 남는다. 탭 바깥은 손가락이 그대로 땅에 닿는다 */
+.vw-fold { gap: 4px; padding: 5px 10px; background: rgba(255, 255, 255, .78); color: #6b5a45; font-size: clamp(13px, 1.8vw, 16px); min-height: 36px; order: 99; }
+.vw-fold i { font-style: normal; font-size: 1.1em; line-height: 1; }
+.vw-fold span { max-width: 36vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vw-chips.folded { pointer-events: none; max-width: none; }
+.vw-chips.folded .vw-chip:not(.vw-fold) { display: none; }
+.vw-chips.folded .vw-fold { pointer-events: auto; order: 0; background: rgba(255, 251, 232, .92); border: 2px solid #ffd35c; }
+.vw-fold.pulse { animation: vw-fold-pulse .6s ease-in-out 3; }
+@keyframes vw-fold-pulse { 50% { transform: scale(1.1); background: #fff3c4; } }
+@media (prefers-reduced-motion: reduce) { .vw-fold.pulse { animation: none; } }
 .vw-chip { gap: 4px; }
 /* 집: 방 고르는 단추와 물감 단추를 손가락에 맞게 */
 .vl-roomtab { min-height: 44px; padding: 6px 16px; font-size: 16px; }
