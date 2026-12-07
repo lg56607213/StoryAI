@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.mach { position:absolute; left:120px; top:84px; width:560px; height:610px; }
+.mach .top { position:absolute; left:0; right:0; top:0; height:80px; border-radius:30px 30px 0 0; background:#FF7FA8; border:6px solid #fff; display:flex; align-items:center; justify-content:center; font-size:34px; color:#fff; text-shadow:0 3px 0 var(--pink-d); }
+.mach .glass { position:absolute; left:0; right:0; top:74px; height:380px; background:linear-gradient(160deg,rgba(210,240,255,.95),rgba(170,215,245,.9)); border:6px solid #fff; border-top:none; overflow:hidden; }
+.mach .base { position:absolute; left:0; right:0; top:454px; height:156px; border-radius:0 0 26px 26px; background:#FF7FA8; border:6px solid #fff; border-top:none; }
+.plush { position:absolute; width:96px; height:96px; border-radius:30px; border:4px solid #fff; background-size:118%; background-position:50% 38%; box-shadow:0 6px 0 rgba(0,0,0,.12); }
+.slot { position:absolute; left:40px; top:470px; width:150px; height:110px; border-radius:16px; background:#3B2E6E; border:5px solid #fff; color:#fff; font-size:18px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.ctrl { position:absolute; right:40px; top:96px; width:500px; }
+.stepbtn { position:relative; height:120px; margin-bottom:22px; border-radius:30px; display:flex; align-items:center; gap:20px; padding:0 26px; font-size:28px; }
+.stepbtn .n { width:58px; height:58px; border-radius:50%; background:#fff; color:var(--orange-d); display:flex; align-items:center; justify-content:center; font-size:30px; text-shadow:none; flex:none; }
+.stepbtn small { display:block; font-size:17px; opacity:.95; }
+.stepbtn.off { background:#B9A9DD; box-shadow:0 5px 0 #8E7CBF; }
+.info { background:rgba(255,248,231,.97); border:3px solid var(--line); border-radius:24px; padding:16px 20px; font-size:19px; line-height:1.55; box-shadow:var(--sh-pill); }
+.info b { font-weight:normal; color:var(--purple-d); }
+.dex { position:absolute; right:40px; bottom:28px; width:500px; height:110px; background:rgba(59,46,110,.85); border:3px solid #fff; border-radius:24px; padding:10px 16px; color:#fff; }
+.dex h4 { font-weight:normal; font-size:17px; opacity:.9; }
+.dex .row { display:flex; gap:10px; margin-top:8px; }
+.dex .row i { width:46px; height:46px; border-radius:14px; border:3px solid #fff; background-size:118%; background-position:50% 38%; display:block; }
+.dex .row i.q { background:rgba(255,255,255,.15); border-style:dashed; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:20px; }
+</style></head><body><div class="screen" style="background:linear-gradient(#2C2160,#4B3794)">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+  <g fill="#FFE38A"><circle cx="40" cy="120" r="5"/><circle cx="80" cy="200" r="4"/><circle cx="60" cy="320" r="5"/><circle cx="720" cy="140" r="4"/><circle cx="740" cy="300" r="5"/><circle cx="1240" cy="420" r="4"/></g>
+  <rect x="0" y="640" width="1280" height="80" fill="#2A1F55"/>
+</svg>
+<div class="mach">
+  <div class="top">⭐ 히어로 인형뽑기</div>
+  <div class="glass">
+    <svg class="abs" style="left:0;top:0" width="548" height="380" viewBox="0 0 548 380">
+      <rect x="0" y="0" width="548" height="12" fill="#C9C9D9"/>
+      <rect x="0" y="40" width="548" height="8" fill="#9FA6BF"/>
+      <rect x="236" y="34" width="70" height="20" rx="6" fill="#6B7280"/>
+      <line x1="271" y1="54" x2="271" y2="150" stroke="#6B7280" stroke-width="5"/>
+      <path d="M271 150 l-30 26 l6 22 M271 150 l30 26 l-6 22 M271 150 v40" fill="none" stroke="#6B7280" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="271" cy="150" r="12" fill="#9FA6BF"/>
+      <!-- 조준 그림자 -->
+      <ellipse cx="271" cy="330" rx="56" ry="16" fill="#FF8A3D" opacity=".35"/>
+      <ellipse cx="271" cy="330" rx="56" ry="16" fill="none" stroke="#FF8A3D" stroke-width="4" stroke-dasharray="8 6"/>
+      <line x1="271" y1="200" x2="271" y2="318" stroke="#FF8A3D" stroke-width="3" stroke-dasharray="6 8"/>
+      <rect x="0" y="352" width="548" height="28" fill="#E9D9FF"/>
+      <!-- 출구 구멍 -->
+      <rect x="20" y="300" width="140" height="80" fill="#3B2E6E"/>
+    </svg>
+    <div class="plush f-byeol" style="left:220px;top:250px"></div>
+    <div class="plush f-buri" style="left:330px;top:262px"></div>
+    <div class="plush f-pado" style="left:430px;top:250px"></div>
+    <div class="plush f-boogi" style="left:380px;top:180px;width:84px;height:84px"></div>
+  </div>
+  <div class="base"><div class="slot">인형이<br>나오는 곳</div>
+    <div class="abs" style="left:220px;top:28px;width:290px;height:96px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-size:20px;color:var(--ink)">🎟 놀이 티켓 <b style="font-weight:normal;font-size:30px;color:var(--purple-d)">2 / 3</b></div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <div class="btn orange stepbtn" style="position:relative"><div class="n">→</div><div>옆으로 가기<small>꾹 누르고, 인형 위에서 손을 떼요</small></div></div>
+  <div class="btn stepbtn off" style="position:relative"><div class="n" style="color:#8E7CBF">↑</div><div>안쪽으로 가기<small>다음 차례 · 그다음 집게가 내려가요</small></div></div>
+  <div class="info">🎯 주황 그림자가 <b>인형 한가운데</b>에 오면 꼭 잡혀요.<br>🎟 티켓은 <b>매일 3장 무료</b>, 놀이터·운동센터에서 더 받아요.<br>⭐ 별은 쓰지 않아요.</div>
+</div>
+<div class="dex"><h4>📒 인형 모음집 4 / 10</h4>
+  <div class="row"><i class="f-choco"></i><i class="f-byeol"></i><i class="f-pado"></i><i class="f-buri"></i><i class="q">?</i><i class="q">?</i><i class="q">?</i><i class="q">?</i></div></div>
+
+<!-- HUD -->
+<div class="round" style="left:18px;top:14px">←</div>
+<div class="pill" style="left:82px;top:18px"><span class="ico">🎡</span>게임월드 · 인형뽑기</div>
+<div class="stars" style="right:18px;top:16px">⭐ <b>530</b></div>
+
+<div class="note" style="left:410px;top:320px">1</div>
+<div class="note" style="left:760px;top:90px">2</div>
+<div class="note" style="left:760px;top:362px">3</div>
+<div class="note" style="left:320px;top:560px">4</div>
+<div class="note" style="left:760px;top:574px">5</div>
+</div></body></html>

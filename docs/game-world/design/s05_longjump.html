@@ -1,0 +1,76 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.flag { position:absolute; display:flex; flex-direction:column; align-items:center; }
+.flag .pole { width:4px; height:70px; background:#7a5a3a; }
+.flag .f { position:absolute; top:0; left:4px; width:66px; height:44px; border-radius:6px; background:#fff; border:3px solid var(--c); display:flex; align-items:center; gap:2px; padding:2px; font-size:15px; }
+.flag .f i { width:30px; height:30px; border-radius:50%; background-size:118%; background-position:50% 38%; display:block; flex:none; }
+.power { position:absolute; right:36px; top:170px; width:220px; }
+.power .lb { font-size:18px; color:var(--ink); background:rgba(255,248,231,.9); border-radius:12px; text-align:center; margin-bottom:6px; }
+.power .gauge { position:relative; width:220px; height:34px; }
+.power .gauge i { width:72%; background:linear-gradient(90deg,#FFC83D,#FF8A3D,#E5484D); }
+.power .mark { position:absolute; top:-8px; width:4px; height:50px; background:#fff; left:150px; border-radius:2px; box-shadow:0 0 0 2px rgba(0,0,0,.15); }
+.hold { position:absolute; right:40px; bottom:34px; width:190px; height:190px; border-radius:50%; flex-direction:column; gap:0; font-size:34px; }
+.hold small { font-size:17px; }
+.hold-ring { position:absolute; right:22px; bottom:16px; width:226px; height:226px; }
+.tip { position:absolute; left:40px; bottom:40px; background:rgba(255,248,231,.96); border:3px solid var(--line); border-radius:22px; padding:12px 18px; font-size:19px; line-height:1.5; box-shadow:var(--sh-pill); }
+.tip b { font-weight:normal; color:var(--green-d); }
+</style></head><body><div class="screen" style="background:linear-gradient(#8ED0F8,#D9F1FF 62%)">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+  <g fill="#fff"><circle cx="300" cy="140" r="30"/><circle cx="336" cy="130" r="38"/><circle cx="372" cy="144" r="26"/><circle cx="1000" cy="170" r="24"/><circle cx="1030" cy="160" r="32"/></g>
+  <ellipse cx="200" cy="470" rx="420" ry="90" fill="#9BD77A"/><ellipse cx="1100" cy="460" rx="420" ry="90" fill="#8CCB6B"/>
+  <rect x="0" y="440" width="1280" height="280" fill="#A6DB7F"/>
+  <!-- 트랙 -->
+  <path d="M0 470 L640 470 L640 560 L0 560 Z" fill="#E07A5F"/>
+  <g stroke="#fff" stroke-width="3" stroke-dasharray="20 14"><line x1="0" y1="500" x2="620" y2="500"/><line x1="0" y1="530" x2="620" y2="530"/></g>
+  <!-- 발구름판 -->
+  <rect x="600" y="468" width="56" height="94" fill="#fff"/>
+  <rect x="616" y="468" width="26" height="94" fill="#5DBB5E"/>
+  <!-- 모래판 -->
+  <rect x="656" y="462" width="560" height="108" rx="16" fill="#F3DDA8" stroke="#E2C47E" stroke-width="5"/>
+  <g stroke="#C9A35E" stroke-width="3"><line x1="760" y1="466" x2="760" y2="566"/><line x1="860" y1="466" x2="860" y2="566"/><line x1="960" y1="466" x2="960" y2="566"/><line x1="1060" y1="466" x2="1060" y2="566"/><line x1="1160" y1="466" x2="1160" y2="566"/></g>
+  <g font-family="Jua" font-size="20" fill="#9A7A44" text-anchor="middle"><text x="760" y="596">1m</text><text x="860" y="596">2m</text><text x="960" y="596">3m</text><text x="1060" y="596">4m</text><text x="1160" y="596">5m</text></g>
+  <!-- 발자국 -->
+  <g fill="#D9BC7E"><ellipse cx="928" cy="520" rx="12" ry="7"/><ellipse cx="986" cy="512" rx="12" ry="7"/><ellipse cx="882" cy="530" rx="12" ry="7"/></g>
+  <!-- 점프 예상선 -->
+  <path d="M640 440 Q820 200 1010 470" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <circle cx="1010" cy="474" r="12" fill="none" stroke="#fff" stroke-width="4"/>
+</svg>
+<!-- 친구 기록 깃발 -->
+<div class="flag" style="left:860px;top:400px;--c:#5DBB5E"><div class="pole"></div><div class="f"><i class="f-buri"></i>2.0</div></div>
+<div class="flag" style="left:950px;top:400px;--c:#FF7FA8"><div class="pole"></div><div class="f"><i class="f-byeol"></i>2.9</div></div>
+<div class="flag" style="left:1030px;top:400px;--c:#FF8A3D"><div class="pole"></div><div class="f"><i class="f-choco"></i>3.7</div></div>
+
+<!-- 나 (달리는 중) -->
+<div class="shadow" style="left:440px;top:540px;width:90px;height:20px"></div>
+<div class="hero" style="left:430px;top:380px;width:110px;transform:rotate(-8deg)"><img src="assets/hero.webp"></div>
+<svg class="abs" style="left:370px;top:430px" width="80" height="80"><g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"><line x1="70" y1="20" x2="10" y2="20"/><line x1="62" y1="44" x2="18" y2="44"/><line x1="70" y1="66" x2="30" y2="66"/></g></svg>
+<!-- 응원석 -->
+<div class="friend s" style="left:720px;top:612px"><div class="face f-pado"></div></div>
+<div class="friend s" style="left:790px;top:620px"><div class="face f-boogi"></div></div>
+
+<div class="turns" style="left:50%;transform:translateX(-50%);top:84px">
+  <div class="t f-buri"><span class="score">2.0m</span></div>
+  <div class="t f-byeol"><span class="score">2.9m</span></div>
+  <div class="t f-choco"><span class="score">3.7m</span></div>
+  <div class="t me now"><span class="score" style="color:var(--orange-d)">내 차례!</span></div>
+  <div class="t f-pado"><span class="score">-</span></div>
+  <div class="t f-boogi"><span class="score">-</span></div>
+</div>
+
+<div class="power"><div class="lb">힘 모으는 중…</div><div class="gauge"><i></i><div class="mark"></div></div></div>
+<svg class="hold-ring" viewBox="0 0 226 226"><circle cx="113" cy="113" r="104" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="10"/><circle cx="113" cy="113" r="104" fill="none" stroke="#FFC83D" stroke-width="10" stroke-dasharray="470 654" stroke-linecap="round" transform="rotate(-90 113 113)"/></svg>
+<div class="btn orange hold">꾹 누르기<small>판에서 손 떼기!</small></div>
+<div class="tip">① 버튼을 <b>꾹</b> 누르면 달리면서 힘이 모여요<br>② 발이 <b>초록 판</b>에 닿을 때 손을 떼요</div>
+
+<!-- HUD -->
+<div class="round" style="left:18px;top:14px">⏸</div>
+<div class="pill" style="left:82px;top:18px"><span class="ico">🦘</span>멀리뛰기 · 친구 다섯과 함께</div>
+<div class="pill" style="left:396px;top:18px"><span class="ico">🔁</span>2번째 뛰기 <span class="tag">2 / 3</span></div>
+<div class="stars" style="right:18px;top:16px">⭐ <b>530</b></div>
+
+<div class="note" style="left:400px;top:76px">1</div>
+<div class="note" style="left:600px;top:420px">2</div>
+<div class="note" style="left:840px;top:380px">3</div>
+<div class="note" style="left:1000px;top:166px">4</div>
+<div class="note" style="left:1060px;top:500px">5</div>
+</div></body></html>

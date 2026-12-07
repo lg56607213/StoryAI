@@ -1,0 +1,59 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.bg { position:absolute; inset:-12px; background:url(png/bg_s04_swing.png) center/cover; filter: blur(5px); }
+.title { position:absolute; left:60px; top:70px; font-size:46px; color:#fff; text-shadow:0 4px 0 var(--orange-d), 0 0 22px rgba(0,0,0,.25); }
+.res { left:60px; top:150px; width:420px; padding:22px 24px; }
+.res h4 { font-weight:normal; font-size:19px; color:var(--ink-2); margin-bottom:10px; }
+.line { display:flex; align-items:center; justify-content:space-between; font-size:22px; padding:8px 0; border-bottom:2px dashed #EBD7AE; }
+.line:last-of-type { border-bottom:none; }
+.line em { font-style:normal; color:var(--orange-d); }
+.reward { display:flex; gap:10px; margin-top:16px; }
+.reward div { flex:1; background:#fff; border:3px solid var(--line); border-radius:18px; text-align:center; padding:10px 4px; font-size:17px; color:var(--ink-2); }
+.reward b { display:block; font-weight:normal; font-size:24px; color:var(--ink); margin-top:2px; }
+.heart { display:flex; gap:3px; justify-content:center; margin-top:4px; } .heart i { width:16px; height:14px; background:var(--pink); border-radius:4px; display:block; } .heart i.off { background:#F2D9E2; }
+.polaroid { position:absolute; left:540px; top:96px; width:470px; background:#fff; padding:18px 18px 22px; border-radius:10px; box-shadow:0 14px 40px rgba(0,0,0,.35); transform:rotate(3deg); }
+.polaroid .pic { width:434px; height:300px; border-radius:6px; background:url(png/bg_s04_swing.png) 34% 44%/180%; position:relative; overflow:hidden; }
+.polaroid .cap { margin-top:16px; font-size:24px; line-height:1.45; text-align:center; color:#4A3426; }
+.polaroid .cap u { text-decoration:none; background:linear-gradient(transparent 60%, #FFE28A 60%); }
+.polaroid .meta { margin-top:10px; display:flex; justify-content:space-between; font-size:16px; color:var(--ink-2); }
+.tape { position:absolute; top:-16px; left:180px; width:110px; height:34px; background:rgba(255,215,110,.75); transform:rotate(-4deg); }
+.react { position:absolute; right:40px; top:150px; width:210px; text-align:center; }
+.react .face { width:120px; height:120px; border-radius:50%; border:6px solid #fff; margin:0 auto; background-size:118%; background-position:50% 38%; box-shadow:0 6px 0 rgba(0,0,0,.12); }
+.react .say { margin-top:16px; background:#fff; border-radius:20px; padding:14px; font-size:19px; line-height:1.45; position:relative; }
+.react .say::before { content:""; position:absolute; top:-14px; left:92px; border:10px solid transparent; border-bottom:14px solid #fff; }
+.prog { position:absolute; right:40px; top:470px; width:210px; background:var(--cream); border:3px solid var(--line); border-radius:20px; padding:12px; text-align:center; font-size:17px; box-shadow:var(--sh-pill); }
+.prog .dots { display:flex; gap:6px; justify-content:center; margin-top:8px; } .prog .dots i { width:36px; height:26px; border-radius:6px; background:#EADBB9; display:block; } .prog .dots i.on { background:var(--orange); } .prog .dots i.new { background:var(--orange); box-shadow:0 0 0 4px rgba(255,138,61,.35); }
+</style></head><body><div class="screen">
+<div class="bg"></div><div class="dim" style="background:rgba(40,30,20,.5)"></div>
+<div class="title">그네 타기 끝! 🎉</div>
+<div class="panel res">
+  <h4>이번 놀이 기록</h4>
+  <div class="line">가장 높이 <em>☁️ 구름까지</em></div>
+  <div class="line">‘딱 좋아’ <em>7번 (최고 5연속)</em></div>
+  <div class="line">부리 밀어 주기 <em>했어요 ✓</em></div>
+  <div class="reward">
+    <div>별<b>⭐ +15</b></div>
+    <div>부리와 우정<div class="heart"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></div><b style="font-size:18px">+1</b></div>
+    <div>도전 도장<b>🏅 3 / 3</b></div>
+  </div>
+</div>
+
+<div class="polaroid"><div class="tape"></div>
+  <div class="pic"></div>
+  <div class="cap">하늘이는 <u>부리와 그네 시합</u>을 했어요.<br>구름까지 날아올라 부리가 깜짝 놀랐어요.</div>
+  <div class="meta"><span>📍 새싹 마을 놀이터</span><span>12월 8일 (화) 오후</span></div>
+</div>
+
+<div class="react"><div class="face f-buri"></div><div class="say">하늘이 진짜 용감하다! 나도 다음엔 눈 뜨고 타 볼래!</div></div>
+<div class="prog">📖 오늘의 이야기<div class="dots"><i class="on"></i><i class="new"></i><i></i><i></i></div>2 / 4 장면</div>
+
+<div class="btn ghost" style="left:560px;bottom:34px;width:180px;height:64px">한 번 더</div>
+<div class="btn" style="left:760px;bottom:34px;width:270px;height:64px;font-size:24px">📖 이야기에 붙이기</div>
+
+<div class="note" style="left:40px;top:140px">1</div>
+<div class="note" style="left:40px;top:430px">2</div>
+<div class="note" style="left:520px;top:86px">3</div>
+<div class="note" style="left:1010px;top:140px">4</div>
+<div class="note" style="left:1010px;top:460px">5</div>
+<div class="note" style="left:1030px;top:620px">6</div>
+</div></body></html>
