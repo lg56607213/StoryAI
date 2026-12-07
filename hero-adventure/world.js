@@ -603,7 +603,7 @@
     if (im && wear) drawWear(wear, p.x, p.y - lift, kh, fl, true);
     if (im) sprite(im, p.x, p.y - lift, kh, fl, 1, o.rot || 0);
     if (im && wear) drawWear(wear, p.x, p.y - lift, kh, fl, false);
-    else emoji(k.emoji || '🐣', p.x, p.y - lift, kh, p.face === 1);
+    if (!im) emoji(k.emoji || '🐣', p.x, p.y - lift, kh, p.face === 1); // 그림이 없을 때만 이모지 — 옷을 안 입은 단짝 위에 🐣 가 덧그려지던 버그
     p.top = p.y - lift - kh - 12; p.name = o.noName || snooze ? '' : k.name; p.h = kh;
   }
   /** 물결: 개울·바다·연못이 살아 움직인다(다리 위에는 그리지 않는다) */
