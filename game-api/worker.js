@@ -150,10 +150,10 @@ async function adminCredit(req, env) {
 // vars 의 PAY_ENABLED 가 "1" 이 아니면 주문을 받지 않는다 (게임의 flags.js 와 함께 켜야 한다).
 // 값은 hero-adventure/game.js 의 STAR_PACKS·PASS, 결제 서버의 GameProduct 와 같아야 한다.
 const PRODUCTS = {
-  stars100: { stars: 100, won: 3000, name: '별 100개' },
-  stars300: { stars: 300, won: 9000, name: '별 300개' },
-  stars500: { stars: 500, won: 15000, name: '별 500개' },
-  stars1000: { stars: 1000, won: 30000, name: '별 1,000개' },
+  stars100: { stars: 100, won: 1000, name: '별 100개' },
+  stars300: { stars: 300, won: 3000, name: '별 300개' },
+  stars500: { stars: 500, won: 5000, name: '별 500개' },
+  stars1000: { stars: 1000, won: 10000, name: '별 1,000개' },
   pass1m: { days: 30, won: 4900, name: '이야기 이용권 1개월' },
 };
 const REFUND_DAYS = 7, PIN = /^\d{4}$/, PIN_TRIES = 5;

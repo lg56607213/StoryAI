@@ -2705,7 +2705,7 @@
   // 아이가 보는 화면에는 값도, 사는 단추도 두지 않는다. flags.js 의 PAY_ENABLED 가 꺼져 있는 동안 단추는 모두 '준비 중'이다.
   // 사는 차례: 보호자 비밀번호(숫자 4자리 — 처음에는 계정 비밀번호를 다시 적고 만든다) → 서버가 주문을 적고 결제창 값을 준다
   //           → 키움페이 결제창으로 넘어간다 → 끝나면 ?pay=done 으로 돌아와 계정을 다시 읽는다.
-  const STAR_PACKS = [{ n: 100, won: 3000 }, { n: 300, won: 9000 }, { n: 500, won: 15000 }, { n: 1000, won: 30000 }];
+  const STAR_PACKS = [{ n: 100, won: 1000 }, { n: 300, won: 3000 }, { n: 500, won: 5000 }, { n: 1000, won: 10000 }];
   const PASS = { item: 'pass1m', won: 4900, days: 30 };
   // 결제수단(키움페이 페이지 링크). 계약에 없는 수단은 결제 서버가 거절하고 그 말을 그대로 보여 준다.
   const PAY_WAYS = [{ code: 'CARD', label: '💳 신용카드' }, { code: 'KAKAOPAY', label: '카카오페이' }, { code: 'BANK', label: '계좌이체' }, { code: 'MOBILE', label: '휴대폰' }, { code: 'VACCOUNT', label: '가상계좌' }];
