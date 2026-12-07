@@ -2707,6 +2707,9 @@
   //           → 키움페이 결제창으로 넘어간다 → 끝나면 ?pay=done 으로 돌아와 계정을 다시 읽는다.
   const STAR_PACKS = [{ n: 100, won: 3000 }, { n: 300, won: 9000 }, { n: 500, won: 15000 }, { n: 1000, won: 30000 }];
   const PASS = { item: 'pass1m', won: 4900, days: 30 };
+  // 결제수단(키움페이 페이지 링크). 계약에 없는 수단은 결제 서버가 거절하고 그 말을 그대로 보여 준다.
+  const PAY_WAYS = [{ code: 'CARD', label: '💳 신용카드' }, { code: 'KAKAOPAY', label: '카카오페이' }, { code: 'BANK', label: '계좌이체' }, { code: 'MOBILE', label: '휴대폰' }, { code: 'VACCOUNT', label: '가상계좌' }];
+  const WAY_NOTE = { VACCOUNT: '가상계좌는 입금이 확인된 뒤에 별·이용권이 들어와요. 계좌 번호는 결제창에서 알려 줘요.', MOBILE: '휴대폰 결제는 다음 달 통신요금에 합산돼요.' };
   const won = (v) => `${v.toLocaleString('ko-KR')}원`;
   const dayText = (t) => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
   const ITEM_NAME = (item) => (item === PASS.item ? '이야기 이용권 1개월' : `별 ${Number(item.replace('stars', '')).toLocaleString('ko-KR')}개`);
@@ -2775,15 +2778,17 @@
     openModal(`
       <h2>결제 확인</h2>
       <dl class="list"><dt>살 것</dt><dd>${ITEM_NAME(item)}</dd><dt>값</dt><dd><b>${won(price)}</b> (부가세 포함)</dd></dl>
+      <div class="pay-ways">${PAY_WAYS.map((w, i) => `<label class="pay-way"><input type="radio" name="payWay" value="${w.code}"${i === 0 ? ' checked' : ''}><span>${w.label}</span></label>`).join('')}</div>
       <div class="pin-form">${pinField('pinAsk', '보호자 비밀번호 (숫자 4자리)')}</div>
       <p class="store-note" id="payMsg">${item === PASS.item ? '자동으로 다시 결제되지 않아요.' : ''}</p>
       <div class="btns"><button class="big-btn go" data-act="ok">결제창 열기</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
       ok: async (e) => {
         const pin = $('#pinAsk').value, btn = e.currentTarget;
+        const way = (document.querySelector('input[name="payWay"]:checked') || {}).value || 'CARD';
         if (!/^\d{4}$/.test(pin)) return payMsg('보호자 비밀번호 숫자 4자리를 적어 주세요.');
         btn.disabled = true; payMsg('결제창을 여는 중이에요…');
         try {
-          const r = await AC.payStart(item, pin, window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'M' : 'P');
+          const r = await AC.payStart(item, pin, window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'M' : 'P', way);
           syncNow(); // 결제창으로 넘어가기 전에 하던 것을 저장해 둔다
           postForm(r.action, r.fields);
         } catch (err) {
@@ -2794,6 +2799,7 @@
       },
       close: openStore,
     }, 'has-back');
+    document.querySelectorAll('input[name="payWay"]').forEach((i) => i.addEventListener('change', () => payMsg(WAY_NOTE[i.value] || (item === PASS.item ? '자동으로 다시 결제되지 않아요.' : ''))));
     setTimeout(() => { const i = $('#pinAsk'); if (i) i.focus(); }, 50);
   }
   /** 결제창(키움페이)으로 폼을 보낸다. 값은 모두 결제 서버가 만들어 준 것 그대로다. */
@@ -2821,9 +2827,10 @@
         <h3>충전 별이 오고 간 내역</h3>${ledger || '<p class="store-note">아직 없어요.</p>'}</div>
       <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, { close: openStore }, 'has-back');
   }
-  /** 결제창에서 돌아왔을 때(?pay=done|fail|cancel): 주소를 정리하고, 계정을 다시 읽어 보호자에게 결과를 알린다. */
+  /** 결제창에서 돌아왔을 때(?pay=done|vacct|fail|cancel): 주소를 정리하고, 계정을 다시 읽어 보호자에게 결과를 알린다.
+      vacct = 가상계좌를 받았을 뿐 아직 입금 전(입금되면 결제 서버가 지급한다). */
   async function payReturn() {
-    const m = /[?&]pay=(done|fail|cancel)\b/.exec(location.search);
+    const m = /[?&]pay=(done|vacct|fail|cancel)\b/.exec(location.search);
     if (!m) return;
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* 주소를 못 고쳐도 계속한다 */ }
     await AC.ready;
@@ -2837,6 +2844,7 @@
       }
     }
     const text = m[1] === 'done' ? `결제가 끝났어요. 지금 충전한 별은 <b>${paidN()}</b>개${passUntil() ? `, 이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요` : '예요'}.<br>방금 결제한 것이 아직 보이지 않으면 잠시 뒤 '결제 · 사용 내역'에서 확인해 주세요.`
+      : m[1] === 'vacct' ? '가상계좌 번호를 받았어요. 결제창에 적힌 계좌로 기한 안에 입금하면 별·이용권이 들어와요.<br>입금한 뒤에는 \'결제 · 사용 내역\'에서 확인해 주세요.'
       : m[1] === 'fail' ? '결제가 되지 않았어요. 빠져나간 돈은 없어요.' : '결제를 그만두었어요. 빠져나간 돈은 없어요.';
     openModal(`<h2>보호자 확인</h2><p class="sub">${text}</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal });
     ['#modesStars', '#mapStars', '#stars'].forEach((q) => { const el = $(q); if (el) el.textContent = starN(); });

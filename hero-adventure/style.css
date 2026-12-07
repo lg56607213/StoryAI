@@ -575,6 +575,12 @@ p { margin: 0; }
 .sheet .store-row .big-btn { flex: none; min-width: 108px; }
 .sheet .store-note { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.45; text-align: left; width: 100%; }
 /* 보호자 비밀번호 적는 칸 (결제 직전, 보호자 화면에서만) */
+.sheet .pay-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.sheet .pay-way { cursor: pointer; }
+.sheet .pay-way input { position: absolute; opacity: 0; width: 0; height: 0; }
+.sheet .pay-way span { display: inline-block; padding: 8px 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--card); font-size: 16px; }
+.sheet .pay-way input:checked + span { border-color: var(--accent, #f4a); background: #fff0f5; font-weight: 700; }
+.sheet .pay-way input:focus-visible + span { outline: 3px solid #ffd54a; }
 .sheet .pin-form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .sheet .pin-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; text-align: left; }
 .sheet .pin-in { width: 120px; font: inherit; font-size: 22px; letter-spacing: 6px; text-align: center; padding: 8px 10px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }

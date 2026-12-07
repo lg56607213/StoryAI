@@ -157,6 +157,8 @@ const PRODUCTS = {
   pass1m: { days: 30, won: 4900, name: '이야기 이용권 1개월' },
 };
 const REFUND_DAYS = 7, PIN = /^\d{4}$/, PIN_TRIES = 5;
+// 결제수단(키움페이 페이지 링크). 결제 서버가 계약에 없는 수단은 거절한다.
+const PAY_METHODS = ['CARD', 'KAKAOPAY', 'BANK', 'MOBILE', 'VACCOUNT'];
 const payOn = (env) => env.PAY_ENABLED === '1';
 const payOff = () => fail(503, 'off', '결제가 아직 준비되지 않았어요.');
 async function payRow(env, userId) {
@@ -228,7 +230,8 @@ async function payStart(req, env, user) {
   try {
     r = await fetch(`${(env.PAY_BACKEND || 'https://api.todayhero.co.kr').replace(/\/+$/, '')}/api/game/pay/prepare`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` },
-      body: JSON.stringify({ orderNo: order, login: user.login, product: item, amount: p.won, name: p.name, type: b.type === 'P' ? 'P' : 'M' }),
+      body: JSON.stringify({ orderNo: order, login: user.login, product: item, amount: p.won, name: p.name, type: b.type === 'P' ? 'P' : 'M',
+        method: PAY_METHODS.includes(b.method) ? b.method : 'CARD' }),
     });
   } catch (e) {
     return fail(502, 'pay', '결제하는 곳과 연결이 안 돼요. 잠시 뒤에 다시 해 주세요.');
@@ -238,7 +241,7 @@ async function payStart(req, env, user) {
     console.log('pay prepare', r.status, JSON.stringify(data).slice(0, 200));
     return fail(502, 'pay', '결제를 시작하지 못했어요. 잠시 뒤에 다시 해 주세요.');
   }
-  return json({ order, action: data.action, fields: data.fields });
+  return json({ order, action: data.action, fields: data.fields, method: data.method || 'CARD', popup: data.popup || null });
 }
 /** 보호자가 보는 결제·사용 내역 */
 async function payHistory(env, user) {
