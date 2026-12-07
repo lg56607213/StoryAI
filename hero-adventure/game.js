@@ -726,6 +726,8 @@
   /** 로그인 상태를 받았다. 계정의 캐릭터와 이 기기의 캐릭터를 맞춘다(새것이 이긴다). */
   function adopt(me, quiet) {
     pendingMe = null; artStop = '';
+    tlApply(me && me.user ? me.time || null : null); // 보호자 이용 시간 — 로그아웃이면 제한 없음
+    if (me && me.user) { if (!TL.last) TL.last = Date.now(); } else TL.last = 0;
     if (me && me.user) {
       persist();
       const uid = me.user.login, server = {};
@@ -2594,6 +2596,7 @@
     const inAcc = AC.state === 'in';
     openModal(`
       <h2>⚙️ 설정</h2>
+      ${tlLimited() ? `<p class="store-note">⏱️ 오늘 남은 놀이 시간 <b>${fmtDur(tlLeft())}</b></p>` : ''}
       <div class="btns set-grid">
         <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
         <button class="big-btn ghost small" data-act="music">${save.music !== false ? '🔕 배경 음악 끄기' : '🎵 배경 음악 켜기'}</button>
@@ -2672,8 +2675,176 @@
     }, 'has-back');
   }
 
+  // ── 보호자 이용 시간 ────────────────────────────────────────────
+  // 보호자가 보호자 화면에서 하루 한도(예: 2시간 30분)를 정하면, 서버가 이 계정이 오늘(한국 날짜) 놀았던 시간을 센다(게임이 1분마다 보고).
+  // 다 쓰면 화면 전체를 막고(#timeUp, 닫는 단추 없음), 보호자 관리번호(숫자 4자리)를 넣어 오늘만 시간을 더 준다.
+  // 한도가 없으면(기본값) 아무것도 달라지지 않는다 — 하루 24시간. 다른 탭·잠긴 화면처럼 보이지 않는 동안은 세지 않는다.
+  // 남은 시간은 서버가 준 left(초)에서 그 뒤 흐른 시간을 빼서 본다. 10분·1분 전에 알려 준다.
+  const TL = { info: null, at: 0, last: 0, warned: {}, blocked: false, busy: false };
+  const EXTRA_MIN = [[15, '+15분'], [30, '+30분'], [60, '+1시간'], [120, '+2시간'], [1440, '오늘은 제한 없이']];
+  const fmtDur = (sec) => { const m = Math.ceil(Math.max(0, sec || 0) / 60), h = Math.floor(m / 60); return h ? (m % 60 ? `${h}시간 ${m % 60}분` : `${h}시간`) : `${m}분`; };
+  const tlLeft = () => (TL.info && TL.info.left != null ? Math.max(0, TL.info.left - Math.floor((Date.now() - TL.at) / 1000)) : null);
+  const tlLimited = () => AC.state === 'in' && !!(TL.info && TL.info.limit);
+  /** 서버 대답({limit, used, extra, left})을 받아 둔다. null = 제한 없음(로그아웃 포함). */
+  function tlApply(info) {
+    TL.info = info || null; TL.at = Date.now();
+    if (!info || info.left == null) { TL.warned = {}; tlUnblock(); return; }
+    tlCheck();
+  }
+  function tlCheck() {
+    const left = tlLeft();
+    if (left == null) return;
+    if (left <= 0) { tlBlock(); return; }
+    tlUnblock();
+    [600, 60].forEach((w) => { if (left <= w && !TL.warned[w]) { TL.warned[w] = true; tlWarn(`⏱️ 놀 수 있는 시간이 ${fmtDur(left)} 남았어요`); } });
+  }
+  let tlWarnTimer = 0;
+  function tlWarn(text) {
+    const el = $('#tlWarn'); if (!el) return;
+    el.textContent = text; el.hidden = false; S.sfx('tap');
+    clearTimeout(tlWarnTimer); tlWarnTimer = setTimeout(() => { el.hidden = true; }, 7000);
+  }
+  /** 1분마다: 지난 1분 동안 놀았던 초를 서버에 더하고 최신 상태를 받는다. 막힌 동안·보이지 않는 동안은 0초. 연결이 안 되면 기기 시계로 계속 센다. */
+  async function tlTick(force) {
+    if (AC.state !== 'in') { TL.last = 0; return; }
+    if (document.hidden && !force) return;
+    const now = Date.now(), sec = TL.last && !TL.blocked ? Math.min(120, Math.round((now - TL.last) / 1000)) : 0;
+    TL.last = now;
+    if (TL.busy) return;
+    TL.busy = true;
+    try { tlApply(await AC.timeTick(sec)); } catch (e) { /* 다음 분에 다시 */ }
+    TL.busy = false;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) tlTick(true).then(() => { TL.last = 0; }); // 숨기기 직전까지만 세고, 숨어 있던 시간은 세지 않는다
+    else { TL.last = Date.now(); tlTick(); } // 돌아오면 서버 상태(다른 기기에서 보호자가 바꾼 것)를 바로 받는다
+  });
+  setInterval(() => { tlTick(); }, 60000);
+  setInterval(tlCheck, 5000);
+  function tlBlock() {
+    if (TL.blocked) return;
+    TL.blocked = true; hush(); S.setMusic(false);
+    const el = $('#timeUp'); if (el) el.hidden = false;
+    const msg = $('#tuMsg'); if (msg) msg.textContent = '';
+    const pin = $('#tuPin'); if (pin) pin.value = '';
+    const t = TL.info, today = $('#tuToday');
+    if (today) today.textContent = t ? `오늘 놀았던 시간 ${fmtDur(t.used)} · 하루 한도 ${fmtDur(t.limit * 60)}${t.extra ? ` · 더 받은 시간 ${fmtDur(t.extra)}` : ''}` : '';
+  }
+  function tlUnblock() {
+    if (!TL.blocked) return;
+    TL.blocked = false; S.setMusic(save.music !== false);
+    const el = $('#timeUp'); if (el) el.hidden = true;
+  }
+  // 막힌 화면의 보호자 확인: 관리번호 + 더 줄 시간 한 번 누르기
+  document.querySelectorAll('#timeUp [data-min]').forEach((b) => b.addEventListener('click', async () => {
+    const inp = $('#tuPin'), pin = (inp.value || '').trim(), msg = $('#tuMsg');
+    if (!/^\d{4}$/.test(pin)) { FX.shake(inp); msg.textContent = '보호자 관리번호 4자리를 넣어 주세요.'; return; }
+    b.disabled = true;
+    try { tlApply(await AC.timeExtra(Number(b.dataset.min), pin)); TL.warned = {}; TL.last = Date.now(); S.sfx('good'); }
+    catch (e) { FX.shake(inp); msg.textContent = e.message || '다시 해 주세요.'; }
+    b.disabled = false;
+  }));
+  /** 보호자 화면의 이용 시간 칸: 오늘 놀았던 시간·하루 한도·남은 시간·관리번호 유무. */
+  async function fillParentTime() {
+    let t;
+    try { t = await AC.timeGet(); } catch (err) { const el = $('#parentTime'); if (el) el.innerHTML = `<p class="store-note">${esc(err.message || '불러오지 못했어요.')}</p>`; return; }
+    tlApply(t);
+    const el = $('#parentTime'); if (!el) return;
+    el.innerHTML = `<dl class="list"><dt>오늘 놀았던 시간</dt><dd><b>${fmtDur(t.used)}</b></dd><dt>하루 이용 한도</dt><dd>${t.limit ? `<b>${fmtDur(t.limit * 60)}</b>${t.extra ? ` · 오늘 더 준 시간 ${fmtDur(t.extra)}` : ''} · 남은 시간 ${fmtDur(t.left)}` : '제한 없음 (하루 24시간)'}</dd><dt>보호자 관리번호</dt><dd>${t.pin ? '만들어 두었어요' : '아직 없어요 (이용 시간을 정하려면 먼저 만들어요)'}</dd></dl>`;
+  }
+  /** 이용 시간 설정 창(보호자 화면 → ⏱️). 시간·분을 골라 하루 한도를 정한다. 관리번호가 없으면 먼저 만들게 한다. */
+  function openTimeLimit(back = openParent) {
+    hush();
+    if (AC.state !== 'in') { openModal('<h2>⏱️ 이용 시간 설정</h2><p class="sub">로그인한 계정에서만 이용 시간을 정할 수 있어요.</p><div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>', { close: back }, 'has-back'); return; }
+    const t = TL.info || { limit: 0, used: 0, extra: 0, left: null };
+    const hasPin = !!(AC.user && AC.user.pin);
+    const Hh = Math.floor((t.limit || 0) / 60), Mm = (t.limit || 0) % 60;
+    const hours = Array.from({ length: 13 }, (_, i) => `<option value="${i}"${i === Hh ? ' selected' : ''}>${i}시간</option>`).join('');
+    const mins = [0, 10, 15, 20, 30, 40, 45, 50].map((m) => `<option value="${m}"${m === Mm ? ' selected' : ''}>${m}분</option>`).join('');
+    openModal(`
+      <h2>⏱️ 이용 시간 설정</h2>
+      <p class="sub">하루에 놀 수 있는 시간을 정해요. 다 쓰면 아이 화면이 멈추고, 보호자 관리번호를 넣어야 더 놀 수 있어요. 날짜가 바뀌면 처음부터 다시 세요.</p>
+      <dl class="list"><dt>오늘 놀았던 시간</dt><dd><b>${fmtDur(t.used)}</b></dd><dt>지금 한도</dt><dd>${t.limit ? `<b>${fmtDur(t.limit * 60)}</b>${t.extra ? ` · 오늘 더 준 시간 ${fmtDur(t.extra)}` : ''}` : '제한 없음 (하루 24시간)'}</dd></dl>
+      ${hasPin ? `
+      <div class="pin-form">
+        <div class="pin-row"><span>하루 한도</span><span class="time-sel"><select id="tlH" aria-label="시간">${hours}</select><select id="tlM" aria-label="분">${mins}</select></span></div>
+        <div class="pin-row"><span>보호자 관리번호</span><input id="tlPin" class="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="보호자 관리번호"></div>
+        <p class="store-note" id="tlMsg"></p>
+      </div>
+      <div class="btns">
+        <button class="big-btn go" data-act="save">이 시간으로 정하기</button>
+        <button class="big-btn ghost small" data-act="none">제한 없음으로 (하루 24시간)</button>
+        ${t.limit ? '<button class="big-btn ghost small" data-act="extra">오늘만 시간 더 주기</button>' : ''}
+        <button class="big-btn ghost small" data-act="pin">🔢 보호자 관리번호 바꾸기</button>
+        <button class="big-btn" data-act="close">돌아가기</button>
+      </div>` : `
+      <div class="soon"><b>🔢 먼저 보호자 관리번호를 만들어 주세요</b>숫자 4자리예요. 이용 시간을 정하거나 늘릴 때 이 번호를 넣어요. 아이가 바꾸지 못하게 계정 비밀번호를 한 번 더 물어요.</div>
+      <div class="btns">
+        <button class="big-btn go" data-act="pin">보호자 관리번호 만들기</button>
+        <button class="big-btn" data-act="close">돌아가기</button>
+      </div>`}`, {
+      save: () => tlSave(Number($('#tlH').value) * 60 + Number($('#tlM').value), back),
+      none: () => tlSave(0, back),
+      extra: () => openTimeExtra(() => openTimeLimit(back)),
+      pin: () => openPinSetup(() => openTimeLimit(back)),
+      close: back,
+    }, 'has-back');
+  }
+  async function tlSave(min, back) {
+    const inp = $('#tlPin'), pin = ((inp && inp.value) || '').trim(), msg = $('#tlMsg');
+    if (!/^\d{4}$/.test(pin)) { if (inp) FX.shake(inp); if (msg) msg.textContent = '보호자 관리번호 4자리를 넣어 주세요.'; return; }
+    try { tlApply(await AC.timeLimit(min, pin)); } catch (e) { if (inp) FX.shake(inp); if (msg) msg.textContent = e.message || '다시 해 주세요.'; return; }
+    TL.warned = {}; TL.last = Date.now(); S.sfx('good');
+    openModal(`<h2>⏱️ 이용 시간</h2><p class="sub">${min ? `하루 한도를 <b>${fmtDur(min * 60)}</b>으로 정했어요.` : '제한 없음으로 바꿨어요. 하루 24시간 놀 수 있어요.'}${min && tlLeft() === 0 ? '<br>오늘은 이미 이만큼 놀아서 지금부터 화면이 멈춰요. 더 놀게 하려면 관리번호로 시간을 더 주세요.' : ''}</p><div class="btns"><button class="big-btn" data-act="close">확인</button></div>`, { close: back });
+  }
+  /** 보호자 화면에서 오늘만 시간 더 주기(막힌 화면이 아닐 때도 미리 줄 수 있다). */
+  function openTimeExtra(back) {
+    hush();
+    const handlers = { close: back };
+    EXTRA_MIN.forEach(([m]) => { handlers[`x${m}`] = async (e) => {
+      const inp = $('#tlPin'), pin = ((inp && inp.value) || '').trim(), msg = $('#tlMsg');
+      if (!/^\d{4}$/.test(pin)) { if (inp) FX.shake(inp); if (msg) msg.textContent = '보호자 관리번호 4자리를 넣어 주세요.'; return; }
+      e.currentTarget.disabled = true;
+      try { tlApply(await AC.timeExtra(m, pin)); } catch (err) { e.currentTarget.disabled = false; if (inp) FX.shake(inp); if (msg) msg.textContent = err.message || '다시 해 주세요.'; return; }
+      TL.warned = {}; TL.last = Date.now(); S.sfx('good');
+      openModal(`<h2>⏱️ 이용 시간</h2><p class="sub">오늘 <b>${m >= 1440 ? '제한 없이' : fmtDur(m * 60) + ' 더'}</b> 놀 수 있어요. 지금 남은 시간은 <b>${fmtDur(tlLeft())}</b>이에요.</p><div class="btns"><button class="big-btn" data-act="close">확인</button></div>`, { close: back });
+    }; });
+    openModal(`
+      <h2>오늘만 시간 더 주기</h2>
+      <p class="sub">보호자 관리번호를 넣고 더 줄 시간을 골라 주세요. 내일이 되면 다시 하루 한도대로예요.</p>
+      <div class="pin-form"><div class="pin-row"><span>보호자 관리번호</span><input id="tlPin" class="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="보호자 관리번호"></div><p class="store-note" id="tlMsg"></p></div>
+      <div class="btns">${EXTRA_MIN.map(([m, label]) => `<button class="big-btn ${m >= 1440 ? 'ghost' : 'go'} small" data-act="x${m}">${label}</button>`).join('')}<button class="big-btn" data-act="close">돌아가기</button></div>`, handlers, 'has-back');
+  }
+  /** 보호자 관리번호(숫자 4자리) 만들기·바꾸기. 아이가 혼자 바꾸지 못하게 계정 비밀번호를 다시 묻는다(간편 로그인 계정은 로그인 뒤 15분 안에만). */
+  function openPinSetup(back) {
+    hush();
+    const nopw = !!(AC.user && AC.user.nopw), has = !!(AC.user && AC.user.pin);
+    openModal(`
+      <h2>🔢 보호자 관리번호 ${has ? '바꾸기' : '만들기'}</h2>
+      <p class="sub">숫자 4자리예요. 이용 시간을 정하거나 늘릴 때 넣어요. 아이가 알 수 없는 번호로 정해 주세요.</p>
+      <div class="pin-form">
+        <div class="pin-row"><span>${has ? '새 ' : ''}관리번호</span><input id="pin1" class="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="관리번호"></div>
+        <div class="pin-row"><span>한 번 더</span><input id="pin2" class="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="관리번호 한 번 더"></div>
+        ${nopw ? '<p class="store-note">간편 로그인(구글·카카오) 계정은 로그인한 뒤 15분 안에만 정할 수 있어요. 안 되면 로그아웃하고 다시 로그인한 뒤 해 주세요.</p>' : '<div class="pin-row"><span>계정 비밀번호</span><input id="pinPw" class="pin-in wide" type="password" autocomplete="current-password" aria-label="계정 비밀번호"></div>'}
+        <p class="store-note" id="pinMsg"></p>
+      </div>
+      <div class="btns"><button class="big-btn go" data-act="ok">저장</button><button class="big-btn" data-act="close">돌아가기</button></div>`, {
+      ok: async (e) => {
+        const p1 = $('#pin1').value, p2 = $('#pin2').value, pw = nopw ? '' : $('#pinPw').value, msg = $('#pinMsg');
+        if (!/^\d{4}$/.test(p1)) { FX.shake($('#pin1')); msg.textContent = '숫자 4자리로 적어 주세요.'; return; }
+        if (p1 !== p2) { FX.shake($('#pin2')); msg.textContent = '두 번 적은 번호가 달라요.'; return; }
+        if (!nopw && !pw) { FX.shake($('#pinPw')); msg.textContent = '계정 비밀번호를 적어 주세요.'; return; }
+        const btn = e.currentTarget; btn.disabled = true;
+        try { await AC.setPin(p1, pw); } catch (err) { btn.disabled = false; msg.textContent = err.message || '저장하지 못했어요.'; return; }
+        S.sfx('good');
+        openModal('<h2>🔢 보호자 관리번호</h2><p class="sub">저장했어요. 잊지 않게 보호자만 아는 곳에 적어 두세요.</p><div class="btns"><button class="big-btn" data-act="close">확인</button></div>', { close: back });
+      },
+      close: back,
+    }, 'has-back');
+  }
+
   // ── 보호자 화면 ───────────────────────────────────────────────
-  // 설정 → 보호자 화면(덧셈 확인 뒤). 아이가 한 학습을 요약하고, 날짜별 결제 내역을 보여 준다.
+  // 설정 → 보호자 화면(덧셈 확인 뒤). 아이가 한 학습을 요약하고, 날짜별 결제 내역과 이용 시간을 보여 준다.
   function openParent() {
     hush();
     const rows = MODES.map((m) => {
@@ -2692,10 +2863,13 @@
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
       <h3>🧾 결제 내역</h3>
       <div class="store" id="parentPay">${inAcc ? '<p class="store-note">불러오는 중이에요…</p>' : '<p class="store-note">로그인한 계정에서만 결제 내역을 볼 수 있어요.</p>'}</div>
+      <h3>⏱️ 이용 시간</h3>
+      <div class="store" id="parentTime">${inAcc ? '<p class="store-note">불러오는 중이에요…</p>' : '<p class="store-note">로그인한 계정에서만 이용 시간을 정할 수 있어요.</p>'}</div>
       <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 이야기 이용권이 있으면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : `모험마다 처음 두 편은 무료예요. 나머지는 이야기 이용권을 사거나 별 ${STORY_PRICE}개로 한 편씩 열 수 있어요.`}</div>
       <div class="btns">
         <button class="big-btn go small" data-act="edu">🎯 교육 목표 · 놀이 시간 · 마을 기록</button>
         <button class="big-btn go small" data-act="send">📨 보호자에게 내역 보내기 (이메일 · 카톡)</button>
+        ${inAcc ? '<button class="big-btn go small" data-act="time">⏱️ 이용 시간 설정 · 보호자 관리번호</button>' : ''}
         <button class="big-btn ghost small" data-act="store">⭐ 별 충전 · 이야기 이용권</button>
         ${inAcc ? '<button class="big-btn ghost small" data-act="history">🧾 결제 · 사용 내역 전체 보기</button>' : ''}
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
@@ -2709,6 +2883,7 @@
       </div>`, {
       edu: () => { closeModal(); Village.parent(); },
       send: () => openReportSend(),
+      time: () => openTimeLimit(openParent),
       idv: () => openIdentity(openParent, false),
       store: openStore,
       history: () => openPayHistory(openParent),
@@ -2732,7 +2907,7 @@
       close: closeModal,
     }, 'has-back');
     $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${starN()}`;
-    if (inAcc) fillParentPay();
+    if (inAcc) { fillParentPay(); fillParentTime(); }
   }
   /** 보호자 화면의 결제 내역 칸: 최근 주문 8건(날짜·살 것·값·상태)과 남은 충전 별·이용권 기한. */
   async function fillParentPay() {
@@ -2965,7 +3140,7 @@
   const townPal = () => { const p = myPet(); if (p && p.stage >= 1) return { src: petLook(p), h: [0, 74, 90, 106, 132][p.stage] || 100, name: Pet.name() }; const a = EP[`npc_${pal()}`]; return a ? { src: a.src, h: 96, right: 1 } : null; };
   Village.init({ wardrobe: () => openWardrobe(), save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, speakBy: (t, by) => speak(t, 'ko-KR', by), S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal, paid: paidN });
   Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
-  window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS };
+  window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS, TL, tlApply, tlLeft, openTimeLimit, openPinSetup, openSettings };
   AC.onMe = onMe;
   applyArt();
   if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면

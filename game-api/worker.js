@@ -72,7 +72,7 @@ async function me(env, user, headers) {
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
   const pay = await payRow(env, user.id);
-  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0}},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0}},"time":${JSON.stringify(await timeInfo(env, user.id))},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
 }
 
 // ── 충전한 별 (star_ledger) ──
@@ -171,8 +171,8 @@ async function payRow(env, userId) {
     throw e;
   }
 }
-/** (지금은 쓰지 않음 — 결제 확인은 아래 덧셈 문제(payGate)로 바뀌었다. 예전 게임 화면과의 호환을 위해 주소만 남겨 둔다.)
-    보호자 비밀번호(숫자 4자리) 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다 — 아이가 혼자 바꾸지 못하게.
+/** 보호자 관리번호(숫자 4자리) 만들기·바꾸기. 이용 시간 한도를 정하고 다 쓴 날 시간을 더 줄 때 쓴다(결제 확인은 덧셈 문제 payGate).
+    계정 비밀번호를 다시 적어야 한다 — 아이가 혼자 바꾸지 못하게.
     틀려도 401 로 답하지 않는다 (게임이 401 을 '로그인이 풀렸다'로 읽는다). */
 async function setPin(req, env, user) {
   const b = await req.json().catch(() => ({}));
@@ -199,18 +199,101 @@ async function setPin(req, env, user) {
   }
   return json({ ok: true });
 }
-/** (지금은 쓰지 않음) 보호자 비밀번호 확인. 맞으면 null, 아니면 돌려줄 대답. 15분에 다섯 번 틀리면 잠시 막는다. */
-// eslint-disable-next-line no-unused-vars
+/** 보호자 관리번호 확인. 맞으면 null, 아니면 돌려줄 대답. 15분에 다섯 번 틀리면 잠시 막는다. */
 async function checkPin(env, user, pin) {
   const pay = await payRow(env, user.id);
-  if (!pay.pin) return fail(403, 'nopin', '보호자 비밀번호를 먼저 만들어 주세요.');
+  if (!pay.pin) return fail(403, 'nopin', '보호자 관리번호를 먼저 만들어 주세요.');
   const k = `pf:${user.id}:${Math.floor(Date.now() / 900000)}`;
   if ((await count(env, [k]))[0] >= PIN_TRIES) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
   if (!PIN.test(pin || '') || pay.pin !== await sha(`${pay.pin_salt}:${pin}`)) {
     await bump(env, k, 3600000);
-    return fail(403, 'pin', '보호자 비밀번호가 맞지 않아요.');
+    return fail(403, 'pin', '보호자 관리번호가 맞지 않아요.');
   }
   return null;
+}
+// ── 보호자 이용 시간 (user_time) ──
+// 보호자가 하루 한도(분)를 정해 두면 그 계정은 오늘(한국 날짜) 그만큼만 놀 수 있다. 기본은 0 = 제한 없음(24시간).
+// 게임이 1분마다 쓴 초를 보내고(tick), 서버가 더한다. 한도를 다 쓰면 게임이 화면을 막고, 보호자 관리번호(user_pay.pin)를 넣어 오늘만 시간을 더 준다(extra).
+// 한도 정하기·바꾸기·없애기도 관리번호가 있어야 한다 — 아이가 덧셈 문제만 풀고 보호자 화면에서 한도를 지우지 못하게.
+const TICK_MAX = 120; // 한 번에 받아 주는 초 (게임은 60초마다 보낸다)
+const TIME_MAX_MIN = 24 * 60;
+const EXTRA_MIN = [15, 30, 60, 120, TIME_MAX_MIN]; // 더 줄 수 있는 분 (마지막은 '오늘은 제한 없이')
+const timeOut = (r) => ({ limit: r.limit_min, used: r.used_sec, extra: r.extra_sec, day: r.day,
+  left: r.limit_min ? Math.max(0, r.limit_min * 60 + r.extra_sec - r.used_sec) : null });
+/** 오늘 기준 줄. 날짜가 바뀌었으면 쓴 시간·더 준 시간을 0 으로 본다. 표가 없으면 null. */
+async function timeRow(env, userId) {
+  try {
+    const r = (await env.DB.prepare('SELECT limit_min, day, used_sec, extra_sec FROM user_time WHERE user_id = ?1').bind(userId).first()) || { limit_min: 0, day: '', used_sec: 0, extra_sec: 0 };
+    const d = dayKey();
+    if (r.day !== d) { r.day = d; r.used_sec = 0; r.extra_sec = 0; }
+    return r;
+  } catch (e) {
+    if (noTable(e)) return null;
+    throw e;
+  }
+}
+/** /api/me 에 같이 보내는 값. 표가 없으면 제한 없음. */
+async function timeInfo(env, userId) {
+  const r = await timeRow(env, userId);
+  return r ? timeOut(r) : { limit: 0, used: 0, extra: 0, day: dayKey(), left: null };
+}
+async function timeGet(env, user) {
+  const info = await timeInfo(env, user.id);
+  info.pin = !!(await payRow(env, user.id)).pin;
+  return json(info);
+}
+/** 놀았던 초를 더한다. 날짜가 바뀌었으면 0 부터. 한도가 없어도 세어 두어 보호자 화면에 '오늘 놀이 시간'을 보여 준다. */
+async function timeTick(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const sec = Math.min(TICK_MAX, Math.max(0, Math.floor(Number(b.sec) || 0))), d = dayKey(), now = Date.now();
+  let r;
+  try {
+    r = await env.DB.prepare(`INSERT INTO user_time (user_id, limit_min, day, used_sec, extra_sec, updated) VALUES (?1, 0, ?2, ?3, 0, ?4)
+      ON CONFLICT(user_id) DO UPDATE SET used_sec = CASE WHEN day = ?2 THEN used_sec + ?3 ELSE ?3 END, extra_sec = CASE WHEN day = ?2 THEN extra_sec ELSE 0 END, day = ?2, updated = ?4
+      RETURNING limit_min, day, used_sec, extra_sec`).bind(user.id, d, sec, now).first();
+  } catch (e) {
+    if (noTable(e)) return json({ limit: 0, used: 0, extra: 0, day: d, left: null });
+    throw e;
+  }
+  return json(timeOut(r));
+}
+/** 하루 한도 정하기(분, 0 = 제한 없음). 관리번호가 있어야 하고 맞아야 한다. 한도를 처음 정할 때도 관리번호가 먼저 있어야 한다('nopin'). */
+async function timeLimit(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const min = Number(b.min);
+  if (!Number.isInteger(min) || min < 0 || min > TIME_MAX_MIN) return fail(400, 'min', '0분에서 24시간 사이로 정해 주세요.');
+  const bad = await checkPin(env, user, b.pin);
+  if (bad) return bad;
+  const d = dayKey(), now = Date.now();
+  let r;
+  try {
+    r = await env.DB.prepare(`INSERT INTO user_time (user_id, limit_min, day, used_sec, extra_sec, updated) VALUES (?1, ?2, ?3, 0, 0, ?4)
+      ON CONFLICT(user_id) DO UPDATE SET limit_min = ?2, used_sec = CASE WHEN day = ?3 THEN used_sec ELSE 0 END, extra_sec = CASE WHEN day = ?3 THEN extra_sec ELSE 0 END, day = ?3, updated = ?4
+      RETURNING limit_min, day, used_sec, extra_sec`).bind(user.id, min, d, now).first();
+  } catch (e) {
+    if (noTable(e)) return fail(503, 'off', '이용 시간 설정이 아직 준비되지 않았어요.');
+    throw e;
+  }
+  return json(timeOut(r));
+}
+/** 오늘만 시간 더 주기(분). 보호자 관리번호가 맞아야 한다. 날짜가 바뀌면 사라진다. */
+async function timeExtra(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const min = Number(b.min);
+  if (!EXTRA_MIN.includes(min)) return fail(400, 'min', '더 줄 시간을 골라 주세요.');
+  const bad = await checkPin(env, user, b.pin);
+  if (bad) return bad;
+  const d = dayKey(), now = Date.now();
+  let r;
+  try {
+    r = await env.DB.prepare(`INSERT INTO user_time (user_id, limit_min, day, used_sec, extra_sec, updated) VALUES (?1, 0, ?2, 0, ?3, ?4)
+      ON CONFLICT(user_id) DO UPDATE SET extra_sec = CASE WHEN day = ?2 THEN extra_sec + ?3 ELSE ?3 END, used_sec = CASE WHEN day = ?2 THEN used_sec ELSE 0 END, day = ?2, updated = ?4
+      RETURNING limit_min, day, used_sec, extra_sec`).bind(user.id, d, min * 60, now).first();
+  } catch (e) {
+    if (noTable(e)) return fail(503, 'off', '이용 시간 설정이 아직 준비되지 않았어요.');
+    throw e;
+  }
+  return json(timeOut(r));
 }
 /** 보호자 확인 문제: 두 자리 덧셈(11~49 + 11~49). 답은 서버가 기억하지 않고, 숫자·사용자·10분 칸을 섞은 토큰으로 나중에 맞춰 본다. */
 const gateSlot = (t = Date.now()) => Math.floor(t / GATE_TTL);
@@ -1050,7 +1133,11 @@ export default {
       if (path === '/api/art' && m === 'POST') return await draw(req, env, ctx, user);
       if (path === '/api/stars' && m === 'GET') return json({ paid: await paidOf(env, user.id) });
       if (path === '/api/stars/spend' && m === 'POST') return await spendStars(req, env, user);
-      if (path === '/api/pin' && m === 'POST') return await setPin(req, env, user); // 예전 화면 호환용(지금은 안 쓴다)
+      if (path === '/api/pin' && m === 'POST') return await setPin(req, env, user); // 보호자 관리번호 (이용 시간 설정·연장에 쓴다)
+      if (path === '/api/time' && m === 'GET') return await timeGet(env, user);
+      if (path === '/api/time/tick' && m === 'POST') return await timeTick(req, env, user);
+      if (path === '/api/time/limit' && m === 'POST') return await timeLimit(req, env, user);
+      if (path === '/api/time/extra' && m === 'POST') return await timeExtra(req, env, user);
       if (path === '/api/pay/gate' && m === 'GET') return await payGate(env, user);
       if (path === '/api/pay/start' && m === 'POST') return await payStart(req, env, user);
       if (path === '/api/pay/history' && m === 'GET') return await payHistory(env, user);

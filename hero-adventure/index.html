@@ -377,6 +377,25 @@
     </div>
   </main>
 
+  <!-- 보호자가 정한 하루 이용 시간을 다 썼을 때 (game.js tlBlock). 닫는 단추가 없다 — 보호자 관리번호로 시간을 더 받거나 내일 다시. -->
+  <div id="timeUp" class="time-up" hidden role="dialog" aria-modal="true" aria-labelledby="tuTitle">
+    <div class="time-up-box">
+      <div class="time-up-em" aria-hidden="true">⏰</div>
+      <h2 id="tuTitle">오늘 놀 수 있는 시간이 다 됐어요</h2>
+      <p class="time-up-sub">내일 다시 만나요! 더 놀고 싶으면 보호자에게 물어보세요.</p>
+      <p class="time-up-today" id="tuToday"></p>
+      <div class="time-up-parent">
+        <h3>👨‍👩‍👧 보호자 확인</h3>
+        <p>보호자 관리번호(숫자 4자리)를 넣고 오늘 더 놀 시간을 골라 주세요.</p>
+        <input id="tuPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="보호자 관리번호" placeholder="관리번호">
+        <div class="time-up-btns">
+          <button type="button" data-min="15">+15분</button><button type="button" data-min="30">+30분</button><button type="button" data-min="60">+1시간</button><button type="button" data-min="120">+2시간</button><button type="button" data-min="1440" class="all">오늘은 제한 없이</button>
+        </div>
+        <p id="tuMsg" class="time-up-msg"></p>
+      </div>
+    </div>
+  </div>
+  <div id="tlWarn" class="tl-warn" hidden></div>
   <div id="modal" class="modal" hidden><div id="sheet" class="sheet"></div></div>
   <button id="btnFull" class="full-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>전체 화면</button>
   <div id="morph" class="morph" hidden></div>

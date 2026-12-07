@@ -259,9 +259,15 @@
       if (e.code === 'short') { const r = await api('GET', '/api/stars').catch(() => null); if (r && st.user) st.user.paid = r.paid; } // 다른 기기에서 이미 쓴 때
       throw e;
     }),
-    // 보호자 비밀번호(숫자 4자리) 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다.
-    // 간편가입 계정(nopw)은 계정 비밀번호가 없어서, 방금 로그인한 때에만 서버가 받아 준다.
+    // 보호자 관리번호(숫자 4자리) 만들기·바꾸기 — 이용 시간 한도를 정하고 늘릴 때 쓴다. 계정 비밀번호를 다시 적어야 한다.
+    // 간편가입 계정(nopw)은 계정 비밀번호가 없어서, 방금(15분 안에) 로그인한 때에만 서버가 받아 준다.
     setPin: async (pin, pw) => { const r = await api('POST', '/api/pin', st.user.nopw ? { pin } : { pin, hash: await stretch(st.user.login, pw) }); if (st.user) st.user.pin = true; return r; },
+    // 보호자 이용 시간: 오늘 상태 / 1분마다 놀았던 초 보고 / 하루 한도(분, 0 = 제한 없음) 정하기 / 오늘만 시간 더 주기. 뒤의 둘은 관리번호가 맞아야 한다.
+    // 대답은 { limit(분), used(초), extra(초), left(남은 초, 제한 없으면 null), day }.
+    timeGet: () => api('GET', '/api/time'),
+    timeTick: (sec) => api('POST', '/api/time/tick', { sec }),
+    timeLimit: (min, pin) => api('POST', '/api/time/limit', { min, pin }),
+    timeExtra: (min, pin) => api('POST', '/api/time/extra', { min, pin }),
     // 간편가입(구글·카카오): 켜져 있는 것을 묻고, 시작하면 이 창이 로그인 화면으로 넘어갔다가 /?social=… 로 돌아온다.
     providers: () => (social || (social = api('GET', '/api/social/providers').catch(() => { social = null; return { google: false, kakao: false }; }))),
     socialStart(provider, agree) { location.href = `/api/social/start?provider=${encodeURIComponent(provider)}${agree ? '&agree=1' : ''}`; },
