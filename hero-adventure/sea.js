@@ -257,9 +257,19 @@
       const len = i === 1 && f.min ? f.min - 2 - (r % 5) : i === 0 && f.min ? f.min + 1 + (r % Math.max(1, f.len[1] - f.min)) : f.len[0] + (r % (f.len[1] - f.len[0] + 1));
       return { f, len };
     };
-    let i = 0, state = 'idle', tok = 0;
+    let i = 0, state = 'idle', tok = 0, H = null;
+    const MISS = '물고기가 미끼만 먹고 갔어요. 괜찮아요, 다시 던져요.';
+    // 공통 낚시 장면(fishing.js): 낚싯대를 잡고 뒤로 당겨 던지고 → 찌가 쏙 들어가면 ! → 톡톡 연타해 잡는다. 없으면(파일을 못 받음) 아래 단추식으로
+    const idle = () => {
+      if (!window.Fishing) { state = 'idle'; scene('', i ? '다시 낚싯줄을 던져 봐요.' : '낚싯줄을 바다에 휙 던져요.', '<button class="big-btn go" data-fcast>🎣 낚싯줄 던지기</button>'); return C.say(i ? '다시 낚싯줄을 던져 봐요.' : '낚싯줄을 바다에 휙 던져요. 찌가 쏙 들어가면 당겨요.'); }
+      if (H) return H.idle();
+      H = window.Fishing.start({ C, title: '🎣 바다 낚시', sub: () => `${i + 1}/3`, cls: 'sea', figure: C.pic('sea_boat', '🚤'), deco: '<i class="fg-wave"></i>',
+        ctl: () => '', onCast: () => ({ wait: 1700 + (C.hash(`${T0}|w${i}`) % 1600) }), pick: () => Object.assign({ pull: 1 }, pick(i)),
+        jump: (c) => C.pic(`item_${c.f.id}`, c.f.icon), gotHint: (c) => `${c.f.name}${bat(c.f.name) ? '을' : '를'} 잡았어요!`,
+        say: { miss: MISS, slip: MISS }, onCaught: (c) => { state = 'card'; card(c); },
+        onIdle: (q) => { if (!q) C.say(i ? ['다시 낚싯줄을 던져 봐요.', window.Fishing.SAY.grab] : ['낚싯줄을 바다에 휙 던져요. 찌가 쏙 들어가면 당겨요.', window.Fishing.SAY.grab]); } });
+    };
     const scene = (cls, msg, btn) => C.overlay(`<h2>🎣 바다 낚시 <small>${i + 1}/3</small></h2><div class="sea-fishing ${cls}"><i class="sea-wave"></i><span class="sea-boat">${C.pic('sea_boat', '🚤')}</span><span class="sea-bob">🔴</span><b class="sea-bang">!</b></div><p>${msg}</p>${btn}`, onTap);
-    const idle = () => { state = 'idle'; scene('', i ? '다시 낚싯줄을 던져 봐요.' : '낚싯줄을 바다에 휙 던져요.', '<button class="big-btn go" data-fcast>🎣 낚싯줄 던지기</button>'); C.say(i ? '다시 낚싯줄을 던져 봐요.' : '낚싯줄을 바다에 휙 던져요. 찌가 쏙 들어가면 당겨요.'); };
     const cast = () => {
       state = 'wait'; const my = ++tok; C.sfx('pop');
       scene('cast', '찌를 잘 보세요. 쏙 들어가면 당겨요!', '<button class="big-btn go" data-freel>당기기!</button>'); C.say('찌를 잘 보세요.');

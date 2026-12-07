@@ -1,6 +1,6 @@
 /* 농장 연못 낚시 — 농장 오른쪽 아래 연못가에 '🎣 낚시하기' 자리가 선다(village.js 의 EXT_FILES 로 늦게 받아 온다).
-   흐름: 연못을 눌러 낚싯줄을 던진다 → 찌가 둥둥 떠서 기다린다 → 물고기가 물면 찌가 쏙 들어가고 "당겨요!" →
-         당기기 단추를 톡톡 연타하거나 빙글빙글 돌려 감는다(8세부터는 줄의 팽팽함도 살펴야 한다: 너무 빨리 당기면 줄이 끊어진다) →
+   흐름(던지기·기다리기·잡기는 공통 장면 fishing.js): 낚싯대를 잡고 뒤로 당겼다가 놓아 던진다(퐁당) → 찌가 둥둥 떠서 기다린다 → 물고기가 물면 찌가 쏙 들어가고 ! →
+         찌를 누르고 큰 단추(또는 물)를 톡톡 연타해 막대를 채운다(8세부터는 줄의 팽팽함도 살펴야 한다: 너무 빨리 당기면 줄이 끊어진다) →
          물고기가 펄쩍 뛰어오르고 → 이름·크기 카드 → 바구니에 담기(작은 물고기 약속: 약속 크기보다 작으면 놓아준다) 또는 놓아주기.
    바구니에 담은 물고기는 집 부엌 선반(save.town.ck.pantry, cook.js)에 들어가서 생선구이 · 생선 꼬치 · 매운탕 재료가 된다.
    규칙은 바다 낚시(sea.js)와 같다: 하루 3마리까지, 하루 처음 담을 때만 별 5개. 놓치면 잃는 것은 없다("놓쳤어요, 다시!").
@@ -141,46 +141,45 @@
       <p class="fsh-note">${tier() ? '연못과 강에 사는 물고기는 민물고기, 바다에 사는 물고기는 바닷물고기예요. 민물고기는 소금물에서 살 수 없어요.' : '연못에 사는 친구들이에요. 잡으면 도감에 모여요.'}</p><button class="big-btn" data-fshback>◀ 돌아가기</button>`, (e) => { if (e.target.closest('[data-fshback]')) { C.sfx('tap'); open(); } });
   }
 
-  // ── 낚시 ──
+  // ── 낚시 ── 던지기 · 기다리기 · 연타로 잡기는 공통 장면(fishing.js)이 맡고, 여기서는 미끼 · 입질 시간 · 물고기 고르기 · 카드 · 바구니를 한다
   function game() {
+    if (!window.Fishing) { C.sfx('pop'); return C.tell('다음에 또 낚시하러 와요.'); }
     const s = fm(), tr = tier(), sky = when(), kept = [];
-    let state = 'idle', tok = 0, k = 0, prog = 0, ten = 0, warn = 0, cur = null, loop = null, bx = 66, by = 64, ang = null, turn = 0, lastTap = 0, run = 0, runAt = 0, runs = 0, used = 'worm';
-    const RUN_MAX = 3; // 한 마리가 달아나는 횟수는 세 번까지
-    const scene = (ctl, hint) => {
-      C.overlay(`<h2>🎣 연못 낚시 <small>바구니 ${s.day.kept}/${KEEP}</small></h2>
-        <div class="fsh ${sky}" style="--bx:${bx}%;--by:${by}%"><span class="fsh-lily" style="left:70%;top:52%">🪷</span><span class="fsh-lily" style="left:88%;top:78%">🌿</span><span class="fsh-lily" style="left:40%;top:88%">🪷</span>
-          <svg class="fsh-rod" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="rod" d="M9 62 L22 28"/><path class="line" d=""/></svg>
-          <span class="fsh-hero"><img src="${heroSrc()}" alt="" draggable="false"></span>
-          <i class="fsh-ring"></i><i class="fsh-ring r2"></i><i class="fsh-shadow"></i><span class="fsh-bob">🔴</span><b class="fsh-bang">!</b><span class="fsh-jump"></span>
-          <span class="fsh-basket">🪣 ${kept.length}</span><span class="fsh-hint">${hint}</span></div>
-        <div class="fsh-ctl">${ctl}</div>`, onTap);
-      const box = $('#town .fsh');
-      if (box) { box.addEventListener('pointerdown', onWater); box.classList.add(state); }
-      const reel = $('#town .fsh-reel');
-      if (reel) { reel.addEventListener('pointerdown', reelDown); reel.addEventListener('pointermove', reelMove); reel.addEventListener('pointerup', reelUp); reel.addEventListener('pointercancel', reelUp); }
-      line();
-    };
-    const box = () => $('#town .fsh');
-    const setState = (st) => { const b = box(); if (b) { b.classList.remove(state); b.classList.add(st); } state = st; };
-    const hint = (t) => { const h = $('#town .fsh-hint'); if (h) h.textContent = t; };
-    const line = () => { const p = $('#town .fsh-rod .line'); if (!p) return; const x = state === 'idle' ? 22 : bx, y = state === 'idle' ? 60 : by; p.setAttribute('d', `M22 28 Q${(22 + x) / 2} ${Math.max(28, y) + (state === 'idle' ? 10 : 18)} ${x} ${y}`); };
-    const ctlReel = () => `<button class="fsh-reel" data-fshreel><i>🎣</i>당겨요!</button><div class="fsh-bars"><div class="fsh-bar prog"><i></i><b>물고기 올라와요</b></div>${tr ? '<div class="fsh-bar ten"><i></i><u></u><b>줄 팽팽함</b></div>' : ''}</div>`;
+    let k = 0, used = 'worm', H = null;
     // 미끼 고르기 줄: 지렁이 · 떡밥 · 새우(갖고 있는 수) + 땅 파기 · 미끼 사기
     const ctlBait = () => {
-      const none = !baitAll(), digLeft = DIG_MAX - (s.day.dig || 0);
-      return `<div class="fsh-baits">${BAIT.map((b) => { const n = baitN(b.id); return `<button class="fsh-bait${s.use === b.id && n ? ' on' : ''}${n ? '' : ' off'}" data-fshbait="${b.id}" aria-label="${b.name}"><i>${C.pic(b.art, b.icon)}</i><b>${b.name}</b><small>${n}개</small></button>`; }).join('')}</div>
-        <div class="fsh-row"><button class="big-btn small${digLeft > 0 ? '' : ' ghost'}" data-fshdig>🪱 땅 파서 지렁이 캐기 ${Math.max(0, digLeft)}/${DIG_MAX}</button><button class="big-btn small" data-fshshop>🛒 미끼 사기</button></div>
-        <div class="fsh-row">${none ? '' : '<button class="big-btn go" data-fshcast>🎣 낚싯줄 던지기</button>'}<button class="big-btn ghost" data-fshquit>그만하기</button></div>`;
-    };
-    const idle = (quiet) => {
-      stop(); state = 'idle'; run = 0;
       if (baitN(s.use) <= 0) { const b = BAIT.find((x) => baitN(x.id) > 0); if (b) s.use = b.id; }
-      const none = !baitAll();
-      scene(ctlBait(), none ? '미끼가 없어요' : SAY.castHint);
-      if (quiet) return;
-      if (s.gift) { s.gift = 0; C.api.persist(); return C.say([SAY.baitGift, SAY.baitPick, SAY.cast]); }
-      C.say(none ? SAY.baitNone : k || s.n.cast ? SAY.cast : [SAY.baitPick, SAY.cast, SAY.wait]);
+      const digLeft = DIG_MAX - (s.day.dig || 0);
+      return `<div class="fsh-baits">${BAIT.map((b) => { const n = baitN(b.id); return `<button class="fsh-bait${s.use === b.id && n ? ' on' : ''}${n ? '' : ' off'}" data-fshbait="${b.id}" aria-label="${b.name}"><i>${C.pic(b.art, b.icon)}</i><b>${b.name}</b><small>${n}개</small></button>`; }).join('')}</div>
+        <div class="fsh-row"><button class="big-btn small${digLeft > 0 ? '' : ' ghost'}" data-fshdig>🪱 땅 파서 지렁이 캐기 ${Math.max(0, digLeft)}/${DIG_MAX}</button><button class="big-btn small" data-fshshop>🛒 미끼 사기</button><button class="big-btn small ghost" data-fshquit>그만하기</button></div>`;
     };
+    H = window.Fishing.start({
+      C, title: '🎣 연못 낚시', sub: () => `바구니 ${s.day.kept}/${KEEP}`, cls: `pond ${sky}`,
+      figure: `<img src="${heroSrc()}" alt="" draggable="false">`,
+      deco: '<span class="fg-lily" style="left:70%;top:52%">🪷</span><span class="fg-lily" style="left:88%;top:78%">🌿</span><span class="fg-lily" style="left:40%;top:88%">🪷</span>',
+      ctl: ctlBait, basket: () => `🪣 ${kept.length}`,
+      idleHint: () => (baitAll() ? null : '미끼가 없어요'),
+      canCast: () => (baitAll() ? true : SAY.baitNone),
+      onCast: (power) => { // 미끼는 던질 때 하나 쓴다. 입질(살짝 흔들림) 뒤에 물거나, 미끼만 먹고 간다(첫 물고기는 꼭 온다)
+        if (baitN(s.use) <= 0) { const b = BAIT.find((o) => baitN(o.id) > 0); if (!b) { C.say(SAY.baitNone); return false; } s.use = b.id; }
+        const bt = baitOf(s.use); used = bt.id; s.bait[bt.id] = baitN(bt.id) - 1; count('cast'); C.api.persist();
+        return { wait: bt.wait[0] + Math.random() * (bt.wait[1] - bt.wait[0]) * (1.1 - power * 0.3), nibble: 900 + Math.random() * 900, gone: k === 0 && !s.n.catch ? 0 : bt.gone };
+      },
+      pick: (power) => { const c = pick(k, used, power); return { pull: c.f.pull, f: c.f, len: c.len }; },
+      jump: (c) => C.pic(c.f.art, c.f.icon), gotHint: (c) => (c.f.fun ? SAY.fun(c.f) : SAY.got(c.f)),
+      tier: () => tr, runs: true, strictNibble: () => !!tr, // 8세부터: 입질에 당기면 미끼가 떨어진다
+      say: { wait: SAY.wait, waitHint: SAY.waitHint, early: SAY.early, nibble: SAY.nibble, nibbleHint: SAY.nibbleHint, tooEarly: SAY.tooEarly, gone: SAY.gone, bite: SAY.bite, biteHint: SAY.biteHint, reelHint: tr ? SAY.reelHint1 : SAY.reelHint,
+        tight: SAY.tight, snap: SAY.snap, miss: SAY.miss, slip: SAY.slip, run: SAY.run, runHint: SAY.runHint, runEnd: SAY.runEnd, runEndHint: SAY.runEndHint },
+      onGone: () => count('gone'), onLost: (why) => count(why === 'early' ? 'early' : 'lost'),
+      onCaught: (c) => { const { f, len } = c; k++; count('catch'); s.dex[f.id] = (s.dex[f.id] || 0) + 1; if (!f.fun && (!s.best[f.id] || len > s.best[f.id])) s.best[f.id] = len; C.api.persist(); card(f, len); },
+      onIdle: (quiet) => {
+        if (quiet) return;
+        if (s.gift) { s.gift = 0; C.api.persist(); return C.say([SAY.baitGift, SAY.baitPick, window.Fishing.SAY.grab]); }
+        C.say(!baitAll() ? SAY.baitNone : k || s.n.cast ? window.Fishing.SAY.grab : [SAY.baitPick, window.Fishing.SAY.grab, SAY.wait]);
+      },
+      onTap,
+    });
+    const idle = (quiet) => H.idle(quiet);
     function chooseBait(id) {
       const b = baitOf(id);
       if (!baitN(b.id)) { C.sfx('pop'); const el = $(`#town [data-fshbait="${b.id}"]`); if (el) C.FX().shake(el); return C.say([`${b.name}${bat(b.name) ? '이' : '가'} 없어요.`, b.tip]); }
@@ -191,97 +190,8 @@
     function dig() {
       if ((s.day.dig || 0) >= DIG_MAX) { C.sfx('nope'); return C.say(SAY.digMax); }
       s.day.dig = (s.day.dig || 0) + 1; addBait('worm', DIG_N); const n = s.n; n.dig = (n.dig || 0) + 1; C.api.persist();
-      C.sfx('magic'); const b = box(); if (b && C.FX().shake) C.FX().shake(b);
+      C.sfx('magic'); const b = $('#town .fg'); if (b && C.FX().shake) C.FX().shake(b);
       idle(true); C.say([SAY.dig(DIG_N), s.day.dig >= DIG_MAX ? '오늘 땅 파기는 여기까지예요.' : SAY.digHint]);
-    }
-    function onWater(e) {
-      if (state !== 'idle' || e.target.closest('button')) return;
-      if (!baitAll()) { C.sfx('pop'); return C.say(SAY.baitNone); }
-      const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
-      if (y < 46 || x < 24) { C.sfx('pop'); return C.say(SAY.cast); }
-      cast(Math.round(Math.min(92, Math.max(30, x))), Math.round(Math.min(90, Math.max(50, y))));
-    }
-    function cast(x, y) {
-      if (state !== 'idle') return;
-      if (baitN(s.use) <= 0) { const b = BAIT.find((o) => baitN(o.id) > 0); if (!b) { C.sfx('pop'); return C.say(SAY.baitNone); } s.use = b.id; }
-      const bt = baitOf(s.use); used = bt.id; s.bait[bt.id] = baitN(bt.id) - 1; // 미끼는 던질 때 하나 쓴다
-      bx = x || 66; by = y || 64; const b = box(); if (b) { b.style.setProperty('--bx', `${bx}%`); b.style.setProperty('--by', `${by}%`); }
-      count('cast'); const my = ++tok; C.sfx('whoosh'); C.api.persist();
-      setState('cast'); line();
-      $('#town .fsh-ctl').innerHTML = ctlReel(); bindReel();
-      C.later(500, () => { if (my !== tok) return; setState('wait'); hint(SAY.waitHint); C.say(SAY.wait); });
-      const dur = bt.wait[0] + Math.random() * (bt.wait[1] - bt.wait[0]);
-      // 입질: 찌가 살짝살짝 흔들린다 — 아직 당기면 안 된다. 그 뒤에 쏙 들어가거나(물었다), 미끼만 건드리고 간다
-      C.later(500 + dur, () => {
-        if (my !== tok || state !== 'wait') return;
-        cur = pick(k, bt.id); setState('nibble'); hint(SAY.nibbleHint); C.sfx('pop'); C.say(SAY.nibble);
-        const nib = 900 + Math.random() * 900;
-        C.later(nib, () => {
-          if (my !== tok || state !== 'nibble') return;
-          if (Math.random() < bt.gone && !(k === 0 && !s.n.catch)) { tok++; count('gone'); setState('miss'); hint('가 버렸어요…'); C.sfx('pop'); C.say(SAY.gone); return C.later(1400, idle); }
-          setState('bite'); hint(SAY.biteHint); C.sfx('good'); C.say(SAY.bite);
-          C.later(tr ? 3200 : 3800, () => { if (my !== tok || state !== 'bite') return; tok++; count('lost'); setState('miss'); C.sfx('pop'); hint('놓쳤어요, 다시!'); C.say(SAY.miss); C.later(1200, idle); });
-        });
-      });
-    }
-    function bindReel() { const r = $('#town .fsh-reel'); if (r) { r.addEventListener('pointerdown', reelDown); r.addEventListener('pointermove', reelMove); r.addEventListener('pointerup', reelUp); r.addEventListener('pointercancel', reelUp); } }
-    function reelDown(e) { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } const r = e.currentTarget.getBoundingClientRect(); ang = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); turn = 0; pull(); }
-    function reelMove(e) { // 빙글빙글 돌려 감기: 50도마다 한 번 당긴 것으로
-      if (ang == null || state !== 'reel') return;
-      const r = e.currentTarget.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2);
-      let d = a - ang; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
-      ang = a; turn += Math.abs(d);
-      const ic = $('i', e.currentTarget); if (ic) ic.style.transform = `rotate(${Math.round((turn * 180) / Math.PI)}deg)`;
-      if (turn >= 0.87) { turn = 0; pull(true); }
-    }
-    function reelUp() { ang = null; }
-    function pull(spin) {
-      if (state === 'wait' || state === 'cast') { C.sfx('pop'); return C.say(SAY.early); }
-      if (state === 'nibble') { // 입질에 당기면: 6~7세는 알려만 주고, 8세부터는 미끼가 떨어진다
-        if (!tr) { C.sfx('pop'); return C.say(SAY.nibble); }
-        tok++; count('early'); stop(); setState('miss'); hint('너무 빨랐어요!'); C.sfx('nope'); C.say(SAY.tooEarly); return C.later(1500, idle);
-      }
-      if (state === 'bite') { state = 'reel'; const b = box(); if (b) { b.classList.remove('bite'); b.classList.add('reel'); } prog = 0.08; ten = 0; warn = 0; run = 0; runs = 0; runAt = Date.now() + 600 + Math.random() * 700; hint(tr ? SAY.reelHint1 : SAY.reelHint); tok++; startLoop(); C.sfx('coin'); }
-      if (state !== 'reel') return;
-      const now = Date.now(), gap = now - lastTap; lastTap = now;
-      if (run) { // 달아나는 동안은 당겨도 올라오지 않는다 — 8세부터는 줄만 팽팽해진다
-        if (tr) ten = Math.min(1.3, ten + 0.2 * cur.f.pull);
-        C.sfx('pop'); bars(); return;
-      }
-      prog = Math.min(1, prog + (tr ? 0.085 : 0.1) / Math.max(0.6, cur.f.pull * (tr ? 0.7 : 0.8))); // 열 번 남짓 톡톡 — 그 사이에 한두 번 달아난다
-      if (tr) { ten = Math.min(1.3, ten + (gap < 170 ? 0.22 : 0.12) * cur.f.pull); } // 너무 빨리 연타하면 줄이 팽팽해진다 — 천천히 또박또박
-      C.sfx(spin ? 'step' : 'tap');
-      bars();
-      if (prog >= 1) return caught();
-    }
-    function startLoop() {
-      stop();
-      loop = setInterval(() => {
-        if (state !== 'reel') return stop();
-        const now = Date.now();
-        // 물고기가 달아난다: 처음은 당기기 시작 0.6~1.3초 뒤, 그 뒤 2~3.5초마다 0.6~0.9초 동안 힘껏 끌고 간다(한 마리에 세 번까지) — 그동안은 꽉 잡고 기다려야 한다
-        if (!run && runs < RUN_MAX && now >= runAt && prog < 0.92) { run = 1; runs++; runAt = now + 600 + Math.random() * 300 * cur.f.pull; const b = box(); if (b) b.classList.add('run'); const r = $('#town .fsh-reel'); if (r) r.classList.add('hold'); hint(SAY.runHint); C.sfx('whoosh'); C.say(SAY.run); }
-        else if (run && now >= runAt) { run = 0; runAt = now + 2000 + Math.random() * 1500; const b = box(); if (b) b.classList.remove('run'); const r = $('#town .fsh-reel'); if (r) r.classList.remove('hold'); hint(SAY.runEndHint); C.sfx('good'); C.say(SAY.runEnd); }
-        prog = Math.max(0, prog - (run ? 0.008 : 0.006) * cur.f.pull); // 물고기가 버틴다 — 손을 멈추면 조금씩 내려간다(달아날 때는 더)
-        if (tr) {
-          ten = Math.max(0, ten - 0.08);
-          const t = $('#town .fsh-bar.ten'); if (t) t.classList.toggle('hot', ten > 0.72);
-          if (ten >= 1) { warn++; ten = 0.45; prog = Math.max(0.05, prog - 0.15); C.sfx('nope'); hint(SAY.tight); C.say(SAY.tight); if (warn >= 3) return lost(SAY.snap); }
-        }
-        if (prog <= 0 && Date.now() - lastTap > 4000) return lost(SAY.slip);
-        bars();
-      }, 100);
-    }
-    const stop = () => { if (loop) { clearInterval(loop); loop = null; } run = 0; const b = box(); if (b) b.classList.remove('run'); };
-    const bars = () => { const p = $('#town .fsh-bar.prog i'); if (p) p.style.width = `${Math.round(prog * 100)}%`; const t = $('#town .fsh-bar.ten i'); if (t) t.style.width = `${Math.round(Math.min(1, ten) * 100)}%`; };
-    function lost(msg) { stop(); tok++; count('lost'); setState('miss'); hint('놓쳤어요, 다시!'); C.sfx('pop'); C.say(msg); C.later(1600, idle); }
-    function caught() {
-      stop(); tok++; const { f, len } = cur; k++; count('catch');
-      s.dex[f.id] = (s.dex[f.id] || 0) + 1; if (!f.fun && (!s.best[f.id] || len > s.best[f.id])) s.best[f.id] = len;
-      setState('got'); const j = $('#town .fsh-jump'); if (j) j.innerHTML = C.pic(f.art, f.icon);
-      hint(f.fun ? SAY.fun(f) : SAY.got(f)); C.sfx('win'); C.api.persist();
-      const hb = $('#town .fsh-ctl'); if (hb) hb.innerHTML = '';
-      C.later(1100, () => card(f, len));
     }
     // ── 카드: 이름 · 자 · 담기/놓아주기 ──
     function card(f, len) {
@@ -315,7 +225,7 @@
       C.later(300, () => C.say(f.fun ? f.tip : f.min === 99 ? [`${ieyo(f.name)}!`, f.tip] : [`${ieyo(f.name)}!`, est ? SAY.cmQ : f.min ? (tr ? `몸길이는 ${len}센티미터예요. 약속은 ${f.min}센티미터부터예요.` : '빨간 약속 줄과 견주어 봐요.') : SAY.noRule]));
     }
     async function quit() {
-      stop(); tok++; C.closeOverlay(); C.api.persist(); C.refresh();
+      H.stop(); C.closeOverlay(); C.api.persist(); C.refresh();
       C.tell(k ? SAY.quit : '다음에 또 낚시하러 와요.');
       if (tr && k && !s.day.q) { // 8세부터 하루 한 번: 민물과 바닷물
         s.day.q = 1; C.api.persist();
@@ -325,15 +235,12 @@
       }
     }
     function onTap(e) {
-      if (e.target.closest('[data-fshcast]')) return cast(66 + Math.round(Math.random() * 16 - 8), 64 + Math.round(Math.random() * 10 - 5));
       const bb = e.target.closest('[data-fshbait]'); if (bb) return chooseBait(bb.dataset.fshbait);
       if (e.target.closest('[data-fshdig]')) return dig();
-      if (e.target.closest('[data-fshshop]')) { C.sfx('tap'); stop(); tok++; return baitShop(() => idle(true)); }
+      if (e.target.closest('[data-fshshop]')) { C.sfx('tap'); H.stop(); return baitShop(() => idle(true)); }
       if (e.target.closest('[data-fshnext]')) { C.sfx('tap'); return idle(); }
       if (e.target.closest('[data-fshquit]')) { C.sfx('tap'); return quit(); }
-      if (e.target.closest('[data-x]')) { stop(); tok++; }
     }
-    idle();
   }
 
   // ── 마을에 끼워 넣기 ──
@@ -360,6 +267,7 @@
     out.push(SAY.dig(DIG_N), '오늘 땅 파기는 여기까지예요.', '지렁이 열 마리가 별 한 개면, 지렁이 한 마리는 별 한 개의 십분의 일이에요. 새우는 다섯 마리에 별 한 개라 한 마리가 더 비싸요.');
     NATQ.forEach((q) => { out.push(q.ask, q.why); q.opts.forEach((o) => out.push(o[1])); });
     out.push('놓쳤어요, 다시!', '다음에 또 낚시하러 와요.', '맞아요! 참 잘 알고 있어요.', '빨간 약속 줄과 견주어 봐요.', '연못과 강에 사는 물고기는 민물고기, 바다에 사는 물고기는 바닷물고기예요. 민물고기는 소금물에서 살 수 없어요.', '연못에 사는 친구들이에요. 잡으면 도감에 모여요.');
+    if (window.Fishing) out.push(...window.Fishing.lines()); // 공통 낚시 장면(fishing.js)의 말 — 연못 · 바다 · 나루터가 같이 쓴다
     return out;
   }
   function init(ctx) { C = ctx; ensureCss(); }

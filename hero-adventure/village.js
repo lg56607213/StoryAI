@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js'], EXT_VER = '11';
+  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js'], EXT_VER = '12'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -1533,8 +1533,17 @@
   function fish() {
     const C = COLLECT.fish, g = gotToday();
     if ((g.cast || 0) >= ST.castMax()) { S().sfx('pop'); return tell(SAY.fishRest); }
-    tell(SAY.fishWait);
-    W().tool({ src: vsrc(C.tool), emoji: '🎣', h: 84, dur: 2.4, swings: 1, amp: 0.22, drops: 1, done: () => { const it = C.list[hash(`fish|${today()}|${g.cast || 0}`) % C.list.length]; g.cast = (g.cast || 0) + 1; found('fish', it); } });
+    const got = () => { const it = C.list[hash(`fish|${today()}|${g.cast || 0}`) % C.list.length]; g.cast = (g.cast || 0) + 1; return it; };
+    if (!window.Fishing) { tell(SAY.fishWait); return W().tool({ src: vsrc(C.tool), emoji: '🎣', h: 84, dur: 2.4, swings: 1, amp: 0.22, drops: 1, done: () => found('fish', got()) }); }
+    // 나루터 낚시: 공통 낚시 장면(fishing.js) — 낚싯대를 잡고 뒤로 당겨 던지고, 찌가 쏙 들어가면 톡톡 연타해 잡는다. 잡은 것은 도감(found)으로
+    const EP = window.EP1_ART || {}, suit = api.save().suit || 'hero', ha = (suit !== 'hero' && EP[`hero_suit_${suit}`]) || EP.hero_down_0;
+    window.Fishing.start({ C: extCtx(), title: '🎣 나루터 낚시', sub: () => `오늘 ${g.cast || 0}/${ST.castMax()}`, cls: 'river', figure: ha ? `<img src="${ha.src}" alt="" draggable="false">` : '<span class="vl-emo">🧒</span>',
+      deco: '<span class="fg-lily" style="left:82%;top:60%">🌾</span><span class="fg-lily" style="left:60%;top:86%">🪨</span>',
+      ctl: () => '<div class="vl-row center"><button class="big-btn ghost" data-x>그만하기</button></div>',
+      onCast: () => ({ wait: 1500 + Math.random() * 2000 }), pick: () => ({ pull: 1, it: C.list[hash(`fish|${today()}|${g.cast || 0}`) % C.list.length] }),
+      jump: (c) => pic(`item_${c.it[0]}`, c.it[2]), gotHint: (c) => `${c.it[1]}${batchim(c.it[1]) ? '을' : '를'} 잡았어요!`,
+      onCaught: () => found('fish', got()),
+      onIdle: (q) => { if (!q) say([SAY.fishWait, window.Fishing.SAY.grab]); } });
   }
   const hasEx = (x) => x.ids.some((id) => (api.save().done || {})[id]);
   function drawMuseum() {
