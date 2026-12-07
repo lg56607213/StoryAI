@@ -55,7 +55,7 @@ public class Payment {
     @Column(length = 40)
     private String couponCode;
 
-    /** 결제수단 — CARD/CARDK/KAKAOPAY/BANK/MOBILE/VACCOUNT (KiwoomLink.Method 이름). */
+    /** 결제수단 — CARD/CARDK/KAKAOPAY/NAVERPAY/SAMSUNGPAY/APPLEPAY/BANK/MOBILE/VACCOUNT (KiwoomLink.Method 이름). */
     @Column(length = 20)
     private String payMethod;
 

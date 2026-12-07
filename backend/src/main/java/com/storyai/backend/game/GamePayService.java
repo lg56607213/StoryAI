@@ -85,7 +85,7 @@ public class GamePayService {
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("action", kiwoom.payUrl(method, mobile));
-        out.put("fields", KiwoomLink.fields(method, kiwoom.cpid(), order));
+        out.put("fields", kiwoom.linkFields(method, mobile, order));
         out.put("orderNo", orderNo);
         out.put("amount", amount);
         out.put("method", method.name());
@@ -225,7 +225,7 @@ public class GamePayService {
             throw new IllegalArgumentException("가상계좌(무통장) 결제는 카드 취소가 없습니다. 고객 계좌로 " + won
                     + "원을 송금한 뒤 '환불 반영'을 눌러 주세요.");
         }
-        kiwoom.cancel(p.getPayMethod(), p.getDaoutrx(), won, "고객 환불"); // 실패하면 예외 — 아무것도 바꾸지 않는다
+        kiwoom.cancel(Method.cancelNameOf(p.getPayMethod()), p.getDaoutrx(), won, "고객 환불"); // 실패하면 예외 — 아무것도 바꾸지 않는다
         p.setStatus(GamePayStatus.REFUNDED);
         p.setRefundedAmount(won);
         p.setRefundedStars(stars);

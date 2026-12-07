@@ -32,13 +32,21 @@
 | `KIWOOM_CPID` | 가맹점 ID | 비우면 결제창을 열지 않는다 |
 | `KIWOOM_LINK_BASE` | `https://ssltest.kiwoompay.co.kr` → 운영 `https://ssl.kiwoompay.co.kr` | 결제창 서버. 운영 전환은 이 값 하나 |
 | `KIWOOM_CARD_METHOD` | `CARD`(신용카드D) 또는 `CARDK`(신용카드K) | 계약한 카드 상품 |
-| `KIWOOM_METHODS` | `CARD,KAKAOPAY,BANK,MOBILE,VACCOUNT` | 화면에 보일 수단. 계약 안 한 것은 뺀다 |
+| `KIWOOM_METHODS` | 운영: `CARD,KAKAOPAY,NAVERPAY,SAMSUNGPAY,APPLEPAY,BANK` | 화면에 보일 수단. 계약 안 한 것은 뺀다. 네이버페이·삼성페이·애플페이는 개별 결제창(JSP)이 없어 **통합결제 LINK**(`KIWOOM_API_BASE/pay/hash` → `/pay/linkEnc`, 매뉴얼 V3.8)로 연다 |
 | `KIWOOM_PRODUCT_TYPE` | 비움 / `1` / `2` | 상품구분 고정 |
 | `KIWOOM_NOTIFY_IPS` | `27.102.213.200-27.102.213.209` | 통지 허용 IP. 테스트 서버 통지가 다른 IP 에서 오면 그 IP 를 더한다(쉼표). 비우면 검사 안 함 |
 | `KIWOOM_CANCEL_AUTH_KEY` | 결제연동키 | 취소 API(선택) |
-| `KIWOOM_API_BASE` | `https://apitest.kiwoompay.co.kr` → 운영 `https://api.kiwoompay.co.kr` | 취소 API 서버 |
+| `KIWOOM_API_BASE` | `https://apitest.kiwoompay.co.kr` → 운영 `https://api.kiwoompay.co.kr` | 취소 API·통합결제 LINK 서버 |
 
 게임 쪽(Cloudflare `storyai` Worker)은 `PAY_ENABLED=1`, 게임 `flags.js` 의 `PAY_ENABLED: true` 를 같이 켜야 보호자 화면에 결제 단추가 산다.
+
+## 2026-12-08 운영 상태
+
+- 상점: 주식회사 제이디엔드 CPID `CJD26876`(사용자의 다른 회사 명의). 계약 수단: 계좌이체·신용카드(D)·카카오페이·네이버페이·삼성페이·애플페이. 휴대폰·가상계좌 없음.
+- 상점관리자 연동정보설정에 06·19·24·26·28·30 모두 통지 URL `https://api.todayhero.co.kr/api/pay/kiwoom/notify` 등록, 취소통지는 '아니오'(백엔드가 취소 통지를 구분하지 않으므로 켜지 않는다. 취소는 취소 API 로 직접).
+- 게임 상품(부가세 포함 결제 금액): 별 100개 1,000원→**1,100원**, 200개 1,800원→**1,980원**, 300개 2,500원→**2,750원**, 이야기 이용권 1개월 4,900원→**5,390원**. 세 곳(game.js `STAR_PACKS`/`PASS`, worker.js `PRODUCTS`, `GameProduct`)이 같아야 한다.
+- 게임 결제 전 보호자 확인은 비밀번호가 아니라 **덧셈 문제**(Worker `/api/pay/gate` 가 낸 두 수의 합을 `/api/pay/start` 에 함께 보냄, 10분 안에만 유효).
+- 삼성페이·애플페이 취소는 PAYMETHOD `CARD` 로 보낸다(`KiwoomLink.Method.cancelNameOf`).
 
 ## 테스트 순서
 
@@ -51,7 +59,7 @@
 ## 코드
 
 - `backend/.../payment/KiwoomLink.java` — 결제수단별 주소 경로·보낼 항목(매뉴얼 표 그대로).
-- `backend/.../payment/KiwoomPayClient.java` — 설정, 결제창 주소, 통지 IP 검사, 취소 API.
+- `backend/.../payment/KiwoomPayClient.java` — 설정, 결제창 주소, 통합 LINK 해시(`linkFields`/`linkHash`), 통지 IP 검사, 취소 API.
 - `backend/.../payment/PaymentService.java`, `PaymentController.java` — 홈페이지 결제·통지.
 - `backend/.../game/GamePayService.java` — 게임 결제·통지·환불.
 - `frontend/src/PaymentCheckout.tsx` — 결제수단 고르기·결제창 열기. `App.tsx` — 돌아온 뒤 처리(가상계좌 안내 포함).

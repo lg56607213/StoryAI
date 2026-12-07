@@ -53,6 +53,7 @@ class GamePayServiceTest {
         when(kiwoom.cpid()).thenReturn("CTEST");
         when(kiwoom.productType(false)).thenReturn("1");
         when(kiwoom.payUrl(any(), anyBoolean())).thenReturn("https://pg.test/card/DaouCardMng.jsp");
+        when(kiwoom.linkFields(any(), anyBoolean(), any())).thenAnswer(inv -> KiwoomLink.fields(inv.getArgument(0), "CTEST", inv.getArgument(2)));
         when(repo.save(any())).thenAnswer(inv -> {
             GamePayment p = inv.getArgument(0);
             if (p.getId() == null) {
@@ -77,12 +78,12 @@ class GamePayServiceTest {
 
     @Test
     void prepareChecksPriceOrderPrefixAndDuplicates() {
-        Map<String, Object> out = service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", "CARD");
+        Map<String, Object> out = service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", "CARD");
         @SuppressWarnings("unchecked")
         Map<String, Object> f = (Map<String, Object>) out.get("fields");
         assertThat(out.get("action")).isEqualTo("https://pg.test/card/DaouCardMng.jsp");
         assertThat(f.get("CPID")).isEqualTo("CTEST");
-        assertThat(f.get("AMOUNT")).isEqualTo("1000");
+        assertThat(f.get("AMOUNT")).isEqualTo("1100");
         assertThat(f.get("ORDERNO")).isEqualTo(ORDER);
         assertThat(f.get("BILLTYPE")).isEqualTo("1");
         assertThat(f.get("TAXFREECD")).isEqualTo("00");
@@ -92,20 +93,20 @@ class GamePayServiceTest {
 
         assertThatThrownBy(() -> service.prepare("GS12-zzzzzz11", "kid_parent", "stars100", 100, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 값이 상품표와 다름
-        assertThatThrownBy(() -> service.prepare("GP12-zzzzzz11", "kid_parent", "stars100", 1000, "M", null))
+        assertThatThrownBy(() -> service.prepare("GP12-zzzzzz11", "kid_parent", "stars100", 1100, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 별인데 이용권 주문번호
-        assertThatThrownBy(() -> service.prepare("TH12-zzzzzz11", "kid_parent", "pass1m", 4900, "M", null))
+        assertThatThrownBy(() -> service.prepare("TH12-zzzzzz11", "kid_parent", "pass1m", 5390, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 책 주문번호 꼴
-        assertThatThrownBy(() -> service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null))
+        assertThatThrownBy(() -> service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 같은 주문번호 다시
-        assertThatThrownBy(() -> service.prepare("GS12-yyyyyy11", "kid_parent", "stars999", 1000, "M", null))
+        assertThatThrownBy(() -> service.prepare("GS12-yyyyyy11", "kid_parent", "stars999", 1100, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 없는 상품
     }
 
     @Test
     void prepareIsClosedWhileKiwoomIsNotConfigured() {
         when(kiwoom.isConfigured()).thenReturn(false);
-        assertThatThrownBy(() -> service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", "CARD"))
+        assertThatThrownBy(() -> service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", "CARD"))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(rows).isEmpty();
     }
@@ -113,11 +114,11 @@ class GamePayServiceTest {
     @Test
     void vaccountIssueKeepsOrderOpenUntilDeposit() {
         when(kiwoom.resolve("VACCOUNT")).thenReturn(KiwoomLink.Method.VACCOUNT);
-        Map<String, Object> out = service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", "VACCOUNT");
+        Map<String, Object> out = service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", "VACCOUNT");
         @SuppressWarnings("unchecked")
         Map<String, Object> f = (Map<String, Object>) out.get("fields");
         assertThat(String.valueOf(f.get("HOMEURL"))).endsWith("?pay=vacct");
-        Map<String, String> issue = new HashMap<>(notice(ORDER, 1000));
+        Map<String, String> issue = new HashMap<>(notice(ORDER, 1100));
         issue.put("PAYMETHOD", "VACCOUNTISSUE");
         issue.put("BANKNAME", "국민은행");
         issue.put("ACCOUNTNO", "12345678901234");
@@ -125,18 +126,18 @@ class GamePayServiceTest {
         assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.READY);
         assertThat(rows.get(1L).getAccountNo()).isEqualTo("12345678901234");
         verify(game, never()).grant(anyString(), anyInt());
-        Map<String, String> paid = new HashMap<>(notice(ORDER, 1000));
+        Map<String, String> paid = new HashMap<>(notice(ORDER, 1100));
         paid.put("PAYMETHOD", "VACCOUNT");
         assertThat(service.handleNotify(paid)).isTrue();                    // 입금: 이제 지급
         assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.PAID);
-        verify(game, times(1)).grant(ORDER, 1000);
+        verify(game, times(1)).grant(ORDER, 1100);
     }
 
     @Test
     void prepareEndpointNeedsTheSharedBearer() {
         GameAdminClient real = new GameAdminClient("https://game.test", "s3cret-token", om);
         GamePayController c = new GamePayController(service, repo, real, new com.storyai.backend.auth.AdminGuard());
-        var req = new GamePayController.PrepareRequest(ORDER, "kid_parent", "stars100", 1000, "별", "M", "CARD");
+        var req = new GamePayController.PrepareRequest(ORDER, "kid_parent", "stars100", 1100, "별", "M", "CARD");
         assertThat(c.prepare(null, req).getStatusCode().value()).isEqualTo(404);
         assertThat(c.prepare("Bearer wrong", req).getStatusCode().value()).isEqualTo(404);
         assertThat(rows).isEmpty();
@@ -151,8 +152,8 @@ class GamePayServiceTest {
 
     @Test
     void notifyWithWrongAmountOrUnknownOrderIsRejected() {
-        service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null);
-        assertThat(service.handleNotify(notice("GS12-unknown111", 1000))).isFalse();
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        assertThat(service.handleNotify(notice("GS12-unknown111", 1100))).isFalse();
         assertThat(service.handleNotify(notice(ORDER, 100))).isFalse();
         assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.FAILED);
         verify(game, never()).grant(anyString(), anyInt());
@@ -160,20 +161,20 @@ class GamePayServiceTest {
 
     @Test
     void duplicateNotifyGrantsOnce() {
-        service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null);
-        assertThat(service.handleNotify(notice(ORDER, 1000))).isTrue();
-        assertThat(service.handleNotify(notice(ORDER, 1000))).isTrue();
-        assertThat(service.handleNotify(notice(ORDER, 1000))).isTrue();
-        verify(game, times(1)).grant(ORDER, 1000);
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        assertThat(service.handleNotify(notice(ORDER, 1100))).isTrue();
+        assertThat(service.handleNotify(notice(ORDER, 1100))).isTrue();
+        assertThat(service.handleNotify(notice(ORDER, 1100))).isTrue();
+        verify(game, times(1)).grant(ORDER, 1100);
         assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.PAID);
         assertThat(rows.get(1L).getGrantedAt()).isNotNull();
     }
 
     @Test
     void gameServerDownLeavesPaidButUngrantedThenRetryGrants() {
-        service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null);
-        when(game.grant(ORDER, 1000)).thenThrow(new IllegalStateException("게임 서버에 연결하지 못했습니다."));
-        assertThat(service.handleNotify(notice(ORDER, 1000))).isTrue();   // 결제는 유효 — 키움페이에는 성공으로 답한다
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        when(game.grant(ORDER, 1100)).thenThrow(new IllegalStateException("게임 서버에 연결하지 못했습니다."));
+        assertThat(service.handleNotify(notice(ORDER, 1100))).isTrue();   // 결제는 유효 — 키움페이에는 성공으로 답한다
         GamePayment p = rows.get(1L);
         assertThat(p.getStatus()).isEqualTo(GamePayStatus.PAID);
         assertThat(p.getGrantedAt()).isNull();
@@ -184,20 +185,20 @@ class GamePayServiceTest {
         service.regrant(1L);
         assertThat(p.getGrantedAt()).isNotNull();
         assertThat(p.getSyncError()).isNull();
-        verify(game, times(1)).grant(ORDER, 1000);
+        verify(game, times(1)).grant(ORDER, 1100);
     }
 
     @Test
     void refundUsesTheQuotedAmountAndNeverMoreThanPaid() {
-        service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null);
-        service.handleNotify(notice(ORDER, 1000));
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
 
-        when(game.refundQuote(ORDER)).thenReturn(quote(400, 40));         // 60개 쓰고 40개 남음 → 400원(별 하나 10원)
+        when(game.refundQuote(ORDER)).thenReturn(quote(440, 40));         // 60개 쓰고 40개 남음 → 440원(별 하나 11원, 부가세 포함)
         GamePayment p = service.refund(1L);
-        verify(kiwoom).cancel("CARD", "TRX1", 400, "고객 환불");
-        verify(game).refund(ORDER, 400, 40);
+        verify(kiwoom).cancel("CARD", "TRX1", 440, "고객 환불");
+        verify(game).refund(ORDER, 440, 40);
         assertThat(p.getStatus()).isEqualTo(GamePayStatus.REFUNDED);
-        assertThat(p.getRefundedAmount()).isEqualTo(400);
+        assertThat(p.getRefundedAmount()).isEqualTo(440);
         assertThat(p.getRefundSyncedAt()).isNotNull();
 
         assertThatThrownBy(() -> service.refund(1L)).isInstanceOf(IllegalArgumentException.class); // 두 번 환불 안 됨
@@ -206,18 +207,18 @@ class GamePayServiceTest {
 
     @Test
     void refundQuoteAboveThePaidAmountIsCapped() {
-        service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null);
-        service.handleNotify(notice(ORDER, 1000));
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
         when(game.refundQuote(ORDER)).thenReturn(quote(999999, 100));
         GamePayment p = service.refund(1L);
-        verify(kiwoom).cancel("CARD", "TRX1", 1000, "고객 환불");
-        assertThat(p.getRefundedAmount()).isEqualTo(1000);
+        verify(kiwoom).cancel("CARD", "TRX1", 1100, "고객 환불");
+        assertThat(p.getRefundedAmount()).isEqualTo(1100);
     }
 
     @Test
     void nothingRefundableMeansNoCardCancel() {
-        service.prepare("GP12-abc123ff", "kid_parent", "pass1m", 4900, "M", null);
-        service.handleNotify(notice("GP12-abc123ff", 4900));
+        service.prepare("GP12-abc123ff", "kid_parent", "pass1m", 5390, "M", null);
+        service.handleNotify(notice("GP12-abc123ff", 5390));
         when(game.refundQuote("GP12-abc123ff")).thenReturn(quote(0, 0));
         assertThatThrownBy(() -> service.refund(1L)).isInstanceOf(IllegalArgumentException.class);
         verify(kiwoom, never()).cancel(anyString(), anyString(), anyInt(), anyString());
@@ -226,9 +227,9 @@ class GamePayServiceTest {
 
     @Test
     void failedCardCancelChangesNothing() {
-        service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null);
-        service.handleNotify(notice(ORDER, 1000));
-        when(game.refundQuote(ORDER)).thenReturn(quote(1000, 100));
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
+        when(game.refundQuote(ORDER)).thenReturn(quote(1100, 100));
         doThrow(new IllegalStateException("키움페이 취소 실패")).when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
         assertThatThrownBy(() -> service.refund(1L)).isInstanceOf(IllegalStateException.class);
         assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.PAID);
@@ -237,9 +238,9 @@ class GamePayServiceTest {
 
     @Test
     void refundSyncFailureIsKeptAndCanBeResent() {
-        service.prepare(ORDER, "kid_parent", "stars100", 1000, "M", null);
-        service.handleNotify(notice(ORDER, 1000));
-        when(game.refundQuote(ORDER)).thenReturn(quote(1000, 100));
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
+        when(game.refundQuote(ORDER)).thenReturn(quote(1100, 100));
         when(game.refund(eq(ORDER), anyInt(), anyInt())).thenThrow(new IllegalStateException("게임 서버에 연결하지 못했습니다."));
         GamePayment p = service.refund(1L);
         assertThat(p.getStatus()).isEqualTo(GamePayStatus.REFUNDED);       // 카드 취소는 끝났다
@@ -249,7 +250,7 @@ class GamePayServiceTest {
         org.mockito.Mockito.reset(game);
         service.resyncRefund(1L);
         assertThat(p.getRefundSyncedAt()).isNotNull();
-        verify(game).refund(ORDER, 1000, 100);
+        verify(game).refund(ORDER, 1100, 100);
         verify(kiwoom, times(1)).cancel(anyString(), anyString(), anyInt(), anyString()); // 카드 취소를 다시 하지 않는다
     }
 

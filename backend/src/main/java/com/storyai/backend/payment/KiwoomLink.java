@@ -29,7 +29,15 @@ public final class KiwoomLink {
         BANK("BANK", "실시간 계좌이체", "/bank/DaouBankMng.jsp", "/m/bank2/DaouBankMng.jsp", 480, 480),
         MOBILE("MOBILE", "휴대폰 결제", "/2.0/mobile/DaouMobileMng.jsp", "/m/mobile/DaouMobileMng.jsp", 480, 560),
         /** 가상계좌: 계좌가 발급되고(VACCOUNTISSUE), 입금되면(VACCOUNT) 그때 승인 통지가 온다. */
-        VACCOUNT("VACCOUNT", "가상계좌(무통장입금)", "/vaccount/DaouVaccountMng.jsp", "/m/vaccount/DaouVaccountMng.jsp", 480, 560);
+        VACCOUNT("VACCOUNT", "가상계좌(무통장입금)", "/vaccount/DaouVaccountMng.jsp", "/m/vaccount/DaouVaccountMng.jsp", 480, 560),
+        /**
+         * 간편결제 셋은 개별 결제창(JSP)이 없고 "통합결제 LINK"(매뉴얼 V3.8, api.kiwoompay.co.kr/pay/linkEnc)로만 연다.
+         * 1단계 /pay/hash 로 KIWOOM_ENC 를 받아 2단계 /pay/linkEnc 에 PAYMETHOD·TYPE 과 함께 보낸다({@link KiwoomPayClient#linkFields}).
+         * 취소 API 와 취소 통지에서 삼성페이·애플페이는 CARD 로 다룬다(매뉴얼 4.1).
+         */
+        NAVERPAY("NAVERPAY", "네이버페이", "/pay/linkEnc", "/pay/linkEnc", 480, 700, true),
+        SAMSUNGPAY("SAMSUNGPAY", "삼성페이", "/pay/linkEnc", "/pay/linkEnc", 480, 700, true),
+        APPLEPAY("APPLEPAY", "애플페이", "/pay/linkEnc", "/pay/linkEnc", 480, 700, true);
 
         private final String notifyName;
         private final String label;
@@ -37,14 +45,35 @@ public final class KiwoomLink {
         private final String mobilePath;
         private final int popupW;
         private final int popupH;
+        private final boolean unified;
 
         Method(String notifyName, String label, String pcPath, String mobilePath, int popupW, int popupH) {
+            this(notifyName, label, pcPath, mobilePath, popupW, popupH, false);
+        }
+
+        Method(String notifyName, String label, String pcPath, String mobilePath, int popupW, int popupH, boolean unified) {
             this.notifyName = notifyName;
             this.label = label;
             this.pcPath = pcPath;
             this.mobilePath = mobilePath;
             this.popupW = popupW;
             this.popupH = popupH;
+            this.unified = unified;
+        }
+
+        /** 통합결제 LINK(/pay/linkEnc)로 여는 수단인지. 주소는 KIWOOM_API_BASE 쪽이고 KIWOOM_ENC 가 필요하다. */
+        public boolean isUnified() {
+            return unified;
+        }
+
+        /** 취소 API 의 PAYMETHOD. 삼성페이·애플페이는 카드 결제라 CARD 로 취소한다. */
+        public String cancelName() {
+            return this == SAMSUNGPAY || this == APPLEPAY ? "CARD" : name();
+        }
+
+        /** 저장된 결제수단 이름으로 취소 API 의 PAYMETHOD 를 고른다(모르는 이름은 그대로). */
+        public static String cancelNameOf(String stored) {
+            return of(stored).map(Method::cancelName).orElse(stored);
         }
 
         /** 통지(DB처리URL)의 PAYMETHOD 값. 신용카드는 D/K 모두 CARD. */
@@ -121,6 +150,10 @@ public final class KiwoomLink {
                 f.put("CASHRECEIPTFLAG", "1");                // 1:발행
                 f.put("VTAXFREECD", "00");
             }
+            case NAVERPAY, SAMSUNGPAY, APPLEPAY -> {         // 통합 LINK 매뉴얼 2.5·2.6: 과세 + 비과세 금액 0
+                f.put("TAXFREECD", "00");
+                f.put("FREE_AMT", "0");
+            }
             default -> {
                 // BANK·MOBILE: 추가 항목 없음
             }
@@ -130,7 +163,7 @@ public final class KiwoomLink {
         if (m != Method.KAKAOPAY) {
             f.put("DIRECTRESULTFLAG", "Y");
         }
-        if (m == Method.KAKAOPAY || m == Method.MOBILE) {
+        if (m == Method.KAKAOPAY || m == Method.MOBILE || m.isUnified()) {
             f.put("FAILURL", o.failUrl());
             f.put("CLOSEURL", o.closeUrl());
         }

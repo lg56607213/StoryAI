@@ -123,7 +123,7 @@ public class PaymentService {
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("action", kiwoom.payUrl(method, mobile));
-        out.put("fields", KiwoomLink.fields(method, kiwoom.cpid(), order));
+        out.put("fields", kiwoom.linkFields(method, mobile, order));
         out.put("orderNo", orderNo);
         out.put("amount", amount);
         out.put("method", method.name());
@@ -342,7 +342,7 @@ public class PaymentService {
             throw new IllegalArgumentException("무료(쿠폰) 주문은 취소할 결제가 없습니다.");
         }
         int cancelAmount = (amount == null || amount <= 0) ? payment.getAmount() : amount;
-        kiwoom.cancel(payment.getPayMethod(), payment.getDaoutrx(), cancelAmount, reason);
+        kiwoom.cancel(Method.cancelNameOf(payment.getPayMethod()), payment.getDaoutrx(), cancelAmount, reason);
         payment.markCanceled();
         paymentRepository.save(payment);
         log.info("결제 취소 완료 job={} daoutrx={} amount={}", jobId, payment.getDaoutrx(), cancelAmount);

@@ -41,7 +41,7 @@ public class GamePayController {
     private final GameAdminClient gameAdminClient;
     private final AdminGuard adminGuard;
 
-    /** method: CARD(기본)·KAKAOPAY·BANK·MOBILE·VACCOUNT — 보호자가 고른 결제수단. */
+    /** method: CARD(기본)·KAKAOPAY·NAVERPAY·SAMSUNGPAY·APPLEPAY·BANK(·MOBILE·VACCOUNT) — 보호자가 고른 결제수단. */
     public record PrepareRequest(String orderNo, String login, String product, Integer amount, String name, String type,
                                  String method) {
     }

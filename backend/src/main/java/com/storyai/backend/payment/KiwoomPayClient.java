@@ -23,8 +23,9 @@ import java.util.Set;
 /**
  * 키움페이 설정 + 결제창 주소 + 취소 API 클라이언트.
  * <ul>
- *   <li>결제: 페이지 링크(LINK). 결제창 주소는 {@link #payUrl}, 보낼 항목은 {@link KiwoomLink#fields}.
- *       테스트 서버 ssltest.kiwoompay.co.kr / 운영 서버 ssl.kiwoompay.co.kr (KIWOOM_LINK_BASE).</li>
+ *   <li>결제: 페이지 링크(LINK). 결제창 주소는 {@link #payUrl}, 보낼 항목은 {@link #linkFields}.
+ *       테스트 서버 ssltest.kiwoompay.co.kr / 운영 서버 ssl.kiwoompay.co.kr (KIWOOM_LINK_BASE).
+ *       네이버페이·삼성페이·애플페이는 통합결제 LINK(KIWOOM_API_BASE/pay/linkEnc, 1단계 /pay/hash)로 연다.</li>
  *   <li>통지: 상점관리자 → 고객지원 → 연동정보설정에 DB처리URL 로 {@code https://api.todayhero.co.kr/api/pay/kiwoom/notify} 등록.
  *       통지는 키움페이 운영서버 IP(27.102.213.200~209)에서만 받는다(KIWOOM_NOTIFY_IPS).</li>
  *   <li>취소: 통합취소 API(/pay/ready → RETURNURL). 결제연동키(KIWOOM_CANCEL_AUTH_KEY)가 있을 때만 쓰고,
@@ -152,11 +153,49 @@ public class KiwoomPayClient {
      * 결제창 주소. 운영 주소는 테스트 주소에서 "test" 를 뺀 것(매뉴얼). 신용카드K 모바일만 ssltest2/ssl2 호스트.
      */
     public String payUrl(Method m, boolean mobile) {
+        if (m.isUnified()) {
+            return apiBase + m.path(mobile); // 통합결제 LINK: api(.test).kiwoompay.co.kr/pay/linkEnc
+        }
         String base = linkBase;
         if (m == Method.CARDK && mobile) {
             base = base.replace("://ssltest.", "://ssltest2.").replace("://ssl.", "://ssl2.");
         }
         return base + m.path(mobile);
+    }
+
+    /**
+     * 결제창에 보낼 항목. 개별 결제창(JSP) 수단은 {@link KiwoomLink#fields} 그대로이고,
+     * 통합결제 LINK 수단(네이버페이·삼성페이·애플페이)은 PAYMETHOD·TYPE 을 더하고
+     * 1단계 /pay/hash 에서 받은 KIWOOM_ENC(보안 해시, 매뉴얼 V3.1)를 붙인다 — 해시가 없으면 결제창을 열지 않는다.
+     */
+    public java.util.Map<String, String> linkFields(Method m, boolean mobile, KiwoomLink.Order o) {
+        java.util.Map<String, String> f = KiwoomLink.fields(m, cpid, o);
+        if (!m.isUnified()) {
+            return f;
+        }
+        String type = mobile ? "M" : "P";
+        f.put("PAYMETHOD", m.name());
+        f.put("TYPE", type);
+        f.put("KIWOOM_ENC", linkHash(m, type, o.orderNo(), o.amount()));
+        return f;
+    }
+
+    /** 통합결제 LINK 1단계: POST /pay/hash {PAYMETHOD, TYPE, CPID, ORDERNO, AMOUNT} → KIWOOM_ENC. */
+    String linkHash(Method m, String type, String orderNo, int amount) {
+        requireConfigured();
+        ObjectNode body = mapper.createObjectNode();
+        body.put("PAYMETHOD", m.name());
+        body.put("TYPE", type);
+        body.put("CPID", cpid);
+        body.put("ORDERNO", orderNo);
+        body.put("AMOUNT", String.valueOf(amount));
+        JsonNode res = postJson(apiBase + "/pay/hash", body, java.nio.charset.StandardCharsets.UTF_8, cancelAuthKey);
+        String code = res.path("RESULTCODE").asText("");
+        String enc = res.path("KIWOOM_ENC").asText("");
+        if (!"0000".equals(code) || enc.isBlank()) {
+            throw new IllegalStateException("키움페이 결제창 준비 실패 [" + code + "] " + res.path("ERRORMESSAGE").asText(""));
+        }
+        return enc;
     }
 
     /**
@@ -224,7 +263,7 @@ public class KiwoomPayClient {
 
     /**
      * 결제 취소(부분취소 가능). 통합취소 API: 1단계 /pay/ready(RETURNURL·TOKEN) → 2단계 RETURNURL 로 취소.
-     * @param payMethod 취소결제수단(CARD/CARDK/KAKAOPAY/BANK/MOBILE)
+     * @param payMethod 취소결제수단(CARD/CARDK/KAKAOPAY/NAVERPAY/BANK/MOBILE — 삼성페이·애플페이는 CARD, {@link Method#cancelNameOf})
      * @param trxId 승인거래번호(DAOUTRX)
      * @param amount 취소금액
      */

@@ -38,6 +38,26 @@ class KiwoomLinkTest {
         assertThat(KiwoomLink.fields(Method.MOBILE, "CTEST", ORDER)).containsEntry("DIRECTRESULTFLAG", "Y").containsKey("FAILURL");
         assertThat(KiwoomLink.fields(Method.VACCOUNT, "CTEST", ORDER)).containsEntry("VTAXFREECD", "00").containsEntry("CASHRECEIPTFLAG", "1");
         assertThat(KiwoomLink.fields(Method.BANK, "CTEST", ORDER)).doesNotContainKey("TAXFREECD").containsEntry("DIRECTRESULTFLAG", "Y");
+        for (Method m : new Method[] {Method.NAVERPAY, Method.SAMSUNGPAY, Method.APPLEPAY}) { // 통합 LINK 매뉴얼 2.5·2.6
+            assertThat(m.isUnified()).isTrue();
+            assertThat(KiwoomLink.fields(m, "CTEST", ORDER)).containsEntry("TAXFREECD", "00").containsEntry("FREE_AMT", "0")
+                    .containsEntry("DIRECTRESULTFLAG", "Y").containsKey("FAILURL").containsKey("CLOSEURL");
+        }
+        assertThat(Method.SAMSUNGPAY.cancelName()).isEqualTo("CARD");
+        assertThat(Method.APPLEPAY.cancelName()).isEqualTo("CARD");
+        assertThat(Method.NAVERPAY.cancelName()).isEqualTo("NAVERPAY");
+        assertThat(Method.cancelNameOf("CARDK")).isEqualTo("CARDK");
+        assertThat(Method.cancelNameOf("UNKNOWN")).isEqualTo("UNKNOWN");
+    }
+
+    @Test
+    void unifiedMethodsOpenTheLinkEncWindowAndNeedTheHash() {
+        KiwoomPayClient c = client("https://ssltest.kiwoompay.co.kr", "CARD,NAVERPAY,SAMSUNGPAY,APPLEPAY", "CARD", "");
+        assertThat(c.payUrl(Method.NAVERPAY, false)).isEqualTo("https://apitest.kiwoompay.co.kr/pay/linkEnc");
+        assertThat(c.payUrl(Method.APPLEPAY, true)).isEqualTo("https://apitest.kiwoompay.co.kr/pay/linkEnc");
+        assertThat(c.methods()).containsExactly(Method.CARD, Method.NAVERPAY, Method.SAMSUNGPAY, Method.APPLEPAY);
+        // 개별 결제창 수단은 해시 없이 그대로
+        assertThat(c.linkFields(Method.CARD, false, ORDER)).doesNotContainKey("KIWOOM_ENC").doesNotContainKey("PAYMETHOD");
     }
 
     @Test

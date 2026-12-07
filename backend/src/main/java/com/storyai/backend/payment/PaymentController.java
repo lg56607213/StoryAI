@@ -22,7 +22,7 @@ import java.util.Map;
 /**
  * 결제(키움페이 페이지 링크) 엔드포인트.
  * - GET  /api/pay/status              : 결제 사용 가능 여부 + 결제수단 목록
- * - POST /api/pay/kiwoom/prepare/{id} : 결제창 주소·항목 발급(?type=P|M&method=CARD|KAKAOPAY|BANK|MOBILE|VACCOUNT&coupon=)
+ * - POST /api/pay/kiwoom/prepare/{id} : 결제창 주소·항목 발급(?type=P|M&method=CARD|KAKAOPAY|NAVERPAY|SAMSUNGPAY|APPLEPAY|BANK|MOBILE|VACCOUNT&coupon=)
  * - GET/POST /api/pay/kiwoom/notify   : DB처리URL — 키움페이 서버가 결제 결과를 알린다(GET). 성공 시 <RESULT>SUCCESS</RESULT>
  *                                        상점관리자 → 고객지원 → 연동정보설정에 이 주소를 등록한다.
  * - GET  /api/pay/order/{id}          : 주문의 결제 상태(가상계좌 입금 계좌 포함)
