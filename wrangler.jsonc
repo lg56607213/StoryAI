@@ -27,7 +27,7 @@
     "SIGNUP_IP_DAY": "5",  // 같은 곳에서 하루에 만들 수 있는 계정 수
     "RELAY_MODE": "auto",  // auto: 막혔을 때만 중계 / always: 늘 중계
     "IDENTITY_REQUIRED": "0", // "1" 이면 새로 가입하는 계정은 본인인증을 마쳐야 쓰고, 결제 전에도 본인인증을 묻는다. 홈페이지 서버의 IDENTITY_REQUIRED·포트원 값과 함께 켠다
-    "PAY_ENABLED": "0",    // "1" 이면 별 충전·이용권 주문을 받는다. hero-adventure/flags.js 의 PAY_ENABLED 와 함께 켠다
+    "PAY_ENABLED": "1",    // "1" 이면 별 충전·이용권 주문을 받는다. hero-adventure/flags.js 의 PAY_ENABLED 와 함께 켠다
     "PAY_BACKEND": "https://api.todayhero.co.kr" // 결제창·승인 확인·취소를 맡는 홈페이지 결제 서버
   }
 }
