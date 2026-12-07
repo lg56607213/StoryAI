@@ -144,21 +144,23 @@ async function adminCredit(req, env) {
 
 // ── 결제: 별 충전 · 이야기 이용권 (orders, user_pay — migrations/0003) ──
 // 돈은 이 서버가 받지 않는다. 주문만 적어 두고, 결제창·승인 확인·취소는 홈페이지 결제 서버(api.todayhero.co.kr)가 한다.
-//   보호자가 사기 → /api/pay/start (보호자 비밀번호 확인, 주문 적기) → 결제 서버에 결제창 값을 받아 브라우저로 돌려준다
+//   보호자가 사기 → /api/pay/gate (덧셈 문제를 낸다) → /api/pay/start (답과 토큰 확인, 주문 적기) → 결제 서버에 결제창 값을 받아 브라우저로 돌려준다
 //   결제가 끝나면 결제 서버가 /api/admin/pay/grant 를 불러 별·이용권을 준다 (주문 하나에 한 번).
 //   환불은 관리자 화면에서: /api/admin/pay/quote 로 돌려줄 값을 묻고, 카드 취소 뒤 /api/admin/pay/refund 로 적는다.
 // vars 의 PAY_ENABLED 가 "1" 이 아니면 주문을 받지 않는다 (게임의 flags.js 와 함께 켜야 한다).
 // 값은 hero-adventure/game.js 의 STAR_PACKS·PASS, 결제 서버의 GameProduct 와 같아야 한다.
+//   list = 화면에 보이는 값(부가세 뺀 값), won = 실제로 결제하는 값(부가세 10% 포함). 주문·환불은 전부 won 으로 센다.
 const PRODUCTS = {
-  stars100: { stars: 100, won: 1000, name: '별 100개' },
-  stars300: { stars: 300, won: 3000, name: '별 300개' },
-  stars500: { stars: 500, won: 5000, name: '별 500개' },
-  stars1000: { stars: 1000, won: 10000, name: '별 1,000개' },
-  pass1m: { days: 30, won: 4900, name: '이야기 이용권 1개월' },
+  stars100: { stars: 100, list: 1000, won: 1100, name: '별 100개' },
+  stars200: { stars: 200, list: 1800, won: 1980, name: '별 200개' },
+  stars300: { stars: 300, list: 2500, won: 2750, name: '별 300개' },
+  pass1m: { days: 30, list: 4900, won: 5390, name: '이야기 이용권 1개월' },
 };
 const REFUND_DAYS = 7, PIN = /^\d{4}$/, PIN_TRIES = 5;
+// 보호자 확인(덧셈 문제) 토큰이 살아 있는 시간. 같은 칸(slot)과 바로 앞 칸까지 받아 준다.
+const GATE_TTL = 600000;
 // 결제수단(키움페이 페이지 링크). 결제 서버가 계약에 없는 수단은 거절한다.
-const PAY_METHODS = ['CARD', 'KAKAOPAY', 'BANK', 'MOBILE', 'VACCOUNT'];
+const PAY_METHODS = ['CARD', 'KAKAOPAY', 'NAVERPAY', 'SAMSUNGPAY', 'APPLEPAY', 'BANK'];
 const payOn = (env) => env.PAY_ENABLED === '1';
 const payOff = () => fail(503, 'off', '결제가 아직 준비되지 않았어요.');
 async function payRow(env, userId) {
@@ -169,7 +171,8 @@ async function payRow(env, userId) {
     throw e;
   }
 }
-/** 보호자 비밀번호(숫자 4자리) 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다 — 아이가 혼자 바꾸지 못하게.
+/** (지금은 쓰지 않음 — 결제 확인은 아래 덧셈 문제(payGate)로 바뀌었다. 예전 게임 화면과의 호환을 위해 주소만 남겨 둔다.)
+    보호자 비밀번호(숫자 4자리) 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다 — 아이가 혼자 바꾸지 못하게.
     틀려도 401 로 답하지 않는다 (게임이 401 을 '로그인이 풀렸다'로 읽는다). */
 async function setPin(req, env, user) {
   const b = await req.json().catch(() => ({}));
@@ -196,7 +199,8 @@ async function setPin(req, env, user) {
   }
   return json({ ok: true });
 }
-/** 보호자 비밀번호 확인. 맞으면 null, 아니면 돌려줄 대답. 15분에 다섯 번 틀리면 잠시 막는다. */
+/** (지금은 쓰지 않음) 보호자 비밀번호 확인. 맞으면 null, 아니면 돌려줄 대답. 15분에 다섯 번 틀리면 잠시 막는다. */
+// eslint-disable-next-line no-unused-vars
 async function checkPin(env, user, pin) {
   const pay = await payRow(env, user.id);
   if (!pay.pin) return fail(403, 'nopin', '보호자 비밀번호를 먼저 만들어 주세요.');
@@ -208,14 +212,32 @@ async function checkPin(env, user, pin) {
   }
   return null;
 }
-/** 결제 시작: 보호자 비밀번호를 확인하고, 주문을 적고, 결제 서버에서 결제창에 보낼 값을 받아 돌려준다. */
+/** 보호자 확인 문제: 두 자리 덧셈(11~49 + 11~49). 답은 서버가 기억하지 않고, 숫자·사용자·10분 칸을 섞은 토큰으로 나중에 맞춰 본다. */
+const gateSlot = (t = Date.now()) => Math.floor(t / GATE_TTL);
+const gateToken = (env, user, a, b, slot) => sha(`${env.ADMIN_TOKEN}:gate:${user.id}:${a}:${b}:${slot}`);
+const gateNum = () => 11 + (crypto.getRandomValues(new Uint8Array(1))[0] % 39);
+async function payGate(env, user) {
+  if (!payOn(env) || !env.ADMIN_TOKEN) return payOff();
+  const a = gateNum(), b = gateNum();
+  return json({ a, b, token: await gateToken(env, user, a, b, gateSlot()), ttl: GATE_TTL });
+}
+/** 덧셈 답과 토큰이 맞는지. 맞으면 null, 아니면 돌려줄 대답. 토큰은 지금 칸과 바로 앞 칸을 받아 준다. */
+async function checkGate(env, user, g) {
+  const a = Number(g && g.a), b = Number(g && g.b), ans = Number(g && g.answer), token = String((g && g.token) || '');
+  const wrong = fail(403, 'gate', '덧셈 답이 맞지 않아요. 다시 풀어 주세요.');
+  if (!Number.isInteger(a) || !Number.isInteger(b) || a < 11 || a > 49 || b < 11 || b > 49 || ans !== a + b || !token) return wrong;
+  const slot = gateSlot();
+  if (token !== await gateToken(env, user, a, b, slot) && token !== await gateToken(env, user, a, b, slot - 1)) return wrong;
+  return null;
+}
+/** 결제 시작: 보호자 확인(덧셈)을 맞춰 보고, 주문을 적고, 결제 서버에서 결제창에 보낼 값을 받아 돌려준다. */
 async function payStart(req, env, user) {
   if (!payOn(env) || !env.ADMIN_TOKEN) return payOff();
   if (idOn(env) && !user.verified_at) return fail(403, 'identity', '본인인증을 먼저 해 주세요.');
   const b = await req.json().catch(() => ({}));
   const item = String(b.item || ''), p = Object.prototype.hasOwnProperty.call(PRODUCTS, item) ? PRODUCTS[item] : null;
   if (!p) return fail(400, 'item', '살 수 없는 것이에요.');
-  const bad = await checkPin(env, user, String(b.pin || ''));
+  const bad = await checkGate(env, user, b.gate);
   if (bad) return bad;
   if (await bump(env, `po:${user.id}:${dayKey()}`, 2 * DAY) > 20) return fail(429, 'many', '오늘은 더 주문할 수 없어요. 내일 다시 해 주세요.');
   const order = `${p.stars ? 'GS' : 'GP'}${user.id}-${Date.now().toString(36)}${rand(2)}`;
@@ -239,6 +261,8 @@ async function payStart(req, env, user) {
   const data = await r.json().catch(() => null);
   if (!r.ok || !data || !data.action || !data.fields) {
     console.log('pay prepare', r.status, JSON.stringify(data).slice(0, 200));
+    // 결제 서버가 "이 수단은 지금 쓸 수 없다"처럼 이유를 말해 주면 그대로 보여 준다
+    if (r.status === 400 && data && data.message) return fail(400, 'method', String(data.message));
     return fail(502, 'pay', '결제를 시작하지 못했어요. 잠시 뒤에 다시 해 주세요.');
   }
   return json({ order, action: data.action, fields: data.fields, method: data.method || 'CARD', popup: data.popup || null });
@@ -1026,7 +1050,8 @@ export default {
       if (path === '/api/art' && m === 'POST') return await draw(req, env, ctx, user);
       if (path === '/api/stars' && m === 'GET') return json({ paid: await paidOf(env, user.id) });
       if (path === '/api/stars/spend' && m === 'POST') return await spendStars(req, env, user);
-      if (path === '/api/pin' && m === 'POST') return await setPin(req, env, user);
+      if (path === '/api/pin' && m === 'POST') return await setPin(req, env, user); // 예전 화면 호환용(지금은 안 쓴다)
+      if (path === '/api/pay/gate' && m === 'GET') return await payGate(env, user);
       if (path === '/api/pay/start' && m === 'POST') return await payStart(req, env, user);
       if (path === '/api/pay/history' && m === 'GET') return await payHistory(env, user);
       if (path === '/api/pass/use' && m === 'POST') return await passUse(env, user);

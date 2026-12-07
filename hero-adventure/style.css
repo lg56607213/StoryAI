@@ -75,6 +75,7 @@ p { margin: 0; }
 }
 .hold.holding::after { transform: scaleX(1); transition: transform 1.5s linear; }
 
+.star-pill { cursor: pointer; }
 .star-pill {
   display: inline-flex; align-items: center; gap: 4px; flex: none;
   background: linear-gradient(#4a5a8f, var(--navy)); color: #fff; border-radius: 999px; padding: 6px 14px 6px 8px;
@@ -571,7 +572,22 @@ p { margin: 0; }
 .sheet .store-row { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 10px 14px; font-size: 18px; }
 .sheet .store-row span { flex: 1; min-width: 0; }
 .sheet .store-row small { display: block; font-size: 13px; color: var(--ink-soft); line-height: 1.35; }
-.sheet .store-row b { font-weight: 400; white-space: nowrap; }
+.sheet .store-row b { font-weight: 400; white-space: nowrap; text-align: right; }
+.sheet .store-row b small { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 400; }
+/* 보호자 확인(덧셈 문제) */
+.sheet .gate-q { font-size: 40px; letter-spacing: 2px; text-align: center; width: 100%; color: var(--ink); line-height: 1.3; }
+.sheet .gate-in { width: 120px; font: inherit; font-size: 30px; text-align: center; padding: 8px 10px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); }
+.sheet .gate-in.shake { animation: shake 0.4s; }
+/* 결제수단 큰 단추 — 하나 누르면 바로 결제창 */
+.sheet .pay-big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.sheet .pay-big-btn { min-height: 56px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-size: 19px; cursor: pointer; }
+.sheet .pay-big-btn:disabled { opacity: 0.5; cursor: default; }
+.sheet .pay-big-btn.kakao { background: #fee500; border-color: #fee500; color: #191919; }
+.sheet .pay-big-btn.naver { background: #03c75a; border-color: #03c75a; color: #fff; }
+.sheet .pay-big-btn.samsung { background: #1428a0; border-color: #1428a0; color: #fff; }
+.sheet .pay-big-btn.apple { background: #000; border-color: #000; color: #fff; }
+/* 설정 메뉴 */
+.sheet .set-grid .big-btn { text-align: left; }
 .sheet .store-row .big-btn { flex: none; min-width: 108px; }
 .sheet .store-note { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.45; text-align: left; width: 100%; }
 /* 보호자 비밀번호 적는 칸 (결제 직전, 보호자 화면에서만) */

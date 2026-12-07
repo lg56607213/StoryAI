@@ -1,7 +1,7 @@
 /* 돈과 이어지는 스위치. PAY_ENABLED 는 2026-12-08 사용자 지시로 켬(①②③ 끝, ④ 실결제 확인은 켠 뒤 진행). STORY_LOCK 은 아직 꺼 둠.
 
    PAY_ENABLED  보호자 화면 → "별 충전 · 이야기 이용권"의 단추를 '준비 중'에서 '결제하기'로 바꾼다.
-                결제 흐름(보호자 비밀번호 → 주문 → 키움페이 결제창 → 승인 확인 → 별·이용권 지급 → 환불)은 다 만들어져 있다.
+                결제 흐름(보호자 확인 덧셈 문제 → 결제수단 한 번 누르기 → 키움페이 결제창 → 승인 확인 → 별·이용권 지급 → 환불)은 다 만들어져 있다.
                 켜기 전에: ① 홈페이지 결제 서버(Railway)에 키움페이 운영 값(KIWOOM_CPID, KIWOOM_CANCEL_AUTH_KEY, KIWOOM_API_BASE)
                 ② 키움페이 상점관리자에 통지 주소 https://api.todayhero.co.kr/api/pay/kiwoom/notify 등록, 통합 LINK 결제창 사용 요청
                 ③ wrangler.jsonc 의 PAY_ENABLED 를 "1" 로 (서버 쪽 스위치) ④ 별 100개를 실제로 결제하고 환불까지 해 보기.

@@ -532,7 +532,14 @@
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => el.addEventListener(t, cancel));
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
-  document.querySelectorAll('[data-hold="parent"]').forEach((b) => bindHold(b, () => openParent()));
+  // ⚙️ 는 짧게 눌러 설정 메뉴를 연다(보호자 화면은 그 안에서 덧셈 문제를 풀고 들어간다).
+  document.querySelectorAll('[data-settings]').forEach((b) => b.addEventListener('click', () => { S.sfx('tap'); openSettings(); }));
+  // ⭐ 별 알약을 누르면 내 별 창(충전은 보호자 확인 뒤). 알림 창이 열려 있을 때는 무시한다.
+  document.addEventListener('click', (e) => {
+    const pill = e.target.closest && e.target.closest('.star-pill');
+    if (!pill || !$('#modal').hidden || e.target.closest('#sheet')) return;
+    S.sfx('tap'); openStarSheet();
+  });
 
   // ── 알림 창 ───────────────────────────────────────────────
   const modal = $('#modal'), sheet = $('#sheet');
@@ -2580,6 +2587,93 @@
   }
   $('#btnBook').addEventListener('click', () => openBook());
 
+  // ── 설정 (⚙️ 짧게 누르기) ────────────────────────────────────
+  // 소리·음악·전체 화면·계정은 아이도 만질 수 있고, 보호자 화면만 덧셈 문제(parentGate)를 풀고 들어간다.
+  function openSettings() {
+    hush();
+    const inAcc = AC.state === 'in';
+    openModal(`
+      <h2>⚙️ 설정</h2>
+      <div class="btns set-grid">
+        <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
+        <button class="big-btn ghost small" data-act="music">${save.music !== false ? '🔕 배경 음악 끄기' : '🎵 배경 음악 켜기'}</button>
+        ${fullReq() && touchDevice ? '<button class="big-btn ghost small" data-act="full">⛶ 전체 화면</button>' : ''}
+        ${AC.state === 'in' || AC.state === 'out' ? `<button class="big-btn ghost small" data-act="account">👤 ${inAcc ? `계정 (${esc(acName())})` : '로그인 · 회원가입'}</button>` : ''}
+        ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : ''}
+        <button class="big-btn go small" data-act="parent">👨‍👩‍👧 보호자 화면</button>
+        <button class="big-btn" data-act="close">닫기</button>
+      </div>`, {
+      sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
+      music: (e) => { save.music = save.music === false; persist(); S.setMusic(save.music); refreshMusicBtn(); e.currentTarget.textContent = save.music !== false ? '🔕 배경 음악 끄기' : '🎵 배경 음악 켜기'; },
+      full: () => { closeModal(); const req = fullReq(); try { const p = req && req.call(document.documentElement, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { /* 못 하는 기기 */ }); } catch (e) { /* 무시 */ } },
+      account: () => { closeModal(); openAccount(); },
+      heroes: () => { closeModal(); go('heroes'); },
+      parent: () => parentGate(openParent),
+      close: closeModal,
+    }, 'has-back');
+  }
+
+  // ── 보호자 확인 (덧셈 문제) ───────────────────────────────────
+  // 어른만 풀 수 있는 두 자리 덧셈(16 + 25 =). 로그인 상태면 서버가 낸 문제·토큰을 받아 결제 때 그대로 보낸다(서버가 답을 다시 맞춰 본다).
+  // 한 번 맞히면 GATE_KEEP 동안은 다시 묻지 않는다.
+  const GATE_KEEP = 8 * 60000;
+  let gateOk = null;
+  const gateFresh = (needToken) => !!gateOk && Date.now() - gateOk.at < GATE_KEEP && (!needToken || !!gateOk.token);
+  const gateNum = () => 11 + Math.floor(Math.random() * 39);
+  async function parentGate(next) {
+    if (gateFresh(AC.state === 'in')) return next();
+    hush();
+    let q = null;
+    const fresh = async () => {
+      q = null;
+      if (AC.state === 'in') { try { const r = await AC.payGate(); if (r && r.a && r.b) q = { a: Number(r.a), b: Number(r.b), token: r.token }; } catch (e) { /* 서버 문제면 아래 임시 문제로 */ } }
+      if (!q) q = { a: gateNum(), b: gateNum(), token: '' };
+      const el = $('#gateQ'); if (el) el.textContent = `${q.a} + ${q.b} = ?`;
+      const i = $('#gateIn'); if (i) { i.value = ''; i.focus(); }
+    };
+    const check = () => {
+      const i = $('#gateIn'), msg = $('#gateMsg');
+      if (!q) return;
+      if (Number(i.value) !== q.a + q.b) { FX.shake(i); if (msg) msg.textContent = '다시 한번 풀어 보세요'; fresh(); return; }
+      gateOk = { a: q.a, b: q.b, answer: q.a + q.b, token: q.token || '', at: Date.now() };
+      next();
+    };
+    openModal(`
+      <h2>보호자 확인</h2>
+      <p class="sub">어른이 풀어 주세요. 답을 맞혀야 다음으로 갈 수 있어요.</p>
+      <div class="gate-q" id="gateQ">…</div>
+      <input id="gateIn" class="gate-in" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="답">
+      <p class="store-note" id="gateMsg"></p>
+      <div class="btns"><button class="big-btn go" data-act="ok">확인</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
+      ok: check,
+      close: closeModal,
+    }, 'has-back');
+    $('#gateIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    await fresh();
+  }
+
+  // ── 내 별 (⭐ 알약 누르기) ────────────────────────────────────
+  // 아이가 보는 창에는 값이 없다. 충전은 보호자 확인을 거쳐 가게로 간다.
+  function openStarSheet() {
+    hush();
+    const inAcc = AC.state === 'in';
+    openModal(`
+      <h2>⭐ 내 별</h2>
+      <dl class="list"><dt>놀아서 모은 별</dt><dd><b>${save.stars || 0}</b>개</dd><dt>충전한 별</dt><dd><b>${paidN()}</b>개</dd></dl>
+      <p class="store-note">별은 옷·선물·가구를 사거나 이야기를 열 때 써요. 놀아서 모은 별부터 써요.</p>
+      ${inAcc ? '' : '<p class="store-note">로그인하면 별을 충전할 수 있어요.</p>'}
+      <div class="btns">
+        ${inAcc ? '<button class="big-btn go" data-act="charge">💳 별 충전하기 (보호자)</button>' : AC.state === 'out' ? '<button class="big-btn go" data-act="login">로그인 · 회원가입</button>' : ''}
+        <button class="big-btn" data-act="close">닫기</button>
+      </div>`, {
+      charge: () => parentGate(openStore),
+      login: () => { closeModal(); openAccount(); },
+      close: closeModal,
+    }, 'has-back');
+  }
+
+  // ── 보호자 화면 ───────────────────────────────────────────────
+  // 설정 → 보호자 화면(덧셈 확인 뒤). 아이가 한 학습을 요약하고, 날짜별 결제 내역을 보여 준다.
   function openParent() {
     hush();
     const rows = MODES.map((m) => {
@@ -2587,17 +2681,23 @@
       const words = m.worlds[0].tale ? m.worlds.filter((w) => save.done[w.id]).map((w) => w.name) : m.worlds.flatMap((w) => w.quests.filter((q) => save.words[q.word]).map((q) => q.word));
       return `<dt>${m.icon} ${m.name} (${pr.done}/${pr.total} 단계)</dt><dd>${words.slice(-12).join(', ') || '아직 없어요'}</dd>`;
     }).join('');
+    const playRec = save.play || {}, playKinds = Object.keys(playRec).filter((k) => !['day', 'got'].includes(k)).length;
+    const playToday = playRec.day === today() && playRec.got ? Object.keys(playRec.got).length : 0;
+    const plays = playKinds ? `해 본 놀이 ${playKinds}가지${playToday ? ` · 오늘 끝까지 한 놀이 ${playToday}개` : ''}` : '아직 없어요';
     let sure = false, sureDel = false;
+    const inAcc = AC.state === 'in';
     openModal(`
       <h2>보호자 화면</h2>
-      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd><dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd>${rows}</dl>
-      <div class="soon"><b>📖 이 모험을 동화책으로 만들기</b>준비 중이에요. StoryAI 와 이어져서 아이가 직접 한 모험이 그대로 책이 됩니다.</div>
+      <h3>📚 학습 요약</h3>
+      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
+      <h3>🧾 결제 내역</h3>
+      <div class="store" id="parentPay">${inAcc ? '<p class="store-note">불러오는 중이에요…</p>' : '<p class="store-note">로그인한 계정에서만 결제 내역을 볼 수 있어요.</p>'}</div>
       <div class="soon">${FREE_ALL ? '<b>🎁 지금은 모든 모험이 무료예요</b>' : '<b>🗝️ 이야기 이용권이 있으면 모든 모험이 열려요</b>'}${MODES.map((m) => `${m.name} ${m.worlds.length}개`).join(' · ')} — ${FREE_ALL ? '앞 이야기를 끝내면 다음 이야기가 차례로 열려요.' : `모험마다 처음 두 편은 무료예요. 나머지는 이야기 이용권을 사거나 별 ${STORY_PRICE}개로 한 편씩 열 수 있어요.`}</div>
       <div class="btns">
         <button class="big-btn go small" data-act="edu">🎯 교육 목표 · 놀이 시간 · 마을 기록</button>
         <button class="big-btn go small" data-act="send">📨 보호자에게 내역 보내기 (이메일 · 카톡)</button>
         <button class="big-btn ghost small" data-act="store">⭐ 별 충전 · 이야기 이용권</button>
-        <button class="big-btn ghost small" data-act="sound">${save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'}</button>
+        ${inAcc ? '<button class="big-btn ghost small" data-act="history">🧾 결제 · 사용 내역 전체 보기</button>' : ''}
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
         <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름·사진 바꾸기)</button>
@@ -2611,7 +2711,7 @@
       send: () => openReportSend(),
       idv: () => openIdentity(openParent, false),
       store: openStore,
-      sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
+      history: () => openPayHistory(openParent),
       unlock: () => { save.unlockAll = !save.unlockAll; persist(); closeModal(); if (screen === 'map') renderMap(); if (screen === 'modes') renderModes(); },
       heroes: () => { closeModal(); go('heroes'); },
       more: () => makeHero('modes'),
@@ -2632,6 +2732,16 @@
       close: closeModal,
     }, 'has-back');
     $('#parentHero').textContent = `${heroName()} · Lv.${save.lv} · ⭐ ${starN()}`;
+    if (inAcc) fillParentPay();
+  }
+  /** 보호자 화면의 결제 내역 칸: 최근 주문 8건(날짜·살 것·값·상태)과 남은 충전 별·이용권 기한. */
+  async function fillParentPay() {
+    let h;
+    try { h = await AC.payHistory(); } catch (err) { const el = $('#parentPay'); if (el) el.innerHTML = `<p class="store-note">${esc(err.message || '내역을 불러오지 못했어요.')}</p>`; return; }
+    const el = $('#parentPay'); if (!el) return;
+    const when = (t) => { const d = new Date(t); return `${dayText(t)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const rows = (h.orders || []).slice(0, 8).map((o) => `<div class="store-row"><span>${when(o.paid_at || o.created)} · ${ITEM_NAME(o.product)}<small>${o.status === 'refunded' ? `환불 ${won(o.refund_won)}` : o.status === 'paid' ? '결제 완료' : o.status}</small></span><b>${won(o.won)}</b></div>`).join('');
+    el.innerHTML = `<dl class="list"><dt>남은 충전 별</dt><dd><b>${h.paid}</b>개</dd><dt>이야기 이용권</dt><dd>${h.pass > Date.now() ? `${dayText(h.pass)}까지` : '없어요'}</dd></dl>${rows || '<p class="store-note">아직 결제한 것이 없어요.</p>'}`;
   }
 
   // ── 보호자에게 내역 보내기 ─────────────────────────────────
@@ -2700,19 +2810,28 @@
     }, 'has-back');
   }
 
-  // ── 별 충전 · 이야기 이용권 (보호자 화면 안에서만 열린다) ──────────────
+  // ── 별 충전 · 이야기 이용권 (보호자 확인을 거친 뒤에만 열린다) ──────────────
   // 값은 여기 한 곳에만 적는다 (서버 game-api/worker.js 의 PRODUCTS, 결제 서버의 GameProduct 와 같아야 한다).
+  //   list = 화면에 보이는 값(부가세 뺀 값), won = 실제로 결제하는 값(부가세 10% 포함). 서버는 won 으로 주문·환불을 센다.
   // 아이가 보는 화면에는 값도, 사는 단추도 두지 않는다. flags.js 의 PAY_ENABLED 가 꺼져 있는 동안 단추는 모두 '준비 중'이다.
-  // 사는 차례: 보호자 비밀번호(숫자 4자리 — 처음에는 계정 비밀번호를 다시 적고 만든다) → 서버가 주문을 적고 결제창 값을 준다
+  // 사는 차례: 보호자 확인(덧셈 문제, parentGate) → 결제수단을 하나 누르면 바로 → 서버가 답·토큰을 맞춰 보고 주문을 적고 결제창 값을 준다
   //           → 키움페이 결제창으로 넘어간다 → 끝나면 ?pay=done 으로 돌아와 계정을 다시 읽는다.
-  const STAR_PACKS = [{ n: 100, won: 1000 }, { n: 300, won: 3000 }, { n: 500, won: 5000 }, { n: 1000, won: 10000 }];
-  const PASS = { item: 'pass1m', won: 4900, days: 30 };
-  // 결제수단(키움페이 페이지 링크). 계약에 없는 수단은 결제 서버가 거절하고 그 말을 그대로 보여 준다.
-  const PAY_WAYS = [{ code: 'CARD', label: '💳 신용카드' }, { code: 'KAKAOPAY', label: '카카오페이' }, { code: 'BANK', label: '계좌이체' }, { code: 'MOBILE', label: '휴대폰' }, { code: 'VACCOUNT', label: '가상계좌' }];
-  const WAY_NOTE = { VACCOUNT: '가상계좌는 입금이 확인된 뒤에 별·이용권이 들어와요. 계좌 번호는 결제창에서 알려 줘요.', MOBILE: '휴대폰 결제는 다음 달 통신요금에 합산돼요.' };
-  const won = (v) => `${v.toLocaleString('ko-KR')}원`;
+  const STAR_PACKS = [{ n: 100, list: 1000, won: 1100 }, { n: 200, list: 1800, won: 1980 }, { n: 300, list: 2500, won: 2750 }];
+  const PASS = { item: 'pass1m', list: 4900, won: 5390, days: 30 };
+  // 결제수단(키움페이 페이지 링크). 계약에 없는 수단은 결제 서버가 거절하고 그 말을 그대로 보여 준다. 애플페이는 애플 기기에서만 보인다.
+  const PAY_WAYS = [
+    { code: 'KAKAOPAY', label: '카카오페이', cls: 'kakao' },
+    { code: 'NAVERPAY', label: '네이버페이', cls: 'naver' },
+    { code: 'SAMSUNGPAY', label: '삼성페이', cls: 'samsung' },
+    { code: 'APPLEPAY', label: '애플페이', cls: 'apple', only: () => /iPhone|iPad|Macintosh/.test(navigator.userAgent) },
+    { code: 'CARD', label: '💳 신용카드', cls: 'card' },
+    { code: 'BANK', label: '🏦 계좌이체', cls: 'bank' },
+  ];
+  const won = (v) => `${Number(v || 0).toLocaleString('ko-KR')}원`;
   const dayText = (t) => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
-  const ITEM_NAME = (item) => (item === PASS.item ? '이야기 이용권 1개월' : `별 ${Number(item.replace('stars', '')).toLocaleString('ko-KR')}개`);
+  const ITEM_NAME = (item) => (item === PASS.item ? '이야기 이용권 1개월' : `별 ${Number(String(item || '').replace('stars', '')).toLocaleString('ko-KR')}개`);
+  const priceOf = (item) => (item === PASS.item ? PASS : STAR_PACKS.find((p) => `stars${p.n}` === item) || { list: 0, won: 0 });
+  const priceTag = (p) => `<b>${won(p.list)}<small>부가세 포함 ${won(p.won)}</small></b>`;
   function openStore() {
     const inAcc = AC.state === 'in' && !!AC.user, live = !!FLAGS.PAY_ENABLED && inAcc;
     const buy = (item) => (live ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
@@ -2723,10 +2842,10 @@
         <dt>이야기 이용권</dt><dd>${until ? `👑 ${dayText(until)}까지 이야기 전체 이용` : inAcc && AC.user.premium ? '👑 이야기 전체 이용' : '없어요'}</dd></dl>
       <div class="store">
         <h3>별 충전</h3>
-        ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span><b>${won(p.won)}</b>${buy(`stars${p.n}`)}</div>`).join('')}
+        ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span>${priceTag(p)}${buy(`stars${p.n}`)}</div>`).join('')}
         <p class="store-note">별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
         <h3>이야기 이용권</h3>
-        <div class="store-row"><span>📖 이야기 전체 이용 · 1개월<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편 · ${PASS.days}일 동안</small></span><b>${won(PASS.won)}</b>${buy(PASS.item)}</div>
+        <div class="store-row"><span>📖 이야기 전체 이용 · 1개월<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편 · ${PASS.days}일 동안</small></span>${priceTag(PASS)}${buy(PASS.item)}</div>
         <p class="store-note">한 번 결제하면 ${PASS.days}일 동안 쓰고, <b>자동으로 다시 결제되지 않아요.</b> 기간이 남았을 때 또 사면 그만큼 뒤로 늘어나요.
           ${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요.' : '이용권이 없어도 모험마다 처음 두 편은 무료예요.'}</p>
       </div>
@@ -2736,71 +2855,44 @@
       ${inAcc ? '' : '<p class="store-note">충전한 별과 이용권은 로그인한 계정에 담겨요.</p>'}
       <div class="btns">
         ${inAcc ? '<button class="big-btn ghost small" data-act="history">🧾 결제 · 사용 내역</button>' : ''}
-        ${live ? `<button class="big-btn ghost small" data-act="pin">🔑 보호자 비밀번호 ${AC.user.pin ? '바꾸기' : '만들기'}</button>` : ''}
         <button class="big-btn" data-act="close">돌아가기</button></div>`, {
-      pay: (e) => { const item = e.currentTarget.dataset.item; if (AC.user.pin) askPin(item); else openPinSetup(() => askPin(item)); },
-      history: openPayHistory,
-      pin: () => openPinSetup(openStore),
+      pay: (e) => openPayWays(e.currentTarget.dataset.item),
+      history: () => openPayHistory(openStore),
       close: openParent,
     }, 'has-back');
   }
-  const pinField = (id, label) => `<label class="pin-row">${label}<input id="${id}" class="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>`;
   const payMsg = (text) => { const m = $('#payMsg'); if (m) m.textContent = text || ''; };
-  /** 보호자 비밀번호 만들기·바꾸기. 계정 비밀번호를 다시 적어야 한다 (아이가 혼자 바꾸지 못하게). */
-  function openPinSetup(next) {
+  /** 결제수단 고르기: 큰 단추 하나를 누르면 바로 결제창으로 간다. */
+  function openPayWays(item) {
+    const p = priceOf(item);
     openModal(`
-      <h2>🔑 보호자 비밀번호</h2>
-      <p class="sub">결제할 때마다 묻는 숫자 4자리예요. 아이가 모르는 숫자로 정해 주세요.</p>
-      <div class="pin-form">
-        ${pinField('pinNew', '새 보호자 비밀번호 (숫자 4자리)')}
-        ${pinField('pinNew2', '한 번 더')}
-        ${AC.user && AC.user.nopw ? '' : '<label class="pin-row">계정 비밀번호<input id="pinPw" class="pin-in wide" type="password" autocomplete="current-password"></label>'}
-      </div>
-      ${AC.user && AC.user.nopw ? '<p class="ac-note">간편 로그인 계정은 로그인하고 15분 안에만 정할 수 있어요. 안 되면 로그아웃한 뒤 다시 로그인해 주세요.</p>' : ''}
+      <h2>결제하기</h2>
+      <dl class="list"><dt>살 것</dt><dd>${ITEM_NAME(item)}</dd><dt>결제 금액</dt><dd><b>${won(p.won)}</b> (부가세 포함 · 표시 가격 ${won(p.list)})</dd></dl>
+      <p class="sub">결제수단을 누르면 바로 결제창이 열려요.${item === PASS.item ? ' 자동으로 다시 결제되지 않아요.' : ''}</p>
+      <div class="pay-big">${PAY_WAYS.filter((w) => !w.only || w.only()).map((w) => `<button class="pay-big-btn ${w.cls}" data-act="way" data-way="${w.code}">${w.label}</button>`).join('')}</div>
       <p class="store-note" id="payMsg"></p>
-      <div class="btns"><button class="big-btn go" data-act="ok">정하기</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
-      ok: async (e) => {
-        const nopw = !!(AC.user && AC.user.nopw);
-        const a = $('#pinNew').value, b = $('#pinNew2').value, pw = nopw ? '-' : $('#pinPw').value, btn = e.currentTarget;
-        if (!/^\d{4}$/.test(a)) return payMsg('숫자 4자리로 적어 주세요.');
-        if (a !== b) return payMsg('두 번 적은 숫자가 서로 달라요.');
-        if (!pw) return payMsg('계정 비밀번호를 적어 주세요.');
-        btn.disabled = true; payMsg('확인하고 있어요…');
-        try { await AC.setPin(a, pw); next(); }
-        catch (err) { btn.disabled = false; payMsg(err.message || '다시 해 주세요.'); }
-      },
+      <div class="btns"><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
+      way: (e) => startPay(item, e.currentTarget.dataset.way),
       close: openStore,
     }, 'has-back');
   }
-  /** 결제 직전에 보호자 비밀번호를 묻고, 맞으면 결제창으로 넘어간다. */
-  function askPin(item) {
-    const price = item === PASS.item ? PASS.won : (STAR_PACKS.find((p) => `stars${p.n}` === item) || {}).won;
-    openModal(`
-      <h2>결제 확인</h2>
-      <dl class="list"><dt>살 것</dt><dd>${ITEM_NAME(item)}</dd><dt>값</dt><dd><b>${won(price)}</b> (부가세 포함)</dd></dl>
-      <div class="pay-ways">${PAY_WAYS.map((w, i) => `<label class="pay-way"><input type="radio" name="payWay" value="${w.code}"${i === 0 ? ' checked' : ''}><span>${w.label}</span></label>`).join('')}</div>
-      <div class="pin-form">${pinField('pinAsk', '보호자 비밀번호 (숫자 4자리)')}</div>
-      <p class="store-note" id="payMsg">${item === PASS.item ? '자동으로 다시 결제되지 않아요.' : ''}</p>
-      <div class="btns"><button class="big-btn go" data-act="ok">결제창 열기</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
-      ok: async (e) => {
-        const pin = $('#pinAsk').value, btn = e.currentTarget;
-        const way = (document.querySelector('input[name="payWay"]:checked') || {}).value || 'CARD';
-        if (!/^\d{4}$/.test(pin)) return payMsg('보호자 비밀번호 숫자 4자리를 적어 주세요.');
-        btn.disabled = true; payMsg('결제창을 여는 중이에요…');
-        try {
-          const r = await AC.payStart(item, pin, window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'M' : 'P', way);
-          syncNow(); // 결제창으로 넘어가기 전에 하던 것을 저장해 둔다
-          postForm(r.action, r.fields);
-        } catch (err) {
-          btn.disabled = false; payMsg(err.message || '결제를 시작하지 못했어요.');
-          if (err.code === 'nopin') openPinSetup(() => askPin(item));
-          if (err.code === 'identity') openIdentity(() => askPin(item), false);
-        }
-      },
-      close: openStore,
-    }, 'has-back');
-    document.querySelectorAll('input[name="payWay"]').forEach((i) => i.addEventListener('change', () => payMsg(WAY_NOTE[i.value] || (item === PASS.item ? '자동으로 다시 결제되지 않아요.' : ''))));
-    setTimeout(() => { const i = $('#pinAsk'); if (i) i.focus(); }, 50);
+  /** 결제 시작. 보호자 확인이 오래됐거나(로그인 상태에서) 서버 토큰이 없으면 덧셈 문제를 다시 풀고 온다. */
+  async function startPay(item, way) {
+    if (!gateFresh(AC.state === 'in')) return parentGate(() => { openPayWays(item); startPay(item, way); });
+    const btns = document.querySelectorAll('#sheet .pay-big-btn');
+    btns.forEach((b) => { b.disabled = true; });
+    payMsg('결제창을 여는 중이에요…');
+    try {
+      const g = { a: gateOk.a, b: gateOk.b, answer: gateOk.answer, token: gateOk.token };
+      const r = await AC.payStart(item, g, window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'M' : 'P', way);
+      syncNow(); // 결제창으로 넘어가기 전에 하던 것을 저장해 둔다
+      postForm(r.action, r.fields);
+    } catch (err) {
+      btns.forEach((b) => { b.disabled = false; });
+      payMsg(err.message || '결제를 시작하지 못했어요.');
+      if (err.code === 'gate') { gateOk = null; parentGate(() => { openPayWays(item); startPay(item, way); }); }
+      if (err.code === 'identity') openIdentity(() => openPayWays(item), false);
+    }
   }
   /** 결제창(키움페이)으로 폼을 보낸다. 값은 모두 결제 서버가 만들어 준 것 그대로다. */
   function postForm(action, fields) {
@@ -2810,9 +2902,9 @@
     document.body.appendChild(form);
     if (window.__payForm) window.__payForm(form); else form.submit();
   }
-  /** 보호자가 보는 결제·사용 내역 */
-  async function openPayHistory() {
-    openModal('<h2>🧾 결제 · 사용 내역</h2><p class="sub" id="payMsg">불러오는 중이에요…</p><div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>', { close: openStore }, 'has-back');
+  /** 보호자가 보는 결제·사용 내역. back = 돌아갈 곳(가게 또는 보호자 화면). */
+  async function openPayHistory(back = openStore) {
+    openModal('<h2>🧾 결제 · 사용 내역</h2><p class="sub" id="payMsg">불러오는 중이에요…</p><div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>', { close: back }, 'has-back');
     let h;
     try { h = await AC.payHistory(); } catch (err) { return payMsg(err.message || '불러오지 못했어요.'); }
     const when = (t) => { const d = new Date(t); return `${dayText(t)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -2825,7 +2917,7 @@
       <dl class="list"><dt>남은 충전 별</dt><dd><b>${h.paid}</b>개</dd><dt>이야기 이용권</dt><dd>${h.pass > Date.now() ? `${dayText(h.pass)}까지` : '없어요'}</dd></dl>
       <div class="store"><h3>결제</h3>${orders || '<p class="store-note">아직 결제한 것이 없어요.</p>'}
         <h3>충전 별이 오고 간 내역</h3>${ledger || '<p class="store-note">아직 없어요.</p>'}</div>
-      <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, { close: openStore }, 'has-back');
+      <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, { close: back }, 'has-back');
   }
   /** 결제창에서 돌아왔을 때(?pay=done|vacct|fail|cancel): 주소를 정리하고, 계정을 다시 읽어 보호자에게 결과를 알린다.
       vacct = 가상계좌를 받았을 뿐 아직 입금 전(입금되면 결제 서버가 지급한다). */

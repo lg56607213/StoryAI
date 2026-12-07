@@ -272,7 +272,9 @@
     identityVerify: async (impUid) => { const r = await api('POST', '/api/identity/verify', { impUid }); await Account.refresh().catch(() => null); return r; },
     // 결제 시작: 서버가 보호자 비밀번호를 확인하고 결제창에 보낼 값을 돌려준다 ({ action, fields })
     // method: 보호자가 고른 결제수단 (CARD·KAKAOPAY·BANK·MOBILE·VACCOUNT)
-    payStart: (item, pin, type, method) => api('POST', '/api/pay/start', { item, pin, type, method }),
+    // 결제 전 보호자 확인(덧셈 문제): gate 로 문제를 받고, 답과 토큰을 start 에 함께 보낸다
+    payGate: () => api('GET', '/api/pay/gate'),
+    payStart: (item, gate, type, method) => api('POST', '/api/pay/start', { item, gate, type, method }),
     payHistory: () => api('GET', '/api/pay/history'),
     // 이용권으로만 열리는 이야기에 들어갔다고 알린다 (환불 기준에 쓰인다). 실패해도 놀이는 그대로 한다.
     passUse: () => api('POST', '/api/pass/use').catch(() => null),
