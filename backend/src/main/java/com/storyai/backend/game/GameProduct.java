@@ -8,10 +8,10 @@ import java.util.Optional;
  * 금액은 이 표로 다시 확인한다(게임 서버가 보낸 값을 그대로 믿지 않는다).
  */
 public enum GameProduct {
-    STARS100("stars100", "별 100개", 3000, true),
-    STARS300("stars300", "별 300개", 9000, true),
-    STARS500("stars500", "별 500개", 15000, true),
-    STARS1000("stars1000", "별 1,000개", 30000, true),
+    STARS100("stars100", "별 100개", 1000, true),
+    STARS300("stars300", "별 300개", 3000, true),
+    STARS500("stars500", "별 500개", 5000, true),
+    STARS1000("stars1000", "별 1,000개", 10000, true),
     PASS1M("pass1m", "이야기 이용권 1개월", 4900, false);
 
     private final String code;
