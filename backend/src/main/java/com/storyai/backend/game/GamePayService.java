@@ -5,6 +5,8 @@ import com.storyai.backend.admin.GameAdminClient;
 import com.storyai.backend.domain.gamepay.GamePayStatus;
 import com.storyai.backend.domain.gamepay.GamePayment;
 import com.storyai.backend.domain.gamepay.GamePaymentRepository;
+import com.storyai.backend.payment.KiwoomLink;
+import com.storyai.backend.payment.KiwoomLink.Method;
 import com.storyai.backend.payment.KiwoomPayClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,10 +22,11 @@ import java.util.regex.Pattern;
  * 게임 결제(별 충전 · 이야기 이용권). 키움페이는 상점마다 통지 주소가 하나라서 책 결제와 같은 통지 주소를 쓰고,
  * 주문번호 앞 글자(GS/GP)로 갈라 여기로 온다.
  * <ol>
- *   <li>prepare: 게임 서버가 만든 주문을 받아 금액을 상품표로 다시 확인하고 결제창 값을 만든다.</li>
+ *   <li>prepare: 게임 서버가 만든 주문을 받아 금액을 상품표로 다시 확인하고 결제창(페이지 링크) 값을 만든다.</li>
  *   <li>handleNotify: 승인 통지의 금액을 확인하고 PAID 로 바꾼 뒤 게임 서버에 지급을 요청한다.
- *       지급 요청이 실패해도 결제는 유효하므로 PAID 로 두고(미지급) 관리자가 다시 보낼 수 있게 한다.</li>
- *   <li>refund: 게임 서버에 환불 가능 금액을 묻고 → 카드 취소 → 게임 서버 장부에 적는다.</li>
+ *       지급 요청이 실패해도 결제는 유효하므로 PAID 로 두고(미지급) 관리자가 다시 보낼 수 있게 한다.
+ *       가상계좌는 발급 통지(계좌만 적어 둠) 뒤 입금 통지에서 지급한다.</li>
+ *   <li>refund: 게임 서버에 환불 가능 금액을 묻고 → 취소 API → 게임 서버 장부에 적는다.</li>
  * </ol>
  */
 @Slf4j
@@ -45,7 +48,7 @@ public class GamePayService {
     }
 
     /** 결제창에 보낼 값. 금액은 상품표의 값이어야 하고, 주문번호는 상품 종류와 맞아야 한다. */
-    public Map<String, Object> prepare(String orderNo, String login, String productCode, int amount, String type) {
+    public Map<String, Object> prepare(String orderNo, String login, String productCode, int amount, String type, String methodCode) {
         GameProduct product = GameProduct.of(productCode)
                 .orElseThrow(() -> new IllegalArgumentException("살 수 없는 상품입니다."));
         if (orderNo == null || !ORDER.matcher(orderNo).matches() || !orderNo.startsWith(product.orderPrefix())) {
@@ -63,37 +66,31 @@ public class GamePayService {
         if (repo.findByOrderNo(orderNo).isPresent()) {
             throw new IllegalArgumentException("이미 받은 주문번호입니다.");
         }
-        String payMethod = kiwoom.cardMethod();
-        String reqType = "P".equalsIgnoreCase(type) ? "P" : "M";
+        Method method = kiwoom.resolve(methodCode);
+        boolean mobile = !"P".equalsIgnoreCase(type);
         repo.save(GamePayment.builder()
                 .orderNo(orderNo).login(login).product(product.code()).amount(amount)
-                .payMethod(payMethod).status(GamePayStatus.READY).build());
+                .payMethod(method.name()).status(GamePayStatus.READY).build());
 
-        String enc = kiwoom.requestHash(payMethod, reqType, orderNo, amount);
         String base = gameUrl.replaceAll("/+$", "");
-        Map<String, Object> fields = new LinkedHashMap<>();
-        fields.put("PAYMETHOD", payMethod);
-        fields.put("TYPE", reqType);
-        fields.put("CPID", kiwoom.cpid());
-        fields.put("ORDERNO", orderNo);
-        fields.put("PRODUCTTYPE", kiwoom.productType(false)); // 디지털
-        fields.put("AMOUNT", String.valueOf(amount));
-        fields.put("PRODUCTNAME", "히어로 탐험대 " + product.label());
-        fields.put("PRODUCTCODE", product.code());
-        fields.put("USERID", login);
-        fields.put("USERNAME", "");
-        fields.put("EMAIL", "");
-        fields.put("TAXFREECD", "00");
-        fields.put("KIWOOM_ENC", enc);
-        fields.put("HOMEURL", base + "/?pay=done");
-        fields.put("FAILURL", base + "/?pay=fail");
-        fields.put("CLOSEURL", base + "/?pay=cancel");
+        KiwoomLink.Order order = new KiwoomLink.Order(
+                orderNo, amount,
+                kiwoom.productType(false), // 디지털
+                "히어로 탐험대 " + product.label(),
+                product.code(),
+                login, "", "",
+                base + "/?pay=" + (method == Method.VACCOUNT ? "vacct" : "done"),
+                base + "/?pay=fail",
+                base + "/?pay=cancel");
 
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("action", kiwoom.linkEncUrl());
-        out.put("fields", fields);
+        out.put("action", kiwoom.payUrl(method, mobile));
+        out.put("fields", KiwoomLink.fields(method, kiwoom.cpid(), order));
         out.put("orderNo", orderNo);
         out.put("amount", amount);
+        out.put("method", method.name());
+        out.put("label", method.label());
+        out.put("popup", Map.of("w", method.popupW(), "h", method.popupH()));
         return out;
     }
 
@@ -104,6 +101,16 @@ public class GamePayService {
         if (p == null) {
             log.warn("게임 결제 통지: 알 수 없는 주문번호 {}", orderNo);
             return false;
+        }
+        String payMethod = params.get("PAYMETHOD") == null ? "" : params.get("PAYMETHOD").trim().toUpperCase();
+        if ("VACCOUNTISSUE".equals(payMethod)) {
+            // 가상계좌가 발급됐을 뿐이다. 계좌를 적어 두고 입금 통지를 기다린다.
+            p.setBankName(params.get("BANKNAME"));
+            p.setAccountNo(params.get("ACCOUNTNO"));
+            p.setDepositEndDate(params.get("DEPOSITENDDATE"));
+            repo.save(p);
+            log.info("게임 가상계좌 발급 order={} bank={}", orderNo, p.getBankName());
+            return true;
         }
         if (p.getStatus() == GamePayStatus.PAID || p.getStatus() == GamePayStatus.REFUNDED) {
             if (p.getStatus() == GamePayStatus.PAID && p.getGrantedAt() == null) {
@@ -122,11 +129,35 @@ public class GamePayService {
         p.setStatus(GamePayStatus.PAID);
         p.setDaoutrx(params.get("DAOUTRX"));
         p.setAuthNo(params.get("AUTHNO"));
-        p.setCardName(params.get("CARDNAME"));
+        p.setCardName(params.get("CARDNAME") != null && !params.get("CARDNAME").isBlank() ? params.get("CARDNAME") : params.get("BANKNAME"));
         p.setPaidAt(LocalDateTime.now());
         repo.save(p);
         grant(p);
-        log.info("게임 결제 승인 order={} amount={} 지급={}", orderNo, notified, p.getGrantedAt() != null);
+        log.info("게임 결제 승인 order={} method={} amount={} 지급={}", orderNo, payMethod, notified, p.getGrantedAt() != null);
+        return true;
+    }
+
+    /**
+     * 가상계좌 은행 측 취소 통보(VACCOUNTCANCEL). 입금 전이면 실패로, 입금 뒤(지급됨)면 사유만 적어 관리자가 확인하게 둔다.
+     * @return 우리 거래를 찾았으면 true
+     */
+    public boolean handleVaccountCancel(Map<String, String> params) {
+        String daoutrx = params.get("DAOUTRX");
+        String orderNo = params.get("ORDERNO");
+        GamePayment p = (daoutrx == null || daoutrx.isBlank() ? java.util.Optional.<GamePayment>empty() : repo.findByDaoutrx(daoutrx))
+                .or(() -> orderNo == null || orderNo.isBlank() ? java.util.Optional.empty() : repo.findByOrderNo(orderNo))
+                .orElse(null);
+        if (p == null) {
+            return false;
+        }
+        if (p.getStatus() == GamePayStatus.READY) {
+            p.setStatus(GamePayStatus.FAILED);
+            p.setFailReason("은행 측 가상계좌 취소 통보");
+        } else if (p.getStatus() == GamePayStatus.PAID) {
+            p.setSyncError(cut("은행 측 가상계좌 취소 통보 — 지급된 별·이용권 회수 여부 확인 필요"));
+        }
+        repo.save(p);
+        log.warn("게임 가상계좌 취소 통보 order={} daoutrx={} status={}", p.getOrderNo(), daoutrx, p.getStatus());
         return true;
     }
 
@@ -173,8 +204,8 @@ public class GamePayService {
     }
 
     /**
-     * 환불. 게임 서버가 계산한 금액만큼만 카드 취소를 하고, 그 결과를 게임 서버 장부에 적는다.
-     * 결제 금액보다 많이, 또는 두 번 환불하지 않는다.
+     * 환불. 게임 서버가 계산한 금액만큼만 취소를 하고, 그 결과를 게임 서버 장부에 적는다.
+     * 결제 금액보다 많이, 또는 두 번 환불하지 않는다. 가상계좌는 취소 API 가 없어 계좌로 돌려준 뒤 '환불 반영'만 한다.
      */
     public GamePayment refund(Long id) {
         GamePayment p = find(id);
@@ -190,6 +221,10 @@ public class GamePayService {
         if (won > p.getAmount() - p.refunded()) {
             throw new IllegalArgumentException("결제한 금액보다 많이 환불할 수 없습니다.");
         }
+        if (Method.VACCOUNT.name().equals(p.getPayMethod())) {
+            throw new IllegalArgumentException("가상계좌(무통장) 결제는 카드 취소가 없습니다. 고객 계좌로 " + won
+                    + "원을 송금한 뒤 '환불 반영'을 눌러 주세요.");
+        }
         kiwoom.cancel(p.getPayMethod(), p.getDaoutrx(), won, "고객 환불"); // 실패하면 예외 — 아무것도 바꾸지 않는다
         p.setStatus(GamePayStatus.REFUNDED);
         p.setRefundedAmount(won);
@@ -200,9 +235,25 @@ public class GamePayService {
         return syncRefund(p);
     }
 
-    /** 카드 취소는 끝났는데 게임 서버 반영이 안 됐을 때 다시 보낸다(게임 서버가 한 번만 적는다). */
+    /**
+     * 카드 취소는 끝났는데 게임 서버 반영이 안 됐을 때 다시 보낸다(게임 서버가 한 번만 적는다).
+     * 가상계좌 주문은 송금을 마친 관리자가 이걸로 환불을 적는다.
+     */
     public GamePayment resyncRefund(Long id) {
         GamePayment p = find(id);
+        if (p.getStatus() == GamePayStatus.PAID && Method.VACCOUNT.name().equals(p.getPayMethod())) {
+            Map<String, Object> q = refundQuote(id);
+            int won = (int) q.get("won");
+            if (won <= 0) {
+                throw new IllegalArgumentException(String.valueOf(q.get("reason")));
+            }
+            p.setStatus(GamePayStatus.REFUNDED);
+            p.setRefundedAmount(won);
+            p.setRefundedStars((int) q.get("stars"));
+            p.setRefundedAt(LocalDateTime.now());
+            repo.save(p);
+            return syncRefund(p);
+        }
         if (p.getStatus() != GamePayStatus.REFUNDED) {
             throw new IllegalArgumentException("환불한 주문이 아닙니다.");
         }

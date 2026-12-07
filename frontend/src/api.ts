@@ -174,32 +174,59 @@ export function getProject(id: number): Promise<JobResponse> {
 }
 
 // ---- 결제(키움페이) ----
+/** 결제수단(키움페이 페이지 링크): CARD·KAKAOPAY·BANK·MOBILE·VACCOUNT */
+export interface PayMethod {
+  code: string
+  label: string
+}
 export interface PayStatus {
   /** 결제 화면 노출 여부(provider=kiwoom) */
   enabled: boolean
   /** 실제 결제 가능(CPID 설정됨) */
   ready: boolean
+  /** 운영 결제창인지(false 면 키움페이 테스트 서버) */
+  live?: boolean
+  methods?: PayMethod[]
 }
 export interface PayPrepare {
+  /** 결제창 주소(결제수단별 키움페이 JSP) — 여기로 fields 를 POST 한다 */
   action: string
   fields: Record<string, string>
   orderNo: string
   amount: number
+  method?: string
+  label?: string
+  /** PC 팝업 크기(매뉴얼 sample 값) */
+  popup?: { w: number; h: number }
 }
 export function getPayStatus(): Promise<PayStatus> {
   return fetch(apiUrl('/api/pay/status'), withCreds).then((r) => handle<PayStatus>(r))
 }
-/** 결제창 파라미터 발급(금액은 서버에서 확정, 쿠폰 적용). type: 'M'(모바일)|'P'(PC). */
+/** 결제창 파라미터 발급(금액은 서버에서 확정, 쿠폰 적용). type: 'M'(모바일)|'P'(PC). method: 결제수단 코드. */
 export function preparePayment(
   id: number,
   type: 'M' | 'P' = 'M',
   coupon?: string,
+  method?: string,
 ): Promise<PayPrepare> {
-  const q = coupon ? `?type=${type}&coupon=${encodeURIComponent(coupon)}` : `?type=${type}`
-  return fetch(apiUrl(`/api/pay/kiwoom/prepare/${id}${q}`), {
+  const p = new URLSearchParams({ type })
+  if (coupon) p.set('coupon', coupon)
+  if (method) p.set('method', method)
+  return fetch(apiUrl(`/api/pay/kiwoom/prepare/${id}?${p.toString()}`), {
     method: 'POST',
     ...withCreds,
   }).then((r) => handle<PayPrepare>(r))
+}
+/** 주문의 결제 상태. 가상계좌면 입금 계좌가 함께 온다. */
+export interface PayOrder {
+  status: 'NONE' | 'READY' | 'PAID' | 'FAILED' | 'CANCELED'
+  method?: string
+  label?: string
+  amount?: number
+  vaccount?: { bankName?: string; accountNo?: string; receiverName?: string; depositEndDate?: string }
+}
+export function getPayOrder(id: number): Promise<PayOrder> {
+  return fetch(apiUrl(`/api/pay/order/${id}`), withCreds).then((r) => handle<PayOrder>(r))
 }
 
 /** 쿠폰 확인 결과. */

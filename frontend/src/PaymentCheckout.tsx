@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react'
 import { preparePayment, checkCoupon, payFree, getIdentityStatus, certifyIdentity } from './api'
-import type { JobResponse, CouponCheck, IdentityStatus } from './api'
+import type { JobResponse, CouponCheck, IdentityStatus, PayMethod } from './api'
 import LegalModal, { type LegalDoc } from './Legal'
 
 /**
- * 결제 화면. 주문 요약 + 쿠폰 + 약관·환불 규정 동의 + 결제하기.
+ * 결제 화면. 주문 요약 + 결제수단 + 쿠폰 + 약관·환불 규정 동의 + 결제하기.
  * - 쿠폰 적용 시 서버에서 할인율·최종금액을 확정한다(클라이언트 금액 신뢰 금지).
  * - 100% 쿠폰 등으로 최종 0원이면 결제창 없이 "무료로 받기"로 바로 제작 시작(onProceed).
- * - 유료(0원 아님)는 키움페이 결제창(linkEnc)으로 폼 전송. CPID 미설정 시 결제 불가.
+ * - 유료(0원 아님)는 키움페이 결제창(페이지 링크 — 결제수단별 JSP)으로 폼 전송. CPID 미설정 시 결제 불가.
  */
 export default function PaymentCheckout({
   job,
   ready,
+  methods,
   onProceed,
 }: {
   job: JobResponse
   ready: boolean
+  methods: PayMethod[]
   onProceed: (job: JobResponse) => void
 }) {
   const [agree, setAgree] = useState(false)
@@ -25,6 +27,10 @@ export default function PaymentCheckout({
   const [couponInput, setCouponInput] = useState('')
   const [coupon, setCoupon] = useState<CouponCheck | null>(null)
   const [couponBusy, setCouponBusy] = useState(false)
+  const [method, setMethod] = useState<string>(methods[0]?.code ?? 'CARD')
+  useEffect(() => {
+    if (methods.length && !methods.some((m) => m.code === method)) setMethod(methods[0].code)
+  }, [methods, method])
   // 본인인증 스위치가 켜져 있고 아직 인증하지 않은 회원은 결제 전에 본인인증부터 한다 (꺼져 있으면 아무 일도 없다).
   const [idv, setIdv] = useState<IdentityStatus | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -62,6 +68,7 @@ export default function PaymentCheckout({
     job.physicalBookRequested ? 'PDF + 영상 + 실물책'
       : job.videoIncluded ? 'PDF + 읽어주는 영상'
         : 'PDF'
+  const isVaccount = method === 'VACCOUNT'
 
   async function applyCoupon() {
     if (!couponInput.trim()) return
@@ -87,8 +94,8 @@ export default function PaymentCheckout({
   }
 
   // 유료 결제 → 키움페이 결제창으로 폼 전송(쿠폰 적용된 금액).
-  // PC는 팝업(TYPE=P)에서 열어야 카드사 인증창(비씨 ISP/페이북·KB Pay·하나 큐원페이)이 뜬다.
-  // 모바일은 현재창(TYPE=M)으로 이동. 팝업은 반드시 클릭 제스처 안에서 먼저 열어야 팝업차단을 피한다.
+  // PC는 팝업(TYPE=P)에서 열어야 카드사 인증창이 뜬다. 모바일은 현재창(TYPE=M)으로 이동.
+  // 팝업은 반드시 클릭 제스처 안에서 먼저 열어야 팝업차단을 피한다(크기는 결제수단별 값으로 나중에 맞춘다).
   async function onPay() {
     if (!requireAgree()) return
     if (needIdentity) return onIdentity()
@@ -99,7 +106,7 @@ export default function PaymentCheckout({
     const payType: 'M' | 'P' = isMobile ? 'M' : 'P'
     let payWin: Window | null = null
     if (payType === 'P') {
-      payWin = window.open('', 'KIWOOMPAY', 'width=468,height=750,scrollbars=yes,resizable=yes')
+      payWin = window.open('', 'KIWOOMPAY', 'width=580,height=560,scrollbars=yes,resizable=yes')
       if (!payWin) {
         setError('결제 팝업이 차단되었어요. 브라우저의 팝업 차단을 해제한 뒤 다시 시도해 주세요.')
         setBusy(false)
@@ -108,7 +115,12 @@ export default function PaymentCheckout({
     }
 
     try {
-      const { action, fields } = await preparePayment(job.id, payType, coupon?.valid ? couponInput.trim() : undefined)
+      const { action, fields, popup } = await preparePayment(
+        job.id, payType, coupon?.valid ? couponInput.trim() : undefined, method,
+      )
+      if (payWin && popup) {
+        try { payWin.resizeTo(popup.w + 20, popup.h + 60) } catch { /* 브라우저가 막아도 그대로 진행 */ }
+      }
       const form = document.createElement('form')
       form.method = 'POST'
       form.action = action
@@ -194,6 +206,36 @@ export default function PaymentCheckout({
         </div>
       </div>
 
+      {/* 결제수단(키움페이 계약 수단만 서버가 내려준다) */}
+      {!isFree && methods.length > 0 && (
+        <div className="pay-methods">
+          <label className="field-label">결제 수단</label>
+          <div className="pay-method-row" role="radiogroup" aria-label="결제 수단">
+            {methods.map((m) => (
+              <button
+                key={m.code}
+                type="button"
+                role="radio"
+                aria-checked={method === m.code}
+                className={`pay-method ${method === m.code ? 'on' : ''}`}
+                onClick={() => setMethod(m.code)}
+                disabled={busy}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          {isVaccount && (
+            <p className="muted small pay-method-note">
+              가상계좌는 입금이 확인된 뒤 제작이 시작돼요. 입금 계좌는 결제창과 결제 뒤 돌아오는 화면에서 볼 수 있어요.
+            </p>
+          )}
+          {method === 'MOBILE' && (
+            <p className="muted small pay-method-note">휴대폰 결제는 통신사 한도 안에서 가능하고, 다음 달 통신요금에 합산돼요.</p>
+          )}
+        </div>
+      )}
+
       {/* 쿠폰 입력 */}
       <div className="coupon-box">
         <label className="field-label">쿠폰 코드 <span className="muted small">(있으면 입력)</span></label>
@@ -244,7 +286,7 @@ export default function PaymentCheckout({
         </button>
       ) : ready ? (
         <button className="btn primary pay-btn" onClick={onPay} disabled={busy || !agree}>
-          {busy ? '결제창 여는 중…' : `${finalAmount.toLocaleString()}원 결제하기`}
+          {busy ? '결제창 여는 중…' : isVaccount ? `${finalAmount.toLocaleString()}원 입금 계좌 받기` : `${finalAmount.toLocaleString()}원 결제하기`}
         </button>
       ) : (
         <>

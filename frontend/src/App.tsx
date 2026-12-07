@@ -16,6 +16,7 @@ import {
   getMe,
   getOptions,
   getPayStatus,
+  getPayOrder,
   getProject,
   getStyleSamples,
   loginUrl,
@@ -28,6 +29,7 @@ import {
   type Me,
   type Options,
   type PayStatus,
+  type PayOrder,
   type StyleSample,
   type ThemeOption,
 } from './api'
@@ -125,7 +127,9 @@ function App() {
   const [voicePending, setVoicePending] = useState(false)
   const [payStatus, setPayStatus] = useState<PayStatus | null>(null)
   // 결제창에서 돌아온 결과(성공/실패/취소) 배너. null이면 표시 안 함.
-  const [payLanding, setPayLanding] = useState<'return' | 'fail' | 'cancel' | null>(null)
+  const [payLanding, setPayLanding] = useState<'return' | 'vaccount' | 'fail' | 'cancel' | null>(null)
+  // 가상계좌를 받은 뒤 돌아왔을 때 보여 줄 입금 계좌(서버가 키움페이 발급 통지로 받아 둔 것).
+  const [payVacct, setPayVacct] = useState<PayOrder | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const pollRef = useRef<number | null>(null)
@@ -232,8 +236,10 @@ function App() {
     const path = window.location.pathname
     const m = path.match(/^\/pay\/(return|fail|cancel)$/)
     if (m) {
-      const kind = m[1] as 'return' | 'fail' | 'cancel'
-      const jobId = Number(new URLSearchParams(window.location.search).get('job'))
+      const search = new URLSearchParams(window.location.search)
+      // 가상계좌(?vacct=1)는 계좌만 받은 상태 — 입금이 확인돼야 제작이 시작된다.
+      const kind = (m[1] === 'return' && search.get('vacct') === '1' ? 'vaccount' : m[1]) as 'return' | 'vaccount' | 'fail' | 'cancel'
+      const jobId = Number(search.get('job'))
       // PC 결제 팝업(TYPE=P) 안에서 돌아온 경우: 부모창에 결과를 알리고 팝업을 닫는다.
       if (window.opener && window.opener !== window) {
         try {
@@ -244,39 +250,49 @@ function App() {
         window.close()
         return
       }
-      setPayLanding(kind)
-      if (jobId) {
-        getProject(jobId)
-          .then((j) => {
-            if (kind === 'return') {
-              // 결제 성공: 통지로 전체 생성이 시작됨 → 목소리 등록/완료 안내 흐름으로.
-              enterPostFlow(j)
-            } else {
-              setJob(j)
-            }
-          })
-          .catch(() => {})
-      }
+      landFromPay(kind, jobId)
       // 주소창을 정리해 새로고침 시 배너가 반복되지 않게 한다.
       window.history.replaceState(null, '', '/')
     }
   }, [])
 
+  /** 결제창에서 돌아왔을 때(현재창 또는 팝업→부모창 메시지): 배너를 띄우고 주문을 다시 읽는다. */
+  function landFromPay(kind: 'return' | 'vaccount' | 'fail' | 'cancel', jobId: number) {
+    setPayLanding(kind)
+    setPayVacct(null)
+    if (!jobId) return
+    getProject(jobId)
+      .then((j) => {
+        if (kind === 'return') {
+          // 결제 성공: 통지로 전체 생성이 시작됨 → 목소리 등록/완료 안내 흐름으로.
+          enterPostFlow(j)
+        } else {
+          setJob(j)
+        }
+      })
+      .catch(() => {})
+    if (kind === 'vaccount') {
+      // 발급 통지가 조금 늦게 올 수 있어 몇 번 다시 읽는다.
+      let tries = 0
+      const pull = () => {
+        getPayOrder(jobId)
+          .then((o) => {
+            if (o.vaccount?.accountNo || tries >= 5) setPayVacct(o)
+            else { tries += 1; window.setTimeout(pull, 1500) }
+          })
+          .catch(() => {})
+      }
+      pull()
+    }
+  }
+
   // PC 결제 팝업(TYPE=P)에서 결제 완료/취소 후 보내온 결과 메시지 처리(부모창).
   useEffect(() => {
     function onMsg(e: MessageEvent) {
       if (e.origin !== window.location.origin) return
-      const d = e.data as { __kiwoompay?: boolean; kind?: 'return' | 'fail' | 'cancel'; jobId?: number }
+      const d = e.data as { __kiwoompay?: boolean; kind?: 'return' | 'vaccount' | 'fail' | 'cancel'; jobId?: number }
       if (!d || !d.__kiwoompay || !d.kind) return
-      setPayLanding(d.kind)
-      if (d.jobId) {
-        getProject(d.jobId)
-          .then((j) => {
-            if (d.kind === 'return') enterPostFlow(j)
-            else setJob(j)
-          })
-          .catch(() => {})
-      }
+      landFromPay(d.kind, d.jobId ?? 0)
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
@@ -717,9 +733,25 @@ function App() {
         </header>
         <div className="card result">
           {payLanding && (
-            <div className={`pay-banner ${payLanding === 'return' ? 'ok' : 'warn'}`}>
+            <div className={`pay-banner ${payLanding === 'return' || payLanding === 'vaccount' ? 'ok' : 'warn'}`}>
               {payLanding === 'return' ? (
                 <>💳 결제가 접수되었어요. 결제가 확인되면 전체 책 제작이 자동으로 시작됩니다.</>
+              ) : payLanding === 'vaccount' ? (
+                <div>
+                  🏦 가상계좌가 발급되었어요. 아래 계좌로 입금하면 전체 책 제작이 자동으로 시작됩니다.
+                  {payVacct?.vaccount?.accountNo ? (
+                    <div className="pay-vacct">
+                      <b>{payVacct.vaccount.bankName} {payVacct.vaccount.accountNo}</b>
+                      {payVacct.vaccount.receiverName && <> · 예금주 {payVacct.vaccount.receiverName}</>}
+                      {payVacct.amount != null && <> · {payVacct.amount.toLocaleString()}원</>}
+                      {payVacct.vaccount.depositEndDate && (
+                        <> · 입금 기한 {payVacct.vaccount.depositEndDate.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2}).*$/, '$1.$2.$3 $4:$5')}</>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="pay-vacct">계좌 번호는 결제창에 안내된 것과 같고, 잠시 뒤 이 자리에도 표시돼요.</div>
+                  )}
+                </div>
               ) : payLanding === 'fail' ? (
                 <>결제에 실패했어요. 다시 시도하거나 다른 카드로 결제해 주세요.</>
               ) : (
@@ -778,7 +810,7 @@ function App() {
             />
           )}
           {isPreview && job.confirmed && !job.paid && payStatus?.enabled && (
-            <PaymentCheckout job={job} ready={!!payStatus.ready} onProceed={enterPostFlow} />
+            <PaymentCheckout job={job} ready={!!payStatus.ready} methods={payStatus.methods ?? []} onProceed={enterPostFlow} />
           )}
           {isPreview && !(job.confirmed && !job.paid && payStatus?.enabled) && (
             <>

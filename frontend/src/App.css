@@ -1348,6 +1348,31 @@ textarea.area {
 }
 .pay-agree input { margin-top: 3px; flex-shrink: 0; }
 .pay-btn { width: 100%; }
+/* 결제수단 고르기 */
+.pay-methods { margin: 4px 0 14px; text-align: left; }
+.pay-method-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pay-method {
+  border: 1.5px solid #eaddd0;
+  background: #fff;
+  color: #5a4a54;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pay-method.on { border-color: #e1749b; background: #fff0f5; color: #c7467a; font-weight: 700; }
+.pay-method:disabled { opacity: 0.6; cursor: default; }
+.pay-method-note { margin: 8px 0 0; line-height: 1.5; }
+.pay-vacct {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 8px;
+  color: #4a3a44;
+  font-size: 14px;
+  line-height: 1.6;
+}
 /* 쿠폰 */
 .coupon-box { margin: 4px 0 14px; }
 .coupon-row { display: flex; gap: 8px; }

@@ -7,7 +7,7 @@ import com.storyai.backend.domain.videojob.BookPhase;
 import com.storyai.backend.domain.videojob.OutputType;
 import com.storyai.backend.domain.videojob.VideoJob;
 import com.storyai.backend.domain.videojob.VideoJobRepository;
-import com.storyai.backend.domain.videojob.WorkflowStep;
+import com.storyai.backend.payment.KiwoomLink.Method;
 import com.storyai.backend.pricing.Pricing;
 import com.storyai.backend.workflow.WorkflowEngine;
 import lombok.RequiredArgsConstructor;
@@ -17,13 +17,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * 결제 오케스트레이션(키움페이).
- * - prepare: 주문 금액을 서버에서 확정하고 해시를 받아 결제창 파라미터를 만든다.
- * - handleNotify: 통지URL로 온 결제 성공을 금액 검증·중복 방지 후 확정하고 전체 생성을 시작한다.
- * - cancel: 승인 취소.
+ * 결제 오케스트레이션(키움페이 페이지 링크).
+ * - prepare: 주문 금액을 서버에서 확정하고 결제창(결제수단별 JSP)에 보낼 항목을 만든다.
+ * - handleNotify: DB처리URL 로 온 결제 성공을 금액 검증·중복 방지 후 확정하고 전체 생성을 시작한다.
+ *   가상계좌는 계좌 발급(VACCOUNTISSUE) → 입금(VACCOUNT) 두 번 온다. 은행 쪽 취소(VACCOUNTCANCEL)도 받는다.
+ * - cancel: 승인 취소(취소 API 연동키가 있을 때).
  * 금액은 절대 클라이언트를 믿지 않고 Pricing으로 서버 계산한다.
  */
 @Slf4j
@@ -52,12 +54,23 @@ public class PaymentService {
         return kiwoom.isConfigured();
     }
 
+    /** 화면에 보여 줄 결제수단 목록 [{code,label}]. 카드는 D/K 구분 없이 "CARD" 로 보여 준다. */
+    public List<Map<String, String>> methods() {
+        return kiwoom.methods().stream()
+                .map(m -> Map.of("code", m.isCard() ? "CARD" : m.name(), "label", m.label()))
+                .toList();
+    }
+
+    public boolean isLive() {
+        return kiwoom.isLive();
+    }
+
     /**
      * 결제창 요청용 파라미터를 만든다. 결제금액은 서버에서 계산(Pricing)한다.
-     * 반환 맵: linkEncUrl + 결제창에 POST할 필드들.
+     * 반환 맵: action(결제창 주소) + fields(POST 항목) + method/popup(화면용).
      */
     @Transactional
-    public Map<String, Object> prepare(Long jobId, String type, String couponCode) {
+    public Map<String, Object> prepare(Long jobId, String type, String couponCode, String methodCode) {
         VideoJob job = videoJobRepository.findById(jobId)
                 .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다: " + jobId));
         if (job.getOutputType() != OutputType.BOOK) {
@@ -76,10 +89,10 @@ public class PaymentService {
         if (!kiwoom.isConfigured()) {
             throw new IllegalStateException("결제가 아직 활성화되지 않았습니다. (PG 심사/설정 완료 후 가능)");
         }
+        Method method = kiwoom.resolve(methodCode);
+        boolean mobile = !"P".equalsIgnoreCase(type); // 기본 모바일
 
         String orderNo = "TH" + jobId + "-" + shortStamp(); // 유일 주문번호
-        String payMethod = kiwoom.cardMethod();
-        String reqType = "P".equalsIgnoreCase(type) ? "P" : "M"; // 기본 모바일
 
         // 결제 레코드 생성(READY). amount=쿠폰 적용된 최종 금액.
         Payment payment = Payment.builder()
@@ -88,50 +101,53 @@ public class PaymentService {
                 .amount(amount)
                 .originalAmount(base)
                 .couponCode(coupon != null ? coupon.getCode() : null)
-                .payMethod(payMethod)
+                .payMethod(method.name())
                 .status(PaymentStatus.READY)
                 .build();
         paymentRepository.save(payment);
 
-        String enc = kiwoom.requestHash(payMethod, reqType, orderNo, amount);
-
-        // 결제창(2단계) POST 필드. HOME/FAIL/CLOSE는 결제창에서 이동할 프론트 주소.
+        // 결제창 POST 항목. HOME/FAIL/CLOSE는 결제창에서 돌아올 프론트 주소. 가상계좌는 발급만 된 상태로 돌아온다.
         String frontBase = frontendUrl.replaceAll("/+$", "");
-        Map<String, Object> fields = new LinkedHashMap<>();
-        fields.put("PAYMETHOD", payMethod);
-        fields.put("TYPE", reqType);
-        fields.put("CPID", kiwoom.cpid());
-        fields.put("ORDERNO", orderNo);
-        fields.put("PRODUCTTYPE", kiwoom.productType(job.isPhysicalBookRequested())); // 1:디지털 2:실물(상점 등록과 일치해야 함)
-        fields.put("AMOUNT", String.valueOf(amount));
-        fields.put("PRODUCTNAME", productName(job));
-        fields.put("PRODUCTCODE", job.getPurchaseType() == null ? "BOOK" : job.getPurchaseType());
-        fields.put("USERID", job.getRequesterEmail() == null ? ("job" + jobId) : job.getRequesterEmail());
-        fields.put("USERNAME", job.getRecipientName() == null ? "" : job.getRecipientName());
-        fields.put("EMAIL", job.getDeliveryEmail() == null ? "" : job.getDeliveryEmail());
-        fields.put("TAXFREECD", "00"); // 과세(우리 가격은 VAT 포함)
-        fields.put("KIWOOM_ENC", enc);
-        fields.put("HOMEURL", frontBase + "/pay/return?job=" + jobId);
-        fields.put("FAILURL", frontBase + "/pay/fail?job=" + jobId);
-        fields.put("CLOSEURL", frontBase + "/pay/cancel?job=" + jobId);
+        String home = frontBase + "/pay/return?job=" + jobId + (method == Method.VACCOUNT ? "&vacct=1" : "");
+        KiwoomLink.Order order = new KiwoomLink.Order(
+                orderNo, amount,
+                kiwoom.productType(job.isPhysicalBookRequested()), // 1:디지털 2:실물(상점 등록과 일치해야 함)
+                productName(job),
+                job.getPurchaseType() == null ? "BOOK" : job.getPurchaseType(),
+                job.getRequesterEmail() == null ? ("job" + jobId) : job.getRequesterEmail(),
+                job.getRecipientName() == null ? "" : job.getRecipientName(),
+                job.getDeliveryEmail() == null ? "" : job.getDeliveryEmail(),
+                home,
+                frontBase + "/pay/fail?job=" + jobId,
+                frontBase + "/pay/cancel?job=" + jobId);
 
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("action", kiwoom.linkEncUrl());
-        out.put("fields", fields);
+        out.put("action", kiwoom.payUrl(method, mobile));
+        out.put("fields", KiwoomLink.fields(method, kiwoom.cpid(), order));
         out.put("orderNo", orderNo);
         out.put("amount", amount);
+        out.put("method", method.name());
+        out.put("label", method.label());
+        out.put("popup", Map.of("w", method.popupW(), "h", method.popupH()));
         return out;
     }
 
     /**
-     * 통지URL: 결제 성공 통보 처리. 금액 검증 + 중복 방지 후 PAID로 바꾸고 전체 생성을 시작한다.
+     * DB처리URL: 키움페이가 보낸 결제 결과(GET). 게임 주문(GS/GP)은 게임 쪽으로 넘긴다.
      * @return 정상 처리되면 true(호출부가 <RESULT>SUCCESS</RESULT> 응답).
      */
     @Transactional
     public boolean handleNotify(Map<String, String> params) {
+        String payMethod = upper(params.get("PAYMETHOD"));
         String orderNo = params.get("ORDERNO");
-        String daoutrx = params.get("DAOUTRX");
-        String amountStr = params.get("AMOUNT");
+        String cpid = params.get("CPID");
+        if (cpid != null && !cpid.isBlank() && !cpid.trim().equals(kiwoom.cpid())) {
+            log.warn("결제 통지: 다른 상점 CPID (order={})", orderNo);
+            return false;
+        }
+        if ("VACCOUNTCANCEL".equals(payMethod)) {
+            return handleVaccountCancel(params);
+        }
         if (orderNo == null || orderNo.isBlank()) {
             log.warn("결제 통지에 ORDERNO 없음: {}", params.keySet());
             return false;
@@ -145,12 +161,27 @@ public class PaymentService {
             log.warn("결제 통지: 알 수 없는 주문번호 {}", orderNo);
             return false;
         }
-        // 재통지 중복 방지: 이미 PAID면 성공 응답만 하고 재처리하지 않는다.
+        if ("VACCOUNTISSUE".equals(payMethod)) {
+            // 계좌가 발급됐을 뿐 아직 돈은 안 들어왔다. 계좌를 적어 두고(화면·이메일 안내용) 성공으로 답한다.
+            payment.setBankName(params.get("BANKNAME"));
+            payment.setAccountNo(params.get("ACCOUNTNO"));
+            payment.setReceiverName(params.get("RECEIVERNAME"));
+            payment.setDepositEndDate(params.get("DEPOSITENDDATE"));
+            paymentRepository.save(payment);
+            log.info("가상계좌 발급 order={} bank={}", orderNo, payment.getBankName());
+            return true;
+        }
+        // 재통지 중복 방지: 이미 PAID면 성공 응답만 하고 재처리하지 않는다(거래번호 기준으로도 본다).
+        String daoutrx = params.get("DAOUTRX");
         if (payment.getStatus() == PaymentStatus.PAID) {
             return true;
         }
+        if (daoutrx != null && !daoutrx.isBlank()
+                && paymentRepository.findByDaoutrx(daoutrx).filter(p -> p.getStatus() == PaymentStatus.PAID).isPresent()) {
+            return true;
+        }
         // 금액 검증(필수): 결제창 요청 금액과 통지 금액 일치 확인.
-        int notified = parseInt(amountStr);
+        int notified = parseInt(params.get("AMOUNT"));
         if (notified != payment.getAmount()) {
             log.error("결제 금액 불일치 order={} 요청={} 통지={}", orderNo, payment.getAmount(), notified);
             payment.markFailed("금액 불일치: 요청 " + payment.getAmount() + " / 통지 " + notified);
@@ -158,7 +189,7 @@ public class PaymentService {
             return false;
         }
 
-        payment.markPaid(daoutrx, params.get("AUTHNO"), params.get("CARDNAME"), params.get("CARDCODE"));
+        payment.markPaid(daoutrx, params.get("AUTHNO"), cardOrBank(params), params.get("CARDCODE"));
         paymentRepository.save(payment);
         if (payment.getCouponCode() != null) {
             couponService.redeem(payment.getCouponCode()); // 쿠폰 사용 횟수 반영
@@ -172,8 +203,60 @@ public class PaymentService {
             videoJobRepository.save(job);
             workflowEngine.start(job.getId());
         }
-        log.info("결제 승인 처리 완료 order={} daoutrx={} amount={}", orderNo, daoutrx, notified);
+        log.info("결제 승인 처리 완료 order={} method={} daoutrx={} amount={}", orderNo, payMethod, daoutrx, notified);
         return true;
+    }
+
+    /** 가상계좌 은행 측 취소(드묾). 거래번호로 찾아 취소로 적는다. 주문번호는 올 수도, 안 올 수도 있다. */
+    private boolean handleVaccountCancel(Map<String, String> params) {
+        String daoutrx = params.get("DAOUTRX");
+        String orderNo = params.get("ORDERNO");
+        if (orderNo != null && com.storyai.backend.game.GamePayService.isGameOrder(orderNo)) {
+            return gamePayService.handleVaccountCancel(params);
+        }
+        Payment payment = (daoutrx == null || daoutrx.isBlank() ? java.util.Optional.<Payment>empty()
+                : paymentRepository.findByDaoutrx(daoutrx))
+                .or(() -> orderNo == null || orderNo.isBlank() ? java.util.Optional.empty() : paymentRepository.findByOrderNo(orderNo))
+                .orElse(null);
+        if (payment == null) {
+            // 우리 쪽에 없는 거래면 게임 쪽 거래번호일 수 있다
+            if (daoutrx != null && !daoutrx.isBlank() && gamePayService.handleVaccountCancel(params)) {
+                return true;
+            }
+            log.warn("가상계좌 취소 통지: 모르는 거래 daoutrx={} order={}", daoutrx, orderNo);
+            return false;
+        }
+        if (payment.getStatus() != PaymentStatus.CANCELED) {
+            payment.markCanceled();
+            payment.setFailReason("은행 측 가상계좌 취소 통보");
+            paymentRepository.save(payment);
+            log.warn("가상계좌 취소 통보 order={} daoutrx={} — 제작이 시작됐다면 확인 필요", payment.getOrderNo(), daoutrx);
+        }
+        return true;
+    }
+
+    /** 주문의 최근 결제 상태(화면용). 가상계좌면 입금 계좌도 준다. */
+    @Transactional(readOnly = true)
+    public Map<String, Object> orderInfo(Long jobId) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        Payment p = paymentRepository.findByVideoJobIdOrderByCreatedAtDesc(jobId).stream().findFirst().orElse(null);
+        if (p == null) {
+            out.put("status", "NONE");
+            return out;
+        }
+        out.put("status", p.getStatus().name());
+        out.put("method", p.getPayMethod());
+        out.put("label", Method.of(p.getPayMethod()).map(Method::label).orElse(p.getPayMethod()));
+        out.put("amount", p.getAmount());
+        if (p.getAccountNo() != null) {
+            Map<String, Object> v = new LinkedHashMap<>();
+            v.put("bankName", p.getBankName());
+            v.put("accountNo", p.getAccountNo());
+            v.put("receiverName", p.getReceiverName());
+            v.put("depositEndDate", p.getDepositEndDate());
+            out.put("vaccount", v);
+        }
+        return out;
     }
 
     /**
@@ -248,13 +331,16 @@ public class PaymentService {
         return v == null ? 0 : v;
     }
 
-    /** 승인 취소(전체 또는 부분). */
+    /** 승인 취소(전체 또는 부분). 취소 API 연동키가 없으면 예외(상점관리자에서 취소). */
     @Transactional
     public void cancel(Long jobId, Integer amount, String reason) {
         Payment payment = paymentRepository.findByVideoJobIdOrderByCreatedAtDesc(jobId).stream()
                 .filter(p -> p.getStatus() == PaymentStatus.PAID)
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("취소할 결제 내역이 없습니다."));
+        if ("FREE".equals(payment.getPayMethod())) {
+            throw new IllegalArgumentException("무료(쿠폰) 주문은 취소할 결제가 없습니다.");
+        }
         int cancelAmount = (amount == null || amount <= 0) ? payment.getAmount() : amount;
         kiwoom.cancel(payment.getPayMethod(), payment.getDaoutrx(), cancelAmount, reason);
         payment.markCanceled();
@@ -270,6 +356,23 @@ public class PaymentService {
                 : job.isVideoIncluded() ? " (PDF+영상)" : " (PDF)";
         String name = title + suffix;
         return name.length() > 50 ? name.substring(0, 50) : name;
+    }
+
+    /** 통지에서 결제처 이름: 카드면 카드사, 계좌이체면 은행, 휴대폰이면 번호 앞자리. */
+    static String cardOrBank(Map<String, String> params) {
+        String s = params.get("CARDNAME");
+        if (s == null || s.isBlank()) {
+            s = params.get("BANKNAME");
+        }
+        if ((s == null || s.isBlank()) && params.get("MOBILENO") != null) {
+            String n = params.get("MOBILENO");
+            s = "휴대폰 " + (n.length() > 4 ? n.substring(0, 3) + "****" + n.substring(n.length() - 2) : n);
+        }
+        return s;
+    }
+
+    private static String upper(String s) {
+        return s == null ? "" : s.trim().toUpperCase();
     }
 
     private int parseInt(String s) {

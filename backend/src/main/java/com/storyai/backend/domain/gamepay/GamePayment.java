@@ -65,6 +65,14 @@ public class GamePayment {
     private String authNo;
     private String cardName;
 
+    /** 가상계좌: 발급 통지로 받은 입금 계좌(입금되면 PAID). */
+    @Column(length = 50)
+    private String bankName;
+    @Column(length = 32)
+    private String accountNo;
+    @Column(length = 14)
+    private String depositEndDate;
+
     private LocalDateTime paidAt;
     /** 게임 서버가 별·이용권을 준 것을 확인한 때. */
     private LocalDateTime grantedAt;

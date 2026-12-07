@@ -1,0 +1,58 @@
+# 키움페이 결제 연동 (페이지 링크)
+
+가맹점 제공 매뉴얼(신용카드D·신용카드K·카카오페이·계좌이체·휴대폰·가상계좌 LINK V1.0, 2022-10) 기준으로 붙였다.
+홈페이지(동화책)와 게임(별 충전·이야기 이용권)이 같은 결제 서버(api.todayhero.co.kr)와 같은 CPID 를 쓴다.
+
+## 흐름
+
+1. 브라우저가 `POST /api/pay/kiwoom/prepare/{job}?type=P|M&method=CARD|KAKAOPAY|BANK|MOBILE|VACCOUNT` 로 결제창 값을 받는다.
+   금액은 서버가 계산한다(Pricing·GameProduct). 응답의 `action` 은 결제수단별 키움페이 JSP 주소, `fields` 는 그대로 POST 할 항목.
+2. 브라우저가 `action` 으로 폼을 POST 한다(PC 는 `KIWOOMPAY` 팝업, 모바일은 현재 창).
+3. 고객이 결제를 마치면 키움페이가 **DB처리URL** 을 GET 으로 부른다: `https://api.todayhero.co.kr/api/pay/kiwoom/notify`
+   - 서버는 키움페이 IP(27.102.213.200~209)인지, 주문번호·금액이 맞는지, 거래번호(DAOUTRX)가 처음인지 확인하고
+     `<RESULT>SUCCESS</RESULT>` 를 답한다. 실패하면 키움페이가 3분마다 1시간 동안 다시 부른다.
+   - 홈페이지 주문(TH…)은 전체 제작을 시작하고, 게임 주문(GS…/GP…)은 게임 서버에 별·이용권 지급을 요청한다.
+4. 결제창은 `HOMEURL`(성공) / `FAILURL` / `CLOSEURL` 로 고객을 돌려보낸다. 홈페이지는 `/pay/return?job=…`, 게임은 `/?pay=done`.
+
+가상계좌는 두 번 통지가 온다: 계좌 발급(`PAYMETHOD=VACCOUNTISSUE`, 계좌를 적어 둠) → 입금(`VACCOUNT`, 이때 승인 처리).
+은행 쪽 취소(`VACCOUNTCANCEL`)도 받아 취소로 적는다.
+
+## 상점관리자에서 할 일 (한 번)
+
+1. 고객지원 → 연동정보설정 → **DB처리URL** 에 `https://api.todayhero.co.kr/api/pay/kiwoom/notify` 등록.
+2. 상품구분(디지털/실물)을 계약과 맞춘다. 홈페이지 실물책 주문은 `2`, 나머지는 `1` 을 보낸다.
+   상점이 한 구분만 쓰면 Railway 에 `KIWOOM_PRODUCT_TYPE=1`(또는 2)로 고정한다. (불일치면 9102 오류)
+3. 취소 API 를 쓰려면 결제연동키를 받아 `KIWOOM_CANCEL_AUTH_KEY` 에 넣는다. 없으면 상점관리자에서 취소한다.
+
+## Railway 환경변수
+
+| 변수 | 값 | 설명 |
+|---|---|---|
+| `PAYMENT_PROVIDER` | `kiwoom` | 결제 화면 켜기(`none` 이면 결제 없이 생성) |
+| `KIWOOM_CPID` | 가맹점 ID | 비우면 결제창을 열지 않는다 |
+| `KIWOOM_LINK_BASE` | `https://ssltest.kiwoompay.co.kr` → 운영 `https://ssl.kiwoompay.co.kr` | 결제창 서버. 운영 전환은 이 값 하나 |
+| `KIWOOM_CARD_METHOD` | `CARD`(신용카드D) 또는 `CARDK`(신용카드K) | 계약한 카드 상품 |
+| `KIWOOM_METHODS` | `CARD,KAKAOPAY,BANK,MOBILE,VACCOUNT` | 화면에 보일 수단. 계약 안 한 것은 뺀다 |
+| `KIWOOM_PRODUCT_TYPE` | 비움 / `1` / `2` | 상품구분 고정 |
+| `KIWOOM_NOTIFY_IPS` | `27.102.213.200-27.102.213.209` | 통지 허용 IP. 테스트 서버 통지가 다른 IP 에서 오면 그 IP 를 더한다(쉼표). 비우면 검사 안 함 |
+| `KIWOOM_CANCEL_AUTH_KEY` | 결제연동키 | 취소 API(선택) |
+| `KIWOOM_API_BASE` | `https://apitest.kiwoompay.co.kr` → 운영 `https://api.kiwoompay.co.kr` | 취소 API 서버 |
+
+게임 쪽(Cloudflare `storyai` Worker)은 `PAY_ENABLED=1`, 게임 `flags.js` 의 `PAY_ENABLED: true` 를 같이 켜야 보호자 화면에 결제 단추가 산다.
+
+## 테스트 순서
+
+1. Railway 에 테스트 CPID 와 `KIWOOM_LINK_BASE=https://ssltest.kiwoompay.co.kr` 를 넣고 배포.
+2. 홈페이지에서 책 주문 → 결제하기 → 결제수단마다 결제창이 열리는지(매뉴얼 1단계).
+3. 결제를 끝내고 Railway 로그에서 `결제 통지 ip=… → SUCCESS` 를 확인. `허용되지 않은 IP` 가 찍히면 그 IP 를 `KIWOOM_NOTIFY_IPS` 에 더한다.
+4. 관리자 화면(/admin)에서 결제 내역·환불 단추 확인.
+5. 운영 CPID 로 바꾸고 `KIWOOM_LINK_BASE` 를 `https://ssl.kiwoompay.co.kr` 로 바꿔 실결제 1건 → 취소.
+
+## 코드
+
+- `backend/.../payment/KiwoomLink.java` — 결제수단별 주소 경로·보낼 항목(매뉴얼 표 그대로).
+- `backend/.../payment/KiwoomPayClient.java` — 설정, 결제창 주소, 통지 IP 검사, 취소 API.
+- `backend/.../payment/PaymentService.java`, `PaymentController.java` — 홈페이지 결제·통지.
+- `backend/.../game/GamePayService.java` — 게임 결제·통지·환불.
+- `frontend/src/PaymentCheckout.tsx` — 결제수단 고르기·결제창 열기. `App.tsx` — 돌아온 뒤 처리(가상계좌 안내 포함).
+- 게임: `game-api/worker.js` `payStart`, `hero-adventure/game.js` `askPin`·`payReturn`.

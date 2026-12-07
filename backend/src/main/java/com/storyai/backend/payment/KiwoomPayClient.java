@@ -3,6 +3,7 @@ package com.storyai.backend.payment;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.storyai.backend.payment.KiwoomLink.Method;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,16 +14,23 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
- * 키움페이 통합결제 LINK(웹표준, V3.1 보안) + 통합취소 API 클라이언트.
- *
- * 결제: 1단계 /pay/hash 로 KIWOOM_ENC(해시)를 받고, 2단계에서 브라우저가 /pay/linkEnc 로 결제창을 연다.
- * 취소: /pay/ready → RETURNURL 2단계 호출.
- *
- * CPID·연동키는 환경변수로 주입한다. 미설정이면 isConfigured()=false(결제 비활성).
+ * 키움페이 설정 + 결제창 주소 + 취소 API 클라이언트.
+ * <ul>
+ *   <li>결제: 페이지 링크(LINK). 결제창 주소는 {@link #payUrl}, 보낼 항목은 {@link KiwoomLink#fields}.
+ *       테스트 서버 ssltest.kiwoompay.co.kr / 운영 서버 ssl.kiwoompay.co.kr (KIWOOM_LINK_BASE).</li>
+ *   <li>통지: 상점관리자 → 고객지원 → 연동정보설정에 DB처리URL 로 {@code https://api.todayhero.co.kr/api/pay/kiwoom/notify} 등록.
+ *       통지는 키움페이 운영서버 IP(27.102.213.200~209)에서만 받는다(KIWOOM_NOTIFY_IPS).</li>
+ *   <li>취소: 통합취소 API(/pay/ready → RETURNURL). 결제연동키(KIWOOM_CANCEL_AUTH_KEY)가 있을 때만 쓰고,
+ *       없으면 상점관리자에서 취소한다.</li>
+ * </ul>
+ * CPID 가 없으면 isConfigured()=false(결제창을 열지 않는다).
  */
 @Slf4j
 @Component
@@ -31,9 +39,12 @@ public class KiwoomPayClient {
     private final String provider;
     private final String cpid;
     private final String cancelAuthKey;
-    private final String cardMethod;
+    private final Method cardMethod;
+    private final Set<Method> enabled;
     private final String productTypeOverride;
+    private final String linkBase;
     private final String apiBase;
+    private final String notifyIps;
     private final ObjectMapper mapper;
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(20))
@@ -44,22 +55,40 @@ public class KiwoomPayClient {
             @Value("${storyai.payment.kiwoom.cpid:}") String cpid,
             @Value("${storyai.payment.kiwoom.cancel-auth-key:}") String cancelAuthKey,
             @Value("${storyai.payment.kiwoom.card-method:CARD}") String cardMethod,
+            @Value("${storyai.payment.kiwoom.methods:CARD,KAKAOPAY,BANK,MOBILE,VACCOUNT}") String methods,
             @Value("${storyai.payment.kiwoom.product-type:}") String productTypeOverride,
+            @Value("${storyai.payment.kiwoom.link-base:https://ssltest.kiwoompay.co.kr}") String linkBase,
             @Value("${storyai.payment.kiwoom.api-base:https://apitest.kiwoompay.co.kr}") String apiBase,
+            @Value("${storyai.payment.kiwoom.notify-ips:27.102.213.200-27.102.213.209}") String notifyIps,
             ObjectMapper mapper) {
         this.provider = provider;
-        this.cpid = cpid;
-        this.cancelAuthKey = cancelAuthKey;
-        this.cardMethod = cardMethod;
+        this.cpid = cpid == null ? "" : cpid.trim();
+        this.cancelAuthKey = cancelAuthKey == null ? "" : cancelAuthKey.trim();
+        this.cardMethod = "CARDK".equalsIgnoreCase(cardMethod == null ? "" : cardMethod.trim()) ? Method.CARDK : Method.CARD;
+        this.enabled = parseMethods(methods, this.cardMethod);
         this.productTypeOverride = productTypeOverride;
+        this.linkBase = linkBase.replaceAll("/+$", "");
         this.apiBase = apiBase.replaceAll("/+$", "");
+        this.notifyIps = notifyIps == null ? "" : notifyIps.trim();
         this.mapper = mapper;
+    }
+
+    /** "CARD,KAKAOPAY,…" → 쓸 수 있는 수단. CARD/CARDK 는 계약된 카드 쪽 하나로 모은다. */
+    private static Set<Method> parseMethods(String csv, Method card) {
+        Set<Method> out = new LinkedHashSet<>();
+        for (String s : (csv == null ? "" : csv).split(",")) {
+            Method.of(s).ifPresent(m -> out.add(m.isCard() ? card : m));
+        }
+        if (out.isEmpty()) {
+            out.add(card);
+        }
+        return out;
     }
 
     @PostConstruct
     void logConfig() {
-        log.info("KiwoomPayClient 설정: provider={}, configured={}, cardMethod={}, apiBase={}",
-                provider, isConfigured(), cardMethod, apiBase);
+        log.info("KiwoomPayClient 설정: provider={}, configured={}, live={}, card={}, methods={}, linkBase={}, notifyIps={}",
+                provider, isConfigured(), isLive(), cardMethod, enabled, linkBase, notifyIps.isBlank() ? "(검사 안 함)" : notifyIps);
     }
 
     /** 결제 UI(결제 흐름)를 노출할지. provider=kiwoom이면 true (CPID 없어도 심사용 결제화면 표시 가능). */
@@ -69,15 +98,42 @@ public class KiwoomPayClient {
 
     /** 실제 결제 요청이 가능한지(CPID까지 있음). */
     public boolean isConfigured() {
-        return uiEnabled() && cpid != null && !cpid.isBlank();
+        return uiEnabled() && !cpid.isBlank();
+    }
+
+    /** 운영 결제창(ssl.kiwoompay.co.kr)인지. 테스트 서버(ssltest)면 false. */
+    public boolean isLive() {
+        return !linkBase.contains("ssltest");
     }
 
     public String cpid() {
         return cpid;
     }
 
-    public String cardMethod() {
+    /** 계약된 신용카드 상품(CARD=신용카드D, CARDK=신용카드K). */
+    public Method cardMethod() {
         return cardMethod;
+    }
+
+    /** 화면에 보여 줄 결제수단(설정 순서). */
+    public List<Method> methods() {
+        return new ArrayList<>(enabled);
+    }
+
+    /**
+     * 화면이 고른 결제수단 코드를 실제 수단으로. 비어 있으면 카드, CARD/CARDK 는 계약된 카드 쪽으로.
+     * 설정에서 꺼 둔 수단이면 거절한다.
+     */
+    public Method resolve(String code) {
+        Method m = code == null || code.isBlank() ? cardMethod
+                : Method.of(code).orElseThrow(() -> new IllegalArgumentException("지원하지 않는 결제수단입니다: " + code));
+        if (m.isCard()) {
+            m = cardMethod;
+        }
+        if (!enabled.contains(m)) {
+            throw new IllegalArgumentException(m.label() + " 결제는 지금 쓸 수 없습니다.");
+        }
+        return m;
     }
 
     /**
@@ -92,43 +148,94 @@ public class KiwoomPayClient {
         return physical ? "2" : "1";
     }
 
-    public String linkEncUrl() {
-        return apiBase + "/pay/linkEnc";
-    }
-
     /**
-     * 1단계: 결제 해시(KIWOOM_ENC)를 받는다.
-     * 필수: PAYMETHOD, TYPE(P/M/W), CPID, ORDERNO, AMOUNT.
+     * 결제창 주소. 운영 주소는 테스트 주소에서 "test" 를 뺀 것(매뉴얼). 신용카드K 모바일만 ssltest2/ssl2 호스트.
      */
-    public String requestHash(String payMethod, String type, String orderNo, int amount) {
-        requireConfigured();
-        ObjectNode body = mapper.createObjectNode();
-        body.put("PAYMETHOD", payMethod);
-        body.put("TYPE", type);
-        body.put("CPID", cpid);
-        body.put("ORDERNO", orderNo);
-        body.put("AMOUNT", String.valueOf(amount)); // 모든 값 문자열
-        JsonNode res = postJson(apiBase + "/pay/hash", body, StandardCharsets.UTF_8, null);
-        String code = res.path("RESULTCODE").asText("");
-        if (!"0000".equals(code)) {
-            throw new IllegalStateException("키움페이 해시 요청 실패 [" + code + "] "
-                    + res.path("ERRORMESSAGE").asText(""));
+    public String payUrl(Method m, boolean mobile) {
+        String base = linkBase;
+        if (m == Method.CARDK && mobile) {
+            base = base.replace("://ssltest.", "://ssltest2.").replace("://ssl.", "://ssl2.");
         }
-        String enc = res.path("KIWOOM_ENC").asText("");
-        if (enc.isBlank()) {
-            throw new IllegalStateException("키움페이 해시 응답에 KIWOOM_ENC 없음");
-        }
-        return enc;
+        return base + m.path(mobile);
     }
 
     /**
-     * 결제 취소(부분취소 가능). 성공 시 취소금액 반환.
-     * @param payMethod 취소결제수단(예: CARD/CARDK)
+     * 통지를 보낸 IP 가 키움페이 서버인지. 설정이 비어 있으면 검사하지 않는다.
+     * 항목은 쉼표로 여러 개: "27.102.213.200-27.102.213.209", "27.102.213.200-209", "1.2.3.4".
+     */
+    public boolean notifyIpAllowed(String ip) {
+        if (notifyIps.isBlank()) {
+            return true;
+        }
+        long v = ipv4(ip);
+        if (v < 0) {
+            return false;
+        }
+        for (String entry : notifyIps.split(",")) {
+            String e = entry.trim();
+            if (e.isEmpty()) {
+                continue;
+            }
+            int dash = e.indexOf('-');
+            long lo;
+            long hi;
+            if (dash < 0) {
+                lo = hi = ipv4(e);
+            } else {
+                String a = e.substring(0, dash).trim();
+                String b = e.substring(dash + 1).trim();
+                lo = ipv4(a);
+                hi = b.contains(".") ? ipv4(b) : ipv4(a.substring(0, a.lastIndexOf('.') + 1) + b);
+            }
+            if (lo >= 0 && hi >= 0 && v >= lo && v <= hi) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static long ipv4(String s) {
+        if (s == null) {
+            return -1;
+        }
+        String[] p = s.trim().split("\\.");
+        if (p.length != 4) {
+            return -1;
+        }
+        long v = 0;
+        for (String q : p) {
+            try {
+                int n = Integer.parseInt(q);
+                if (n < 0 || n > 255) {
+                    return -1;
+                }
+                v = (v << 8) | n;
+            } catch (NumberFormatException e) {
+                return -1;
+            }
+        }
+        return v;
+    }
+
+    /** 취소 API 를 쓸 수 있는지(결제연동키가 있는지). */
+    public boolean canCancel() {
+        return isConfigured() && !cancelAuthKey.isBlank();
+    }
+
+    /**
+     * 결제 취소(부분취소 가능). 통합취소 API: 1단계 /pay/ready(RETURNURL·TOKEN) → 2단계 RETURNURL 로 취소.
+     * @param payMethod 취소결제수단(CARD/CARDK/KAKAOPAY/BANK/MOBILE)
      * @param trxId 승인거래번호(DAOUTRX)
      * @param amount 취소금액
      */
     public void cancel(String payMethod, String trxId, int amount, String reason) {
         requireConfigured();
+        if (cancelAuthKey.isBlank()) {
+            throw new IllegalStateException("취소 API 연동키(KIWOOM_CANCEL_AUTH_KEY)가 없습니다. 키움페이 상점관리자에서 취소해 주세요.");
+        }
+        if (trxId == null || trxId.isBlank()) {
+            throw new IllegalStateException("승인 거래번호(DAOUTRX)가 없어 취소할 수 없습니다.");
+        }
         // 1단계: ready → RETURNURL + TOKEN
         ObjectNode ready = mapper.createObjectNode();
         ready.put("CPID", cpid);

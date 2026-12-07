@@ -81,21 +81,27 @@ storyai:
   book:
     preview-pages: ${PREVIEW_PAGES:4}
     illustrate-limit: ${ILLUSTRATE_LIMIT:9999}
-  # 결제(PG) — 키움페이 통합결제 LINK(웹표준, V3.1 보안).
-  #   provider=kiwoom: 결제화면 노출(카드사 심사용). CPID까지 넣으면 실제 결제창/카드사 인증창 호출.
+  # 결제(PG) — 키움페이 페이지 링크(LINK). 가맹점 매뉴얼(신용카드D/K·카카오페이·계좌이체·휴대폰·가상계좌) 기준. docs/KIWOOMPAY.md
+  #   provider=kiwoom: 결제화면 노출. CPID까지 넣으면 실제 결제창 호출.
   #   provider=none: 결제 없이 바로 생성(내부 E2E 테스트용). Railway에서 PAYMENT_PROVIDER=none으로 전환 가능.
   payment:
-    provider: ${PAYMENT_PROVIDER:kiwoom}   # none | kiwoom (기본 kiwoom=심사용 결제화면 노출)
+    provider: ${PAYMENT_PROVIDER:kiwoom}   # none | kiwoom
     kiwoom:
       cpid: ${KIWOOM_CPID:}
-      cancel-auth-key: ${KIWOOM_CANCEL_AUTH_KEY:}   # 취소 API용 결제연동키(Authorization)
-      # 신용카드 결제수단: CARD(신용카드D) 또는 CARDK(신용카드K). 계약에 맞춰 지정.
+      # 결제창 주소. 테스트 ssltest.kiwoompay.co.kr → 운영은 "test"를 뺀 https://ssl.kiwoompay.co.kr
+      link-base: ${KIWOOM_LINK_BASE:https://ssltest.kiwoompay.co.kr}
+      # 계약한 신용카드 상품: CARD(신용카드D, DaouCardMng) 또는 CARDK(신용카드K, DaouCreditCardMng).
       card-method: ${KIWOOM_CARD_METHOD:CARD}
+      # 화면에 보일 결제수단(쉼표). 계약하지 않은 수단은 빼면 된다. CARD/CARDK 는 위 card-method 쪽 하나로 모인다.
+      methods: ${KIWOOM_METHODS:CARD,KAKAOPAY,BANK,MOBILE,VACCOUNT}
       # 상품구분(1:디지털, 2:실물) 강제값. 상점 등록 구분과 달라 9102 나면 여기서 고정.
       # 비우면 주문 유형(실물=2/디지털=1)에 따라 자동. 심사/단일구분 테스트 상점은 보통 1로 고정.
       product-type: ${KIWOOM_PRODUCT_TYPE:}
-      # 개발서버 apitest / 운영서버 api. 심사·테스트는 개발서버로.
-      api-base: ${KIWOOM_API_BASE:https://apitest.kiwoompay.co.kr}
+      # DB처리URL(/api/pay/kiwoom/notify)을 부를 수 있는 키움페이 서버 IP(매뉴얼: 27.102.213.200~209). 비우면 검사하지 않는다.
+      notify-ips: ${KIWOOM_NOTIFY_IPS:27.102.213.200-27.102.213.209}
+      # 취소 API(통합취소) — 결제연동키가 있을 때만. 없으면 상점관리자에서 취소한다.
+      cancel-auth-key: ${KIWOOM_CANCEL_AUTH_KEY:}
+      api-base: ${KIWOOM_API_BASE:https://apitest.kiwoompay.co.kr}   # 운영은 https://api.kiwoompay.co.kr
   # 테스트 ID/PW 로그인(카드사 심사·데모용). ID·PW 둘 다 설정해야 활성화. 미설정이면 구글 로그인만.
   auth:
     test:

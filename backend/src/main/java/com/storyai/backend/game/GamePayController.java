@@ -41,7 +41,9 @@ public class GamePayController {
     private final GameAdminClient gameAdminClient;
     private final AdminGuard adminGuard;
 
-    public record PrepareRequest(String orderNo, String login, String product, Integer amount, String name, String type) {
+    /** method: CARD(기본)·KAKAOPAY·BANK·MOBILE·VACCOUNT — 보호자가 고른 결제수단. */
+    public record PrepareRequest(String orderNo, String login, String product, Integer amount, String name, String type,
+                                 String method) {
     }
 
     @PostMapping("/api/game/pay/prepare")
@@ -54,7 +56,7 @@ public class GamePayController {
         }
         try {
             return ResponseEntity.ok(service.prepare(req.orderNo(), req.login(), req.product(),
-                    req.amount() == null ? -1 : req.amount(), req.type()));
+                    req.amount() == null ? -1 : req.amount(), req.type(), req.method()));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", "bad", "message", e.getMessage()));
         } catch (IllegalStateException e) {
@@ -124,7 +126,11 @@ public class GamePayController {
         m.put("refundedStars", p.getRefundedStars() == null ? 0 : p.getRefundedStars());
         m.put("refundedAt", p.getRefundedAt() == null ? null : p.getRefundedAt().format(DT));
         m.put("refundSynced", p.getStatus() != GamePayStatus.REFUNDED || p.getRefundSyncedAt() != null);
+        m.put("method", p.getPayMethod());
         m.put("cardName", p.getCardName());
+        m.put("vaccount", p.getAccountNo() == null ? null
+                : (p.getBankName() == null ? "" : p.getBankName() + " ") + p.getAccountNo()
+                  + (p.getDepositEndDate() == null ? "" : " (입금기한 " + p.getDepositEndDate() + ")"));
         m.put("note", p.getSyncError() != null ? p.getSyncError() : p.getFailReason());
         return m;
     }

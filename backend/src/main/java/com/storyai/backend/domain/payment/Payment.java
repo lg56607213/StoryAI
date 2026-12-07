@@ -18,7 +18,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 /**
- * 결제 1건(키움페이 통합결제 LINK). 주문(VideoJob) 1건당 한 건을 만든다.
+ * 결제 1건(키움페이 페이지 링크). 주문(VideoJob) 1건당 한 건을 만든다.
  * 결제창 요청 시 READY로 만들고, 통지URL로 성공 통보가 오면 금액 검증 후 PAID로 바꾼다.
  * 취소되면 CANCELED. 실제 생성은 PAID가 되어야 시작한다.
  */
@@ -55,7 +55,7 @@ public class Payment {
     @Column(length = 40)
     private String couponCode;
 
-    /** 결제수단(PAYMETHOD) — CARD/CARDK 등. */
+    /** 결제수단 — CARD/CARDK/KAKAOPAY/BANK/MOBILE/VACCOUNT (KiwoomLink.Method 이름). */
     @Column(length = 20)
     private String payMethod;
 
@@ -76,6 +76,21 @@ public class Payment {
     @Setter
     @Column(length = 20)
     private String cardCode;
+
+    /** 가상계좌: 발급 통지(VACCOUNTISSUE)로 받은 입금 계좌. 입금되면 PAID 가 된다. */
+    @Setter
+    @Column(length = 50)
+    private String bankName;
+    @Setter
+    @Column(length = 32)
+    private String accountNo;
+    @Setter
+    @Column(length = 30)
+    private String receiverName;
+    /** 입금 만료일(YYYYMMDDhhmmss). */
+    @Setter
+    @Column(length = 14)
+    private String depositEndDate;
 
     @Setter
     private LocalDateTime paidAt;
