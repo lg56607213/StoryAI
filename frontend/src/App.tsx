@@ -216,11 +216,34 @@ function App() {
       .catch((e) => alert(`오류: ${e.message}`))
   }
 
+  // 게임(game.todayhero.co.kr) 보호자 화면의 "이번 주 이야기책 → 동화책으로 만들기":
+  // ?story=…&title=… 로 오면 '직접 입력' 주제와 '스토리 방향' 칸을 미리 채우고 바로 만들기 흐름으로 간다.
+  // 로그인(소셜) 리다이렉트로 페이지가 새로 떠도 남게 sessionStorage 에 둔다. 주문이 만들어지면 지운다.
+  const prefill = useRef<{ story: string; title: string } | null>(null)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const fromUrl = (q.get('story') || '').trim()
+    let saved: { story: string; title: string } | null = null
+    if (fromUrl) {
+      saved = { story: fromUrl.slice(0, 300), title: (q.get('title') || '').trim().slice(0, 60) || '친구들과 보낸 일주일' }
+      try { sessionStorage.setItem('th_prefill', JSON.stringify(saved)) } catch { /* 무시 */ }
+      window.history.replaceState(null, '', window.location.pathname)
+    } else {
+      try { saved = JSON.parse(sessionStorage.getItem('th_prefill') || 'null') } catch { saved = null }
+    }
+    if (!saved || !saved.story) return
+    prefill.current = saved
+    setStoryDirection(saved.story)
+    setCustomTheme(saved.title)
+    setTheme(CUSTOM_THEME)
+    startCreate()
+  }, [])
+
   useEffect(() => {
     getOptions()
       .then((o) => {
         setOptions(o)
-        setTheme(o.themes[0]?.code ?? '')
+        setTheme(prefill.current ? CUSTOM_THEME : (o.themes[0]?.code ?? ''))
         setAgeGroup(o.ageGroups[0]?.code ?? '')
         setBookStyle(o.bookStyles[0]?.code ?? '')
         setBookPages(o.bookPageOptions[0] ?? null)
@@ -500,6 +523,8 @@ function App() {
         characters: chars,
       })
       setJob(created)
+      prefill.current = null
+      try { sessionStorage.removeItem('th_prefill') } catch { /* 무시 */ }
     } catch (e) {
       setSubmitError(String((e as Error).message ?? e))
     } finally {
