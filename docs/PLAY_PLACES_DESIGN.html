@@ -626,7 +626,19 @@ save.diary = [ { d, place, with: ['choco','byeol'], did: ['marble','swing'], ev:
 <tr><td><code>arcade.js</code></td><td>게임월드 실내(삐삐 · 인형 모음집 · 기계 9) + 인형뽑기(티켓) · 벽돌깨기 · 댄스 머신, 마을 건물 bld_arcade</td><td>✅ 배포</td></tr>
 <tr><td><code>village.js</code> · <code>play.js</code> · <code>game.js</code></td><td>대기실에서 장소로 바로 가기(<code>Village.visit</code>), 장소에서 연 기존 놀이는 끝나면 장소로(<code>Play.open(id, from)</code>), 놀이 탭 = <code>Places.cards()</code></td><td>✅ 배포</td></tr>
 <tr><td>그림 · 녹음</td><td>건물 2 · NPC 2 · 자리 소품 16(Gemini), 새 대사(안내 · 친구 말)는 dump_lines → 일레븐랩스</td><td>✅ 생성</td></tr>
-<tr><td>다음 단계</td><td>준비운동 · 운동복 · 물 마시기 의식, 벽돌 글자 · 관람차, 이번 주 동화책 주문 연결, 강가 · 농장 · 학원 거리 안의 놀이 자리, 나이대별 수치 표 분리</td><td>⏳</td></tr>
+<tr><td>다음 단계</td><td>강가 · 농장 · 학원 거리 안의 놀이 자리, 나이대별 수치 표 분리</td><td>⏳</td></tr>
+</table>
+
+<h3>10.2 2차 구현(2026-12-08 저녁) — "다 진행해줘"로 끝낸 것</h3>
+<table>
+<tr><th style="width:20%">항목</th><th>구현</th><th style="width:12%">상태</th></tr>
+<tr><td>준비운동</td><td>운동센터에 처음 들어온 날(하루 1회) 코치님이 권하고(배지 🤸 · 칩 '준비운동'), 장면에서 코치님 동작 세 가지(팔 돌리기 · 다리 뻗기 · 콩콩 뛰기)를 보고 <b>같은 그림 단추를 톡</b> → 하나 둘 셋 따라 하기. 끝나면 칩이 '몸이 가벼워요'. 점수 보너스 없음, 보호자 기록(준비운동 N일). <code>gym.js warmup()</code></td><td>✅</td></tr>
+<tr><td>운동복</td><td>옷장에 <b>운동복</b>(별 250, 공룡 옷과 같은 값) 추가 — 기본 캐릭터 그림 3장(앞 · 옆 · 뒤) + 견본 1장을 Gemini 로 그렸고, 사진 캐릭터는 살 때 기존 옷 규칙대로 1회(앞 1장 + 옆 · 뒤 1장) 그린다. 운동센터 <b>사물함</b>에서 입기 · 벗기(안 가졌으면 옷장으로). 운동복을 입고 운동한 날 나가는 문에서 <b>땀 닦고 옷 갈아입기</b>(쓱쓱 세 번) 사건 뒤 원래 옷으로. <code>game.js SUITS</code> · <code>gym.js lockerSheet() · leave()</code></td><td>✅</td></tr>
+<tr><td>물 마시기</td><td>운동 두 가지마다 정수기에 💧 배지 + 코치님 한마디('물 마실 시간이에요'). 정수기에서 꿀꺽 세 번. 언제든 마실 수 있고 기록만(보호자: 물 마시기 N번). <code>gym.js waterSheet()</code></td><td>✅</td></tr>
+<tr><td>벽돌 글자</td><td>가운데 줄 노란 벽돌에 <b>오늘의 낱말</b>(사과 · 나비 · 우유 … 16개, 날짜 + 판 수로 정함) 글자가 한 자씩 들어 있다. 깨면 글자를 읽어 주고 위쪽 낱말 칸이 차오르며, 다 모으면 낱말을 읽고 축하. 두 번째 판부터 맨 윗줄은 <b>돌 벽돌</b>(두 번 맞혀야 깨짐, 부기가 규칙 설명). 결과 · 장면 카드에 낱말이 적힌다. <code>arcade.js WORDS</code></td><td>✅</td></tr>
+<tr><td>댄스 머신 곡</td><td>춤 전에 <b>노래 고르기</b>(반짝반짝 작은 별 · 신나는 행진곡 · 파도 노래, 16박 · 지난번 노래 표시). 음표가 노래의 음이 되어(낮은 음 왼쪽 → 높은 음 오른쪽 발판) 고리에 닿는 순간 그 음이 울린다(WebAudio, 파일 · 비용 없음). <code>arcade.js SONGS</code></td><td>✅</td></tr>
+<tr><td>관람차</td><td>게임월드 건물 오른쪽 바깥에 <b>관람차</b>(받침 + 천천히 도는 바퀴, 그림 2장). 친구 셋과 타고 34초에 한 바퀴. 올라갈수록 마을이 작아지고(건물 그림 8곳을 위에서 본 지도처럼), 친구가 "저기 운동센터가 보여! 어디 있을까?" 하면 그곳을 눌러 찾기 세 번(날짜로 정함). 꼭대기 알림, 내려올 때 한마디. 티켓 · 별 조건 없음(별은 다른 놀이와 같은 하루 첫 판 규칙). <code>arcade.js wheel()</code></td><td>✅</td></tr>
+<tr><td>동화책 주문 연결</td><td>아이 화면에는 두지 않고 <b>보호자 화면</b>에 '📖 이번 주 이야기책'(지난 6일 + 오늘, 제목 · 장면 아이콘 · 마음) + 단추 둘: <b>todayhero.co.kr 에서 동화책으로 만들기</b>(새 창, 이번 주 이야기 글을 300자로 간추려 <code>?story=…&amp;title=…</code> 로 넘김) · <b>이야기 글 복사</b>. 홈페이지는 그 값으로 '직접 입력' 주제와 '스토리 방향' 칸을 미리 채우고 만들기 흐름으로 들어간다(소셜 로그인 리다이렉트에도 남게 sessionStorage, 주문이 만들어지면 지움). 가격 · 결제는 홈페이지에만. <code>places.js weekHtml()/bookOrder()</code> · <code>frontend/src/App.tsx</code></td><td>✅</td></tr>
 </table>
 <p class="small">문서 위치: docs/PLAY_PLACES_DESIGN.html (이 파일) · docs/PLAY_PLACES_DESIGN.pdf (같은 내용). 바꿀 때는 HTML 을 고치고 PDF 를 다시 뽑는다. 추가 설계안 원본: GitHub PR #1 (docs/game-world/README.md · design/ · game-world-proposal.pdf).</p>
 </body>

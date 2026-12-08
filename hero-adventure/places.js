@@ -24,7 +24,7 @@
   const PLACES = [
     { id: 'pg', name: '놀이터', icon: '🛝', color: '#86c460', area: 'playground', at: [230, 790], desc: '그네 · 술래잡기 · 멀리뛰기 · 구슬치기', games: ['swing2', 'tag', 'longjump', 'marbles', 'rope'], hi: '친구들이 놀이터에서 기다려요!' },
     { id: 'gym', name: '운동센터', icon: '🏟️', color: '#63b8f0', area: 'gym', desc: '볼링 · 탁구 · 골넣기 · 농구 · 달리기 · 줄다리기', games: ['hoop', 'run', 'tug', 'bowl', 'pong', 'kick'], hi: '곰 코치님이 운동센터에서 기다려요!' },
-    { id: 'arcade', name: '게임월드', icon: '🕹️', color: '#9b78e6', area: 'arcade', desc: '인형뽑기 · 벽돌깨기 · 댄스 · 두더지 · 경주 …', games: ['claw', 'brick', 'dance', 'mole', 'race', 'balloon', 'pair', 'puzzle', 'find'], hi: '삐삐가 게임월드에서 기다려요!' },
+    { id: 'arcade', name: '게임월드', icon: '🕹️', color: '#9b78e6', area: 'arcade', desc: '인형뽑기 · 벽돌깨기 · 댄스 · 관람차 · 두더지 …', games: ['claw', 'brick', 'dance', 'wheel', 'mole', 'race', 'balloon', 'pair', 'puzzle', 'find'], hi: '삐삐가 게임월드에서 기다려요!' },
     { id: 'river', name: '강가', icon: '🎣', color: '#4fa8d8', area: 'river', gate: 'river', desc: '낚시', games: ['fish'], hi: '강가에서 낚시를 해요.' },
     { id: 'farm', name: '농장', icon: '🧺', color: '#e9a23b', area: 'farm', desc: '과일 받기', games: ['fruit'], hi: '농장에서 과일을 받아요.' },
     { id: 'street', name: '학원 거리', icon: '🏫', color: '#f07d9a', area: 'street', desc: '요리 · 운전 · 색칠 · 퍼즐 · 미로', games: ['cook', 'drive', 'color', 'puzzle', 'maze'], hi: '학원 거리에서 배우며 놀아요.' },
@@ -32,8 +32,9 @@
   const NEW = { // 장소 안에서 친구들과 하는 놀이(play.js 카드가 아니다)
     swing2: { name: '그네 높이 타기', icon: '🪢', p: 'pg' }, tag: { name: '술래잡기', icon: '🏃', p: 'pg' }, longjump: { name: '멀리뛰기', icon: '🦘', p: 'pg' }, marbles: { name: '구슬치기', icon: '🔮', p: 'pg' },
     hoop: { name: '농구 자유투', icon: '🏀', p: 'gym' }, run: { name: '50m 달리기', icon: '🏃‍♀️', p: 'gym' }, tug: { name: '줄다리기', icon: '🪢', p: 'gym' },
-    claw: { name: '인형뽑기', icon: '🧸', p: 'arcade' }, brick: { name: '벽돌깨기', icon: '🧱', p: 'arcade' }, dance: { name: '댄스 머신', icon: '💃', p: 'arcade' },
+    claw: { name: '인형뽑기', icon: '🧸', p: 'arcade' }, brick: { name: '벽돌깨기', icon: '🧱', p: 'arcade' }, dance: { name: '댄스 머신', icon: '💃', p: 'arcade' }, wheel: { name: '관람차', icon: '🎡', p: 'arcade' },
   };
+  const BOOK_URL = 'https://todayhero.co.kr/'; // 보호자 화면에서만 연다(아이 화면에는 바깥 링크 없음)
   const FRIEND_GAMES = Object.keys(NEW); // 친구들과 같이 하는 놀이(도장 · 우정 하트)
   const placeOf = (g) => PLACES.find((p) => p.games.includes(g)) || null;
   const gameInfo = (id) => {
@@ -187,6 +188,36 @@
       ${days.length ? `<p class="vp-note">지난 이야기: ${days.map((b) => `${b.d.slice(5)} ${esc(b.title)}(${b.scenes.length}장면)`).join(' · ')}</p>` : ''}
       <p class="vp-note">놀이터·운동센터·게임월드에서 별이·부리·부기·파도·초코와 차례를 지키며 같이 놉니다. 친구 사이에 순위나 등수는 없고, 기록은 어제의 나와 견줍니다. 우정 하트는 같이 논 횟수이며 살 수 없습니다. 하루에 한 놀이당 한 번, 네 놀이까지 별 5개를 받는 규칙은 그대로입니다.</p></section>`;
   }
+  // ── 이번 주 이야기책 → 동화책 주문(보호자 화면) ──
+  /** 지난 6일 + 오늘(장면이 있을 때) */
+  function weekDays() { const d = D(); return d.book.slice(-6).concat(d.scenes.length ? [{ d: d.day, title: d.title || TITLES[d.scenes[0].p] || TITLES[''], scenes: d.scenes, mood: d.mood, today: 1 }] : []); }
+  /** 홈페이지 '스토리 방향' 칸(300자)에 들어갈 글: 날마다 장면 두 개까지 */
+  function bookText() {
+    const name = api.name ? api.name() : '친구', days = weekDays();
+    let t = `${name}${ga(name)} 친구들과 보낸 일주일 그림일기. `;
+    days.forEach((b) => { b.scenes.slice(0, 2).forEach((s) => { const line = s.text.replace(/!+/g, '.').replace(/\s+/g, ' ').trim(); if (t.length + line.length + 1 <= 300) t += `${line} `; }); });
+    return t.trim().slice(0, 300);
+  }
+  function weekHtml() {
+    if (!api) return '';
+    const days = weekDays(), n = days.filter((w) => w.scenes.length).length;
+    return `<h3>📖 이번 주 이야기책 <small class="muted">${n}/7일</small></h3>
+      <div class="store pl-week-list">${days.length ? `<ul class="vp-talk">${days.map((b) => `<li><b>${esc(b.d.slice(5).replace('-', '/'))}</b> ${esc(b.title || '')} <span class="pl-week-ic">${b.scenes.map((s) => esc(s.icon)).join('')}</span>${b.mood ? ` ${esc(b.mood)}` : ''}</li>`).join('')}</ul>` : '<p class="store-note">아직 이야기가 없어요. 놀이터 · 운동센터 · 게임월드에서 친구들과 놀면 하루에 장면 네 개가 모여요.</p>'}
+        <div class="btns"><button class="big-btn go small" data-act="bookmake" ${n ? '' : 'disabled'}>📚 todayhero.co.kr 에서 동화책으로 만들기</button><button class="big-btn ghost small" data-act="bookcopy" ${n ? '' : 'disabled'}>📋 이야기 글 복사</button></div>
+        <p class="store-note">동화책 만들기는 보호자가 홈페이지(새 창)에서 진행하고, 이번 주 이야기 글이 '스토리 방향' 칸에 미리 채워져요. 가격 · 결제는 홈페이지에만 있어요.</p></div>`;
+  }
+  /** 보호자 화면의 단추: 'open' 새 창으로 홈페이지 · 'copy' 글 복사 */
+  function bookOrder(kind, btn) {
+    const text = bookText();
+    if (kind === 'copy') {
+      const done = () => { api.S.sfx('good'); if (btn) btn.textContent = '✅ 복사했어요'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { if (btn) btn.textContent = text.slice(0, 40) + '…'; });
+      else if (btn) btn.textContent = text.slice(0, 40) + '…';
+      return;
+    }
+    api.S.sfx('good');
+    window.open(`${BOOK_URL}?story=${encodeURIComponent(text)}&title=${encodeURIComponent('친구들과 보낸 일주일')}`, '_blank', 'noopener');
+  }
   /** 성우가 읽을 말(tools/dump_lines.js) */
   function lines() {
     const out = [];
@@ -204,6 +235,6 @@
   }
   function setup(a) { api = a; }
   function init(c) { C = c; }
-  window.Places = { setup, init, cards, tap, played, openDiary, goPlace, invite, inviteText, inviteSay, parentHtml, lines, palLines, PLACES, NEW, PAL_IDS, palName, face, topFriends, heartLv, gameInfo, placeOf, D: () => D() };
+  window.Places = { setup, init, cards, tap, played, openDiary, goPlace, invite, inviteText, inviteSay, parentHtml, weekHtml, bookText, bookOrder, weekDays, lines, palLines, PLACES, NEW, PAL_IDS, palName, face, topFriends, heartLv, gameInfo, placeOf, D: () => D() };
   (window.VillageExt = window.VillageExt || []).push({ key: 'places', init, parentHtml, lines });
 })();

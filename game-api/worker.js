@@ -751,6 +751,7 @@ const SUITS = { // 옷: [입은 모습, 크로마키 색] — hero-adventure/gam
   rabbit: ['a fluffy white rabbit costume onesie pajama: the hood has two long upright rabbit ears with pink insides and sits on top of the head, a pale pink belly panel, a round fluffy tail', 'green'],
   knight: ['a little knight costume: shiny silver armor with gold trim, a blue tabard with a yellow star, a silver helmet with a red plume and an open face, and a round blue shield with a yellow star on one arm (no sword, no weapon)', 'green'],
   fire: ['a firefighter costume: a red firefighter helmet with a plain golden badge, a mustard-yellow firefighter jacket and trousers with silver reflective stripes, black boots, and a red fire hose nozzle in one hand', 'green'],
+  sport: ['a kids sports outfit: a white short-sleeved athletic T-shirt with a sky-blue stripe on each shoulder and a small yellow star on the chest, sky-blue shorts with white side stripes, white sport socks, white and sky-blue sneakers, and a sky-blue sweatband around the head', 'green'],
 };
 const VIEWS = { down: 'front view, facing the camera', up: 'back view, seen from behind, facing away from the camera', side: 'side view, facing right' };
 const refs = (...names) => ` The reference images are, in order: ${names.map((n, i) => `(${i + 1}) ${n}`).join(', ')}.`;

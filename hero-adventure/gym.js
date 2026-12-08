@@ -20,7 +20,16 @@
     runReady: '제자리에… 준비…', runGo: '땅!', runTip: '표시가 초록 구역에 올 때 달려! 를 눌러요. 박자를 맞추면 더 빨라요!', runStumble: '어이쿠, 발이 꼬였어요. 다시 박자를 맞춰요!', runGoal: '골인! 50m를 다 달렸어요!', runAll: '다 같이 골인! 모두 끝까지 달렸어요!',
     tugTip: '표시가 초록 구역에 올 때 당겨요! 를 눌러요. 친구들과 박자를 맞추면 힘이 세져요!', tugWin: '영차! 줄을 우리 쪽으로 끌어왔어요!', tugLose: '저쪽이 끌어갔어요. 그래도 끝까지 힘을 모았어요!', tugDraw: '시간 끝! 비겼어요. 둘 다 힘이 세네요!', tugPull: '영차! 영차!',
     medal: '운동 메달을 받았어요!', newBest: '내 기록을 넘었어요!',
+    // 로비 의식: 준비운동 · 운동복 · 물 마시기 · 땀 닦기(생활 습관 — 점수 보너스 없음, 기록만)
+    warmAsk: '운동 전에 준비운동부터 해요! 코치님을 따라 몸을 풀어요.', warmTip: '코치님이 하는 동작과 같은 그림을 눌러요!', warmWrong: '그 동작이 아니에요. 코치님을 잘 봐요!',
+    warmArms: '팔을 크게 돌려요! 하나, 둘, 셋!', warmLegs: '다리를 쭉 뻗어요! 하나, 둘, 셋!', warmJump: '콩콩 뛰어요! 하나, 둘, 셋!',
+    warmDone: '몸이 가벼워졌어요! 이제 신나게 운동해요!', warmLight: '준비운동을 해서 몸이 가벼워요!',
+    water: '물 마실 시간이에요! 운동을 하면 물을 마셔야 해요.', waterTap: '꿀꺽꿀꺽, 물을 마셔요.', waterDone: '시원하다! 물을 마시면 다시 힘이 나요.',
+    locker: '사물함이에요. 운동복으로 갈아입으면 움직이기 편해요. 안 갈아입어도 괜찮아요.', lockerOn: '운동복으로 갈아입었어요! 움직이기 편해요.', lockerOff: '원래 옷으로 갈아입었어요.', lockerBuy: '운동복은 옷장에서 별로 살 수 있어요. 안 갈아입어도 괜찮아요.',
+    sweat: '운동을 많이 했어요! 나가기 전에 땀을 닦고 옷을 갈아입어요.', sweatTap: '쓱쓱, 땀을 닦아요.', sweatDone: '깨끗하게 땀을 닦고 옷을 갈아입었어요. 내일 또 와요!',
   };
+  const MOVES = [['arms', '팔 돌리기', '🙆', 'warmArms'], ['legs', '다리 뻗기', '🤸', 'warmLegs'], ['jump', '콩콩 뛰기', '🦘', 'warmJump']];
+  const SUIT = 'sport'; // game.js SUITS 의 운동복
   const FSAY = { // 친구마다 하는 말(그 친구 목소리로 읽는다)
     hoopMine: { byeol: '내 차례! 반짝 슛!', buri: '내 차례… 공이 무거워. 그래도 던져 볼게!', kkamnyang: '내 차례! 무릎을 굽혔다가 쭉, 부엉!', pado: '내 차례! 첨벙 슛!', choco: '내 차례! 헤헤, 바나나 슛!' },
     runMine: { byeol: '같이 달리자! 반짝반짝!', buri: '나, 나도 달릴 수 있어!', kkamnyang: '출발 신호를 잘 듣고 달려, 부엉!', pado: '달리자, 달리자! 바람처럼!', choco: '헤헤, 원숭이는 빨라!' },
@@ -48,7 +57,98 @@
     const s = gy(); s.n[g] = (s.n[g] || 0) + 1;
     if (s.task.g === g && !s.task.done) { s.task.done = 1; s.medals = (s.medals || 0) + 1; C.later(300, () => { C.sfx('win'); C.say(SAY.medal); }); }
     if (!s.d || s.d !== C.today()) { s.d = C.today(); s.days = (s.days || 0) + 1; }
+    // 운동 두 가지마다 물 마실 차례(정수기에 💧 배지, 코치님이 한 번 말해 준다)
+    s.tn = (s.td === C.today() ? s.tn || 0 : 0) + 1; s.td = C.today();
+    if (s.tn % 2 === 0) { s.thirst = 1; s.thirstTold = 0; C.later(4500, () => { if (gy().thirst && C.area() === 'gym') C.tell(SAY.water, COACH.name); }); }
     C.api.persist();
+  }
+  // ── 로비 의식 ──
+  const warmed = () => gy().warm === C.today();
+  const sv = () => C.api.save();
+  const ownsSuit = () => (sv().suits || []).includes(SUIT);
+  /** 준비운동: 코치님 동작 세 개를 따라 같은 그림을 누른다(하루 첫 번, 습관 기록만) */
+  function warmup() {
+    const S = K().scene({ id: 'warm', name: '준비운동', icon: '🤸', bg: '#dff1fb', friends: K().order() });
+    const st = { i: 0, cnt: 0, phase: 'show', t: 0, pick: [] }; S.dbg = st;
+    const COUNT = ['하나', '둘', '셋'];
+    function show() {
+      const m = MOVES[st.i]; st.phase = 'show'; st.cnt = 0; st.t = 0;
+      st.pick = MOVES.slice(); for (let i = st.pick.length - 1; i > 0; i--) { const j = (C.hash(`${C.today()}|warm|${st.i}|${i}`)) % (i + 1); [st.pick[i], st.pick[j]] = [st.pick[j], st.pick[i]]; }
+      S.tip(SAY[m[3]]);
+      S.bar(st.pick.map((p) => `<button class="pk-btn gy-move" data-pk="${p[0]}">${p[2]} ${p[1]}</button>`).join(''), (k) => {
+        if (st.phase !== 'show') return;
+        if (k !== m[0]) { C.sfx('nope'); K().flash(S, '다시 봐요!', '#9b876f'); C.say(SAY.warmWrong); return; }
+        C.sfx('good'); st.phase = 'do'; st.t = 0; S.bar('');
+      });
+    }
+    function next() {
+      st.i++;
+      if (st.i < MOVES.length) return show();
+      const s = gy(); s.warm = C.today(); s.wn = (s.wn || 0) + 1; C.api.persist();
+      st.phase = 'end'; C.sfx('win'); K().burst(S, 640, 300, 16); S.tip(SAY.warmDone); C.refresh(); C.hud();
+      S.later(2600, () => { S.close(); C.tell(SAY.warmLight, COACH.name); });
+    }
+    S.turns(['me'].concat(S.friends.slice(0, 2)), 'me'); S.tip(SAY.warmTip);
+    S.later(2200, show);
+    S.stage({
+      update(dt) {
+        if (st.phase !== 'do') return;
+        st.t += dt;
+        const n = Math.floor(st.t / 0.7);
+        if (n > st.cnt && n <= 3) { st.cnt = n; C.sfx('pop'); K().flash(S, COUNT[n - 1], '#ff8a3d'); }
+        if (st.t > 2.6) next();
+      },
+      draw(ctx) {
+        ctx.fillStyle = '#dff1fb'; ctx.fillRect(0, 0, VW, 400); ctx.fillStyle = '#e9d9a8'; ctx.fillRect(0, 400, VW, VH - 400); ctx.fillStyle = 'rgba(160,120,60,.12)'; for (let x = 0; x < VW; x += 80) ctx.fillRect(x, 400, 2, VH - 400);
+        const m = MOVES[st.i] || MOVES[2], k = st.phase === 'show' || st.phase === 'do' ? S.t : 0, w = Math.sin(k * 6);
+        const mv = (who) => (m[0] === 'arms' ? { rot: w * 0.12, dy: 0 } : m[0] === 'legs' ? { rot: 0, dy: Math.abs(w) * 10, sx: 1 } : { rot: 0, dy: Math.abs(w) * 40 * (who === 'me' && st.phase !== 'do' ? 0 : 1) });
+        const cm = mv('coach'), hm = st.phase === 'do' ? mv('me') : { rot: 0, dy: 0 };
+        K().shadow(ctx, 420, 600, 50); const cim = K().artImg('npc_coach'); if (cim) K().draw(ctx, cim, 420, 600 - cm.dy, 280, { rot: cm.rot }); else K().draw(ctx, null, 420, 600 - cm.dy, 240, { emoji: '🐻' });
+        K().text(ctx, m[2], 420, 230, 110, '#4a3826');
+        K().shadow(ctx, 860, 600, 44); K().draw(ctx, K().heroImg(), 860, 600 - hm.dy, 220, { emoji: '🧒', rot: hm.rot });
+        S.friends.slice(0, 2).forEach((f, i) => K().draw(ctx, K().palImg(f), 1080 + i * 90, 640 - (st.phase === 'do' ? Math.abs(Math.sin(S.t * 6 + i)) * 12 : 0), 110, { emoji: '🐥' }));
+        if (st.phase === 'do') K().text(ctx, `${m[1]} ${st.cnt}/3`, 640, 80, 30, '#4a3826', 'center', 'rgba(255,255,255,.9)');
+        K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
+      },
+    });
+  }
+  /** 정수기: 세 번 꿀꺽 */
+  function waterSheet() {
+    let n = 0;
+    C.overlay(`<h2>💧 물 마시기</h2><p>${SAY.water}</p><div class="gy-cup"><i id="gyCup">🥤</i><b id="gyCupN">0 / 3</b></div><button class="big-btn go" data-gw="sip">꿀꺽!</button>`, (e) => {
+      if (!e.target.closest('[data-gw="sip"]')) return;
+      n++; C.sfx('pop'); const c = document.getElementById('gyCupN'); if (c) c.textContent = `${Math.min(3, n)} / 3`;
+      if (n === 1) C.say(SAY.waterTap);
+      if (n >= 3) { const s = gy(); s.water = (s.water || 0) + 1; s.thirst = 0; C.api.persist(); C.closeOverlay(); C.sfx('good'); C.tell(SAY.waterDone, COACH.name); C.refresh(); }
+    });
+    C.say(SAY.water);
+  }
+  /** 사물함: 운동복 입기 · 벗기(안 가졌으면 옷장으로) */
+  function lockerSheet() {
+    const own = ownsSuit(), on = sv().suit === SUIT, art = (sv().art || {})[`hero_suit_${SUIT}`];
+    const src = own ? (art && art.src) || `assets/ep1/hero_suit_${SUIT}.webp` : `assets/ep1/suit_show_${SUIT}.webp`;
+    C.overlay(`<h2>🎽 사물함</h2><div class="gy-lock"><img src="${src}" alt="운동복"><div><b>운동복</b><em>${own ? (on ? '입고 있어요' : '갖고 있어요') : '옷장에서 별로 살 수 있어요'}</em><p>${SAY.locker}</p></div></div>
+      <div class="pk-inv-btns">${own ? `<button class="big-btn go" data-gl="${on ? 'off' : 'on'}">${on ? '👕 원래 옷으로' : '🎽 운동복 입기'}</button>` : '<button class="big-btn go" data-gl="shop">👒 옷장에서 보기</button>'}<button class="big-btn ghost" data-x>그냥 둘게요</button></div>`, (e) => {
+      const b = e.target.closest('[data-gl]'); if (!b) return;
+      const k = b.dataset.gl, s = gy(), v = sv(); C.closeOverlay();
+      if (k === 'shop') { C.say(SAY.lockerBuy); C.later(1200, () => C.api.wardrobe()); return; }
+      if (k === 'on') { s.wasSuit = v.suit || 'hero'; v.suit = SUIT; } else { v.suit = s.wasSuit && s.wasSuit !== SUIT ? s.wasSuit : 'hero'; s.wasSuit = null; }
+      s.wear = (s.wear || 0) + (k === 'on' ? 1 : 0); C.api.persist(); C.sfx('buy'); C.refresh(); C.hud(); C.tell(k === 'on' ? SAY.lockerOn : SAY.lockerOff, COACH.name);
+    });
+    C.say(SAY.locker);
+  }
+  /** 나가는 문: 운동복을 입고 있으면 땀 닦고 갈아입는 사건 */
+  function leave() {
+    const s = gy(), v = sv();
+    if (v.suit !== SUIT || s.wasSuit == null || !(s.n && Object.keys(s.n).length)) return C.travel('village', [2600, 560]);
+    let n = 0;
+    C.overlay(`<h2>🧻 땀 닦고 옷 갈아입기</h2><p>${SAY.sweat}</p><div class="gy-cup"><i>🧻</i><b id="gyCupN">0 / 3</b></div><button class="big-btn go" data-gw="wipe">쓱쓱!</button>`, (e) => {
+      if (!e.target.closest('[data-gw="wipe"]')) return;
+      n++; C.sfx('tap'); const c = document.getElementById('gyCupN'); if (c) c.textContent = `${Math.min(3, n)} / 3`;
+      if (n === 1) C.say(SAY.sweatTap);
+      if (n >= 3) { v.suit = s.wasSuit !== SUIT ? s.wasSuit : 'hero'; s.wasSuit = null; s.sweat = (s.sweat || 0) + 1; C.api.persist(); C.closeOverlay(); C.sfx('good'); C.hud(); C.say(SAY.sweatDone); C.later(600, () => C.travel('village', [2600, 560])); }
+    });
+    C.say(SAY.sweat);
   }
   /** 운동회(토요일): 내 기록을 넘기면 메달 */
   function meetCheck(g, rec) {
@@ -63,12 +163,12 @@
     const played = (k) => (NEWG.includes(k) ? (s.n[k] || 0) : 0) || (window.Play && window.Play.prized && window.Play.prized(k) ? 1 : 0);
     if (!t.done && !NEWG.includes(t.g) && window.Play && window.Play.prized && window.Play.prized(t.g)) { t.done = 1; s.medals = (s.medals || 0) + 1; C.api.persist(); }
     C.overlay(`<h2>🐻 ${meet ? '마을 운동회' : '오늘의 운동'}</h2><div class="wk-card"><span class="vl-npc small">${C.pic(COACH.art, COACH.emoji)}</span><div><b>${meet ? '🏅 토요일은 마을 운동회!' : `${g[1]} ${g[2]}`}</b><em>${meet ? '농구 · 달리기 · 줄다리기에서 내 기록을 넘으면 메달' : t.done ? '✅ 다 했어요! 운동 메달을 받았어요' : '다 하면 🏅 운동 메달'}</em></div></div>
-      <div class="gy-list">${Object.keys(GAMES).map((k) => `<button class="gy-row${t.g === k && !meet ? ' hot' : ''}${meet && NEWG.includes(k) ? ' hot' : ''}" data-gy="${k}"><i>${GAMES[k][1]}</i><b>${GAMES[k][0]}</b><em>${b[k] != null ? `내 기록 ${fmt(k, b[k])}` : played(k) ? '오늘 했어요' : '아직'}${meet && s.meet.wk === C.weekKey() && s.meet.got.includes(k) ? ' · 🏅' : ''}</em></button>`).join('')}</div>
-      <p class="vl-sub">운동 메달 ${s.medals || 0}개 · 친구와 순위를 매기지 않아요. 어제의 나와 겨뤄요.</p>`, (e) => {
+      <div class="gy-list">${warmed() ? '' : '<button class="gy-row hot" data-gy="warm"><i>🤸</i><b>준비운동</b><em>운동 전에 먼저 몸을 풀어요</em></button>'}${Object.keys(GAMES).map((k) => `<button class="gy-row${t.g === k && !meet ? ' hot' : ''}${meet && NEWG.includes(k) ? ' hot' : ''}" data-gy="${k}"><i>${GAMES[k][1]}</i><b>${GAMES[k][0]}</b><em>${b[k] != null ? `내 기록 ${fmt(k, b[k])}` : played(k) ? '오늘 했어요' : '아직'}${meet && s.meet.wk === C.weekKey() && s.meet.got.includes(k) ? ' · 🏅' : ''}</em></button>`).join('')}</div>
+      <p class="vl-sub">운동 메달 ${s.medals || 0}개 · 친구와 순위를 매기지 않아요. 어제의 나와 겨뤄요.${warmed() ? ' · 🤸 몸이 가벼워요' : ''}</p>`, (e) => {
       const r = e.target.closest('[data-gy]'); if (!r) return;
       C.sfx('good'); C.closeOverlay(); start(r.dataset.gy);
     });
-    C.later(300, () => C.say(meet ? SAY.coachMeet : t.done ? SAY.coachDone : `${SAY.coachTask} ${g[2]}.`));
+    C.later(300, () => C.say(!warmed() ? SAY.warmAsk : meet ? SAY.coachMeet : t.done ? SAY.coachDone : `${SAY.coachTask} ${g[2]}.`));
   }
   function boardSheet() {
     const b = best(), rows = ['hoop', 'run', 'tug', 'swing2', 'longjump', 'bowl', 'pong', 'kick'].map((k) => [k, (GAMES[k] || { hoop: 0 }[k]) ? GAMES[k] : k === 'swing2' ? ['그네 높이', '🪢'] : ['멀리뛰기', '🦘'], b[k]]).filter((r) => r[2] != null);
@@ -76,6 +176,8 @@
     C.say(rows.length ? SAY.board : SAY.noRec);
   }
   function start(g) {
+    if (g === 'warm') return warmup();
+    if (g !== 'warm' && gy().thirst && !gy().thirstTold) { gy().thirstTold = 1; C.tell(SAY.water, COACH.name); }
     if (g === 'hoop') return hoop();
     if (g === 'run') return run();
     if (g === 'tug') return tug();
@@ -290,8 +392,11 @@
       e.col = { box: [Math.round(e.w * 0.7), Math.round(Math.min(56, e.h * 0.22))] }; out.push(e);
     });
     out.push(C.art('gy_board', 260, 420, 190, { id: 'gy_board', name: '기록판', nameSize: 17, emoji: '📋', col: { box: [150, 40] }, label: '📋 내 기록 보기', act: () => { C.sfx('pop'); boardSheet(); } }));
-    out.push(C.art(COACH.art, 330, 640, 190, { id: 'gy_coach', name: COACH.name, emoji: COACH.emoji, col: { r: 24 }, badge: t.done ? null : '🏅', label: '🐻 코치님께 가기', act: () => { C.sfx('good'); coachSheet(); } }));
-    out.push({ id: 'gy_door', x: 800, y: RH - 20, h: 60, w: 60, emoji: '🚪', name: '나가는 문', nameSize: 16, noShadow: 1, reach: 120, to: 'village', label: '🚪 밖으로 나가기', act: () => C.travel('village', [2600, 560]) });
+    out.push(C.art(COACH.art, 330, 640, 190, { id: 'gy_coach', name: COACH.name, emoji: COACH.emoji, col: { r: 24 }, badge: !warmed() ? '🤸' : t.done ? null : '🏅', label: '🐻 코치님께 가기', act: () => { C.sfx('good'); coachSheet(); } }));
+    // 로비 의식: 정수기(운동 두 가지마다 💧) · 사물함(운동복)
+    out.push(C.art('gy_water', 1180, 900, 170, { id: 'gy_water', name: '정수기', nameSize: 16, emoji: '🚰', col: { box: [80, 30] }, badge: s.thirst ? '💧' : null, label: '💧 물 마시기', reach: 150, act: () => { C.sfx('pop'); waterSheet(); } }));
+    out.push(C.art('gy_locker', 2060, 900, 200, { id: 'gy_locker', name: '사물함', nameSize: 16, emoji: '🎽', col: { box: [170, 40] }, badge: sv().suit === SUIT ? '🎽' : null, label: '🎽 운동복 갈아입기', reach: 160, act: () => { C.sfx('pop'); lockerSheet(); } }));
+    out.push({ id: 'gy_door', x: 800, y: RH - 20, h: 60, w: 60, emoji: '🚪', name: '나가는 문', nameSize: 16, noShadow: 1, reach: 120, to: 'village', label: '🚪 밖으로 나가기', act: () => leave() });
     return out;
   }
 
@@ -312,18 +417,24 @@
   }
   const areaOf = (id) => (typeof id === 'string' && id.startsWith('gy_') ? 'gym' : id === 'bld_gym' ? 'village' : null);
   function route(want, a) { if (a === 'gym' && want !== 'gym') return 'gy_door'; if (want === 'gym') return a === 'village' ? 'bld_gym' : null; return null; }
-  function arrived() { if (C.errand()) return; const s = gy(); C.tell(s.task.done ? SAY.hiDone : SAY.hi); enter('gym'); }
+  function arrived() { if (C.errand()) return; const s = gy(); C.tell(s.task.done ? SAY.hiDone : SAY.hi); if (!warmed()) C.later(3200, () => { if (C.area() === 'gym' && !warmed()) C.tell(SAY.warmAsk, COACH.name); }); enter('gym'); }
   function enter(a) { if (a !== 'gym' || !window.Places) return; const inv = window.Places.invite(); if (inv.p === 'gym' && !inv.done && ST[inv.g]) C.later(2600, () => { const e = C.W().ent(`gy_${inv.g}`); if (e) C.W().float(e.x, e.y - 160, `${K().pal(inv.f).name}: 여기야!`, '#fff'); }); }
-  const mapSpots = (a) => (a === 'gym' ? [['gy_coach', '🐻', '곰 코치님'], ['gy_hoop', '🏀', '농구'], ['gy_run', '🏃‍♀️', '달리기'], ['gy_tug', '🪢', '줄다리기'], ['gy_bowl', '🎳', '볼링'], ['gy_pong', '🏓', '탁구'], ['gy_kick', '⚽', '승부차기']] : a === 'village' ? [['bld_gym', '🏟️', '운동센터']] : []);
-  const sig = () => { const s = C.T().gy || {}; return `${s.task ? s.task.done : ''}${s.medals || 0}`; };
+  const mapSpots = (a) => (a === 'gym' ? [['gy_coach', '🐻', '곰 코치님'], ['gy_hoop', '🏀', '농구'], ['gy_run', '🏃‍♀️', '달리기'], ['gy_tug', '🪢', '줄다리기'], ['gy_bowl', '🎳', '볼링'], ['gy_pong', '🏓', '탁구'], ['gy_kick', '⚽', '승부차기'], ['gy_water', '💧', '정수기'], ['gy_locker', '🎽', '사물함']] : a === 'village' ? [['bld_gym', '🏟️', '운동센터']] : []);
+  const chips = (a) => (a === 'gym' ? `<button class="vw-chip" data-wc="xgywarm">${warmed() ? '🤸 몸이 가벼워요' : '🤸 준비운동'}</button>${gy().thirst ? '<button class="vw-chip" data-wc="xgywater">💧 물 마실 시간</button>' : ''}` : '');
+  function chipTap(k) {
+    if (k === 'xgywarm') { C.sfx('tap'); if (warmed()) C.tell(SAY.warmLight, COACH.name); else warmup(); return true; }
+    if (k === 'xgywater') { C.sfx('tap'); waterSheet(); return true; }
+    return false;
+  }
+  const sig = () => { const s = C.T().gy || {}; return `${s.task ? s.task.done : ''}${s.medals || 0}${s.warm === C.today() ? 'w' : ''}${s.thirst ? 't' : ''}`; };
   function parentHtml() {
     const s = gy(), b = best();
-    return `<section><h3>운동센터</h3><dl class="vp-facts"><div><dt>운동한 날</dt><dd>${s.days || 0}일 · 운동 메달 ${s.medals || 0}개</dd></div><div><dt>오늘의 운동</dt><dd>${GAMES[s.task.g][2]} · ${s.task.done ? '다 함' : '아직'}</dd></div><div><dt>친구와 한 놀이</dt><dd>${NEWG.filter((k) => s.n[k]).map((k) => `${GAMES[k][0]} ${s.n[k]}번`).join(' · ') || '아직 없음'}</dd></div><div><dt>내 최고 기록</dt><dd>${['hoop', 'run', 'tug'].filter((k) => b[k] != null).map((k) => `${GAMES[k][0]} ${fmt(k, b[k])}`).join(' · ') || '아직 없음'}</dd></div></dl>
-      <p class="vp-note">운동센터에는 볼링 · 탁구 · 승부차기와, 친구 다섯과 같이 하는 농구 자유투 · 50m 달리기 · 줄다리기가 있습니다. 곰 코치님이 날마다 오늘의 운동 하나를 내주고 다 하면 운동 메달(별과 상관없는 기념)을 줍니다. 토요일은 마을 운동회로, 세 놀이에서 내 기록을 넘기면 메달입니다. 다른 아이와 견주는 순위는 없고 기록판은 '어제의 나'의 기록만 붙입니다. 별은 놀이마다 하루 첫 판에만 줍니다(다른 놀이와 같은 규칙).</p></section>`;
+    return `<section><h3>운동센터</h3><dl class="vp-facts"><div><dt>운동한 날</dt><dd>${s.days || 0}일 · 운동 메달 ${s.medals || 0}개</dd></div><div><dt>오늘의 운동</dt><dd>${GAMES[s.task.g][2]} · ${s.task.done ? '다 함' : '아직'}</dd></div><div><dt>친구와 한 놀이</dt><dd>${NEWG.filter((k) => s.n[k]).map((k) => `${GAMES[k][0]} ${s.n[k]}번`).join(' · ') || '아직 없음'}</dd></div><div><dt>내 최고 기록</dt><dd>${['hoop', 'run', 'tug'].filter((k) => b[k] != null).map((k) => `${GAMES[k][0]} ${fmt(k, b[k])}`).join(' · ') || '아직 없음'}</dd></div><div><dt>생활 습관</dt><dd>준비운동 ${s.wn || 0}일 · 물 마시기 ${s.water || 0}번 · 땀 닦고 옷 갈아입기 ${s.sweat || 0}번 · 운동복 ${ownsSuit() ? `있음(갈아입은 날 ${s.wear || 0}번)` : '없음'}</dd></div></dl>
+      <p class="vp-note">운동센터에는 볼링 · 탁구 · 승부차기와, 친구 다섯과 같이 하는 농구 자유투 · 50m 달리기 · 줄다리기가 있습니다. 곰 코치님이 날마다 오늘의 운동 하나를 내주고 다 하면 운동 메달(별과 상관없는 기념)을 줍니다. 토요일은 마을 운동회로, 세 놀이에서 내 기록을 넘기면 메달입니다. 다른 아이와 견주는 순위는 없고 기록판은 '어제의 나'의 기록만 붙입니다. 별은 놀이마다 하루 첫 판에만 줍니다(다른 놀이와 같은 규칙). 생활 습관(하루 첫 준비운동, 운동 두 가지마다 물 마시기, 운동복을 입었으면 나갈 때 땀 닦고 갈아입기)은 점수와 상관없이 기록만 합니다. 운동복은 옷장의 옷 한 가지(별 250개)로, 사진 캐릭터는 살 때 그 옷을 입은 그림을 한 번 그립니다.</p></section>`;
   }
-  function lines() { return Object.values(SAY).concat(Object.values(GAMES).map((g) => g[2])); }
+  function lines() { return Object.values(SAY).concat(Object.values(GAMES).map((g) => g[2]), MOVES.map((m) => m[1]), ['다시 봐요!']); }
   function palLines() { const out = []; Object.keys(FSAY).forEach((k) => Object.keys(FSAY[k]).forEach((f) => out.push([f, FSAY[k][f]]))); return out; }
   function init(c) { C = c; }
-  (window.VillageExt = window.VillageExt || []).push({ key: 'gym', init, areas, START, NAMES, ICONS, areaEnts, patchArea, patchEnts, areaOf, route, arrived, enter, mapSpots, sig, parentHtml, lines, palLines });
-  window.Gym = { hoop, run, tug, SAY, FSAY, GAMES, coach: coachSheet, board: boardSheet, meetCheck, data: () => gy() };
+  (window.VillageExt = window.VillageExt || []).push({ key: 'gym', init, areas, START, NAMES, ICONS, areaEnts, patchArea, patchEnts, areaOf, route, arrived, enter, mapSpots, chips, chipTap, sig, parentHtml, lines, palLines });
+  window.Gym = { hoop, run, tug, warmup, water: waterSheet, locker: lockerSheet, leave, SAY, FSAY, GAMES, MOVES, coach: coachSheet, board: boardSheet, meetCheck, data: () => gy() };
 })();

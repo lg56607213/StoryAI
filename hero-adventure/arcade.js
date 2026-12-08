@@ -17,15 +17,29 @@
     tkInfo: '놀이 티켓은 날마다 3장이에요. 놀이터나 운동센터에서 친구와 놀면 한 장씩 더 받아요. 하루 6장까지!', tkNone: '오늘 티켓을 다 썼어요. 놀이터나 운동센터에서 친구와 놀면 한 장 더 받아요!', tkUse: '티켓 한 장을 넣었어요!',
     clawTip1: '단추를 꾹 누르면 집게가 옆으로 가요. 인형 위에서 손을 떼요!', clawTip2: '이번엔 안쪽으로 가요. 주황 그림자가 인형 한가운데에 오면 손을 떼요!', clawDrop: '집게가 내려가요…', clawGot: '뽑았다! 인형이 나오는 곳으로 떨어져요!', clawMiss: '아쉽다, 살짝 비켜 갔어요. 그림자를 인형 가운데에 맞춰 봐요.', clawBook: '인형 모음집에 들어갔어요!',
     brickTip: '손가락을 좌우로 움직여 판을 옮겨요. 공을 튕겨서 벽돌을 깨요!', brickAll: '벽돌을 다 깼어요!', brickTime: '시간 끝! 많이 깼어요!', brickDrop: '공이 떨어졌어요. 부기가 던져 줘요!',
-    danceTip: '내려오는 동그라미가 고리에 닿을 때 같은 색 발판을 눌러요!', danceStart: '음악 시작! 몸을 흔들어요!', danceEnd: '춤이 끝났어요! 모두 손뼉!',
+    danceTip: '내려오는 동그라미가 고리에 닿을 때 같은 색 발판을 눌러요!', danceStart: '음악 시작! 몸을 흔들어요!', danceEnd: '춤이 끝났어요! 모두 손뼉!', songAsk: '어떤 노래로 춤출까요? 하나 골라요!',
+    brickWord: '노란 벽돌 속에 글자가 숨어 있어요. 다 깨면 낱말이 돼요!', brickWordDone: '낱말을 다 모았어요!', brickStone: '회색 돌 벽돌은 두 번 맞혀야 깨져요.',
     cab: '기계에 티켓은 필요 없어요. 바로 놀아요!',
+    wheel: '관람차예요! 친구 셋과 같이 타고 마을을 내려다봐요.', wheelTip: '관람차가 올라가요. 친구가 말하는 곳을 찾아 눌러요!', wheelTop: '꼭대기예요! 마을이 다 보여요!', wheelDown: '천천히 내려와요. 재미있었어요!', wheelFound: '찾았다!', wheelWrong: '거기가 아니에요. 다시 찾아봐요!', wheelAsk: '저기 보여! 어디 있을까?',
   };
   const FSAY = {
     clawCheer: { byeol: '반짝! 그림자를 잘 봐!', buri: '으음, 떨린다… 천천히!', kkamnyang: '가운데에 딱 맞춰, 부엉!', pado: '조금만 더, 조금만 더!', choco: '헤헤, 저기 바나나 인형 뽑아 줘!' },
     clawGot: { byeol: '우와, 뽑았다! 반짝반짝!', buri: '해냈다! 나도 기뻐!', kkamnyang: '부엉! 딱 맞췄다!', pado: '첨벙! 멋지다!', choco: '헤헤, 대단해!' },
     brickToss: { kkamnyang: '부엉! 공 받아! 다시 던져 줄게!', byeol: '공 받아! 반짝!', buri: '여, 여기 공!', pado: '공 받아! 첨벙!', choco: '헤헤, 공 간다!' },
+    brickStone: { kkamnyang: '회색 돌 벽돌은 두 번 맞혀야 깨져, 부엉! 잘 봐!', byeol: '회색 돌 벽돌은 두 번 맞혀야 깨져! 반짝!', buri: '회, 회색 벽돌은 두 번 맞혀야 해…', pado: '돌 벽돌은 두 번! 첨벙!', choco: '헤헤, 돌 벽돌은 두 번 쳐야 깨져!' },
     danceMine: { byeol: '반짝반짝 춤추자!', buri: '나도 춤출래… 조금 부끄럽지만!', kkamnyang: '박자에 맞춰서, 부엉부엉!', pado: '흔들흔들! 신난다!', choco: '헤헤, 엉덩이 춤!' },
+    wheelUp: { byeol: '우와, 올라간다! 반짝반짝!', buri: '으, 조금 무서워… 그래도 같이 타니까 괜찮아!', kkamnyang: '손잡이를 꼭 잡아, 부엉!', pado: '높이높이! 신난다!', choco: '헤헤, 마을이 작아진다!' },
+    wheelFound: { byeol: '맞아, 저기야! 반짝!', buri: '찾았다! 눈이 좋다!', kkamnyang: '부엉! 딱 맞았어!', pado: '첨벙! 바로 저기!', choco: '헤헤, 찾았네!' },
   };
+  // 벽돌 속 낱말(2~3글자, 받침 없는 쉬운 말): 날짜와 몇 번째 판인지로 고른다
+  const WORDS = ['사과', '나비', '우유', '바다', '구름', '토끼', '나무', '하늘', '기차', '풍선', '수박', '포도', '바나나', '병아리', '고래', '모자'];
+  // 댄스 머신 노래 세 가지(16박, MIDI 번호): 발판 색은 음 높이로 정해진다
+  const SONGS = {
+    twinkle: ['반짝반짝 작은 별', [60, 60, 67, 67, 69, 69, 67, 67, 65, 65, 64, 64, 62, 62, 60, 60]],
+    march: ['신나는 행진곡', [60, 64, 67, 72, 67, 64, 60, 64, 65, 69, 72, 69, 67, 64, 62, 60]],
+    sea: ['파도 노래', [62, 65, 69, 65, 67, 71, 74, 71, 69, 65, 62, 65, 67, 64, 62, 62]],
+  };
+  const HZ = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const fs = (k, f) => FSAY[k][f] || Object.values(FSAY[k])[0];
   const PLUSH = [ // 인형 모음집 10종: 친구 다섯은 그 얼굴로, 나머지는 이모지
     { id: 'byeol', name: '별이 인형', pal: 'byeol' }, { id: 'buri', name: '부리 인형', pal: 'buri' }, { id: 'kkamnyang', name: '부기 인형', pal: 'kkamnyang' }, { id: 'pado', name: '파도 인형', pal: 'pado' }, { id: 'choco', name: '초코 인형', pal: 'choco' },
@@ -128,20 +142,30 @@
 
   // ── 2. 벽돌깨기 ───────────────────────────────────────────
   // 손가락으로 판을 좌우로 옮긴다. 공이 떨어지면 부기가 다시 던져 준다(목숨이 줄지 않는다). 다 깨거나 75초가 지나면 끝
+  // 가운데 줄의 노란 벽돌에는 오늘의 낱말 글자가 숨어 있다(깨면 글자 소리, 다 모으면 낱말). 두 번째 판부터 맨 윗줄은 두 번 맞혀야 깨지는 돌 벽돌
   function brick() {
-    K().play({ id: 'brick', name: '벽돌깨기', icon: '🧱', bg: '#2f3b6e', steps: ['손가락을 좌우로 움직여 판을 옮겨요', '공을 튕겨서 벽돌을 깨요. 공이 떨어지면 부기가 던져 줘요', '다 깨면 끝! 몇 개 깼는지 봐요'], run: (S) => {
+    const round = ar().n.brick || 0, word = WORDS[(C.dayNo(C.today()) + round) % WORDS.length], letters = [...word], stone = round >= 1;
+    K().play({ id: 'brick', name: '벽돌깨기', icon: '🧱', bg: '#2f3b6e', steps: ['손가락을 좌우로 움직여 판을 옮겨요', '공을 튕겨서 벽돌을 깨요. 공이 떨어지면 부기가 던져 줘요', `노란 벽돌 속 글자를 다 모으면 낱말이 돼요${stone ? '. 회색 돌 벽돌은 두 번!' : ''}`], run: (S) => {
       const tosser = S.friends.find((f) => f === 'kkamnyang') || S.friends[0];
       const COLS = 6, ROWS = 3, BW = 150, BH = 46, X0 = 190, Y0 = 130;
-      const bricks = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) bricks.push({ x: X0 + c * BW, y: Y0 + r * (BH + 12), w: BW - 14, h: BH, on: true, c: ['#ff7fa8', '#ffc83d', '#63b8f0'][r] });
-      const st = { px: 640, ball: { x: 640, y: 600, vx: 220, vy: -380, r: 14 }, hold: true, broke: 0, drops: 0, t: 0, limit: 75, over: false, toss: 0 }; S.dbg = st;
+      const bricks = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) bricks.push({ x: X0 + c * BW, y: Y0 + r * (BH + 12), w: BW - 14, h: BH, on: true, hp: stone && r === 0 ? 2 : 1, c: stone && r === 0 ? '#9aa3b2' : ['#ff7fa8', '#ffc83d', '#63b8f0'][r] });
+      letters.forEach((ch, i) => { const col = Math.round(((i + 0.5) * COLS) / letters.length - 0.5), k = bricks[COLS + col]; k.ch = ch; k.li = i; k.c = '#ffd54a'; });
+      const st = { px: 640, ball: { x: 640, y: 600, vx: 220, vy: -380, r: 14 }, hold: true, broke: 0, drops: 0, t: 0, limit: 75, over: false, toss: 0, got: [], wordDone: false, wordAt: -9 }; S.dbg = st;
       S.turns(['me', tosser].concat(S.friends.filter((f) => f !== tosser).slice(0, 2)), 'me', { me: '0개' }); S.tip(SAY.brickTip);
       S.later(1500, () => { st.hold = false; S.tip(null); });
+      S.later(2600, () => S.say(tosser, stone ? fs('brickStone', tosser) : SAY.brickWord, { ms: 2600, silent: !stone }));
+      if (!stone) S.later(2600, () => C.say(SAY.brickWord));
       const PY = 650, PW = 190;
       function serve() { st.ball = { x: st.px, y: PY - 30, vx: (Math.random() < 0.5 ? -1 : 1) * 200, vy: -380, r: 14 }; st.hold = true; st.toss = 1.2; S.say(tosser, fs('brickToss', tosser), { ms: 1400 }); C.sfx('pop'); S.later(1200, () => { st.hold = false; }); }
+      function gotLetter(k) {
+        st.got.push(k.li); C.sfx('letter'); K().flash(S, k.ch, '#ffd54a'); C.api.speak([k.ch]);
+        if (st.got.length === letters.length) { st.wordDone = true; st.wordAt = st.t; S.later(700, () => { if (!S.alive) return; C.sfx('win'); K().flash(S, `${word}!`, '#ff8a3d'); K().burst(S, 640, 70, 16); C.api.speak([word]); S.say(S.friends.find((f) => f !== tosser), K().pal(S.friends.find((f) => f !== tosser)).cheer[1], { ms: 1500, silent: true }); }); }
+      }
       function end(all) {
         st.over = true; C.sfx('win'); S.tip(all ? SAY.brickAll : SAY.brickTime); played('brick');
-        S.later(1800, () => K().result(S, { icon: '🧱', title: all ? '벽돌을 다 깼어요!' : `벽돌 ${st.broke}개를 깼어요!`, sub: `떨어진 공 ${st.drops}번 · ${K().pal(tosser).name}가 다시 던져 줬어요`, say: all ? SAY.brickAll : SAY.brickTime, record: { key: 'brick', val: st.broke, unit: '개' }, friends: [tosser].concat(S.friends.filter((f) => f !== tosser).slice(0, 2)),
-          scene: `게임월드에서 벽돌깨기를 했어요. 공이 떨어질 때마다 ${K().pal(tosser).name}${K().josa(K().pal(tosser).name, '이', '가')} 다시 던져 줬어요. ${all ? '벽돌을 다 깼어요!' : `벽돌 ${st.broke}개를 깼어요!`}`, again: () => brick() }));
+        const wordNote = st.wordDone ? ` · 오늘의 낱말 ${word}` : st.got.length ? ` · 글자 ${st.got.length}/${letters.length}` : '';
+        S.later(1800, () => K().result(S, { icon: '🧱', title: all ? '벽돌을 다 깼어요!' : `벽돌 ${st.broke}개를 깼어요!`, sub: `떨어진 공 ${st.drops}번 · ${K().pal(tosser).name}가 다시 던져 줬어요${wordNote}`, say: all ? SAY.brickAll : SAY.brickTime, record: { key: 'brick', val: st.broke, unit: '개' }, friends: [tosser].concat(S.friends.filter((f) => f !== tosser).slice(0, 2)),
+          scene: `게임월드에서 벽돌깨기를 했어요. 공이 떨어질 때마다 ${K().pal(tosser).name}${K().josa(K().pal(tosser).name, '이', '가')} 다시 던져 줬어요. ${all ? '벽돌을 다 깼어요!' : `벽돌 ${st.broke}개를 깼어요!`}${st.wordDone ? ` 벽돌 속에서 '${word}' 글자를 다 찾았어요!` : ''}`, again: () => brick() }));
       }
       S.stage({
         update(dt) {
@@ -154,13 +178,33 @@
           // 판
           if (b.vy > 0 && b.y + b.r >= PY - 10 && b.y + b.r <= PY + 14 && Math.abs(b.x - st.px) <= PW / 2 + b.r) { b.y = PY - 10 - b.r; const k = (b.x - st.px) / (PW / 2); b.vx = k * 320; b.vy = -Math.max(300, Math.abs(b.vy)); C.sfx('pop'); }
           // 벽돌
-          for (const k of bricks) { if (!k.on) continue; if (b.x + b.r > k.x && b.x - b.r < k.x + k.w && b.y + b.r > k.y && b.y - b.r < k.y + k.h) { k.on = false; st.broke++; C.sfx('good'); K().burst(S, k.x + k.w / 2, k.y + k.h / 2, 8, [k.c, '#fff']); const ox = Math.min(b.x + b.r - k.x, k.x + k.w - (b.x - b.r)), oy = Math.min(b.y + b.r - k.y, k.y + k.h - (b.y - b.r)); if (ox < oy) b.vx = -b.vx; else b.vy = -b.vy; S.turns(['me', tosser].concat(S.friends.filter((f) => f !== tosser).slice(0, 2)), 'me', { me: `${st.broke}개` }); if (st.broke === COLS * ROWS) return end(true); break; } }
+          for (const k of bricks) {
+            if (!k.on) continue;
+            if (b.x + b.r > k.x && b.x - b.r < k.x + k.w && b.y + b.r > k.y && b.y - b.r < k.y + k.h) {
+              const ox = Math.min(b.x + b.r - k.x, k.x + k.w - (b.x - b.r)), oy = Math.min(b.y + b.r - k.y, k.y + k.h - (b.y - b.r)); if (ox < oy) b.vx = -b.vx; else b.vy = -b.vy;
+              k.hp--;
+              if (k.hp > 0) { k.c = '#7b8595'; k.crack = 1; C.sfx('bump'); K().flash(S, '한 번 더!', '#9aa3b2'); break; }
+              k.on = false; st.broke++; K().burst(S, k.x + k.w / 2, k.y + k.h / 2, 8, [k.c, '#fff']);
+              if (k.ch) gotLetter(k); else C.sfx('good');
+              S.turns(['me', tosser].concat(S.friends.filter((f) => f !== tosser).slice(0, 2)), 'me', { me: `${st.broke}개` });
+              if (st.broke === COLS * ROWS) return end(true);
+              break;
+            }
+          }
           if (b.y > VH + 30) { st.drops++; serve(); }
         },
         draw(ctx) {
           ctx.fillStyle = '#2f3b6e'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = '#3b4a85'; for (let i = 0; i < 40; i++) ctx.fillRect((i * 331) % VW, (i * 197) % VH, 3, 3);
           ctx.fillStyle = '#9b78e6'; ctx.fillRect(0, 0, 40, VH); ctx.fillRect(VW - 40, 0, 40, VH); ctx.fillRect(0, 0, VW, 40);
-          bricks.forEach((k) => { if (!k.on) return; ctx.fillStyle = k.c; K().rr(ctx, k.x, k.y, k.w, k.h, 8); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; K().rr(ctx, k.x + 6, k.y + 6, k.w - 12, 12, 6); ctx.fill(); });
+          bricks.forEach((k) => {
+            if (!k.on) return; ctx.fillStyle = k.c; K().rr(ctx, k.x, k.y, k.w, k.h, 8); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; K().rr(ctx, k.x + 6, k.y + 6, k.w - 12, 12, 6); ctx.fill();
+            if (k.hp === 2 || k.crack) { ctx.strokeStyle = 'rgba(40,50,70,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(k.x + 30, k.y + 8); ctx.lineTo(k.x + 60, k.y + 24); ctx.lineTo(k.x + 50, k.y + 40); if (k.crack) { ctx.moveTo(k.x + 90, k.y + 6); ctx.lineTo(k.x + 80, k.y + 26); ctx.lineTo(k.x + 104, k.y + 42); } ctx.stroke(); }
+            if (k.ch) K().text(ctx, k.ch, k.x + k.w / 2, k.y + k.h / 2 + 1, 30, '#4a3826');
+          });
+          // 오늘의 낱말 칸(모은 글자가 차오른다)
+          const slotW = 48, wx = 640 - (letters.length * slotW) / 2;
+          letters.forEach((ch, i) => { const got = st.got.includes(i); ctx.fillStyle = got ? '#ffd54a' : 'rgba(255,255,255,.18)'; K().rr(ctx, wx + i * slotW, 50, slotW - 6, 42, 8); ctx.fill(); if (got) K().text(ctx, ch, wx + i * slotW + (slotW - 6) / 2, 72, 28, '#4a3826'); });
+          if (st.wordDone && st.t - st.wordAt < 3) K().text(ctx, `오늘의 낱말: ${word}`, 640, 112, 22, '#fff', 'center', 'rgba(0,0,0,.3)');
           ctx.fillStyle = '#ff8a3d'; K().rr(ctx, st.px - PW / 2, PY - 10, PW, 24, 12); ctx.fill(); ctx.fillStyle = '#fff'; K().rr(ctx, st.px - PW / 2 + 10, PY - 6, PW - 20, 6, 3); ctx.fill();
           const b = st.ball; ctx.fillStyle = '#ffc83d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill(); ctx.stroke();
           // 부기(공 던져 주는 친구)와 응원 친구들은 아래에
@@ -175,11 +219,22 @@
 
   // ── 3. 댄스 머신 ──────────────────────────────────────────
   // 네 발판(색). 음표가 위에서 내려와 고리에 닿을 때 같은 색 발판을 누른다. 16박. 친구 둘이 옆에서 같이 춤춘다
-  function dance() {
-    K().play({ id: 'dance', name: '댄스 머신', icon: '💃', bg: '#2a1f4e', steps: ['음표가 위에서 내려와요', '고리에 닿을 때 같은 색 발판을 눌러요', '열여섯 박자! 친구들도 옆에서 같이 춤춰요'], run: (S) => {
+  // 노래 고르기 → 춤. 음표는 노래의 음(낮은 음은 왼쪽 발판, 높은 음은 오른쪽)이고, 고리에 닿는 순간 그 음이 울린다
+  function dance(songId) {
+    if (!songId) {
+      const s = ar(), last = s.song && SONGS[s.song] ? s.song : null;
+      C.overlay(`<h2>🎵 어떤 노래로 춤출까?</h2><div class="gy-list">${Object.keys(SONGS).map((k) => `<button class="gy-row${k === last ? ' hot' : ''}" data-sg="${k}"><i>♪</i><b>${SONGS[k][0]}</b><em>${k === last ? '지난번에 춘 노래' : '열여섯 박자'}</em></button>`).join('')}</div><button class="big-btn ghost" data-x>다음에</button>`, (e) => {
+        const b = e.target.closest('[data-sg]'); if (!b) return;
+        C.sfx('good'); C.closeOverlay(); s.song = b.dataset.sg; C.api.persist(); dance(b.dataset.sg);
+      });
+      C.say(SAY.songAsk);
+      return;
+    }
+    const song = SONGS[songId] || SONGS.twinkle, mel = song[1], uniq = [...new Set(mel)].sort((a, b) => a - b), padOf = (m) => Math.min(3, Math.floor((uniq.indexOf(m) * 4) / uniq.length));
+    K().play({ id: 'dance', name: '댄스 머신', icon: '💃', bg: '#2a1f4e', intro: `같이 춤추자! 노래는 ${song[0]}!`, steps: ['음표가 위에서 내려와요', '고리에 닿을 때 같은 색 발판을 눌러요', '열여섯 박자! 친구들도 옆에서 같이 춤춰요'], run: (S) => {
       const PADS = [[320, '#ff7fa8', '💗'], [530, '#ffc83d', '⭐'], [740, '#5dbb5e', '🍀'], [950, '#63b8f0', '💧']], PY = 560, FALL = 1.4, BEAT = 0.75, N = 16;
-      const seed = C.hash(`${C.today()}|dance`), seq = Array.from({ length: N }, (_, i) => (((seed >>> ((i * 2) % 30)) & 3) ^ (i % 3 === 2 ? 1 : 0)) & 3);
-      const st = { t: -1.5, notes: seq.map((p, i) => ({ p, at: 2 + i * BEAT, hit: null })), good: 0, ok: 0, miss: 0, over: false, started: false, press: [0, 0, 0, 0] }; S.dbg = st;
+      const st = { t: -1.5, notes: mel.map((m, i) => ({ p: padOf(m), m, at: 2 + i * BEAT, hit: null, played: false })), good: 0, ok: 0, miss: 0, over: false, started: false, press: [0, 0, 0, 0] }; S.dbg = st;
+      S.meter(`♪ ${song[0]}`);
       const pals = S.friends.slice(0, 2);
       S.turns(['me'].concat(pals), 'me', { me: '0' }); S.tip(SAY.danceTip);
       S.later(1500, () => { st.started = true; S.tip(null); C.say(SAY.danceStart); pals.forEach((f, i) => S.later(600 + i * 1400, () => S.say(f, fs('danceMine', f), { ms: 1300 }))); });
@@ -194,13 +249,13 @@
       function end() {
         st.over = true; C.sfx('win'); S.tip(SAY.danceEnd); played('dance');
         S.later(1800, () => K().result(S, { icon: '💃', title: st.good >= 10 ? '댄스 왕! 박자가 딱딱 맞았어요!' : '신나게 춤췄어요!', sub: `딱 좋아 ${st.good}번 · 좋아 ${st.ok}번 · 열여섯 박자`, say: SAY.danceEnd, record: { key: 'dance', val: st.good, unit: '번' }, friends: pals,
-          scene: `${pals.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(pals[1]).name, '과', '와')} 게임월드 댄스 머신에서 춤을 췄어요. 박자를 ${st.good}번이나 딱 맞췄어요!`, again: () => dance() }));
+          scene: `${pals.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(pals[1]).name, '과', '와')} 게임월드 댄스 머신에서 '${song[0]}' 노래로 춤을 췄어요. 박자를 ${st.good}번이나 딱 맞췄어요!`, again: () => dance() }));
       }
       S.stage({
         update(dt) {
           if (!st.started || st.over) return;
           st.t += dt; st.press = st.press.map((v) => Math.max(0, v - dt));
-          st.notes.forEach((n) => { if (n.hit == null && st.t - n.at > 0.35) { n.hit = -1; st.miss++; } });
+          st.notes.forEach((n) => { if (!n.played && st.t >= n.at) { n.played = true; if (window.Sound) window.Sound.tone(HZ(n.m), 0.5, { type: 'triangle', vol: 0.14 }); } if (n.hit == null && st.t - n.at > 0.35) { n.hit = -1; st.miss++; } });
           if (st.t > st.notes[N - 1].at + 1.2) end();
         },
         draw(ctx) {
@@ -220,6 +275,64 @@
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
         down(p) { let best = -1, bd = 1e9; PADS.forEach(([x], i) => { const d = Math.abs(p.x - x); if (d < 110 && d < bd) { bd = d; best = i; } }); if (best >= 0) hit(best); },
+      });
+    } });
+  }
+
+  // ── 4. 관람차(게임월드 옆, 바깥) ──────────────────────────
+  // 친구 셋과 타고 한 바퀴. 올라갈수록 마을이 작아지고, 친구가 "저기 ○○이 보여!" 하면 그곳을 눌러 찾는다(세 번). 티켓 없음
+  const MAP = [['우리 집', 'bld_house2', '🏠', 230, 540, 130], ['운동센터', 'bld_gym', '🏟️', 1060, 430, 160], ['게임월드', 'bld_arcade', '🕹️', 520, 420, 160], ['저금통 은행', 'bld_bank', '🐷', 790, 350, 140], ['빵집', 'bld_bakery', '🍞', 960, 560, 140], ['학교', 'bld_school', '🏫', 330, 330, 140], ['소방서', 'bld_fire', '🚒', 120, 410, 130], ['놀이터', 'pg_slide', '🛝', 700, 610, 110]];
+  function wheel() {
+    K().play({ id: 'wheel', name: '관람차', icon: '🎡', bg: '#9fd8ff', steps: ['친구 셋과 관람차에 타요', '위에 올라가면 마을이 작게 보여요', '친구가 말하는 곳을 찾아 눌러요!'], run: (S) => {
+      const pals = S.friends.slice(0, 3), DUR = 34;
+      const seed = C.hash(`${C.today()}|wheel`), pick = MAP.slice(); for (let i = pick.length - 1; i > 0; i--) { const j = (seed + i * 31) % (i + 1); [pick[i], pick[j]] = [pick[j], pick[i]]; }
+      const quests = pick.slice(0, 3), CHECK = [1.25, 1.95, Math.PI];
+      const st = { a: 0, qi: 0, q: null, found: 0, wrong: 0, told: {}, over: false, started: false }; S.dbg = st;
+      const hgt = () => (1 - Math.cos(st.a)) / 2, sc = () => 0.32 + hgt() * 0.68;
+      const pos = (m) => ({ x: 640 + (m[3] - 640) * sc(), y: 400 + (m[4] - 420) * sc() + (1 - hgt()) * 230, h: m[5] * sc() });
+      S.turns(['me'].concat(pals), 'me', { me: '0곳' }); S.tip(SAY.wheelTip);
+      S.later(1500, () => { st.started = true; S.tip(null); pals.forEach((f, i) => S.later(400 + i * 1500, () => S.say(f, fs('wheelUp', f), { ms: 1400 }))); });
+      function ask(i) { st.qi = i + 1; st.q = quests[i]; const f = pals[i % pals.length]; S.say(f, `저기 ${st.q[0]}${K().josa(st.q[0], '이', '가')} 보여! 어디 있을까?`, { ms: 3500 }); K().flash(S, `${st.q[2]} ${st.q[0]} 찾기`, '#ff8a3d'); }
+      function end() {
+        st.over = true; C.sfx('win'); played('wheel'); S.tip(SAY.wheelDown);
+        S.later(1800, () => K().result(S, { icon: '🎡', title: `관람차에서 ${st.found}곳을 찾았어요!`, sub: `친구 셋과 한 바퀴 · 꼭대기에서 마을을 내려다봤어요`, say: SAY.wheelDown, record: { key: 'wheel', val: st.found, unit: '곳' }, friends: pals,
+          scene: `${pals.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(pals[2]).name, '과', '와')} 관람차를 탔어요. 꼭대기에서 마을을 내려다보며 ${st.found ? `${quests.slice(0, st.found).map((q) => q[0]).join(', ')}${K().josa(quests[Math.max(0, st.found - 1)][0], '을', '를')} 찾았어요!` : '마을을 구경했어요!'}`, again: () => wheel() }));
+      }
+      S.stage({
+        update(dt) {
+          if (!st.started || st.over) return;
+          st.a += (dt / DUR) * TAU;
+          CHECK.forEach((c, i) => { if (st.a >= c && !st.told[i]) { st.told[i] = 1; if (i === 2) { C.sfx('sparkle'); K().flash(S, '꼭대기!', '#ff8a3d'); C.say(SAY.wheelTop); S.later(1800, () => { if (S.alive && !st.over) ask(2); }); } else ask(i); } });
+          if (st.a >= 4.6 && !st.told.down) { st.told.down = 1; st.q = null; S.say(pals[1], K().pal(pals[1]).cheer[2], { ms: 1600 }); }
+          if (st.a >= TAU) { st.a = TAU; end(); }
+        },
+        draw(ctx) {
+          const h = hgt(), night = (C.sky0() || {}).part === 3;
+          const g = ctx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, night ? '#2a3b6b' : '#7fc8ff'); g.addColorStop(1, night ? '#55639a' : '#e6f6ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+          ctx.fillStyle = 'rgba(255,255,255,.85)'; [[200, 120], [700, 80], [1100, 150]].forEach(([x, y], i) => { const cx = (x + S.t * 12 * (i + 1)) % (VW + 200) - 100, cy = y + h * 260; ctx.beginPath(); ctx.ellipse(cx, cy, 70, 24, 0, 0, TAU); ctx.ellipse(cx - 40, cy + 8, 40, 18, 0, 0, TAU); ctx.ellipse(cx + 44, cy + 6, 46, 20, 0, 0, TAU); ctx.fill(); });
+          // 마을(위에서 내려다본 모습): 올라갈수록 작아지고 멀어진다
+          const s = sc(), cy0 = 400 + (1 - h) * 230;
+          ctx.fillStyle = night ? '#4e7741' : '#a6db7f'; ctx.beginPath(); ctx.ellipse(640, cy0 + 60 * s, 760 * s + 120, 330 * s + 40, 0, 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(230,200,140,.9)'; ctx.lineWidth = 28 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(640 - 560 * s, cy0 + 80 * s); ctx.lineTo(640 + 560 * s, cy0 + 80 * s); ctx.moveTo(640, cy0 - 120 * s); ctx.lineTo(640, cy0 + 240 * s); ctx.stroke();
+          ctx.strokeStyle = 'rgba(120,180,255,.8)'; ctx.lineWidth = 22 * s; ctx.beginPath(); ctx.moveTo(640 - 700 * s, cy0 + 200 * s); ctx.quadraticCurveTo(640, cy0 + 300 * s, 640 + 700 * s, cy0 + 180 * s); ctx.stroke();
+          MAP.slice().sort((a, b) => a[4] - b[4]).forEach((m) => { const p = pos(m), im = K().artImg(m[1]); K().shadow(ctx, p.x, p.y, p.h * 0.3, 0.14); K().draw(ctx, im, p.x, p.y, p.h, { emoji: m[2] }); if (st.q === m && Math.sin(S.t * 6) > 0) { ctx.strokeStyle = 'rgba(255,255,255,.0)'; } });
+          // 관람차 곤돌라(앞): 창틀과 손잡이, 그 안에 나와 친구 셋
+          ctx.fillStyle = h > 0.5 ? '#ffb3c7' : '#ffc6d6'; K().rr(ctx, 60, 520, VW - 120, 260, 40); ctx.fill(); ctx.strokeStyle = '#d9667f'; ctx.lineWidth = 10; K().rr(ctx, 60, 520, VW - 120, 260, 40); ctx.stroke();
+          ctx.fillStyle = '#d9667f'; ctx.fillRect(90, 560, VW - 180, 14);
+          const bob = Math.sin(S.t * 2) * 4;
+          pals.forEach((f, i) => K().draw(ctx, K().palImg(f), [360, 900, 1060][i], 712 + bob * (i % 2 ? -1 : 1), 130, { emoji: '🐥' }));
+          K().draw(ctx, K().heroImg(), 640, 716 + bob, 170, { emoji: '🧒' });
+          ctx.strokeStyle = '#d9667f'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(640, 0); ctx.lineTo(640, 520); ctx.stroke(); ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.arc(640, 520, 22, 0, TAU); ctx.fill();
+          if (st.started && !st.over) { K().text(ctx, `🎡 ${Math.round(h * 100)}m`, 1180, 70, 26, '#4a3826', 'center', 'rgba(255,255,255,.9)'); if (st.q) K().text(ctx, `${st.q[2]} ${st.q[0]}${K().josa(st.q[0], '은', '는')} 어디?`, 640, 470, 26, '#4a3826', 'center', 'rgba(255,255,255,.92)'); }
+          K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
+        },
+        down(p) {
+          if (!st.q || st.over) return;
+          let best = null, bd = 1e9; MAP.forEach((m) => { const q = pos(m), d = Math.hypot(p.x - q.x, p.y - (q.y - q.h / 2)); if (d < bd) { bd = d; best = m; } });
+          if (!best || bd > Math.max(70, 90 * sc())) return;
+          if (best === st.q) { st.found++; C.sfx('good'); K().flash(S, SAY.wheelFound, '#ff8a3d'); K().burst(S, p.x, p.y, 10); S.turns(['me'].concat(pals), 'me', { me: `${st.found}곳` }); const f = pals[(st.qi - 1) % pals.length]; S.say(f, fs('wheelFound', f), { ms: 1500 }); st.q = null; }
+          else { st.wrong++; C.sfx('nope'); K().flash(S, `거기는 ${best[0]}`, '#9b876f'); if (st.wrong === 1) S.tip(SAY.wheelWrong, { silent: false }); }
+        },
       });
     } });
   }
@@ -248,25 +361,32 @@
   }
 
   // ── village.js 와 잇기 ─────────────────────────────────────
-  const LOT = [1150, 420];
+  const LOT = [1150, 420], WHEEL = [1470, 440], RING_X = -40, RING_Y = 340; // 관람차는 게임월드 오른쪽 바깥. 바퀴 그림의 가운데는 받침 그림의 앞쪽 축(발밑에서 RING_Y 위, RING_X 왼쪽)
   const areas = { arcade: area }, START = { arcade: [800, RH - 120] }, NAMES = { arcade: '게임월드' }, ICONS = { arcade: '🕹️' };
   const areaEnts = () => ents();
   function patchArea(id, a) {
     if (id !== 'village') return a;
-    a.rev += 'a'; a.deco = a.deco.filter((d) => !(Math.abs(d.x - LOT[0]) < 200 && d.y > LOT[1] - 320 && d.y < LOT[1] + 120 && !d.glow));
+    a.rev += 'a'; a.deco = a.deco.filter((d) => !((Math.abs(d.x - LOT[0]) < 200 || Math.abs(d.x - WHEEL[0]) < 170) && d.y > LOT[1] - 320 && d.y < LOT[1] + 120 && !d.glow));
     return a;
   }
   function patchEnts(a, out) {
     if (a !== 'village') return out;
     const inv = window.Places ? window.Places.invite() : null;
-    out.push(C.box(C.art('bld_arcade', LOT[0], LOT[1], 320, { id: 'bld_arcade', name: '게임월드', emoji: '🕹️', nameBg: 'rgba(232,220,255,.95)', glow: 190, glowY: 0.42, to: 'arcade', badge: inv && inv.p === 'arcade' && !inv.done ? '💌' : tkLeft() ? '🎟️' : null, label: '🕹️ 게임월드에 들어가기', act: () => { C.sfx('good'); C.travel('arcade'); } })));
+    out.push(C.box(C.art('bld_arcade', LOT[0], LOT[1], 320, { id: 'bld_arcade', name: '게임월드', emoji: '🕹️', nameBg: 'rgba(232,220,255,.95)', glow: 190, glowY: 0.42, to: 'arcade', badge: inv && inv.p === 'arcade' && !inv.done && inv.g !== 'wheel' ? '💌' : tkLeft() ? '🎟️' : null, label: '🕹️ 게임월드에 들어가기', act: () => { C.sfx('good'); C.travel('arcade'); } })));
+    // 관람차: 받침(누르는 것) + 천천히 도는 바퀴
+    out.push(C.art('ar_wheel_base', WHEEL[0], WHEEL[1], 420, { id: 'ar_wheel', name: '관람차', nameSize: 17, emoji: '🎡', col: { box: [220, 50] }, reach: 190, badge: inv && inv.g === 'wheel' && !inv.done ? '💌' : null, label: '🎡 관람차 타기', act: () => { C.sfx('good'); wheel(); } }));
+    if (C.ART().ar_wheel_ring) out.push({ id: 'ar_wheel_ring', x: WHEEL[0], y: WHEEL[1] + 1, h: 330, w: 330, flat: 1, noShadow: 1, draw: (c, e, G) => { const im = K() ? K().img(C.vsrc('ar_wheel_ring')) : null; if (!im) return; const w = im.naturalWidth * (e.h / im.naturalHeight); c.save(); c.translate(e.x + RING_X, e.y - RING_Y); c.rotate(G.T * 0.22); c.drawImage(im, -w / 2, -e.h / 2, w, e.h); c.restore(); } });
     return out;
   }
-  const areaOf = (id) => (typeof id === 'string' && id.startsWith('ar_') ? 'arcade' : id === 'bld_arcade' ? 'village' : null);
+  const areaOf = (id) => (typeof id === 'string' && id.startsWith('ar_wheel') ? 'village' : typeof id === 'string' && id.startsWith('ar_') ? 'arcade' : id === 'bld_arcade' ? 'village' : null);
   function route(want, a) { if (a === 'arcade' && want !== 'arcade') return 'ar_door'; if (want === 'arcade') return a === 'village' ? 'bld_arcade' : null; return null; }
   function arrived() { if (C.errand()) return; C.tell(SAY.hi); enter('arcade'); }
-  function enter(a) { if (a !== 'arcade' || !window.Places) return; const inv = window.Places.invite(); if (inv.p === 'arcade' && !inv.done && ST[inv.g]) C.later(2600, () => { const e = C.W().ent(`ar_${inv.g}`); if (e) C.W().float(e.x, e.y - 160, `${K().pal(inv.f).name}: 여기야!`, '#fff'); }); }
-  const mapSpots = (a) => (a === 'arcade' ? [['ar_pipi', '🤖', '삐삐'], ['ar_claw', '🧸', '인형뽑기'], ['ar_brick', '🧱', '벽돌깨기'], ['ar_dance', '💃', '댄스 머신'], ['ar_book', '📒', '인형 모음집']] : a === 'village' ? [['bld_arcade', '🕹️', '게임월드']] : []);
+  function enter(a) {
+    if (a !== 'arcade' || !window.Places) return; const inv = window.Places.invite();
+    if (inv.p === 'arcade' && !inv.done && inv.g === 'wheel') C.later(2600, () => C.tell(`${K().pal(inv.f).name}: 관람차는 게임월드 밖, 오른쪽 옆에 있어!`, PIPI.name));
+    else if (inv.p === 'arcade' && !inv.done && ST[inv.g]) C.later(2600, () => { const e = C.W().ent(`ar_${inv.g}`); if (e) C.W().float(e.x, e.y - 160, `${K().pal(inv.f).name}: 여기야!`, '#fff'); });
+  }
+  const mapSpots = (a) => (a === 'arcade' ? [['ar_pipi', '🤖', '삐삐'], ['ar_claw', '🧸', '인형뽑기'], ['ar_brick', '🧱', '벽돌깨기'], ['ar_dance', '💃', '댄스 머신'], ['ar_book', '📒', '인형 모음집']] : a === 'village' ? [['bld_arcade', '🕹️', '게임월드'], ['ar_wheel', '🎡', '관람차']] : []);
   const chips = (a) => (a === 'arcade' ? `<button class="vw-chip" data-wc="xartk">🎟️ 티켓 ${tkLeft()}</button>` : '');
   function chipTap(k) { if (k !== 'xartk') return false; C.sfx('tap'); C.tell(`놀이 티켓이 ${tkLeft()}장 남았어요. ${SAY.tkInfo}`, PIPI.name); return true; }
   const sig = () => `${tkLeft()}${Object.keys((C.T().ar || {}).plush || {}).length}`;
@@ -275,9 +395,13 @@
     return `<section><h3>게임월드</h3><dl class="vp-facts"><div><dt>온 날</dt><dd>${s.days || 0}일</dd></div><div><dt>오늘 놀이 티켓</dt><dd>${s.tk.used}장 씀 · ${tkLeft()}장 남음(하루 ${TK_BASE}장 + 친구와 논 만큼, ${TK_MAX}장까지)</dd></div><div><dt>친구와 한 놀이</dt><dd>${Object.keys(NEWG).filter((k) => s.n[k]).map((k) => `${NEWG[k][0]} ${s.n[k]}번`).join(' · ') || '아직 없음'}</dd></div><div><dt>인형 모음집</dt><dd>${got.length}/${PLUSH.length}${got.length ? ` · ${got.map((p) => p.name).join(', ')}` : ''}</dd></div></dl>
       <p class="vp-note">게임월드의 인형뽑기는 뽑기(확률)가 아니라 실력입니다. 집게 그림자가 인형 한가운데에 오면 반드시 잡히고, 빗나가면 잡히지 않습니다. 티켓은 날마다 ${TK_BASE}장이고 놀이터·운동센터에서 친구와 놀면 한 장씩 더 받습니다(하루 ${TK_MAX}장). 별이나 돈은 쓰지 않고, 놀이 화면에서 충전 화면으로 가는 길도 없습니다. 벽돌깨기는 공이 떨어져도 부기가 다시 던져 주어 목숨이 줄지 않고, 댄스 머신은 박자를 맞춘 횟수만 기록합니다. 다른 아이와 견주는 순위는 없습니다.</p></section>`;
   }
-  function lines() { return Object.values(SAY).concat(PLUSH.map((p) => `${p.name}${K() ? K().josa(p.name, '을', '를') : '을'} 뽑았어요!`), ['잡았다!', '아쉽다!', '음악 시작! 몸을 흔들어요!']); }
-  function palLines() { const out = []; Object.keys(FSAY).forEach((k) => Object.keys(FSAY[k]).forEach((f) => out.push([f, FSAY[k][f]]))); return out; }
+  function lines() { return Object.values(SAY).concat(PLUSH.map((p) => `${p.name}${K() ? K().josa(p.name, '을', '를') : '을'} 뽑았어요!`), ['잡았다!', '아쉽다!', '음악 시작! 몸을 흔들어요!', '한 번 더!', '꼭대기!'], WORDS, Object.values(SONGS).map((s) => s[0]), MAP.map((m) => `${m[2]} ${m[0]} 찾기`)); }
+  function palLines() {
+    const out = []; Object.keys(FSAY).forEach((k) => Object.keys(FSAY[k]).forEach((f) => out.push([f, FSAY[k][f]])));
+    ['byeol', 'buri', 'kkamnyang', 'pado', 'choco'].forEach((f) => { Object.values(SONGS).forEach((s) => out.push([f, `같이 춤추자! 노래는 ${s[0]}!`])); MAP.forEach((m) => out.push([f, `저기 ${m[0]}${(m[0].charCodeAt(m[0].length - 1) - 0xac00) % 28 > 0 ? '이' : '가'} 보여! 어디 있을까?`])); });
+    return out;
+  }
   function init(c) { C = c; }
   (window.VillageExt = window.VillageExt || []).push({ key: 'arcade', init, areas, START, NAMES, ICONS, areaEnts, patchArea, patchEnts, areaOf, route, arrived, enter, mapSpots, chips, chipTap, sig, parentHtml, lines, palLines });
-  window.Arcade = { claw, brick, dance, SAY, FSAY, PLUSH, CABS, NEWG, tkLeft, tkMax, pipi: pipiSheet, book: bookSheet, data: () => ar() };
+  window.Arcade = { claw, brick, dance, wheel, SAY, FSAY, PLUSH, CABS, NEWG, WORDS, SONGS, MAP, tkLeft, tkMax, pipi: pipiSheet, book: bookSheet, data: () => ar() };
 })();

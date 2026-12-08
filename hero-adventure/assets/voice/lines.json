@@ -34540,6 +34540,96 @@
   "pri": 3
  },
  {
+  "text": "운동 전에 준비운동부터 해요! 코치님을 따라 몸을 풀어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "코치님이 하는 동작과 같은 그림을 눌러요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "그 동작이 아니에요. 코치님을 잘 봐요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "팔을 크게 돌려요! 하나, 둘, 셋!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다리를 쭉 뻗어요! 하나, 둘, 셋!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "콩콩 뛰어요! 하나, 둘, 셋!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "몸이 가벼워졌어요! 이제 신나게 운동해요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "준비운동을 해서 몸이 가벼워요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물 마실 시간이에요! 운동을 하면 물을 마셔야 해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "꿀꺽꿀꺽, 물을 마셔요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "시원하다! 물을 마시면 다시 힘이 나요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "사물함이에요. 운동복으로 갈아입으면 움직이기 편해요. 안 갈아입어도 괜찮아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "운동복으로 갈아입었어요! 움직이기 편해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "원래 옷으로 갈아입었어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "운동복은 옷장에서 별로 살 수 있어요. 안 갈아입어도 괜찮아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "운동을 많이 했어요! 나가기 전에 땀을 닦고 옷을 갈아입어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "쓱쓱, 땀을 닦아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "깨끗하게 땀을 닦고 옷을 갈아입었어요. 내일 또 와요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "볼링 한 판 하기",
   "speaker": "narr",
   "pri": 3
@@ -34566,6 +34656,26 @@
  },
  {
   "text": "줄다리기 하기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "팔 돌리기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다리 뻗기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "콩콩 뛰기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다시 봐요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -34660,7 +34770,57 @@
   "pri": 3
  },
  {
+  "text": "어떤 노래로 춤출까요? 하나 골라요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "노란 벽돌 속에 글자가 숨어 있어요. 다 깨면 낱말이 돼요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "낱말을 다 모았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "회색 돌 벽돌은 두 번 맞혀야 깨져요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "기계에 티켓은 필요 없어요. 바로 놀아요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "관람차예요! 친구 셋과 같이 타고 마을을 내려다봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "관람차가 올라가요. 친구가 말하는 곳을 찾아 눌러요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "꼭대기예요! 마을이 다 보여요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "천천히 내려와요. 재미있었어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "거기가 아니에요. 다시 찾아봐요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "저기 보여! 어디 있을까?",
   "speaker": "narr",
   "pri": 3
  },
@@ -34716,6 +34876,116 @@
  },
  {
   "text": "아쉽다!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "한 번 더!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "꼭대기!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "구름",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "토끼",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "하늘",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "기차",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "풍선",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "포도",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "병아리",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "고래",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "모자",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "반짝반짝 작은 별",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "신나는 행진곡",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "파도 노래",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🏠 우리 집 찾기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🏟️ 운동센터 찾기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🕹️ 게임월드 찾기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🐷 저금통 은행 찾기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🍞 빵집 찾기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🏫 학교 찾기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🚒 소방서 찾기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "🛝 놀이터 찾기",
   "speaker": "narr",
   "pri": 3
  },
@@ -35422,6 +35692,36 @@
   "pri": 3
  },
  {
+  "text": "회색 돌 벽돌은 두 번 맞혀야 깨져, 부엉! 잘 봐!",
+  "speaker": "kkamnyang",
+  "key": "19rhmd",
+  "pri": 3
+ },
+ {
+  "text": "회색 돌 벽돌은 두 번 맞혀야 깨져! 반짝!",
+  "speaker": "byeol",
+  "key": "4aeqpf",
+  "pri": 3
+ },
+ {
+  "text": "회, 회색 벽돌은 두 번 맞혀야 해…",
+  "speaker": "buri",
+  "key": "ibw4x5",
+  "pri": 3
+ },
+ {
+  "text": "돌 벽돌은 두 번! 첨벙!",
+  "speaker": "pado",
+  "key": "kbbzpz",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 돌 벽돌은 두 번 쳐야 깨져!",
+  "speaker": "choco",
+  "key": "16c8emd",
+  "pri": 3
+ },
+ {
   "text": "반짝반짝 춤추자!",
   "speaker": "byeol",
   "key": "w3ljgl",
@@ -35449,6 +35749,396 @@
   "text": "헤헤, 엉덩이 춤!",
   "speaker": "choco",
   "key": "1k7w8x8",
+  "pri": 3
+ },
+ {
+  "text": "우와, 올라간다! 반짝반짝!",
+  "speaker": "byeol",
+  "key": "tjlpxk",
+  "pri": 3
+ },
+ {
+  "text": "으, 조금 무서워… 그래도 같이 타니까 괜찮아!",
+  "speaker": "buri",
+  "key": "2zol7p",
+  "pri": 3
+ },
+ {
+  "text": "손잡이를 꼭 잡아, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "1bfng73",
+  "pri": 3
+ },
+ {
+  "text": "높이높이! 신난다!",
+  "speaker": "pado",
+  "key": "kwikyj",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 마을이 작아진다!",
+  "speaker": "choco",
+  "key": "1a6fqmp",
+  "pri": 3
+ },
+ {
+  "text": "맞아, 저기야! 반짝!",
+  "speaker": "byeol",
+  "key": "1amwlvf",
+  "pri": 3
+ },
+ {
+  "text": "찾았다! 눈이 좋다!",
+  "speaker": "buri",
+  "key": "hjwi84",
+  "pri": 3
+ },
+ {
+  "text": "부엉! 딱 맞았어!",
+  "speaker": "kkamnyang",
+  "key": "7iafr4",
+  "pri": 3
+ },
+ {
+  "text": "첨벙! 바로 저기!",
+  "speaker": "pado",
+  "key": "11fyy2",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 찾았네!",
+  "speaker": "choco",
+  "key": "112023i",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 반짝반짝 작은 별!",
+  "speaker": "byeol",
+  "key": "vyhig",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 신나는 행진곡!",
+  "speaker": "byeol",
+  "key": "1puqx5p",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 파도 노래!",
+  "speaker": "byeol",
+  "key": "18b5rsl",
+  "pri": 3
+ },
+ {
+  "text": "저기 우리 집이 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "1eayn7v",
+  "pri": 3
+ },
+ {
+  "text": "저기 운동센터가 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "1jmphpv",
+  "pri": 3
+ },
+ {
+  "text": "저기 게임월드가 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "13gpto2",
+  "pri": 3
+ },
+ {
+  "text": "저기 저금통 은행이 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "auq436",
+  "pri": 3
+ },
+ {
+  "text": "저기 빵집이 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "360ruq",
+  "pri": 3
+ },
+ {
+  "text": "저기 학교가 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "1r2kry3",
+  "pri": 3
+ },
+ {
+  "text": "저기 소방서가 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "40s66j",
+  "pri": 3
+ },
+ {
+  "text": "저기 놀이터가 보여! 어디 있을까?",
+  "speaker": "byeol",
+  "key": "1vbjkqe",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 반짝반짝 작은 별!",
+  "speaker": "buri",
+  "key": "wxhe6x",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 신나는 행진곡!",
+  "speaker": "buri",
+  "key": "14pg8oc",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 파도 노래!",
+  "speaker": "buri",
+  "key": "1htk3t0",
+  "pri": 3
+ },
+ {
+  "text": "저기 우리 집이 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "uo3fei",
+  "pri": 3
+ },
+ {
+  "text": "저기 운동센터가 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "qsfete",
+  "pri": 3
+ },
+ {
+  "text": "저기 게임월드가 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "122whkz",
+  "pri": 3
+ },
+ {
+  "text": "저기 저금통 은행이 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "3k5o03",
+  "pri": 3
+ },
+ {
+  "text": "저기 빵집이 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "l25xv7",
+  "pri": 3
+ },
+ {
+  "text": "저기 학교가 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "1tfge6i",
+  "pri": 3
+ },
+ {
+  "text": "저기 소방서가 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "hj7roa",
+  "pri": 3
+ },
+ {
+  "text": "저기 놀이터가 보여! 어디 있을까?",
+  "speaker": "buri",
+  "key": "139013",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 반짝반짝 작은 별!",
+  "speaker": "kkamnyang",
+  "key": "1xn4dqe",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 신나는 행진곡!",
+  "speaker": "kkamnyang",
+  "key": "lpv2er",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 파도 노래!",
+  "speaker": "kkamnyang",
+  "key": "r12sm3",
+  "pri": 3
+ },
+ {
+  "text": "저기 우리 집이 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "b7sv6t",
+  "pri": 3
+ },
+ {
+  "text": "저기 운동센터가 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "1dsshi5",
+  "pri": 3
+ },
+ {
+  "text": "저기 게임월드가 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "1kd7m58",
+  "pri": 3
+ },
+ {
+  "text": "저기 저금통 은행이 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "1a8w864",
+  "pri": 3
+ },
+ {
+  "text": "저기 빵집이 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "1q23j3g",
+  "pri": 3
+ },
+ {
+  "text": "저기 학교가 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "1fozadx",
+  "pri": 3
+ },
+ {
+  "text": "저기 소방서가 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "dsd2cl",
+  "pri": 3
+ },
+ {
+  "text": "저기 놀이터가 보여! 어디 있을까?",
+  "speaker": "kkamnyang",
+  "key": "2w6b14",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 반짝반짝 작은 별!",
+  "speaker": "pado",
+  "key": "d4x5b",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 신나는 행진곡!",
+  "speaker": "pado",
+  "key": "1kxdare",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 파도 노래!",
+  "speaker": "pado",
+  "key": "m0x1jm",
+  "pri": 3
+ },
+ {
+  "text": "저기 우리 집이 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "k8eygc",
+  "pri": 3
+ },
+ {
+  "text": "저기 운동센터가 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "107n79w",
+  "pri": 3
+ },
+ {
+  "text": "저기 게임월드가 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "13pwod1",
+  "pri": 3
+ },
+ {
+  "text": "저기 저금통 은행이 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "xn50d1",
+  "pri": 3
+ },
+ {
+  "text": "저기 빵집이 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "1mlqjtx",
+  "pri": 3
+ },
+ {
+  "text": "저기 학교가 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "iljwrg",
+  "pri": 3
+ },
+ {
+  "text": "저기 소방서가 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "51igng",
+  "pri": 3
+ },
+ {
+  "text": "저기 놀이터가 보여! 어디 있을까?",
+  "speaker": "pado",
+  "key": "srz52p",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 반짝반짝 작은 별!",
+  "speaker": "choco",
+  "key": "196rl6l",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 신나는 행진곡!",
+  "speaker": "choco",
+  "key": "d8upzc",
+  "pri": 3
+ },
+ {
+  "text": "같이 춤추자! 노래는 파도 노래!",
+  "speaker": "choco",
+  "key": "w628tc",
+  "pri": 3
+ },
+ {
+  "text": "저기 우리 집이 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "1ynfs4e",
+  "pri": 3
+ },
+ {
+  "text": "저기 운동센터가 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "15u0oo6",
+  "pri": 3
+ },
+ {
+  "text": "저기 게임월드가 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "1unzgpz",
+  "pri": 3
+ },
+ {
+  "text": "저기 저금통 은행이 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "1448wh3",
+  "pri": 3
+ },
+ {
+  "text": "저기 빵집이 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "b66787",
+  "pri": 3
+ },
+ {
+  "text": "저기 학교가 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "tuzm0e",
+  "pri": 3
+ },
+ {
+  "text": "저기 소방서가 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "1ej054u",
+  "pri": 3
+ },
+ {
+  "text": "저기 놀이터가 보여! 어디 있을까?",
+  "speaker": "choco",
+  "key": "1e7epv",
   "pri": 3
  },
  {
@@ -35512,6 +36202,12 @@
   "pri": 3
  },
  {
+  "text": "오늘 게임월드에서 관람차 하자!",
+  "speaker": "byeol",
+  "key": "1qur6bd",
+  "pri": 3
+ },
+ {
   "text": "오늘 놀이터에서 그네 높이 타기 하자!",
   "speaker": "buri",
   "key": "luqgy",
@@ -35569,6 +36265,12 @@
   "text": "오늘 게임월드에서 댄스 머신 하자!",
   "speaker": "buri",
   "key": "hnoj84",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 관람차 하자!",
+  "speaker": "buri",
+  "key": "lhj620",
   "pri": 3
  },
  {
@@ -35632,6 +36334,12 @@
   "pri": 3
  },
  {
+  "text": "오늘 게임월드에서 관람차 하자!",
+  "speaker": "kkamnyang",
+  "key": "1p9medz",
+  "pri": 3
+ },
+ {
   "text": "오늘 놀이터에서 그네 높이 타기 하자!",
   "speaker": "pado",
   "key": "1vt8uxg",
@@ -35692,6 +36400,12 @@
   "pri": 3
  },
  {
+  "text": "오늘 게임월드에서 관람차 하자!",
+  "speaker": "pado",
+  "key": "1t6zg8u",
+  "pri": 3
+ },
+ {
   "text": "오늘 놀이터에서 그네 높이 타기 하자!",
   "speaker": "choco",
   "key": "lcaxpi",
@@ -35749,6 +36463,12 @@
   "text": "오늘 게임월드에서 댄스 머신 하자!",
   "speaker": "choco",
   "key": "1ssc5bk",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 관람차 하자!",
+  "speaker": "choco",
+  "key": "1d5ozws",
   "pri": 3
  },
  {

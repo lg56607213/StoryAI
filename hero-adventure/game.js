@@ -49,7 +49,7 @@
   const artOf = (s) => (custom(s) ? s.art : STOCK);
   // 옷장: 주인공 그림을 통째로 갈아입힌다 (그림은 tools/ep1_art.py 의 hero_suit_<옷>)
   const SUITS = [
-    { id: 'hero', name: '히어로', price: 0 }, { id: 'rabbit', name: '토끼 잠옷', price: 200 }, { id: 'dino', name: '공룡 옷', price: 250 },
+    { id: 'hero', name: '히어로', price: 0 }, { id: 'rabbit', name: '토끼 잠옷', price: 200 }, { id: 'dino', name: '공룡 옷', price: 250 }, { id: 'sport', name: '운동복', price: 250 },
     { id: 'chef', name: '요리사', price: 300 }, { id: 'fire', name: '소방관', price: 300 }, { id: 'pirate', name: '해적 선장', price: 300 },
     { id: 'hanbok', name: '한복', price: 350 }, { id: 'wizard', name: '마법사', price: 350 }, { id: 'space', name: '우주 비행사', price: 400 },
     { id: 'knight', name: '기사', price: 450 }, { id: 'king', name: '임금님', price: 500 },
@@ -947,7 +947,7 @@
   const PAL_CUTS = ['cut_portal', 'cut_jump', 'cut_rabbit_hurt', 'cut_pharmacy', 'cut_rabbit_happy']; // 단짝이 함께 나오는 그림
   const cutId = (c, p) => (PAL_CUTS.includes(c) && p !== 'byeol' ? `${c}_${p}` : c);
   const SUIT_WANT = '별을 더 모으면 이 옷을 입을 수 있어요!'; // 녹음된 대사 (tools/dump_lines.js)
-  const SUIT_EM = { rabbit: '🐰', dino: '🦖', chef: '👨‍🍳', fire: '🚒', pirate: '🏴‍☠️', hanbok: '🎎', wizard: '🧙', space: '🚀', knight: '🛡️', king: '👑' };
+  const SUIT_EM = { rabbit: '🐰', dino: '🦖', sport: '🎽', chef: '👨‍🍳', fire: '🚒', pirate: '🏴‍☠️', hanbok: '🎎', wizard: '🧙', space: '🚀', knight: '🛡️', king: '👑' };
   const artBusy = new Set(), artFails = {}, artEpoch = {};
   let artStop = ''; // 더 그릴 수 없는 까닭 (오늘 몫을 다 썼을 때 등)
   /** 이 캐릭터가 아직 못 받은 그림들, 그릴 차례대로 */
@@ -2862,6 +2862,7 @@
       <h2>보호자 화면</h2>
       <h3>📚 학습 요약</h3>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
+      ${window.Places && Places.weekHtml ? Places.weekHtml() : ''}
       <h3>🧾 결제 내역</h3>
       <div class="store" id="parentPay">${inAcc ? '<p class="store-note">불러오는 중이에요…</p>' : '<p class="store-note">로그인한 계정에서만 결제 내역을 볼 수 있어요.</p>'}</div>
       <h3>⏱️ 이용 시간</h3>
@@ -2883,6 +2884,8 @@
         <button class="big-btn" data-act="close">닫기</button>
       </div>`, {
       edu: () => { closeModal(); Village.parent(); },
+      bookmake: () => Places.bookOrder('open'),
+      bookcopy: (e) => Places.bookOrder('copy', e.currentTarget),
       send: () => openReportSend(),
       time: () => openTimeLimit(openParent),
       idv: () => openIdentity(openParent, false),

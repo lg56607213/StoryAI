@@ -327,3 +327,16 @@ button.gy-row:active { transform: scale(.98); }
 .ar-plush.got { background: #fff8e7; border-color: #ffc83d; color: #4a3426; }
 .ar-plush b { font-weight: 400; }
 .ar-plush em { font-style: normal; color: #d9661c; }
+/* 운동센터 로비 의식(준비운동 · 정수기 · 사물함) */
+.pk-btn.gy-move { font-size: 20px; padding: 10px 14px; }
+.gy-cup { display: grid; justify-items: center; gap: 4px; margin: 8px 0 12px; }
+.gy-cup i { font-size: 72px; font-style: normal; line-height: 1; }
+.gy-cup b { font-weight: 400; font-size: 20px; color: #4a3426; }
+.gy-lock { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; width: 100%; margin: 6px 0 10px; }
+.gy-lock img { height: 200px; width: 150px; object-fit: contain; border-radius: 16px; background: #eef6ff; }
+.gy-lock b { display: block; font-size: 20px; color: #4a3426; }
+.gy-lock em { display: block; font-style: normal; font-size: 14px; color: #d9661c; margin: 2px 0 6px; }
+.gy-lock p { margin: 0; font-size: 15px; color: #6a5440; }
+/* 보호자 화면: 이번 주 이야기책 */
+.pl-week-list .vp-talk { margin: 0 0 8px; }
+.pl-week-ic { letter-spacing: 2px; }

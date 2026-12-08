@@ -585,6 +585,21 @@ window.EP1_ART = {
 "w": 379,
 "h": 660
 },
+"hero_suit_sport": {
+"src": "assets/ep1/hero_suit_sport.webp",
+"w": 301,
+"h": 660
+},
+"hero_suit_sport_side": {
+"src": "assets/ep1/hero_suit_sport_side.webp",
+"w": 313,
+"h": 660
+},
+"hero_suit_sport_up": {
+"src": "assets/ep1/hero_suit_sport_up.webp",
+"w": 302,
+"h": 660
+},
 "suit_show_dino": {
 "src": "assets/ep1/suit_show_dino.webp",
 "w": 361,
@@ -633,6 +648,11 @@ window.EP1_ART = {
 "suit_show_fire": {
 "src": "assets/ep1/suit_show_fire.webp",
 "w": 376,
+"h": 660
+},
+"suit_show_sport": {
+"src": "assets/ep1/suit_show_sport.webp",
+"w": 314,
 "h": 660
 },
 "dish_bibimbap": {

@@ -367,6 +367,15 @@ for _id, _d, _h in [
 ]:
     wprop(_id, _d + ', no writing', 'green', _h)
 
+# ── 놀러 가기 2차: 운동센터 사물함 · 정수기, 게임월드 옆 관람차(받침과 바퀴를 따로 그려 바퀴만 돈다) ──
+for _id, _d, _h in [
+    ('gy_locker', 'a row of three tall gym lockers painted sky-blue with white doors, one door half open showing a folded white and blue sports shirt inside, a small wooden bench in front', 200),
+    ('gy_water', 'a kids water cooler: a tall white and blue dispenser with a big clear water jug on top, a blue tap and a stack of small paper cups beside it', 170),
+    ('ar_wheel_base', 'the stand of a small cheerful ferris wheel WITHOUT the wheel: two red steel A-frame legs meeting at a round yellow hub at the top, a low wooden boarding platform between the legs; the wheel ring and cabins are NOT drawn at all, only the empty frame, hub and platform', 420),
+    ('ar_wheel_ring', 'a ferris wheel seen exactly from the front, perfectly centered, with NO stand, legs or ground: a round red steel ring with yellow spokes and eight small pastel gondola cabins (pink, mint, yellow, sky-blue) hanging evenly around the rim, a yellow hub in the middle; the whole wheel is one complete circle', 330),
+]:
+    wprop(_id, _d + ', no writing', 'green', _h)
+
 
 def raw_path(i):
     return os.path.join(RAW, i + '.png')
