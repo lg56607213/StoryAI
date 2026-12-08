@@ -55,6 +55,7 @@ SEC = 0; window.Study.sounds().forEach((t) => add(t, 'narr')); // 기초 한글:
 SEC = 3;
 window.Play.lines().forEach((t) => add(t, 'narr'));
 window.Study.lines().forEach((t) => add(t, 'narr'));
+require('../mail.js'); window.Mail.lines().forEach((t) => add(t, 'narr')); // 우편함 안내·고정 문구
 // 영어 (english.js 의 lines) — 영어 글은 speaker 'en' · lang 'en' 으로 적어 둔다(원어민 목소리로 따로 녹음할 것). 우리말 안내는 narr
 require('../english_data.js'); require('../english.js');
 window.English.lines().forEach(([t, l]) => { if (l !== 'en') return add(t, 'narr'); const c = clean(t); if (c && !out.has(`en|${c}`)) out.set(`en|${c}`, { text: c, speaker: 'en', lang: 'en' }); });

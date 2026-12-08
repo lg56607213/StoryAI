@@ -114,3 +114,6 @@ CREATE TABLE IF NOT EXISTS reports (
   updated INTEGER NOT NULL,
   PRIMARY KEY (user_id, hero)
 );
+
+-- 우편함 (migrations/0007_mail.sql): orders.claimed_at(별 우편을 받은 때), users.nick(우편 이름)·users.mail_off(친구 우편 끔),
+-- mail(결제한 별 우편 · 친구 우편), friends(서로 추가한 사이만 우편). 새 DB 에는 이 파일 뒤에 0007 을 적용한다.

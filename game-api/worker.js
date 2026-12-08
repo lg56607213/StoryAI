@@ -72,7 +72,7 @@ async function me(env, user, headers) {
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
   const pay = await payRow(env, user.id);
-  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0}},"time":${JSON.stringify(await timeInfo(env, user.id))},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0},"mail":${await mailUnread(env, user.id)},"mailOff":${await mailOffOf(env, user.id)}},"time":${JSON.stringify(await timeInfo(env, user.id))},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
 }
 
 // ── 충전한 별 (star_ledger) ──
@@ -145,7 +145,8 @@ async function adminCredit(req, env) {
 // ── 결제: 별 충전 · 이야기 이용권 (orders, user_pay — migrations/0003) ──
 // 돈은 이 서버가 받지 않는다. 주문만 적어 두고, 결제창·승인 확인·취소는 홈페이지 결제 서버(api.todayhero.co.kr)가 한다.
 //   보호자가 사기 → /api/pay/gate (덧셈 문제를 낸다) → /api/pay/start (답과 토큰 확인, 주문 적기) → 결제 서버에 결제창 값을 받아 브라우저로 돌려준다
-//   결제가 끝나면 결제 서버가 /api/admin/pay/grant 를 불러 별·이용권을 준다 (주문 하나에 한 번).
+//   결제가 끝나면 결제 서버가 /api/admin/pay/grant 를 불러 별은 우편함(mail)으로 보내고, 이용권은 바로 준다 (주문 하나에 한 번).
+//   별 우편은 아이가 '받기' 해야 장부에 들어간다. 받기 전 7일 안에는 보호자가 우편함에서 청약철회(/api/mail/withdraw → 결제 서버 /api/game/pay/withdraw)를 할 수 있다.
 //   환불은 관리자 화면에서: /api/admin/pay/quote 로 돌려줄 값을 묻고, 카드 취소 뒤 /api/admin/pay/refund 로 적는다.
 // vars 의 PAY_ENABLED 가 "1" 이 아니면 주문을 받지 않는다 (게임의 flags.js 와 함께 켜야 한다).
 // 값은 hero-adventure/game.js 의 STAR_PACKS·PASS, 결제 서버의 GameProduct 와 같아야 한다.
@@ -387,9 +388,10 @@ async function adminGrant(req, env) {
     if (!o) return fail(400, 'order', '없는 주문이에요.');
     if (b.amount !== o.won) return fail(409, 'amount', '주문한 값과 결제한 값이 달라요.');
     const t = Date.now(), pending = "EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'pending')";
+    // 별은 우편으로 보낸다. 아이가 우편을 '받기' 하면 그때 장부에 들어가고(mailClaim), 받기 전에는 보호자가 청약철회를 할 수 있다.
     const give = o.stars
-      ? [env.DB.prepare(`INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) SELECT ?2, ?3, 'credit', ?1, ?4, ?5 WHERE ${pending} ON CONFLICT(idem) DO NOTHING`)
-        .bind(id, o.user_id, o.stars, `order:${id}`, t)]
+      ? [env.DB.prepare(`INSERT INTO mail (to_user, kind, order_id, stars, created) SELECT ?2, 'pay', ?1, ?3, ?4 WHERE ${pending} ON CONFLICT(order_id) DO NOTHING`)
+        .bind(id, o.user_id, o.stars, t)]
       : [env.DB.prepare('INSERT INTO user_pay (user_id) VALUES (?1) ON CONFLICT(user_id) DO NOTHING').bind(o.user_id),
         env.DB.prepare(`UPDATE user_pay SET premium_until = MAX(premium_until, ?3) + ?4 WHERE user_id = ?2 AND ${pending}`).bind(id, o.user_id, t, o.days * DAY)];
     const out = await env.DB.batch(give.concat(env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?2 WHERE id = ?1 AND status = 'pending'").bind(id, t)));
@@ -406,10 +408,13 @@ async function quoteOf(env, o) {
   const base = { order: o.id, login: o.login, product: o.product, paidWon: o.won, status: o.status, stars: 0, won: 0, days: 0 };
   if (o.status !== 'paid') return Object.assign(base, { reason: o.status === 'refunded' ? '이미 환불한 주문이에요.' : '결제가 끝나지 않은 주문이에요.' });
   const within = Date.now() - o.paid_at <= REFUND_DAYS * DAY;
+  if (o.stars && !o.claimed_at) { // 우편을 아직 받지 않았다 = 장부에 들어간 별이 없다
+    return Object.assign(base, { stars: o.stars, won: o.won, unclaimed: true, reason: within ? '우편을 아직 받지 않아서 모두 돌려줘요 (청약철회).' : '우편을 아직 받지 않았어요. 청약철회 기간(7일)은 지났지만 받은 별이 없어 모두 돌려줄 수 있어요.' });
+  }
   if (o.stars) {
     const left = Math.max(0, Math.min(o.stars, await paidOf(env, o.user_id)));
     const won = Math.min(o.won, Math.floor(left * o.won / o.stars));
-    return Object.assign(base, { stars: left, won, reason: left === o.stars ? (within ? '쓰지 않아서 모두 환불해요.' : '남은 충전 별이 그대로라 모두 환불해요.') : left ? `쓰고 남은 충전 별 ${left}개만큼 환불해요.` : '남은 충전 별이 없어서 환불할 것이 없어요.' });
+    return Object.assign(base, { stars: left, won, reason: '우편을 받은 주문이라 청약철회 대상은 아니에요(관리자 판단으로만 환불). ' + (left === o.stars ? (within ? '쓰지 않아서 모두 환불해요.' : '남은 충전 별이 그대로라 모두 환불해요.') : left ? `쓰고 남은 충전 별 ${left}개만큼 환불해요.` : '남은 충전 별이 없어서 환불할 것이 없어요.') });
   }
   const pay = await payRow(env, o.user_id), used = (pay.pass_used || 0) >= o.paid_at;
   if (within && !used) return Object.assign(base, { won: o.won, days: o.days, reason: '7일 안이고 이용권으로 연 이야기가 없어서 모두 환불해요.' });
@@ -440,19 +445,214 @@ async function adminRefund(req, env) {
     if (o.status === 'refunded') return json({ ok: true, done: false, again: true, won: o.refund_won, stars: o.refund_stars });
     if (o.status !== 'paid') return fail(409, 'state', '결제가 끝나지 않은 주문이에요.');
     if (b.won > o.won) return fail(409, 'amount', '결제한 값보다 많이 환불할 수 없어요.');
-    const stars = o.stars ? Math.max(0, Math.min(o.stars, Number.isInteger(b.stars) ? b.stars : 0)) : 0;
-    const t = Date.now(), paidNow = "EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'paid')";
-    const take = o.stars
-      ? [env.DB.prepare(`INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) SELECT ?2, -MIN(?3, MAX(0, (SELECT COALESCE(SUM(amount), 0) FROM star_ledger WHERE user_id = ?2))), 'refund', ?1, ?4, ?5 WHERE ${paidNow} ON CONFLICT(idem) DO NOTHING`)
-        .bind(id, o.user_id, stars, `refund:${id}`, t)]
-      : [env.DB.prepare(`UPDATE user_pay SET premium_until = MAX(?3, premium_until - ?4) WHERE user_id = ?2 AND ${paidNow}`).bind(id, o.user_id, t, o.days * DAY)];
-    const out = await env.DB.batch(take.concat(env.DB.prepare("UPDATE orders SET status = 'refunded', refund_won = ?2, refund_stars = ?3, refunded_at = ?4 WHERE id = ?1 AND status = 'paid'").bind(id, b.won, stars, t)));
-    const done = !!out[out.length - 1].meta.changes;
-    return json({ ok: true, done, again: !done, won: b.won, stars, paid: await paidOf(env, o.user_id) });
+    const r = await recordRefund(env, o, b.won, b.stars);
+    return json(Object.assign({ ok: true, again: !r.done }, r, { paid: await paidOf(env, o.user_id) }));
   } catch (e) {
     if (noTable(e)) return payOff();
     throw e;
   }
+}
+/** 환불을 장부에 적는다. 별 주문은 우편을 받았는지에 따라 다르다:
+    받기 전 — 장부에 들어간 별이 없으니 빼지 않고 우편만 거둔다(청약철회). 받은 뒤 — 남은 충전 별까지만 뺀다.
+    받았는지는 같은 묶음 안에서 다시 보므로, 그 사이에 받기를 눌러도 두 가지가 섞이지 않는다. */
+async function recordRefund(env, o, won, wantStars) {
+  const id = o.id, t = Date.now(), paidNow = "EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'paid')";
+  const stars = o.stars ? (o.claimed_at ? Math.max(0, Math.min(o.stars, Number.isInteger(wantStars) ? wantStars : 0)) : o.stars) : 0;
+  const take = o.stars
+    ? [env.DB.prepare(`INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) SELECT ?2, -MIN(?3, MAX(0, (SELECT COALESCE(SUM(amount), 0) FROM star_ledger WHERE user_id = ?2))), 'refund', ?1, ?4, ?5 WHERE ${paidNow} AND (SELECT claimed_at FROM orders WHERE id = ?1) IS NOT NULL ON CONFLICT(idem) DO NOTHING`)
+      .bind(id, o.user_id, stars, `refund:${id}`, t),
+      env.DB.prepare(`UPDATE mail SET gone_at = ?2 WHERE order_id = ?1 AND claimed_at IS NULL AND ${paidNow}`).bind(id, t)]
+    : [env.DB.prepare(`UPDATE user_pay SET premium_until = MAX(?3, premium_until - ?4) WHERE user_id = ?2 AND ${paidNow}`).bind(id, o.user_id, t, o.days * DAY)];
+  const out = await env.DB.batch(take.concat(env.DB.prepare("UPDATE orders SET status = 'refunded', refund_won = ?2, refund_stars = ?3, refunded_at = ?4 WHERE id = ?1 AND status = 'paid'").bind(id, won, stars, t)));
+  return { done: !!out[out.length - 1].meta.changes, won, stars };
+}
+
+// ── 우편함 (migrations/0007_mail.sql) ──
+// 결제한 별이 오는 곳이자, 서로 친구로 추가한 아이끼리 짧은 우편을 주고받는 곳. 실시간 대화가 아니라 우편이다.
+// 지키는 것: 서로 추가한 친구만 · 글은 60자, 전화번호·주소·링크·욕은 막음 · 하루 30통 · 보호자가 끌 수 있음(users.mail_off) · 90일 지난 우편은 지움.
+const NICK = /^[가-힣a-zA-Z0-9]{2,8}$/;
+const POST_DAY = 30, MAIL_KEEP = 90 * DAY, MAIL_LEN = 60;
+const BAD = ['시발', '씨발', '씨바', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '개새', '새끼', '존나', 'ㅈㄴ', '좆', '미친', 'ㅁㅊ', '닥쳐', '꺼져', '죽어', '죽을래', '섹스', 'fuck', 'shit', 'sex', 'bitch'];
+const badText = (s) => { const k = String(s).toLowerCase().replace(/[\s._\-~!?·,]/g, ''); return BAD.some((w) => k.includes(w)); };
+/** 아이 글 거르기: 이유가 있으면 그 말을, 괜찮으면 '' */
+function mailBlock(s) {
+  const t = String(s || '');
+  if (/\d[\d\s\-.)(]{2,}\d/.test(t) || /[일이삼사오육칠팔구공영]{4,}/.test(t)) return '숫자(전화번호 같은 것)는 우편에 쓸 수 없어요.';
+  if (/https?:|www\.|\.(com|net|kr|io|me)\b|@|카톡|kakao|instagram|인스타|유튜브|youtube|주소|동\s*\d+\s*호/i.test(t)) return '주소·연락처·링크는 우편에 쓸 수 없어요.';
+  if (badText(t)) return '고운 말로 다시 써 볼까요?';
+  return '';
+}
+const STICKERS = ['😀', '😍', '🥰', '😂', '😮', '😢', '👍', '👏', '🎉', '🎂', '🌈', '⭐', '❤️', '🌸', '🐶', '🐱', '🦖', '🚗', '⚽', '🍦'];
+const nickOf = (env, userId) => env.DB.prepare('SELECT nick FROM users WHERE id = ?1').bind(userId).first().then((r) => (r && r.nick) || '');
+async function mailUnread(env, userId) {
+  try {
+    const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM mail WHERE to_user = ?1 AND gone_at IS NULL AND (read_at IS NULL OR (kind = 'pay' AND claimed_at IS NULL))").bind(userId).first();
+    const a = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends f WHERE f.friend_id = ?1 AND f.state = 1 AND NOT EXISTS (SELECT 1 FROM friends g WHERE g.user_id = ?1 AND g.friend_id = f.user_id)").bind(userId).first();
+    return (r ? r.n : 0) + (a ? a.n : 0);
+  } catch (e) {
+    if (noTable(e) || /no such column/i.test(String(e && e.message || e))) return 0;
+    throw e;
+  }
+}
+const mailOff = () => fail(503, 'off', '우편함이 아직 준비되지 않았어요.');
+/** 보호자가 친구 우편을 껐는지 (표가 아직 없으면 false — 로그인은 그대로 되게 따로 읽는다) */
+async function mailOffOf(env, userId) {
+  try { const r = await env.DB.prepare('SELECT mail_off FROM users WHERE id = ?1').bind(userId).first(); return !!(r && r.mail_off); } catch (e) { return false; }
+}
+/** 우편함 전체: 내 우편 이름, 받은 우편, 친구, 친구 신청 */
+async function mailList(env, user) {
+  try {
+    const now = Date.now();
+    await env.DB.prepare("DELETE FROM mail WHERE to_user = ?1 AND kind = 'msg' AND created < ?2").bind(user.id, now - MAIL_KEEP).run();
+    const me = await env.DB.prepare('SELECT nick, mail_off FROM users WHERE id = ?1').bind(user.id).first();
+    const items = await env.DB.prepare(`SELECT m.id, m.kind, m.stars, m.body, m.sticker, m.created, m.read_at, m.claimed_at, m.lock_at, u.nick AS from_nick,
+        o.status AS o_status, o.paid_at AS o_paid, o.won AS o_won
+      FROM mail m LEFT JOIN users u ON u.id = m.from_user LEFT JOIN orders o ON o.id = m.order_id
+      WHERE m.to_user = ?1 AND m.gone_at IS NULL ORDER BY (m.kind = 'pay' AND m.claimed_at IS NULL) DESC, m.created DESC LIMIT 60`).bind(user.id).all();
+    const fr = await env.DB.prepare(`SELECT u.nick, f.created, EXISTS (SELECT 1 FROM friends g WHERE g.user_id = f.friend_id AND g.friend_id = ?1 AND g.state = 1) AS mutual, u.mail_off AS off
+      FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ?1 AND f.state = 1 ORDER BY f.created`).bind(user.id).all();
+    const asks = await env.DB.prepare(`SELECT u.nick FROM friends f JOIN users u ON u.id = f.user_id
+      WHERE f.friend_id = ?1 AND f.state = 1 AND u.nick IS NOT NULL AND NOT EXISTS (SELECT 1 FROM friends g WHERE g.user_id = ?1 AND g.friend_id = f.user_id) ORDER BY f.created DESC LIMIT 20`).bind(user.id).all();
+    return json({
+      nick: (me && me.nick) || '', off: !!(me && me.mail_off), stickers: STICKERS, keepDays: REFUND_DAYS,
+      items: items.results.map((m) => ({
+        id: m.id, kind: m.kind, from: m.from_nick || '', stars: m.stars, body: m.body || '', sticker: m.sticker || '', created: m.created,
+        read: !!m.read_at, claimed: !!m.claimed_at, busy: !!m.lock_at, won: m.o_won || 0,
+        withdraw: m.kind === 'pay' && !m.claimed_at && !m.lock_at && m.o_status === 'paid' && now - m.o_paid <= REFUND_DAYS * DAY,
+        until: m.kind === 'pay' && m.o_paid ? m.o_paid + REFUND_DAYS * DAY : 0,
+      })),
+      friends: fr.results.map((f) => ({ nick: f.nick, mutual: !!f.mutual, off: !!f.off })),
+      asks: asks.results.map((a) => a.nick),
+    });
+  } catch (e) {
+    if (noTable(e) || /no such column/i.test(String(e && e.message || e))) return mailOff();
+    throw e;
+  }
+}
+const mailId = (b) => (Number.isInteger(b.id) && b.id > 0 ? b.id : 0);
+async function mailRead(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (!mailId(b)) return fail(400, 'bad', '우편을 찾지 못했어요.');
+  await env.DB.prepare('UPDATE mail SET read_at = ?3 WHERE id = ?1 AND to_user = ?2 AND read_at IS NULL').bind(b.id, user.id, Date.now()).run();
+  return json({ ok: true, unread: await mailUnread(env, user.id) });
+}
+/** 결제한 별 우편 받기 — 받는 순간 장부에 들어가고, 이때부터 청약철회가 안 된다. 받는 일과 표시를 한 묶음으로 한다. */
+async function mailClaim(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (!mailId(b)) return fail(400, 'bad', '우편을 찾지 못했어요.');
+  const m = await env.DB.prepare("SELECT id, order_id, stars, claimed_at, lock_at, gone_at FROM mail WHERE id = ?1 AND to_user = ?2 AND kind = 'pay'").bind(b.id, user.id).first();
+  if (!m || m.gone_at) return fail(400, 'gone', '없는 우편이에요.');
+  if (m.claimed_at) return json({ ok: true, again: true, stars: m.stars, paid: await paidOf(env, user.id), unread: await mailUnread(env, user.id) });
+  if (m.lock_at) return fail(409, 'busy', '청약철회를 처리하고 있는 우편이에요.');
+  const t = Date.now(), open = "EXISTS (SELECT 1 FROM mail WHERE id = ?1 AND claimed_at IS NULL AND lock_at IS NULL AND gone_at IS NULL) AND EXISTS (SELECT 1 FROM orders WHERE id = ?2 AND status = 'paid')";
+  const out = await env.DB.batch([
+    env.DB.prepare(`INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) SELECT ?3, ?4, 'credit', ?2, ?5, ?6 WHERE ${open} ON CONFLICT(idem) DO NOTHING`)
+      .bind(m.id, m.order_id, user.id, m.stars, `order:${m.order_id}`, t),
+    env.DB.prepare('UPDATE orders SET claimed_at = ?2 WHERE id = ?1 AND claimed_at IS NULL AND EXISTS (SELECT 1 FROM star_ledger WHERE idem = ?3)').bind(m.order_id, t, `order:${m.order_id}`),
+    env.DB.prepare('UPDATE mail SET claimed_at = ?2, read_at = COALESCE(read_at, ?2) WHERE id = ?1 AND claimed_at IS NULL AND EXISTS (SELECT 1 FROM star_ledger WHERE idem = ?3)').bind(m.id, t, `order:${m.order_id}`),
+  ]);
+  if (!out[2].meta.changes) return fail(409, 'gone', '받을 수 없는 우편이에요. 결제가 취소되었는지 확인해 주세요.');
+  return json({ ok: true, stars: m.stars, paid: await paidOf(env, user.id), unread: await mailUnread(env, user.id) });
+}
+/** 청약철회 (보호자 확인 덧셈을 거친다). 받지 않은 별 우편만, 결제한 날부터 7일 안에.
+    먼저 우편을 잠가 그동안 받기를 막고, 결제 서버에 카드 취소를 맡긴다. 결제 서버가 취소 뒤 /api/admin/pay/refund 로 장부를 적는다. */
+async function mailWithdraw(req, env, user) {
+  if (!env.ADMIN_TOKEN) return payOff();
+  const b = await req.json().catch(() => ({}));
+  if (!mailId(b)) return fail(400, 'bad', '우편을 찾지 못했어요.');
+  const bad = await checkGate(env, user, b.gate);
+  if (bad) return bad;
+  const m = await env.DB.prepare("SELECT id, order_id, claimed_at, lock_at, gone_at FROM mail WHERE id = ?1 AND to_user = ?2 AND kind = 'pay'").bind(b.id, user.id).first();
+  if (!m || m.gone_at) return fail(400, 'gone', '없는 우편이에요.');
+  if (m.claimed_at) return fail(409, 'claimed', '우편을 받은 뒤에는 청약철회를 할 수 없어요.');
+  const o = await orderOf(env, m.order_id);
+  if (!o || o.status !== 'paid') return fail(409, 'state', '청약철회할 수 없는 주문이에요.');
+  if (Date.now() - o.paid_at > REFUND_DAYS * DAY) return fail(409, 'late', `청약철회는 결제한 날부터 ${REFUND_DAYS}일 안에만 할 수 있어요. 고객센터로 알려 주세요.`);
+  const lock = await env.DB.prepare('UPDATE mail SET lock_at = ?2 WHERE id = ?1 AND claimed_at IS NULL AND lock_at IS NULL AND gone_at IS NULL').bind(m.id, Date.now()).run();
+  if (!lock.meta.changes) return fail(409, 'busy', '이미 처리하고 있어요. 잠시 뒤에 다시 열어 보세요.');
+  let r, data = null;
+  try {
+    r = await fetch(`${backend(env) || 'https://api.todayhero.co.kr'}/api/game/pay/withdraw`, {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` }, body: JSON.stringify({ orderNo: m.order_id }),
+    });
+    data = await r.json().catch(() => null);
+  } catch (e) {
+    r = null;
+  }
+  const now = await orderOf(env, m.order_id);
+  if (now && now.status === 'refunded') return json({ ok: true, won: now.refund_won, unread: await mailUnread(env, user.id) });
+  if (r && r.ok && data && data.status === 'REFUNDED') { // 카드 취소는 됐는데 장부 적기가 늦은 때 — 여기서 적는다
+    await recordRefund(env, now, now.won, now.stars);
+    return json({ ok: true, won: now.won, unread: await mailUnread(env, user.id) });
+  }
+  if (r && (r.status === 400 || r.status === 409)) { // 취소가 확실히 안 된 때만 잠금을 푼다
+    await env.DB.prepare('UPDATE mail SET lock_at = NULL WHERE id = ?1').bind(m.id).run();
+    return fail(409, 'refuse', (data && data.message) || '청약철회를 하지 못했어요. 고객센터로 알려 주세요.');
+  }
+  console.log('withdraw', m.order_id, r && r.status, JSON.stringify(data).slice(0, 200));
+  return fail(502, 'pending', '청약철회를 처리하는 중이에요. 결과가 늦어지면 고객센터로 알려 주세요.');
+}
+async function mailNick(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const nick = String(b.nick || '').trim();
+  if (!NICK.test(nick)) return fail(400, 'nick', '우편 이름은 한글·영어·숫자 2~8자로 적어 주세요.');
+  if (badText(nick)) return fail(400, 'nick', '다른 이름으로 지어 볼까요?');
+  if (await bump(env, `nk:${user.id}:${dayKey()}`, 2 * DAY) > 5) return fail(429, 'many', '오늘은 이름을 더 바꿀 수 없어요.');
+  try {
+    await env.DB.prepare('UPDATE users SET nick = ?2 WHERE id = ?1').bind(user.id, nick).run();
+  } catch (e) {
+    if (/UNIQUE/i.test(String(e && e.message || e))) return fail(409, 'taken', '이미 다른 친구가 쓰는 이름이에요. 뒤에 숫자를 붙여 볼까요?');
+    throw e;
+  }
+  return json({ ok: true, nick });
+}
+const userByNick = (env, nick) => (NICK.test(nick) ? env.DB.prepare('SELECT id, nick, mail_off FROM users WHERE nick = ?1').bind(nick).first() : Promise.resolve(null));
+/** 친구 추가(add) · 빼기(remove = 받지 않기). 친구 신청 거절도 remove 다. */
+async function mailFriend(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const op = b.op === 'remove' ? 'remove' : 'add', them = await userByNick(env, String(b.nick || '').trim());
+  if (!them) return fail(404, 'nobody', '그런 우편 이름을 가진 친구가 없어요. 글자를 다시 확인해 주세요.');
+  if (them.id === user.id) return fail(400, 'self', '나는 친구로 추가할 수 없어요.');
+  if (op === 'add') {
+    if (!await nickOf(env, user.id)) return fail(400, 'nonick', '먼저 내 우편 이름을 지어 주세요.');
+    if (await bump(env, `fa:${user.id}:${dayKey()}`, 2 * DAY) > 20) return fail(429, 'many', '오늘은 친구를 더 추가할 수 없어요.');
+  }
+  await env.DB.prepare('INSERT INTO friends (user_id, friend_id, state, created) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(user_id, friend_id) DO UPDATE SET state = ?3')
+    .bind(user.id, them.id, op === 'add' ? 1 : 2, Date.now()).run();
+  const back = await env.DB.prepare('SELECT state FROM friends WHERE user_id = ?1 AND friend_id = ?2').bind(them.id, user.id).first();
+  return json({ ok: true, nick: them.nick, mutual: op === 'add' && !!back && back.state === 1 });
+}
+async function mailSend(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const them = await userByNick(env, String(b.to || '').trim());
+  if (!them) return fail(404, 'nobody', '그런 친구가 없어요.');
+  const me = await env.DB.prepare('SELECT nick, mail_off FROM users WHERE id = ?1').bind(user.id).first();
+  if (!me || !me.nick) return fail(400, 'nonick', '먼저 내 우편 이름을 지어 주세요.');
+  if (me.mail_off) return fail(403, 'off', '보호자가 친구 우편을 꺼 두었어요.');
+  const both = await env.DB.prepare('SELECT COUNT(*) AS n FROM friends WHERE ((user_id = ?1 AND friend_id = ?2) OR (user_id = ?2 AND friend_id = ?1)) AND state = 1').bind(user.id, them.id).first();
+  if (!both || both.n < 2) return fail(403, 'friend', `${them.nick}도 나를 친구로 추가해야 우편을 주고받을 수 있어요.`);
+  if (them.mail_off) return fail(403, 'their', '지금은 이 친구에게 우편을 보낼 수 없어요.');
+  const body = String(b.body || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAIL_LEN);
+  const sticker = STICKERS.includes(b.sticker) ? b.sticker : '';
+  if (!body && !sticker) return fail(400, 'empty', '스티커나 글을 하나 골라 주세요.');
+  const why = mailBlock(body);
+  if (why) return fail(400, 'block', why);
+  if (await bump(env, `ms:${user.id}:${dayKey()}`, 2 * DAY) > POST_DAY) return fail(429, 'many', '오늘은 우편을 많이 보냈어요. 내일 또 보내요!');
+  await env.DB.prepare("INSERT INTO mail (to_user, from_user, kind, body, sticker, created) VALUES (?1, ?2, 'msg', ?3, ?4, ?5)").bind(them.id, user.id, body, sticker, Date.now()).run();
+  return json({ ok: true, to: them.nick });
+}
+async function mailDelete(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (!mailId(b)) return fail(400, 'bad', '우편을 찾지 못했어요.');
+  // 받지 않은 별 우편은 지울 수 없다(받거나 청약철회만)
+  await env.DB.prepare("UPDATE mail SET gone_at = ?3 WHERE id = ?1 AND to_user = ?2 AND (kind = 'msg' OR claimed_at IS NOT NULL)").bind(b.id, user.id, Date.now()).run();
+  return json({ ok: true, unread: await mailUnread(env, user.id) });
+}
+/** 보호자 화면: 친구 우편 켜기·끄기 */
+async function mailSetOff(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  await env.DB.prepare('UPDATE users SET mail_off = ?2 WHERE id = ?1').bind(user.id, b.off ? 1 : 0).run();
+  return json({ ok: true, off: !!b.off });
 }
 
 const LOGIN = /^[a-z0-9_]{4,20}$/, HASH = /^[0-9a-f]{64}$/;
@@ -1143,6 +1343,16 @@ export default {
       if (path === '/api/pay/start' && m === 'POST') return await payStart(req, env, user);
       if (path === '/api/pay/history' && m === 'GET') return await payHistory(env, user);
       if (path === '/api/pass/use' && m === 'POST') return await passUse(env, user);
+      if (path === '/api/mail' && m === 'GET') return await mailList(env, user);
+      if (path === '/api/mail/count' && m === 'GET') return json({ unread: await mailUnread(env, user.id), paid: await paidOf(env, user.id) });
+      if (path === '/api/mail/read' && m === 'POST') return await mailRead(req, env, user);
+      if (path === '/api/mail/claim' && m === 'POST') return await mailClaim(req, env, user);
+      if (path === '/api/mail/withdraw' && m === 'POST') return await mailWithdraw(req, env, user);
+      if (path === '/api/mail/nick' && m === 'POST') return await mailNick(req, env, user);
+      if (path === '/api/mail/friend' && m === 'POST') return await mailFriend(req, env, user);
+      if (path === '/api/mail/send' && m === 'POST') return await mailSend(req, env, user);
+      if (path === '/api/mail/delete' && m === 'POST') return await mailDelete(req, env, user);
+      if (path === '/api/mail/off' && m === 'POST') return await mailSetOff(req, env, user);
       if (path === '/api/report/mail' && m === 'POST') return await reportMail(req, env, user, url);
       if (path === '/api/report/settings' && m === 'POST') return await reportSettings(req, env, user);
       const p = path.split('/'); // ['', 'api', 'hero'|'art', hero, art id]

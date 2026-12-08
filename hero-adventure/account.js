@@ -284,6 +284,17 @@
     payHistory: () => api('GET', '/api/pay/history'),
     // 이용권으로만 열리는 이야기에 들어갔다고 알린다 (환불 기준에 쓰인다). 실패해도 놀이는 그대로 한다.
     passUse: () => api('POST', '/api/pass/use').catch(() => null),
+    // 우편함 (mail.js): 결제한 별 우편 받기·청약철회, 친구 우편. unread 를 user.mail 에 맞춰 둔다(상단 우편 단추의 숫자).
+    mail: () => api('GET', '/api/mail'),
+    mailCount: () => api('GET', '/api/mail/count'),
+    mailRead: (id) => api('POST', '/api/mail/read', { id }).then((r) => { if (st.user) st.user.mail = r.unread; return r; }),
+    mailClaim: (id) => api('POST', '/api/mail/claim', { id }).then((r) => { if (st.user) { st.user.paid = r.paid; st.user.mail = r.unread; } return r; }),
+    mailWithdraw: (id, gate) => api('POST', '/api/mail/withdraw', { id, gate }).then((r) => { if (st.user) st.user.mail = r.unread; return r; }),
+    mailNick: (nick) => api('POST', '/api/mail/nick', { nick }),
+    mailFriend: (nick, op) => api('POST', '/api/mail/friend', { nick, op }),
+    mailSend: (to, sticker, body) => api('POST', '/api/mail/send', { to, sticker, body }),
+    mailDelete: (id) => api('POST', '/api/mail/delete', { id }).then((r) => { if (st.user) st.user.mail = r.unread; return r; }),
+    mailOff: (off) => api('POST', '/api/mail/off', { off }),
     // 사진은 올리지 않는다 (서버도 받지 않는다)
     // 보호자 내역: 올리기(링크를 받는다) · 설정 읽기 · 이메일로 보내기(보호자 이메일·매주 받기 저장)
     putReport: (id, name, html) => api('PUT', `/api/report/${id}`, { name, html }),

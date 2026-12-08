@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="play.css">
   <link rel="stylesheet" href="village.css">
   <link rel="stylesheet" href="places.css">
+  <link rel="stylesheet" href="mail.css">
 </head>
 <body>
 
@@ -97,6 +98,7 @@
     <header class="hud">
       <button class="me-card" data-go="heroes" aria-label="캐릭터 바꾸기"><span id="modesHero" class="me-hero"></span><span class="me-text"><b id="modesName"></b><small id="modesLv" class="lv-chip"></small></span><i class="me-swap" aria-hidden="true">⇄</i></button>
       <div class="hud-right">
+        <button class="round-btn mail-btn" aria-label="우편함" hidden>📮<i class="mail-n" hidden></i></button>
         <span class="star-pill" role="button" tabindex="0"><i>⭐</i><b id="modesStars">0</b></span>
         <button id="btnWardrobe" class="round-btn" aria-label="옷장">👒</button>
         <button id="btnBook2" class="round-btn" aria-label="스티커 도감">📒</button>
@@ -158,6 +160,7 @@
       <button id="townBack" class="round-btn" aria-label="돌아가기">←</button>
       <div id="townTitle" class="bar-title"></div>
       <div class="hud-right">
+        <button class="round-btn mail-btn" aria-label="우편함" hidden>📮<i class="mail-n" hidden></i></button>
         <span class="star-pill" aria-label="별" role="button" tabindex="0"><i>⭐</i><b id="townStars">0</b></span>
       </div>
     </header>
@@ -442,6 +445,7 @@
   <script src="en_boot.js"></script>
   <script src="flags.js"></script>
   <script src="account.js"></script>
+  <script src="mail.js"></script>
   <script src="game.js"></script>
   <script>
     // 타이틀의 친구 얼굴

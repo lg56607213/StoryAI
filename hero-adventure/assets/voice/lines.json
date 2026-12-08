@@ -3015,6 +3015,126 @@
   "pri": 3
  },
  {
+  "text": "우편함이에요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "별이 우편으로 왔어요! 받기를 눌러 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "별을 받았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구들이 나를 찾을 우편 이름을 지어 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구 하자는 우편이 왔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이제 우편을 주고받을 수 있어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구도 나를 추가하면 우편을 주고받을 수 있어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "누구에게 보낼까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "스티커를 골라 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우편을 보냈어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아직 우편이 없어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "보호자가 친구 우편을 꺼 두었어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "안녕! 반가워",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "같이 놀자!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 정말 재미있었어",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내일 어린이집에서 만나",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "보고 싶어",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "고마워!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "미안해",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "사랑해",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "생일 축하해!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "최고야!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘 자",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "힘내!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "dog",
   "speaker": "en",
   "lang": "en"
@@ -10376,11 +10496,6 @@
  },
  {
   "text": "아직 추억이 없어요. 단짝과 처음 한 일이 여기에 모여요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "고마워!",
   "speaker": "narr",
   "pri": 1
  },
@@ -18111,11 +18226,6 @@
  },
  {
   "text": "안녕! 나도 놀러 왔어!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "같이 놀자!",
   "speaker": "narr",
   "pri": 3
  },

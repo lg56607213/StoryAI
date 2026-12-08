@@ -722,7 +722,7 @@
     else if (screen === 'modes') { if (save.hero) renderModes(); else go('title'); }
     else if (screen === 'setup') refreshSetup();
   }
-  function onMe(me) { if (SAFE.includes(screen)) adopt(me); else pendingMe = me; }
+  function onMe(me) { if (window.Mail) Mail.badge(me && me.user ? me.user.mail || 0 : 0); if (SAFE.includes(screen)) adopt(me); else pendingMe = me; }
   /** 로그인 상태를 받았다. 계정의 캐릭터와 이 기기의 캐릭터를 맞춘다(새것이 이긴다). */
   function adopt(me, quiet) {
     pendingMe = null; artStop = '';
@@ -2863,6 +2863,7 @@
       <h3>📚 학습 요약</h3>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
       ${window.Places && Places.weekHtml ? Places.weekHtml() : ''}
+      ${window.Mail && inAcc ? `<h3>📮 친구 우편</h3><p class="store-note">서로 친구로 추가한 아이끼리 스티커와 짧은 글을 주고받아요(우편 이름으로 찾음). 전화번호·주소·링크·욕은 보낼 수 없고 하루 30통까지예요.</p><div class="btns"><button class="big-btn ghost small" data-act="mailoff">${AC.user.mailOff ? '🔒 친구 우편이 꺼져 있어요 · 켜기' : '✅ 친구 우편이 켜져 있어요 · 끄기'}</button></div>` : ''}
       <h3>🧾 결제 내역</h3>
       <div class="store" id="parentPay">${inAcc ? '<p class="store-note">불러오는 중이에요…</p>' : '<p class="store-note">로그인한 계정에서만 결제 내역을 볼 수 있어요.</p>'}</div>
       <h3>⏱️ 이용 시간</h3>
@@ -2885,6 +2886,7 @@
       </div>`, {
       edu: () => { closeModal(); Village.parent(); },
       bookmake: () => Places.bookOrder('open'),
+      mailoff: async (e) => { const b = e.currentTarget, off = !AC.user.mailOff; try { await AC.mailOff(off); AC.user.mailOff = off; b.textContent = off ? '🔒 친구 우편이 꺼져 있어요 · 켜기' : '✅ 친구 우편이 켜져 있어요 · 끄기'; } catch (err) { b.textContent = err.message || '바꾸지 못했어요.'; } },
       bookcopy: (e) => Places.bookOrder('copy', e.currentTarget),
       send: () => openReportSend(),
       time: () => openTimeLimit(openParent),
@@ -3022,15 +3024,16 @@
       <div class="store">
         <h3>별 충전</h3>
         ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span>${priceTag(p)}${buy(`stars${p.n}`)}</div>`).join('')}
-        <p class="store-note">별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
+        <p class="store-note">결제한 별은 <b>📮 우편함</b>으로 와요. 우편을 받으면 충전한 별이 돼요. 별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
         <h3>이야기 이용권</h3>
         <div class="store-row"><span>📖 이야기 전체 이용 · 1개월<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편 · ${PASS.days}일 동안</small></span>${priceTag(PASS)}${buy(PASS.item)}</div>
         <p class="store-note">한 번 결제하면 ${PASS.days}일 동안 쓰고, <b>자동으로 다시 결제되지 않아요.</b> 기간이 남았을 때 또 사면 그만큼 뒤로 늘어나요.
           ${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요.' : '이용권이 없어도 모험마다 처음 두 편은 무료예요.'}</p>
       </div>
-      <div class="soon"><b>환불 안내</b>쓰지 않은 충전 별은 결제한 날부터 7일 안에 모두 환불받을 수 있어요. 일부를 쓴 뒤에는 쓰지 않고 남은 충전 별만큼 환불돼요.
+      <div class="soon"><b>청약철회 · 환불 안내</b><b class="law">별 우편을 받으면 청약철회(결제 취소)를 할 수 없어요.</b>
+        결제한 별은 우편함에 도착하고, <b>받기 전</b>에는 결제한 날부터 7일 안에 우편함의 '청약철회' 단추로 결제를 취소할 수 있어요(보호자 확인). 무통장(가상계좌) 결제는 고객센터로 알려 주세요.
         놀아서 모은 별은 환불 대상이 아니에요. 이야기 이용권은 결제한 날부터 7일 안이고 이용권으로 연 이야기가 없을 때 모두 환불받을 수 있어요.
-        별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. 환불은 고객센터로 알려 주세요.</div>
+        별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. 고객센터 02-6925-0517 · jdgp@jdgp.co.kr</div>
       ${inAcc ? '' : '<p class="store-note">충전한 별과 이용권은 로그인한 계정에 담겨요.</p>'}
       <div class="btns">
         ${inAcc ? '<button class="big-btn ghost small" data-act="history">🧾 결제 · 사용 내역</button>' : ''}
@@ -3047,7 +3050,7 @@
     openModal(`
       <h2>결제하기</h2>
       <dl class="list"><dt>살 것</dt><dd>${ITEM_NAME(item)}</dd><dt>결제 금액</dt><dd><b>${won(p.won)}</b> (부가세 포함 · 표시 가격 ${won(p.list)})</dd></dl>
-      <p class="sub">결제수단을 누르면 바로 결제창이 열려요.${item === PASS.item ? ' 자동으로 다시 결제되지 않아요.' : ''}</p>
+      <p class="sub">결제수단을 누르면 바로 결제창이 열려요.${item === PASS.item ? ' 자동으로 다시 결제되지 않아요.' : ' 별은 📮 우편함으로 가고, <b>우편을 받으면 청약철회를 할 수 없어요.</b>'}</p>
       <div class="pay-big">${PAY_WAYS.filter((w) => !w.only || w.only()).map((w) => `<button class="pay-big-btn ${w.cls}" data-act="way" data-way="${w.code}">${w.label}</button>`).join('')}</div>
       <p class="store-note" id="payMsg"></p>
       <div class="btns"><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
@@ -3106,18 +3109,18 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* 주소를 못 고쳐도 계속한다 */ }
     await AC.ready;
     if (AC.state !== 'in') return;
-    const before = { paid: paidN(), pass: passUntil() };
+    const before = { paid: paidN(), pass: passUntil(), mail: (AC.user && AC.user.mail) || 0 };
     if (m[1] === 'done') { // 승인 통지가 조금 늦게 올 수 있어 몇 번 다시 읽는다
       for (let i = 0; i < 5; i++) {
         await AC.refresh().catch(() => null);
-        if (paidN() !== before.paid || passUntil() !== before.pass) break;
+        if (paidN() !== before.paid || passUntil() !== before.pass || ((AC.user && AC.user.mail) || 0) !== before.mail) break;
         await new Promise((r) => setTimeout(r, 1500));
       }
     }
-    const text = m[1] === 'done' ? `결제가 끝났어요. 지금 충전한 별은 <b>${paidN()}</b>개${passUntil() ? `, 이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요` : '예요'}.<br>방금 결제한 것이 아직 보이지 않으면 잠시 뒤 '결제 · 사용 내역'에서 확인해 주세요.`
-      : m[1] === 'vacct' ? '가상계좌 번호를 받았어요. 결제창에 적힌 계좌로 기한 안에 입금하면 별·이용권이 들어와요.<br>입금한 뒤에는 \'결제 · 사용 내역\'에서 확인해 주세요.'
+    const text = m[1] === 'done' ? `결제가 끝났어요. 별은 <b>📮 우편함</b>으로 보냈어요 — 아이와 함께 우편을 받아 주세요.${passUntil() ? `<br>이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요.` : ''}<br><b>우편을 받으면 청약철회를 할 수 없어요.</b> 받기 전 7일 안에는 우편함에서 청약철회할 수 있어요.`
+      : m[1] === 'vacct' ? '가상계좌 번호를 받았어요. 결제창에 적힌 계좌로 기한 안에 입금하면 별은 우편함으로, 이용권은 바로 들어와요.<br>입금한 뒤에는 \'결제 · 사용 내역\'에서 확인해 주세요.'
       : m[1] === 'fail' ? '결제가 되지 않았어요. 빠져나간 돈은 없어요.' : '결제를 그만두었어요. 빠져나간 돈은 없어요.';
-    openModal(`<h2>보호자 확인</h2><p class="sub">${text}</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal });
+    openModal(`<h2>보호자 확인</h2><p class="sub">${text}</p><div class="btns">${m[1] === 'done' && window.Mail ? '<button class="big-btn go" data-act="mail">📮 우편함 열기</button>' : ''}<button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal, mail: () => Mail.open() });
     ['#modesStars', '#mapStars', '#stars'].forEach((q) => { const el = $(q); if (el) el.textContent = starN(); });
   }
 
@@ -3146,6 +3149,9 @@
   Village.init({ wardrobe: () => openWardrobe(), save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, speakBy: (t, by) => speak(t, 'ko-KR', by), S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal, paid: paidN, heroSrc, face: heroFace, openModal, closeModal });
   Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc, face: heroFace });
   Places.setup({ save: () => save, persist, hush, speak: speakParts, S, FX, openModal, closeModal, confetti, go, today, name: heroName, openParent });
+  if (window.Mail) Mail.init({ AC, openModal, closeModal, speak: speakParts, S, FX, confetti, hush, name: heroName,
+    refresh: () => { ['#modesStars', '#mapStars', '#stars', '#townStars', '#petStars', '#rpgStars', '#swStars'].forEach((q) => { const el = $(q); if (el) el.textContent = starN(); }); Mail.badge(); },
+    gate: parentGate, gateData: () => (gateOk ? { a: gateOk.a, b: gateOk.b, answer: gateOk.answer, token: gateOk.token } : null), gateReset: () => { gateOk = null; } });
   window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS, TL, tlApply, tlLeft, openTimeLimit, openPinSetup, openSettings };
   AC.onMe = onMe;
   applyArt();
