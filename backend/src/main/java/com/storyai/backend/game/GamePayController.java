@@ -64,6 +64,31 @@ public class GamePayController {
         }
     }
 
+    public record WithdrawRequest(String orderNo) {
+    }
+
+    /**
+     * 청약철회: 보호자가 게임 우편함에서 '받기 전' 별 우편을 철회할 때 게임 서버가 부른다(서버끼리 쓰는 비밀 값).
+     * 게임 서버가 받지 않은 우편인지 확인하고 우편을 잠근 뒤에만 부른다. 카드 취소 → 게임 장부 반영까지 refund 와 같다.
+     * 400·409 = 취소가 확실히 안 됨(게임 서버가 잠금을 푼다), 그 밖의 실패는 결과를 알 수 없어 잠금을 그대로 둔다.
+     */
+    @PostMapping("/api/game/pay/withdraw")
+    public ResponseEntity<Map<String, Object>> withdraw(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @RequestBody WithdrawRequest req) {
+        String bearer = authorization == null ? null : authorization.replaceFirst("(?i)^Bearer\\s+", "");
+        if (!gameAdminClient.tokenMatches(bearer)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "none"));
+        }
+        try {
+            return ResponseEntity.ok(view(service.withdraw(req.orderNo())));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "bad", "message", e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "cancel", "message", e.getMessage()));
+        }
+    }
+
     @GetMapping("/api/admin/game-payments")
     public List<Map<String, Object>> list(Authentication auth) {
         adminGuard.require(auth);

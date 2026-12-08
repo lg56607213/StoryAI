@@ -236,6 +236,20 @@ public class GamePayService {
     }
 
     /**
+     * 청약철회(보호자가 게임 우편함에서). 게임 서버가 '받기 전 우편 · 7일 안'을 확인하고 우편을 잠근 뒤 부른다.
+     * 금액은 refund 와 같이 게임 서버가 계산한다(받지 않은 우편은 전액). 가상계좌는 송금이 필요해 여기서는 받지 않는다.
+     */
+    public GamePayment withdraw(String orderNo) {
+        GamePayment p = repo.findByOrderNo(orderNo == null ? "" : orderNo)
+                .orElseThrow(() -> new IllegalArgumentException("없는 주문이에요."));
+        if (Method.VACCOUNT.name().equals(p.getPayMethod())) {
+            throw new IllegalArgumentException("무통장(가상계좌)으로 결제한 것은 계좌로 돌려드려야 해서 고객센터로 알려 주세요.");
+        }
+        log.info("게임 청약철회 요청 order={}", orderNo);
+        return refund(p.getId());
+    }
+
+    /**
      * 카드 취소는 끝났는데 게임 서버 반영이 안 됐을 때 다시 보낸다(게임 서버가 한 번만 적는다).
      * 가상계좌 주문은 송금을 마친 관리자가 이걸로 환불을 적는다.
      */
