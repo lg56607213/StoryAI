@@ -50,7 +50,7 @@ Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
 // 단짝이 방에서 직접 하는 말 (pet.js 의 TALK) — 단짝마다 자기 목소리로
 Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => addPal(t, p)));
 // 놀이 (play.js 의 lines) · 기초 공부 (study.js 의 lines)
-require('../hangul.js'); require('../play.js'); require('../study.js');
+require('../hangul.js'); require('../play.js'); require('../places.js'); require('../study.js');
 SEC = 0; window.Study.sounds().forEach((t) => add(t, 'narr')); // 기초 한글: 낱자 이름 · 글자 하나하나 소리 (태블릿에 한국어 목소리가 없어도 들리게)
 SEC = 3;
 window.Play.lines().forEach((t) => add(t, 'narr'));
@@ -59,11 +59,13 @@ window.Study.lines().forEach((t) => add(t, 'narr'));
 require('../english_data.js'); require('../english.js');
 window.English.lines().forEach(([t, l]) => { if (l !== 'en') return add(t, 'narr'); const c = clean(t); if (c && !out.has(`en|${c}`)) out.set(`en|${c}`, { text: c, speaker: 'en', lang: 'en' }); });
 // 마을 (village.js 의 lines) — 부탁·마을 일·지혜 이야기·주민이 하는 말
-require('../village_data.js'); require('../grow_req.js'); require('../village_life.js'); require('../grow.js'); require('../world_data.js'); require('../street.js'); require('../playground.js'); require('../home.js'); require('../buddy.js'); require('../forest.js'); require('../work.js'); require('../school.js'); require('../transit.js'); require('../fishing.js'); require('../sea.js'); require('../mountain.js'); require('../heritage.js'); require('../civic.js'); require('../nbtown.js'); require('../friends.js'); require('../cook.js'); require('../fish.js'); require('../mart.js'); require('../village.js');
+require('../village_data.js'); require('../grow_req.js'); require('../village_life.js'); require('../grow.js'); require('../world_data.js'); require('../street.js'); require('../playground.js'); require('../home.js'); require('../buddy.js'); require('../forest.js'); require('../work.js'); require('../school.js'); require('../transit.js'); require('../fishing.js'); require('../sea.js'); require('../mountain.js'); require('../heritage.js'); require('../civic.js'); require('../nbtown.js'); require('../friends.js'); require('../cook.js'); require('../fish.js'); require('../mart.js'); require('../playkit.js'); require('../pg_games.js'); require('../gym.js'); require('../arcade.js'); require('../village.js');
 SEC = 1; window.Village.coreLines().forEach((t) => add(t, 'narr'));
 SEC = 3; window.Village.lines().forEach((t) => add(t, 'narr'));
 // 마을을 걸어 다니는 단짝 친구들(friends.js)의 인사 — 단짝마다 자기 목소리로
 window.Friends.palLines().forEach(([p, t]) => addPal(t, p));
+(window.VillageExt || []).forEach((m) => { if (m.palLines) m.palLines().forEach(([p, t]) => addPal(t, p)); }); // 친구 놀이(playkit · pg_games · gym · arcade · places)에서 친구 목소리로 읽는 말
+if (window.Places) window.Places.palLines().forEach(([p, t]) => addPal(t, p));
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));

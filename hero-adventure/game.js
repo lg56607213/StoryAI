@@ -1134,7 +1134,7 @@
     $('#modeCards').dataset.tab = tab;
     const vg = Village.lobby(); // 마을은 쪽이 아니라 큰 단추 하나로 들어간다(들어가면 걸어 다닌다)
     $('#villageNote').textContent = vg.note; $('#villageAlert').hidden = !vg.alert;
-    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'en' ? EN.cards() : tab === 'play' ? Play.cards() : MODES.map((m) => {
+    $('#modeCards').innerHTML = tab === 'study' ? Study.cards() : tab === 'en' ? EN.cards() : tab === 'play' ? Places.cards() : MODES.map((m) => {
       const pr = modeProgress(m);
       return `<button class="mode-card" data-mode="${m.id}" style="--mc:${m.color}">
         <span class="mc-icon">${m.icon}</span>
@@ -1166,6 +1166,7 @@
     if (mv) { S.sfx('good'); save.tab = 'en'; persist(); renderModes(); return; }
     const es = e.target.closest('[data-ensec]');
     if (es) { S.sfx('good'); EN.open(es.dataset.ensec); return; }
+    if (Places.tap(e.target)) return; // 놀러 가기: 오늘의 초대 · 장소 · 오늘의 이야기
     const pl = e.target.closest('[data-play]');
     if (pl) { S.sfx('good'); Play.open(pl.dataset.play); return; }
     const b = e.target.closest('[data-mode]');
@@ -3138,8 +3139,10 @@
     story: () => { save.mode = 'storyen'; persist(); go('map'); } }); // 읽기 쪽에서 예전 영어 이야기로 건너간다(따로 잠그지 않는다)
   // 마을에서 뒤따라오는 단짝: 키우는 단짝이 있으면 지금 자란 모습과 지어 준 이름으로, 없으면 모험의 단짝으로
   const townPal = () => { const p = myPet(); if (p && p.stage >= 1) return { src: petLook(p), h: [0, 74, 90, 106, 132][p.stage] || 100, name: Pet.name() }; const a = EP[`npc_${pal()}`]; return a ? { src: a.src, h: 96, right: 1 } : null; };
-  Village.init({ wardrobe: () => openWardrobe(), save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, speakBy: (t, by) => speak(t, 'ko-KR', by), S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal, paid: paidN });
-  Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc: () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, face: () => (EP.hero_face ? EP.hero_face.src : '') });
+  const heroSrc = () => { const a = suitArt(save.suit || 'hero', save); return a ? a.src : ''; }, heroFace = () => (EP.hero_face ? EP.hero_face.src : '');
+  Village.init({ wardrobe: () => openWardrobe(), save: () => save, stars: starN, spendStars, persist, hush, speak: speakParts, speakBy: (t, by) => speak(t, 'ko-KR', by), S, FX, confetti, go, today, name: heroName, screen: () => screen, bindHold, pal: townPal, paid: paidN, heroSrc, face: heroFace, openModal, closeModal });
+  Play.init({ save: () => save, persist, hush, speak: speakParts, S, FX, EP, Pet, openModal, closeModal, confetti, go, today, name: heroName, heroSrc, face: heroFace });
+  Places.setup({ save: () => save, persist, hush, speak: speakParts, S, FX, openModal, closeModal, confetti, go, today, name: heroName, openParent });
   window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS, TL, tlApply, tlLeft, openTimeLimit, openPinSetup, openSettings };
   AC.onMe = onMe;
   applyArt();

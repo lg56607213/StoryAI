@@ -109,11 +109,14 @@
       </button>`;
     }).join('');
   }
-  function open(id) {
+  let ret = null; // 장소(운동센터·게임월드…)에서 들어왔으면 끝나고 그곳으로 돌아간다
+  function open(id, from) {
     if (!GAMES[id]) return;
-    cur = id;
+    cur = id; ret = typeof from === 'function' ? from : null;
     api.go('play');
   }
+  /** 놀이를 떠난다: 장소에서 왔으면 그곳으로, 아니면 대기실로 */
+  function leave() { const r = ret; ret = null; if (r) r(); else api.go('modes'); }
   function enter() {
     stop();
     const g = GAMES[cur] || GAMES[ORDER[0]], host = $('#playBody');
@@ -142,10 +145,12 @@
   }
   /** 끝났을 때: 한 번 더 · 그만하기 */
   function result({ icon, title, sub, again, stars }) {
-    api.openModal(`<div class="rays"></div><div class="big-em">${icon}</div><h2>${title}</h2><p class="sub">${sub}</p>${prizeHtml(stars)}
-      <div class="play-btns"><button class="big-btn go" data-act="again">한 번 더</button><button class="big-btn ghost" data-act="quit">그만하기</button></div>`, {
+    // 오늘의 이야기(places.js): 놀이 하나를 끝까지 하면 장면 카드 한 장이 된다
+    const pl = window.Places && cur ? window.Places.played(cur, { icon, title: bare(title), stars }) : null;
+    api.openModal(`<div class="rays"></div><div class="big-em">${icon}</div><h2>${title}</h2><p class="sub">${sub}</p>${prizeHtml(stars)}${pl && pl.html ? pl.html : ''}
+      <div class="play-btns"><button class="big-btn go" data-act="again">한 번 더</button><button class="big-btn ghost" data-act="quit">${ret ? '돌아가기' : '그만하기'}</button></div>`, {
       again: () => { api.closeModal(); again(); },
-      quit: () => { api.closeModal(); api.go('modes'); },
+      quit: () => { api.closeModal(); leave(); },
     });
   }
 
@@ -2686,10 +2691,13 @@
       $('#playBack').addEventListener('click', () => {
         api.hush(); api.S.sfx('tap');
         if (onBack && onBack()) return;
-        api.go('modes');
+        leave();
       });
     },
     cards, open, enter, stop, lines,
+    /** 놀러 가기(places.js)와 장소 놀이(playkit.js)가 쓴다: 놀이 목록 · 별 주기(하루 한 번, 네 놀이까지) */
+    games: () => ORDER.map((id) => { const g = GAMES[id]; return { id, name: g.name, icon: g.icon, color: g.color, desc: g.desc, prized: prized(id) }; }),
+    prize, prized, PRIZE, PRIZE_SAY,
     /** 우리 집 부엌(cook.js)이 같은 손맛으로 요리하게 그릇 안 그림 엔진과 재료 손질법을 내어 준다 */
     kitchen: () => ({ scene, ING, HOW, SH, SHEET, LEVELS, COOK_N, spoon, ICON, EGG, bag, ico, ORD }),
   };

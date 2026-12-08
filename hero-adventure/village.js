@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js'], EXT_VER = '12'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저
+  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js', 'playkit.js', 'pg_games.js', 'gym.js', 'arcade.js'], EXT_VER = '13'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저, playkit.js(친구 놀이 도구)는 pg_games.js · gym.js · arcade.js 보다 먼저
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -1915,7 +1915,10 @@
   }
 
   function open() { api.go('town'); }
-  function enter() { const t = T(); if (window.EnBoot) window.EnBoot.warm(t.edu.goals, t.edu.age); if (extState !== 2) { const r = ++run; $('#townWorld').hidden = true; return extLoad(() => { if (r === run && api.screen() === 'town') enter(); }); } show('home'); }
+  let visitTo = null; // 놀러 가기(places.js)에서 고른 곳: 마을에 들어서면 바로 그곳으로 걸어간다
+  function visit(to, at) { visitTo = [to, at]; api.go('town'); }
+  function enter() { const t = T(); if (window.EnBoot) window.EnBoot.warm(t.edu.goals, t.edu.age); if (extState !== 2) { const r = ++run; $('#townWorld').hidden = true; return extLoad(() => { if (r === run && api.screen() === 'town') enter(); }); } show('home');
+    if (visitTo) { const [to, at] = visitTo; visitTo = null; if (area !== to && (WD.AREAS[to] || to === 'home')) later(80, () => travel(to, at)); } }
   function stop() { run++; window.AutoNext.cancel(); extCall('leave'); ST.leave(); PGM.leave(); HM.leave(); BD.leave(); closeOverlay(); cur = null; errand = null; W().active(false); clearTimeout(sayT); $('#vwSay').hidden = true; }
   function back() {
     S().sfx('tap'); api.hush();
@@ -2026,5 +2029,5 @@
     });
   }
 
-  window.Village = { care: (k) => BD.ask(k), weather: () => ({ part: sky().part, rain: rainToday(), season: season().id }), init, open, enter, stop, lobby, summary, parent, report: () => new Promise((res) => { const go = () => res(reportHtml()); if (extState !== 2) extLoad(go); else go(); }), rest, lines, coreLines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
+  window.Village = { care: (k) => BD.ask(k), weather: () => ({ part: sky().part, rain: rainToday(), season: season().id }), init, open, visit, enter, stop, lobby, gate: (k) => gate(k), summary, parent, report: () => new Promise((res) => { const go = () => res(reportHtml()); if (extState !== 2) extLoad(go); else go(); }), rest, lines, coreLines, todaysRequests, todayPrice, points, get view() { return view; }, get level() { return level(); }, get area() { return area; }, _t: T, _refresh: refreshWorld, _cur: () => cur, _er: () => errand, _show: show, _travel: (to, at) => travel(to, at), _ext: extLoad, _start: (d, k) => startErrand(d, k), _erNext: () => erNext(), _erAct: () => erAct() };
 })();
