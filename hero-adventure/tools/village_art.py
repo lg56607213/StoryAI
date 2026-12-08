@@ -342,6 +342,32 @@ npc('stranger', 'an ordinary unfamiliar adult man in a plain grey jacket, dark p
 
 
 
+# ── 놀러 가기(places.js): 운동센터 · 게임월드 건물과 안의 기구, 코치님 · 삐삐, 놀이터의 친구 놀이 자리 ──
+wprop('bld_gym', 'a cheerful village sports center building: a wide gym hall with a rounded sky-blue roof, big orange double doors, a basketball and a white bowling pin shape as decorations above the entrance, colorful triangle flag bunting along the roof, no writing', 'green', 320)
+wprop('bld_arcade', 'a fun kids game arcade building: a purple rounded facade with a big yellow star-shaped sign (no letters), rows of colorful round light bulbs along the roof edge, a teddy bear and a joystick shape as decorations, glass double doors, no writing', 'green', 320)
+npc('coach', 'a big friendly brown bear sports coach wearing a red tracksuit jacket with white stripes, a white headband and a silver whistle on a cord around the neck, one paw holding an orange basketball', h=190)
+npc('pipi', 'a cute small round white and pink robot with a rounded screen face showing two happy blue eyes, one short antenna with a yellow ball on top, stubby arms, hovering a little above the ground on a tiny round jet base, no letters on it', h=150)
+for _id, _d, _h in [
+    ('gy_bowl', 'a short wooden bowling lane with ten white bowling pins standing at the far end and a shiny purple bowling ball at the near end', 230),
+    ('gy_pong', 'a blue ping pong table with a white net across the middle and two red paddles and a white ball lying on it', 150),
+    ('gy_goal', 'a small white soccer goal with a white net and a black and white soccer ball on the grass in front of it', 220),
+    ('gy_hoop', 'a basketball hoop stand: a white backboard with a red rim and a white net on a grey pole standing on a round black base', 260),
+    ('gy_track', 'a short straight piece of orange running track with white lane lines, a white start line and a small blue starting block, lying flat on the ground', 100),
+    ('gy_rope', 'a thick coiled straw tug-of-war rope with a red ribbon tied around the middle, lying on the ground', 90),
+    ('gy_board', 'a wooden record board standing on two legs, covered with colorful blank round and star sticker shapes and a little gold medal hanging from one corner, no writing', 190),
+    ('ar_claw', 'a claw machine arcade cabinet: a tall glass box full of colorful plush toys, a pink and purple frame with light bulbs, a silver claw inside at the top, a joystick panel in front, no writing', 280),
+    ('ar_brick', 'a classic arcade cabinet painted navy and orange with a screen showing colorful bricks and a yellow ball, a joystick and two round buttons, no writing', 240),
+    ('ar_dance', 'a kids dance machine: a flat square stage with four big colored circle pads (pink, yellow, green, blue) and a tall screen behind it with glowing rainbow lights, no writing', 270),
+    ('ar_cab', 'a small cute arcade cabinet painted teal and yellow with a blank softly glowing screen, a red joystick and one big red button, no writing', 200),
+    ('ar_ticket', 'a small wooden ticket booth counter with a stack of pink paper tickets and an open sticker album on top, no writing', 190),
+    ('pgg_swing_spot', 'a low round wooden sign post on a soft blue rubber mat, the board painted with a simple picture of a swing seat on two ropes and a small blue flag on top, no letters', 150),
+    ('pgg_tag_post', 'a sturdy wooden tag-game home post: a round pole with red and white stripes, a red triangle flag at the top and a soft green mat at the bottom', 190),
+    ('pgg_jump_board', 'a long jump pit: a white wooden take-off board and a low rectangular sand box with a yellow measuring ribbon along one side, lying flat on the ground', 120),
+    ('pgg_marble_ring', 'a circle drawn in pale sand with seven colorful shiny glass marbles inside it, lying flat on the ground', 90),
+]:
+    wprop(_id, _d + ', no writing', 'green', _h)
+
+
 def raw_path(i):
     return os.path.join(RAW, i + '.png')
 

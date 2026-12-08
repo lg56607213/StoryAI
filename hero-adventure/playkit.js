@@ -191,7 +191,7 @@
     S.done = true; S.bar(''); S.tip(null); if (S.holdOff) S.holdOff();
     const Play = window.Play, stars = Play && Play.prize ? Play.prize(S.id) : 0;
     let rec = null;
-    if (o.record && window.Places) { const b = window.Places.D().best, k = o.record.key || S.id, old = b[k]; rec = { old, val: o.record.val, unit: o.record.unit || '', best: old == null || o.record.val > old }; if (rec.best) b[k] = o.record.val; }
+    if (o.record && window.Places) { const b = window.Places.D().best, k = o.record.key || S.id, old = b[k]; rec = { old, val: o.record.val, unit: o.record.unit || '', best: old == null || (o.record.lower ? o.record.val < old : o.record.val > old) }; if (rec.best) b[k] = o.record.val; if (window.Gym) window.Gym.meetCheck(k, rec); } // lower: 달리기처럼 작을수록 좋은 기록
     const pl = window.Places ? window.Places.played(S.id, { icon: o.icon || S.icon, title: bare(o.title), scene: o.scene, friends: o.friends || S.friends, stars }) : { html: '' };
     C.api.persist(); C.refresh();
     C.sfx('fanfare'); C.api.confetti(30);

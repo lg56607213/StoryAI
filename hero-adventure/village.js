@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js', 'playkit.js', 'pg_games.js', 'gym.js', 'arcade.js'], EXT_VER = '13'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저, playkit.js(친구 놀이 도구)는 pg_games.js · gym.js · arcade.js 보다 먼저
+  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js', 'playkit.js', 'pg_games.js', 'gym.js', 'arcade.js'], EXT_VER = '14'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저, playkit.js(친구 놀이 도구)는 pg_games.js · gym.js · arcade.js 보다 먼저
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);

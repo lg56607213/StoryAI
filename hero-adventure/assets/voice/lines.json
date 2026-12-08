@@ -20935,6 +20935,106 @@
   "pri": 3
  },
  {
+  "text": "친구들이 놀이터에서 기다려요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "곰 코치님이 운동센터에서 기다려요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "삐삐가 게임월드에서 기다려요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "강가에서 낚시를 해요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "농장에서 과일을 받아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "학원 거리에서 배우며 놀아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "놀이를 하나 더 하면 장면이 생겨요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아직 비어 있어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 마음은 즐거웠어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 마음은 신났어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 마음은 뿌듯했어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 마음은 아쉬웠어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 마음은 고마웠어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "놀이터에서 생긴 일",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "운동센터에서 땀 흘린 날",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "게임월드 대모험",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "강가의 하루",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "농장에서 보낸 하루",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "학원 거리 탐험",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 하루 이야기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "따르릉! 상황실 전화가 울려요. 신고를 받고, 방화복을 입고, 출동해요.",
   "speaker": "narr",
   "pri": 3
@@ -34020,6 +34120,606 @@
   "pri": 3
  },
  {
+  "text": "내 기록을 넘었어요! 새 기록이에요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구 차례예요. 응원해 줘요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내 차례예요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "준비!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "시작!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다 했어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아쉬워",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "좋아!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "딱 좋아!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "표시가 초록 구역에 올 때 발 구르기를 눌러요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "딱 좋아! 더 높이!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이번에는 친구들 차례예요. 응원해 줘요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지붕만큼 올라갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나무만큼 올라갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "구름만큼 올라갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "무지개까지 올라갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열! 다 숨었니?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구들이 숨었어요. 수상한 곳을 눌러서 찾아봐요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "여긴 없네?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구들을 다 찾았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "시간이 다 됐어요. 숨은 친구가 나와요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이번엔 내가 숨을 차례예요. 숨을 곳을 골라요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "술래가 찾으러 와요. 숨을 죽여요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "들켰다! 얼른 기둥으로 달려요! 화면을 빠르게 톡톡!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "세이프! 기둥에 먼저 닿았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잡혔다! 그래도 재미있었어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "끝까지 못 찾았어요! 숨기 왕이에요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "단추를 누르고 있으면 달려요. 발판 위에서 손을 떼요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "발판을 지나쳤어요. 한 번 더!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "멋지게 뛰었어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구들도 차례로 뛰어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내 구슬을 끌었다가 놓으면 튕겨 나가요. 가운데 구슬을 밖으로 밀어내요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "구슬을 땄어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이번엔 친구들 차례예요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "초코가 구슬을 하나도 못 땄어요. 어떻게 할까요?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "초코에게 구슬을 나눠 줬어요. 초코가 활짝 웃어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "괜찮아요. 다음에 나눠 줘도 돼요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지붕까지 올라갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나무까지 올라갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "구름까지 올라갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "파울!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "딱 맞았다!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "눈 감고 열까지!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "구슬 나누기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내 구슬 하나를 나눠 줘요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다음에 나눠 줘요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "딸기 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "하늘 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "해님 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "포도 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "풀잎 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "귤 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "밤하늘 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우유 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "초코 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "토마토 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "민트 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "모래 구슬!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "운동센터에 왔어요! 곰 코치님께 가서 오늘의 운동을 들어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘의 운동을 다 했어요. 다른 운동도 자유롭게 해 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어서 와요! 몸을 쭉쭉 풀고 신나게 운동해 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘의 운동이에요. 다 하면 운동 메달을 줄게요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘의 운동을 다 했네요! 운동 메달을 받아요. 내일도 또 해요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘은 마을 운동회 날이에요! 내 기록을 넘으면 메달이에요. 친구와 겨루는 게 아니라 어제의 나와 겨뤄요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "기록판이에요. 친구와 순위를 매기지 않아요. 어제의 나보다 조금 더 잘하면 돼요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아직 기록이 없어요. 한 번 해 보면 여기 붙어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "단추를 꾹 누르면 힘이 차요. 초록 구역에서 손을 떼요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "골인! 멋져요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "림을 맞고 들어갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아쉽다! 조금 빗나갔어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이번엔 친구들 차례예요. 응원해 줘요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "제자리에… 준비…",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "땅!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "표시가 초록 구역에 올 때 달려! 를 눌러요. 박자를 맞추면 더 빨라요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어이쿠, 발이 꼬였어요. 다시 박자를 맞춰요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "골인! 50m를 다 달렸어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "다 같이 골인! 모두 끝까지 달렸어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "표시가 초록 구역에 올 때 당겨요! 를 눌러요. 친구들과 박자를 맞추면 힘이 세져요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "영차! 줄을 우리 쪽으로 끌어왔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "저쪽이 끌어갔어요. 그래도 끝까지 힘을 모았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "시간 끝! 비겼어요. 둘 다 힘이 세네요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "영차! 영차!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "운동 메달을 받았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내 기록을 넘었어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "볼링 한 판 하기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "탁구 랠리 하기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "승부차기 하기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "농구 자유투 3골 넣기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "50m 달리기 끝까지 달리기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "줄다리기 하기",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "게임월드에 왔어요! 삐삐에게 가면 놀이 티켓을 알려 줘요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "삐삐삐! 어서 와요! 여기는 게임월드예요. 별은 쓰지 않고, 놀이 티켓으로 인형을 뽑아요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "놀이 티켓은 날마다 3장이에요. 놀이터나 운동센터에서 친구와 놀면 한 장씩 더 받아요. 하루 6장까지!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오늘 티켓을 다 썼어요. 놀이터나 운동센터에서 친구와 놀면 한 장 더 받아요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "티켓 한 장을 넣었어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "단추를 꾹 누르면 집게가 옆으로 가요. 인형 위에서 손을 떼요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "이번엔 안쪽으로 가요. 주황 그림자가 인형 한가운데에 오면 손을 떼요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "집게가 내려가요…",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "뽑았다! 인형이 나오는 곳으로 떨어져요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아쉽다, 살짝 비켜 갔어요. 그림자를 인형 가운데에 맞춰 봐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "인형 모음집에 들어갔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "손가락을 좌우로 움직여 판을 옮겨요. 공을 튕겨서 벽돌을 깨요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "벽돌을 다 깼어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "시간 끝! 많이 깼어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "공이 떨어졌어요. 부기가 던져 줘요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내려오는 동그라미가 고리에 닿을 때 같은 색 발판을 눌러요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "음악 시작! 몸을 흔들어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "춤이 끝났어요! 모두 손뼉!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "기계에 티켓은 필요 없어요. 바로 놀아요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "별이 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "부리 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "부기 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "파도 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "초코 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "토끼 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "곰 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "판다 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "여우 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "펭귄 인형을 뽑았어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "아쉽다!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "반짝! 안녕!",
   "speaker": "byeol",
   "key": "6xc4yk",
@@ -34137,6 +34837,918 @@
   "text": "잡기 놀이 하자! 나 잡아 봐라~",
   "speaker": "choco",
   "key": "z2cj6a",
+  "pri": 3
+ },
+ {
+  "text": "반짝! 할 수 있어!",
+  "speaker": "byeol",
+  "key": "kv6a91",
+  "pri": 3
+ },
+ {
+  "text": "우와, 멋지다!",
+  "speaker": "byeol",
+  "key": "9payd2",
+  "pri": 3
+ },
+ {
+  "text": "내가 응원할게!",
+  "speaker": "byeol",
+  "key": "575d6k",
+  "pri": 3
+ },
+ {
+  "text": "반짝반짝! 해냈다!",
+  "speaker": "byeol",
+  "key": "1i8ne4c",
+  "pri": 3
+ },
+ {
+  "text": "괜찮아, 다음엔 더 잘될 거야!",
+  "speaker": "byeol",
+  "key": "1u6vfur",
+  "pri": 3
+ },
+ {
+  "text": "나도 조금 떨리지만… 해 보자!",
+  "speaker": "buri",
+  "key": "xfgfpq",
+  "pri": 3
+ },
+ {
+  "text": "무서워도 해 보는 게 용감한 거래!",
+  "speaker": "buri",
+  "key": "10nwc3l",
+  "pri": 3
+ },
+ {
+  "text": "와, 대단해!",
+  "speaker": "buri",
+  "key": "bd0v5w",
+  "pri": 3
+ },
+ {
+  "text": "해냈다! 무서웠는데 해냈어!",
+  "speaker": "buri",
+  "key": "93tpgp",
+  "pri": 3
+ },
+ {
+  "text": "으앙, 아쉬워. 그래도 재밌었어!",
+  "speaker": "buri",
+  "key": "dwvu3z",
+  "pri": 3
+ },
+ {
+  "text": "규칙을 잘 지켰어, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "1o5jlsj",
+  "pri": 3
+ },
+ {
+  "text": "차례를 기다리면 더 재미있어!",
+  "speaker": "kkamnyang",
+  "key": "6vlzqn",
+  "pri": 3
+ },
+ {
+  "text": "잘 보고 딱 맞춰 봐!",
+  "speaker": "kkamnyang",
+  "key": "1i9vy20",
+  "pri": 3
+ },
+ {
+  "text": "부엉부엉! 딱 맞았다!",
+  "speaker": "kkamnyang",
+  "key": "1n1tk61",
+  "pri": 3
+ },
+ {
+  "text": "부엉, 조금 빗나갔네. 다시 해 보자!",
+  "speaker": "kkamnyang",
+  "key": "13e52y7",
+  "pri": 3
+ },
+ {
+  "text": "달리자, 달리자!",
+  "speaker": "pado",
+  "key": "bf13wu",
+  "pri": 3
+ },
+ {
+  "text": "좋아, 그 느낌이야!",
+  "speaker": "pado",
+  "key": "kn6oy5",
+  "pri": 3
+ },
+ {
+  "text": "같이 하니까 신난다!",
+  "speaker": "pado",
+  "key": "x5yzmz",
+  "pri": 3
+ },
+ {
+  "text": "첨벙! 신나게 해냈어!",
+  "speaker": "pado",
+  "key": "1fkidda",
+  "pri": 3
+ },
+ {
+  "text": "아쉽다! 한 번 더 하자!",
+  "speaker": "pado",
+  "key": "kya61i",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 나 잡아 봐라!",
+  "speaker": "choco",
+  "key": "1v95ld9",
+  "pri": 3
+ },
+ {
+  "text": "바나나처럼 쭉쭉!",
+  "speaker": "choco",
+  "key": "1ysb11c",
+  "pri": 3
+ },
+ {
+  "text": "재밌다, 재밌어!",
+  "speaker": "choco",
+  "key": "8b8ju4",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 내가 해냈지롱!",
+  "speaker": "choco",
+  "key": "1yojpt1",
+  "pri": 3
+ },
+ {
+  "text": "에이, 다음엔 꼭!",
+  "speaker": "choco",
+  "key": "1j30a5l",
+  "pri": 3
+ },
+ {
+  "text": "어머, 들켰다! 반짝 숨었는데!",
+  "speaker": "byeol",
+  "key": "19lk92t",
+  "pri": 3
+ },
+ {
+  "text": "으앗, 찾았네! 떨려서 들켰나 봐.",
+  "speaker": "buri",
+  "key": "7a9cxf",
+  "pri": 3
+ },
+ {
+  "text": "부엉! 나무 뒤에 있었는데 어떻게 알았어?",
+  "speaker": "kkamnyang",
+  "key": "h45du",
+  "pri": 3
+ },
+ {
+  "text": "첨벙! 들켰다! 눈이 참 밝네!",
+  "speaker": "pado",
+  "key": "13ky0ji",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 들켰다! 다음엔 더 잘 숨을 거야!",
+  "speaker": "choco",
+  "key": "7ylblp",
+  "pri": 3
+ },
+ {
+  "text": "찾았다! 거기 숨어 있었구나!",
+  "speaker": "byeol",
+  "key": "1e46ipa",
+  "pri": 3
+ },
+ {
+  "text": "어, 어… 찾았다! 나도 찾을 수 있어!",
+  "speaker": "buri",
+  "key": "lbwn4v",
+  "pri": 3
+ },
+ {
+  "text": "부엉! 찾았다! 발이 보였어!",
+  "speaker": "kkamnyang",
+  "key": "10iet54",
+  "pri": 3
+ },
+ {
+  "text": "찾았다! 내가 잡으러 간다!",
+  "speaker": "pado",
+  "key": "1ejms04",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 찾았다! 숨기 대장은 눈치도 빨라!",
+  "speaker": "choco",
+  "key": "1lx28rm",
+  "pri": 3
+ },
+ {
+  "text": "여긴 없네. 어디 숨었지?",
+  "speaker": "byeol",
+  "key": "lr5wrz",
+  "pri": 3
+ },
+ {
+  "text": "으음, 여긴 아니야. 조금 무섭다…",
+  "speaker": "buri",
+  "key": "1mm35qk",
+  "pri": 3
+ },
+ {
+  "text": "부엉, 여기도 아니네. 잘 숨었는걸!",
+  "speaker": "kkamnyang",
+  "key": "1ucucck",
+  "pri": 3
+ },
+ {
+  "text": "여긴 없다! 다음!",
+  "speaker": "pado",
+  "key": "11k9qp",
+  "pri": 3
+ },
+ {
+  "text": "어라, 여긴 아니네? 잘 숨었다!",
+  "speaker": "choco",
+  "key": "yqjidj",
+  "pri": 3
+ },
+ {
+  "text": "정말? 고마워! 다음엔 내가 나눠 줄게!",
+  "speaker": "choco",
+  "key": "1tmje5z",
+  "pri": 3
+ },
+ {
+  "text": "으응… 나는 하나도 못 땄어.",
+  "speaker": "choco",
+  "key": "ed7lnb",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 반짝반짝 높이 가자!",
+  "speaker": "byeol",
+  "key": "ou6nbi",
+  "pri": 3
+ },
+ {
+  "text": "내 차례… 조금만 높이 탈래.",
+  "speaker": "buri",
+  "key": "4igzb7",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 뒤로 갔을 때 발을 굴러야 해, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "dzzp8f",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 하늘까지 간다!",
+  "speaker": "pado",
+  "key": "nm2hbn",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 헤헤, 구름 잡으러 간다!",
+  "speaker": "choco",
+  "key": "1nvk2wo",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 반짝 뛰어 볼게!",
+  "speaker": "byeol",
+  "key": "ni9g2x",
+  "pri": 3
+ },
+ {
+  "text": "내 차례… 떨리지만 뛰어 볼게!",
+  "speaker": "buri",
+  "key": "q8xlua",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 발판을 잘 보고, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "cw7xo7",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 멀리멀리!",
+  "speaker": "pado",
+  "key": "169nxtr",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 원숭이는 점프 대장!",
+  "speaker": "choco",
+  "key": "1nwmxnl",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 살살 튕길게!",
+  "speaker": "byeol",
+  "key": "71nrmh",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 세게 치면 되나?",
+  "speaker": "buri",
+  "key": "1c5xiwf",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 똑바로 겨눠서, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "moq8ke",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 첨벙 튕긴다!",
+  "speaker": "pado",
+  "key": "rjdwkr",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 헤헤, 구슬아 나와라!",
+  "speaker": "choco",
+  "key": "o28wch",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 반짝 슛!",
+  "speaker": "byeol",
+  "key": "1azxy2u",
+  "pri": 3
+ },
+ {
+  "text": "내 차례… 공이 무거워. 그래도 던져 볼게!",
+  "speaker": "buri",
+  "key": "14fmoe5",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 무릎을 굽혔다가 쭉, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "i4r5pl",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 첨벙 슛!",
+  "speaker": "pado",
+  "key": "ggoyid",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 헤헤, 바나나 슛!",
+  "speaker": "choco",
+  "key": "1s7l8jy",
+  "pri": 3
+ },
+ {
+  "text": "같이 달리자! 반짝반짝!",
+  "speaker": "byeol",
+  "key": "8mt5ll",
+  "pri": 3
+ },
+ {
+  "text": "나, 나도 달릴 수 있어!",
+  "speaker": "buri",
+  "key": "1eiz8g",
+  "pri": 3
+ },
+ {
+  "text": "출발 신호를 잘 듣고 달려, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "15f2y1l",
+  "pri": 3
+ },
+ {
+  "text": "달리자, 달리자! 바람처럼!",
+  "speaker": "pado",
+  "key": "n2q1o3",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 원숭이는 빨라!",
+  "speaker": "choco",
+  "key": "1blod11",
+  "pri": 3
+ },
+ {
+  "text": "골인! 반짝!",
+  "speaker": "byeol",
+  "key": "pskgq9",
+  "pri": 3
+ },
+ {
+  "text": "해냈다… 끝까지 달렸어!",
+  "speaker": "buri",
+  "key": "n5mo3f",
+  "pri": 3
+ },
+ {
+  "text": "부엉! 끝까지 달렸다!",
+  "speaker": "kkamnyang",
+  "key": "d3ke8y",
+  "pri": 3
+ },
+ {
+  "text": "첨벙! 골인!",
+  "speaker": "pado",
+  "key": "yoxr5u",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 골인!",
+  "speaker": "choco",
+  "key": "1n41td8",
+  "pri": 3
+ },
+ {
+  "text": "영차! 같이 당기자!",
+  "speaker": "byeol",
+  "key": "1h9wqvt",
+  "pri": 3
+ },
+ {
+  "text": "으으, 세다! 그래도 당겨!",
+  "speaker": "buri",
+  "key": "1osay1c",
+  "pri": 3
+ },
+ {
+  "text": "박자를 맞춰서, 영차! 부엉!",
+  "speaker": "kkamnyang",
+  "key": "mfj52l",
+  "pri": 3
+ },
+ {
+  "text": "영차! 영차! 힘내!",
+  "speaker": "pado",
+  "key": "asxhf2",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 영차!",
+  "speaker": "choco",
+  "key": "1n5mzpx",
+  "pri": 3
+ },
+ {
+  "text": "우리도 안 져!",
+  "speaker": "byeol",
+  "key": "pxuy0d",
+  "pri": 3
+ },
+ {
+  "text": "으앗, 끌려간다!",
+  "speaker": "buri",
+  "key": "19zarq3",
+  "pri": 3
+ },
+ {
+  "text": "부엉! 발에 힘을 줘!",
+  "speaker": "kkamnyang",
+  "key": "njfubv",
+  "pri": 3
+ },
+ {
+  "text": "첨벙! 우리가 더 세다!",
+  "speaker": "pado",
+  "key": "1sgkj46",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 우리 쪽이 이길걸!",
+  "speaker": "choco",
+  "key": "s0nrlp",
+  "pri": 3
+ },
+ {
+  "text": "반짝! 그림자를 잘 봐!",
+  "speaker": "byeol",
+  "key": "1nojaf5",
+  "pri": 3
+ },
+ {
+  "text": "으음, 떨린다… 천천히!",
+  "speaker": "buri",
+  "key": "bxm9ui",
+  "pri": 3
+ },
+ {
+  "text": "가운데에 딱 맞춰, 부엉!",
+  "speaker": "kkamnyang",
+  "key": "fvmlfp",
+  "pri": 3
+ },
+ {
+  "text": "조금만 더, 조금만 더!",
+  "speaker": "pado",
+  "key": "1pjyhvy",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 저기 바나나 인형 뽑아 줘!",
+  "speaker": "choco",
+  "key": "1mgmfug",
+  "pri": 3
+ },
+ {
+  "text": "우와, 뽑았다! 반짝반짝!",
+  "speaker": "byeol",
+  "key": "wz1cvp",
+  "pri": 3
+ },
+ {
+  "text": "해냈다! 나도 기뻐!",
+  "speaker": "buri",
+  "key": "uwwv1t",
+  "pri": 3
+ },
+ {
+  "text": "부엉! 딱 맞췄다!",
+  "speaker": "kkamnyang",
+  "key": "7iynws",
+  "pri": 3
+ },
+ {
+  "text": "첨벙! 멋지다!",
+  "speaker": "pado",
+  "key": "3sndfh",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 대단해!",
+  "speaker": "choco",
+  "key": "sydyo0",
+  "pri": 3
+ },
+ {
+  "text": "부엉! 공 받아! 다시 던져 줄게!",
+  "speaker": "kkamnyang",
+  "key": "1nm31nc",
+  "pri": 3
+ },
+ {
+  "text": "공 받아! 반짝!",
+  "speaker": "byeol",
+  "key": "10urdm3",
+  "pri": 3
+ },
+ {
+  "text": "여, 여기 공!",
+  "speaker": "buri",
+  "key": "ce4fr1",
+  "pri": 3
+ },
+ {
+  "text": "공 받아! 첨벙!",
+  "speaker": "pado",
+  "key": "qnrj4o",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 공 간다!",
+  "speaker": "choco",
+  "key": "1peuy89",
+  "pri": 3
+ },
+ {
+  "text": "반짝반짝 춤추자!",
+  "speaker": "byeol",
+  "key": "w3ljgl",
+  "pri": 3
+ },
+ {
+  "text": "나도 춤출래… 조금 부끄럽지만!",
+  "speaker": "buri",
+  "key": "1c15pfn",
+  "pri": 3
+ },
+ {
+  "text": "박자에 맞춰서, 부엉부엉!",
+  "speaker": "kkamnyang",
+  "key": "15jt9og",
+  "pri": 3
+ },
+ {
+  "text": "흔들흔들! 신난다!",
+  "speaker": "pado",
+  "key": "skuxn",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 엉덩이 춤!",
+  "speaker": "choco",
+  "key": "1k7w8x8",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 그네 높이 타기 하자!",
+  "speaker": "byeol",
+  "key": "1goiro3",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 술래잡기 하자!",
+  "speaker": "byeol",
+  "key": "m59tzk",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 멀리뛰기 하자!",
+  "speaker": "byeol",
+  "key": "1wkcp2t",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 구슬치기 하자!",
+  "speaker": "byeol",
+  "key": "wfe7zl",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 농구 자유투 하자!",
+  "speaker": "byeol",
+  "key": "1cgi481",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 50m 달리기 하자!",
+  "speaker": "byeol",
+  "key": "okou2s",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 줄다리기 하자!",
+  "speaker": "byeol",
+  "key": "6cego0",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 인형뽑기 하자!",
+  "speaker": "byeol",
+  "key": "113j3ap",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 벽돌깨기 하자!",
+  "speaker": "byeol",
+  "key": "dmlg2c",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 댄스 머신 하자!",
+  "speaker": "byeol",
+  "key": "1eihr9h",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 그네 높이 타기 하자!",
+  "speaker": "buri",
+  "key": "luqgy",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 술래잡기 하자!",
+  "speaker": "buri",
+  "key": "10d3n5t",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 멀리뛰기 하자!",
+  "speaker": "buri",
+  "key": "1jvd4ro",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 구슬치기 하자!",
+  "speaker": "buri",
+  "key": "jmt140",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 농구 자유투 하자!",
+  "speaker": "buri",
+  "key": "14z7kls",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 50m 달리기 하자!",
+  "speaker": "buri",
+  "key": "sa1exh",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 줄다리기 하자!",
+  "speaker": "buri",
+  "key": "1nj9k7l",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 인형뽑기 하자!",
+  "speaker": "buri",
+  "key": "pm7v7k",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 벽돌깨기 하자!",
+  "speaker": "buri",
+  "key": "1i3glb9",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 댄스 머신 하자!",
+  "speaker": "buri",
+  "key": "hnoj84",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 그네 높이 타기 하자!",
+  "speaker": "kkamnyang",
+  "key": "q996v1",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 술래잡기 하자!",
+  "speaker": "kkamnyang",
+  "key": "hlfpvi",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 멀리뛰기 하자!",
+  "speaker": "kkamnyang",
+  "key": "cze523",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 구슬치기 하자!",
+  "speaker": "kkamnyang",
+  "key": "pty42n",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 농구 자유투 하자!",
+  "speaker": "kkamnyang",
+  "key": "j4itov",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 50m 달리기 하자!",
+  "speaker": "kkamnyang",
+  "key": "oy94x6",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 줄다리기 하자!",
+  "speaker": "kkamnyang",
+  "key": "7s4172",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 인형뽑기 하자!",
+  "speaker": "kkamnyang",
+  "key": "4y2za7",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 벽돌깨기 하자!",
+  "speaker": "kkamnyang",
+  "key": "ag4kje",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 댄스 머신 하자!",
+  "speaker": "kkamnyang",
+  "key": "9naqln",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 그네 높이 타기 하자!",
+  "speaker": "pado",
+  "key": "1vt8uxg",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 술래잡기 하자!",
+  "speaker": "pado",
+  "key": "1bg868n",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 멀리뛰기 하자!",
+  "speaker": "pado",
+  "key": "1ihevoy",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 구슬치기 하자!",
+  "speaker": "pado",
+  "key": "1u0xnjq",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 농구 자유투 하자!",
+  "speaker": "pado",
+  "key": "12c1ava",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 50m 달리기 하자!",
+  "speaker": "pado",
+  "key": "5wak03",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 줄다리기 하자!",
+  "speaker": "pado",
+  "key": "17k1vlz",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 인형뽑기 하자!",
+  "speaker": "pado",
+  "key": "1c6pi1i",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 벽돌깨기 하자!",
+  "speaker": "pado",
+  "key": "5zkh0z",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 댄스 머신 하자!",
+  "speaker": "pado",
+  "key": "qmimgy",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 그네 높이 타기 하자!",
+  "speaker": "choco",
+  "key": "lcaxpi",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 술래잡기 하자!",
+  "speaker": "choco",
+  "key": "o08mp1",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 멀리뛰기 하자!",
+  "speaker": "choco",
+  "key": "wqro74",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 구슬치기 하자!",
+  "speaker": "choco",
+  "key": "1ktuy10",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 농구 자유투 하자!",
+  "speaker": "choco",
+  "key": "1gc3n5g",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 50m 달리기 하자!",
+  "speaker": "choco",
+  "key": "194rd69",
+  "pri": 3
+ },
+ {
+  "text": "오늘 운동센터에서 줄다리기 하자!",
+  "speaker": "choco",
+  "key": "1j90yt1",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 인형뽑기 하자!",
+  "speaker": "choco",
+  "key": "vezjac",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 벽돌깨기 하자!",
+  "speaker": "choco",
+  "key": "1ytap8h",
+  "pri": 3
+ },
+ {
+  "text": "오늘 게임월드에서 댄스 머신 하자!",
+  "speaker": "choco",
+  "key": "1ssc5bk",
   "pri": 3
  },
  {

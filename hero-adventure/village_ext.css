@@ -312,3 +312,18 @@ div.sc-cand { cursor: default; }
 .pk-hearts span { display: grid; justify-items: center; } .pk-hearts b { font-weight: 400; font-size: 13px; color: #d9557f; }
 .vl-sheet .rays { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, rgba(255, 220, 120, .25) 0 10deg, transparent 10deg 20deg); animation: spin 18s linear infinite; pointer-events: none; }
 @media (max-height: 460px) { .pk-btn { min-height: 60px; min-width: 170px; font-size: 22px; } .pk-tip { bottom: 92px; font-size: 14px; } .pk-cheer { top: 52px; } .pk-turn .pk-face { width: 30px; height: 30px; } .pk-turn.now .pk-face { width: 40px; height: 40px; } .pk-turn em { display: none; } }
+
+/* ── 운동센터 · 게임월드(gym.js · arcade.js): 코치님 · 삐삐 목록, 인형 모음집 ── */
+.gy-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; width: 100%; margin: 6px 0; }
+.gy-row { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 8px 10px; border-radius: 16px; border: 3px solid #f0cf8a; background: #fff8e7; text-align: left; font: inherit; color: #4a3426; cursor: pointer; }
+.gy-row i { grid-row: 1 / 3; font-size: 30px; font-style: normal; text-align: center; }
+.gy-row b { font-weight: 400; font-size: 17px; }
+.gy-row em { font-style: normal; font-size: 13px; color: #8a6a4f; }
+.gy-row.hot { border-color: #ff8a3d; background: #fff1e3; box-shadow: 0 0 0 3px rgba(255, 138, 61, .25); }
+button.gy-row:active { transform: scale(.98); }
+.ar-book { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin: 6px 0; }
+.ar-plush { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 16px; background: #f1ecff; border: 3px solid #d9ccff; font-size: 13px; color: #8a6a4f; }
+.ar-plush i { font-size: 40px; font-style: normal; line-height: 1.1; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: #e3d8ff; }
+.ar-plush.got { background: #fff8e7; border-color: #ffc83d; color: #4a3426; }
+.ar-plush b { font-weight: 400; }
+.ar-plush em { font-style: normal; color: #d9661c; }
