@@ -3073,10 +3073,14 @@
       if (err.code === 'identity') openIdentity(() => openPayWays(item), false);
     }
   }
-  /** 결제창(키움페이)으로 폼을 보낸다. 값은 모두 결제 서버가 만들어 준 것 그대로다. */
+  /**
+   * 결제창(키움페이)으로 폼을 보낸다. 값은 모두 결제 서버가 만들어 준 것 그대로다.
+   * 통합결제 LINK(/pay/linkEnc: 네이버페이·삼성페이·애플페이)는 받은 값을 EUC-KR 로 읽는다 — UTF-8 로 보내면
+   * 상품명 "별 100개" 가 "蹂? 100媛?" 처럼 깨진다. 그래서 그 주소로 갈 때만 EUC-KR 로 보낸다.
+   */
   function postForm(action, fields) {
     const form = document.createElement('form');
-    form.method = 'POST'; form.action = action; form.acceptCharset = 'UTF-8'; form.style.display = 'none';
+    form.method = 'POST'; form.action = action; form.acceptCharset = /\/pay\/linkEnc/.test(action) ? 'EUC-KR' : 'UTF-8'; form.style.display = 'none';
     Object.keys(fields).forEach((k) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = fields[k] == null ? '' : String(fields[k]); form.appendChild(i); });
     document.body.appendChild(form);
     if (window.__payForm) window.__payForm(form); else form.submit();
