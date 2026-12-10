@@ -28,7 +28,6 @@ export default function HomePage({ onStart }: { onStart: () => void }) {
               <img src="/hero-book.jpg" alt="아이가 주인공인 하드커버 동화책" />
             </Link>
             <div className="lp-hub-body">
-              <span className="lp-hub-num">1</span>
               <h2>동화책 만들기</h2>
               <p>아이를 닮은 캐릭터가 모든 페이지에 나오는 동화책. PDF, 읽어주는 영상, 실물 하드커버로 받아요.</p>
               <div className="lp-hub-actions">
@@ -42,7 +41,6 @@ export default function HomePage({ onStart }: { onStart: () => void }) {
               <img src="/game/story.webp" alt="게임 속 주인공이 단짝 유니콘과 함께 토끼를 구한 장면" />
             </Link>
             <div className="lp-hub-body">
-              <span className="lp-hub-num">2</span>
               <h2>게임으로 배우는 한글·영어·수학</h2>
               <p>주인공이 되어 숲과 바다, 공룡 나라를 모험하며 이야기 속에서 낱말을 따라 쓰고 수를 세요.</p>
               <div className="lp-hub-actions">

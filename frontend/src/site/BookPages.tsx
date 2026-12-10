@@ -45,7 +45,6 @@ export function BookIntro({ onStart }: P) {
 
       <section className="lp-section lp-hardcover">
         <div className="lp-section-head">
-          <p className="lp-eyebrow">진짜 손에 잡히는</p>
           <h2>실물 하드커버 책으로 받아보세요</h2>
           <p className="muted">화면 속 파일이 아니라, 튼튼한 양장 하드커버로 제작해 배송해드려요. 아이가 몇 번이고 펼쳐보는 진짜 책이 됩니다.</p>
         </div>
@@ -83,17 +82,16 @@ export function BookHow({ onStart }: P) {
       </section>
       <section className="lp-section lp-why">
         <div className="lp-section-head">
-          <p className="lp-eyebrow">왜 TodayHero</p>
           <h2>여기서만 되는 것들</h2>
         </div>
-        <div className="lp-feature-grid">
-          <div className="lp-feature"><h3>우리 아이 얼굴 그대로</h3><p>사진 속 아이를 닮은 캐릭터가 모든 페이지에 일관되게 등장해요.</p></div>
-          <div className="lp-feature"><h3>실물 하드커버</h3><p>파일뿐 아니라 진짜 양장 책으로 제작·배송.</p></div>
-          <div className="lp-feature"><h3>연령별 맞춤 글</h3><p>3~10세, 나이에 맞춰 문장 길이와 의성어까지 조절.</p></div>
-          <div className="lp-feature"><h3>헌정 가족사진</h3><p>첫 장에 부모님의 메시지와 가족사진을 그대로 담아요.</p></div>
-          <div className="lp-feature"><h3>우리 아이 이름으로</h3><p>표지와 이야기에 아이 이름이 들어가 더 특별해요.</p></div>
-          <div className="lp-feature"><h3>안 닮으면 다시</h3><p>미리보기로 먼저 확인, 마음에 안 들면 다시 만들어드려요.</p></div>
-        </div>
+        <dl className="site-points">
+          <div><dt>우리 아이 얼굴 그대로</dt><dd>사진 속 아이를 닮은 캐릭터가 모든 페이지에 일관되게 등장해요.</dd></div>
+          <div><dt>실물 하드커버</dt><dd>파일뿐 아니라 진짜 양장 책으로 제작·배송.</dd></div>
+          <div><dt>연령별 맞춤 글</dt><dd>3~10세, 나이에 맞춰 문장 길이와 의성어까지 조절.</dd></div>
+          <div><dt>헌정 가족사진</dt><dd>첫 장에 부모님의 메시지와 가족사진을 그대로 담아요.</dd></div>
+          <div><dt>우리 아이 이름으로</dt><dd>표지와 이야기에 아이 이름이 들어가 더 특별해요.</dd></div>
+          <div><dt>안 닮으면 다시</dt><dd>미리보기로 먼저 확인, 마음에 안 들면 다시 만들어드려요.</dd></div>
+        </dl>
       </section>
       <Cta onStart={onStart} />
       <PageNav prev={{ to: '/book', label: '동화책 소개' }} next={{ to: '/book/gallery', label: '작품 갤러리' }} />
@@ -119,7 +117,6 @@ export function BookGallery({ onStart }: P) {
       </section>
       <section className="lp-section lp-friends">
         <div className="lp-section-head">
-          <p className="lp-eyebrow">히어로 친구들</p>
           <h2>우리 아이의 단짝이 되어줄 친구들</h2>
         </div>
         <p className="muted small center lp-friends-sub">

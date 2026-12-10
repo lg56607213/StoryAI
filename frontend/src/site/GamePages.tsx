@@ -159,7 +159,6 @@ export function GameEcosystem() {
         <section className={`gp-pillar${i % 2 ? ' flip' : ''}`} id={p.id} key={p.id}>
           <figure className="gp-pillar-img"><img src={p.img} alt={`${p.title} 게임 화면`} loading="lazy" /></figure>
           <div className="gp-pillar-copy">
-            <span className="gp-num">{p.num}</span>
             <h2>{p.title}</h2>
             <p className="gp-pillar-lead">{p.lead}</p>
             <ul className="gp-items">

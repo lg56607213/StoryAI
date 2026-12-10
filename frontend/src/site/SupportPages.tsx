@@ -108,6 +108,15 @@ function LoginNeeded({ me, what }: { me: Me | null; what: string }) {
   )
 }
 
+function LockIcon() {
+  return (
+    <svg className="site-lock" width="14" height="14" viewBox="0 0 16 16" role="img" aria-label="비밀글">
+      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function Paragraphs({ text }: { text: string }) {
   return <div className="site-post-body">{text}</div>
 }
@@ -201,7 +210,7 @@ function BoardList({ kind, me }: { kind: 'notice' | 'qna'; me?: Me | null }) {
                   ) : (
                     <span className="muted">{x.title}</span>
                   )}
-                  {x.secret && <span className="site-lock" aria-label="비밀글"> 🔒</span>}
+                  {x.secret && <LockIcon />}
                 </td>
                 {kind === 'qna' && (
                   <td className="c-state">
@@ -317,7 +326,7 @@ function QnaDetail({ id }: { id: number }) {
     <article className="site-post">
       <header className="site-post-head">
         <span className="site-tag">{post.category}</span>
-        <h2>{post.title}{post.secret && <span className="site-lock" aria-label="비밀글"> 🔒</span>}</h2>
+        <h2>{post.title}{post.secret && <LockIcon />}</h2>
         <p className="muted small">{post.authorName} · {post.createdAt}</p>
       </header>
       <Paragraphs text={post.content} />
