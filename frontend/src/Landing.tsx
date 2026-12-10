@@ -337,7 +337,10 @@ export default function Landing({
 
       {/* 푸터 */}
       <footer className="lp-footer">
-        <div className="lp-footer-brand">TodayHero</div>
+        <div className="lp-footer-brand lp-logo">
+          <img className="lp-logo-rainbow" src="/brand/rainbow.svg" alt="" aria-hidden="true" />
+          <span className="lp-brand">TodayHero</span>
+        </div>
         <div className="lp-footer-links">
           <a href="#" onClick={(e) => { e.preventDefault(); setLegal('terms') }}>이용약관</a>
           <a href="#" onClick={(e) => { e.preventDefault(); setLegal('privacy') }}>개인정보처리방침</a>

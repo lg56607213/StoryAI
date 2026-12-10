@@ -831,6 +831,7 @@ textarea.area {
   background: #fff;
 }
 .lp-footer-brand { font-weight: 800; font-size: 18px; color: var(--lp-ink); margin-bottom: 10px; }
+.lp-footer-brand .lp-logo-rainbow { width: 52px; }
 .lp-footer-links { display: flex; gap: 18px; justify-content: center; margin-bottom: 14px; }
 .lp-footer-links a { color: #8a8290; font-size: 14px; text-decoration: none; }
 .lp-footer-links a:hover { color: var(--lp-accent); }

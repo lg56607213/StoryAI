@@ -198,7 +198,10 @@ export default function GamePage() {
       </section>
 
       <footer className="lp-footer">
-        <div className="lp-footer-brand">TodayHero</div>
+        <div className="lp-footer-brand lp-logo">
+          <img className="lp-logo-rainbow" src="/brand/rainbow.svg" alt="" aria-hidden="true" />
+          <span className="lp-brand">TodayHero</span>
+        </div>
         <div className="lp-footer-links">
           <a href="/">홈</a>
           <a href={GAME_URL} target="_blank" rel="noopener">게임</a>
