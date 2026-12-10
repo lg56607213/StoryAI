@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import ImageCropper from './ImageCropper'
-import Landing from './Landing'
+import Site from './site/Site'
 import AdminDashboard from './AdminDashboard'
 import MyPage from './MyPage'
 import OutlineReview from './OutlineReview'
@@ -615,7 +615,7 @@ function App() {
   // 홈(랜딩) 화면.
   if (view === 'home') {
     return (
-      <Landing
+      <Site
         me={me}
         onStart={startCreate}
         onLogout={onLogout}
