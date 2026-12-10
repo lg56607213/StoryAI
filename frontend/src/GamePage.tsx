@@ -89,7 +89,10 @@ export default function GamePage() {
   return (
     <div className="landing gp">
       <div className="lp-nav">
-        <a className="lp-brand gp-brand" href="/">TodayHero</a>
+        <a className="lp-logo gp-brand" href="/" aria-label="TodayHero 홈">
+          <img className="lp-logo-rainbow" src="/brand/rainbow.svg" alt="" aria-hidden="true" />
+          <span className="lp-brand">TodayHero</span>
+        </a>
         <nav className="lp-nav-links">
           <a href="/#book">동화책</a>
           <a href="/game">한글·영어·수학 게임</a>
@@ -195,7 +198,10 @@ export default function GamePage() {
       </section>
 
       <footer className="lp-footer">
-        <div className="lp-footer-brand">TodayHero</div>
+        <div className="lp-footer-brand lp-logo">
+          <img className="lp-logo-rainbow" src="/brand/rainbow.svg" alt="" aria-hidden="true" />
+          <span className="lp-brand">TodayHero</span>
+        </div>
         <div className="lp-footer-links">
           <a href="/">홈</a>
           <a href={GAME_URL} target="_blank" rel="noopener">게임</a>

@@ -39,7 +39,7 @@ export default function AdminPage() {
   return (
     <main className="ad-root">
       <header className="ad-top">
-        <a className="ad-brand" href="/">TodayHero <span>관리자</span></a>
+        <a className="ad-brand" href="/"><img className="ad-brand-rainbow" src="/brand/rainbow.svg" alt="" aria-hidden="true" />TodayHero <span>관리자</span></a>
         <nav className="ad-tabs" aria-label="관리자 메뉴">
           <button className={tab === 'overview' ? 'on' : ''} onClick={() => setTab('overview')}>현황판</button>
           <button className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>제작·주문 관리</button>
@@ -75,7 +75,8 @@ function AdminLogin({ onDone }: { onDone: () => void }) {
   return (
     <main className="ad-root ad-login-wrap">
       <form className="ad-login" onSubmit={submit}>
-        <h1>TodayHero 관리자</h1>
+        <img className="ad-login-logo" src="/brand/todayhero-logo.svg" alt="TodayHero" />
+        <h1>관리자</h1>
         <p className="ad-muted">관리자 계정으로 로그인해 주세요.</p>
         <label htmlFor="ad-id">아이디</label>
         <input id="ad-id" autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} autoFocus />
