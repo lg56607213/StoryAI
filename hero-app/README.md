@@ -1,0 +1,24 @@
+# 히어로 탐험대 앱 (hero-app)
+
+Capacitor 8 로 운영 게임(https://game.todayhero.co.kr)을 감싼 안드로이드 앱. 화면은 서버에서 불러오므로 **게임을 배포하면 앱도 바로 바뀐다**(앱을 다시 낼 필요 없음).
+
+- 앱 표시: User-Agent 끝에 `HeroApp/0.1` → `hero-adventure/flags.js` 가 `window.HERO_APP` 으로 읽어 **앱 안에서는 결제(PAY_ENABLED)를 끈다**. 스토어 결제를 붙이면 그때 다시 켠다.
+- 가로 고정(`sensorLandscape`), 상태바·내비게이션바 숨김(SystemBars hidden).
+- 인터넷이 끊기면 `www/index.html` 안내 화면(server.errorPath).
+
+## 빌드 (Windows, 관리자 권한 불필요)
+
+필요한 것: JDK 21, Android SDK(platform 36, build-tools). 이 PC에는 `%LOCALAPPDATA%\AppBuild\jdk\jdk-21.0.13.1+2`, `%LOCALAPPDATA%\Android\Sdk` 에 있다.
+
+```bash
+cd hero-app
+npm ci
+export JAVA_HOME="$LOCALAPPDATA/AppBuild/jdk/jdk-21.0.13.1+2" ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
+npx cap sync android
+cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
+```
+
+## 알려진 한계 (다음 단계)
+- 구글·카카오 로그인: 구글은 앱 속 웹뷰 로그인을 막는다. 지금은 아이디·비밀번호 로그인만 앱 안에서 된다.
+- 스토어 등록용 서명(릴리스 키), 앱 아이콘·스플래시 그림은 아직 기본값.
+- iOS 는 서버 주소만 여는 앱을 거절하는 경우가 많아(심사 4.2), 그때는 게임 파일을 앱에 넣는 방식으로 바꾼다.

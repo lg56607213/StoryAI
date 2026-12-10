@@ -6,9 +6,15 @@
   "backgroundColor": "#fff7e6",
   "server": {
     "url": "https://game.todayhero.co.kr",
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "errorPath": "index.html"
   },
   "android": {
     "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
   }
 }
