@@ -70,7 +70,10 @@ export default function Landing({
     <div className="landing">
       {/* 상단 바 */}
       <div className="lp-nav">
-        <span className="lp-brand">TodayHero</span>
+        <a className="lp-logo" href="/" aria-label="TodayHero 홈">
+          <img className="lp-logo-rainbow" src="/brand/rainbow.svg" alt="" aria-hidden="true" />
+          <span className="lp-brand">TodayHero</span>
+        </a>
         <nav className="lp-nav-links">
           <a href="#book">동화책</a>
           <a href="#game">한글·영어·수학 게임</a>

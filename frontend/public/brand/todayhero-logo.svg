@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" role="img" aria-label="TodayHero">
+  <defs>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@700&amp;display=swap');</style>
+    <linearGradient id="th" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#F78FB3"/><stop offset=".55" stop-color="#F9A86B"/><stop offset="1" stop-color="#B38CE0"/></linearGradient>
+  </defs>
+  <g transform="translate(60 0)" fill="none" stroke-width="18" stroke-linecap="round">
+    <path d="M18 200 A182 182 0 0 1 382 200" stroke="#F78FB3"/><path d="M38 200 A162 162 0 0 1 362 200" stroke="#F9A86B"/><path d="M58 200 A142 142 0 0 1 342 200" stroke="#FFD36E"/><path d="M78 200 A122 122 0 0 1 322 200" stroke="#8FD9A8"/><path d="M98 200 A102 102 0 0 1 302 200" stroke="#B38CE0"/>
+  </g>
+  <text x="260" y="300" text-anchor="middle" font-family="Fredoka, 'Baloo 2', 'Nunito', 'Arial Rounded MT Bold', sans-serif" font-weight="700" font-size="104" fill="url(#th)">TodayHero</text>
+</svg>
