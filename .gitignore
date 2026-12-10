@@ -38,3 +38,7 @@ docs/poc*/
 # 키움페이 연동 참고자료(레포에 커밋하지 않음)
 KIWOOMPAY_LINK/
 KIWOOMPAY_LINK.zip
+
+# Impeccable 엔진(플랫폼별 바이너리) — 처음 쓸 때 내려받으므로 저장소에 넣지 않음
+.claude/skills/impeccable/scripts/bin/
+.impeccable/

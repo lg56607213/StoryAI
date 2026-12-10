@@ -391,13 +391,14 @@ textarea.area {
   padding: 13px 22px;
   font-size: 16px;
   font-weight: 600;
-  transition: transform 0.1s ease, opacity 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.15s ease, filter 0.16s ease;
 }
 .btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .btn.primary {
-  background: linear-gradient(120deg, #ff8a5b, #ff6f91);
+  /* 흰 글자 대비 4.8:1 이상 — 예전 #ff8a5b→#ff6f91 은 2.3~2.6:1 로 읽기 어려웠음 */
+  background: linear-gradient(120deg, #c9413f, #c73560);
   color: #fff;
   text-decoration: none;
   display: inline-block;
@@ -1394,7 +1395,7 @@ textarea.area {
   background: none;
   border: none;
   padding: 0;
-  color: #e1749b;
+  color: #b9466f;
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
