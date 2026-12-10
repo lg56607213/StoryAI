@@ -765,3 +765,125 @@ export function gamePaymentAction(id: number, action: 'grant' | 'refund' | 'refu
     handle<DashGamePayment>(r),
   )
 }
+
+// ───────── 고객센터(공지사항·묻고 답하기·환불 요청) ─────────
+
+export interface SupportListItem {
+  id: number
+  category: string | null
+  title: string
+  secret: boolean
+  readable: boolean
+  pinned: boolean
+  answered: boolean
+  authorName: string
+  views: number
+  createdAt: string | null
+}
+export interface SupportPost extends SupportListItem {
+  content: string
+  answer: string | null
+  answeredAt: string | null
+  hidden?: boolean
+}
+export interface SupportPage<T> {
+  items: T[]
+  page: number
+  totalPages: number
+  total: number
+}
+export interface RefundOrder {
+  id: number
+  label: string
+  confirmedAt: string
+}
+export type RefundStatus = 'RECEIVED' | 'REVIEWING' | 'DONE' | 'REJECTED'
+export interface RefundItem {
+  id: number
+  jobId: number | null
+  orderSummary: string
+  reason: string
+  detail: string
+  status: RefundStatus
+  reply: string | null
+  createdAt: string | null
+  updatedAt: string | null
+  authorName?: string
+  authorIdentity?: string
+  contactEmail?: string | null
+  contactPhone?: string | null
+}
+
+const jsonInit = (method: string, body: unknown): RequestInit => ({
+  ...withCreds,
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+export function getNotices(page = 0): Promise<SupportPage<SupportListItem>> {
+  return fetch(apiUrl(`/api/support/notices?page=${page}`), withCreds).then((r) => handle(r))
+}
+export function getNotice(id: number): Promise<SupportPost> {
+  return fetch(apiUrl(`/api/support/notices/${id}`), withCreds).then((r) => handle(r))
+}
+export function getQnaList(page = 0): Promise<SupportPage<SupportListItem>> {
+  return fetch(apiUrl(`/api/support/qna?page=${page}`), withCreds).then((r) => handle(r))
+}
+export function getQna(id: number): Promise<SupportPost> {
+  return fetch(apiUrl(`/api/support/qna/${id}`), withCreds).then((r) => handle(r))
+}
+export function createQna(body: { category: string; title: string; content: string; secret: boolean }): Promise<SupportPost> {
+  return fetch(apiUrl('/api/support/qna'), jsonInit('POST', body)).then((r) => handle(r))
+}
+export function getRefundOrders(): Promise<RefundOrder[]> {
+  return fetch(apiUrl('/api/support/refunds/orders'), withCreds).then((r) => handle(r))
+}
+export function getMyRefunds(): Promise<RefundItem[]> {
+  return fetch(apiUrl('/api/support/refunds/mine'), withCreds).then((r) => handle(r))
+}
+export function createRefund(body: {
+  jobId: number | null
+  orderNote: string
+  reason: string
+  detail: string
+  contactEmail: string
+  contactPhone: string
+  agree: boolean
+}): Promise<RefundItem> {
+  return fetch(apiUrl('/api/support/refunds'), jsonInit('POST', body)).then((r) => handle(r))
+}
+
+// 관리자
+export function getAdminSupportSummary(): Promise<{ unansweredQna: number; openRefunds: number }> {
+  return fetch(apiUrl('/api/admin/support/summary'), withCreds).then((r) => handle(r))
+}
+export function getAdminSupportPosts(kind: 'NOTICE' | 'QNA', page = 0): Promise<SupportPage<SupportPost>> {
+  return fetch(apiUrl(`/api/admin/support/posts?kind=${kind}&page=${page}`), withCreds).then((r) => handle(r))
+}
+export function saveAdminNotice(
+  body: { category: string; title: string; content: string; pinned: boolean },
+  id?: number,
+): Promise<SupportPost> {
+  return fetch(
+    apiUrl(id ? `/api/admin/support/notices/${id}` : '/api/admin/support/notices'),
+    jsonInit(id ? 'PUT' : 'POST', body),
+  ).then((r) => handle(r))
+}
+export function deleteAdminNotice(id: number): Promise<unknown> {
+  return fetch(apiUrl(`/api/admin/support/notices/${id}`), { ...withCreds, method: 'DELETE' }).then((r) => handle(r))
+}
+export function answerAdminQna(id: number, answer: string): Promise<SupportPost> {
+  return fetch(apiUrl(`/api/admin/support/qna/${id}/answer`), jsonInit('POST', { answer })).then((r) => handle(r))
+}
+export function setAdminPostHidden(id: number, value: boolean): Promise<SupportPost> {
+  return fetch(apiUrl(`/api/admin/support/posts/${id}/hidden?value=${value}`), { ...withCreds, method: 'POST' }).then((r) =>
+    handle(r),
+  )
+}
+export function getAdminRefunds(): Promise<RefundItem[]> {
+  return fetch(apiUrl('/api/admin/support/refunds'), withCreds).then((r) => handle(r))
+}
+export function updateAdminRefund(id: number, status: RefundStatus, reply: string): Promise<RefundItem> {
+  return fetch(apiUrl(`/api/admin/support/refunds/${id}`), jsonInit('POST', { status, reply })).then((r) => handle(r))
+}

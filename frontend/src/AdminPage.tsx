@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import './admin.css'
 import AdminDashboard from './AdminDashboard'
+import AdminSupport from './AdminSupport'
 import {
   adminLogin,
   gamePaymentAction,
   getAdminDashboard,
+  getAdminSupportSummary,
   getGameRefundQuote,
   getMe,
   logout,
@@ -16,7 +18,8 @@ import {
 /** todayhero.co.kr/admin — 관리자 전용 화면. 관리자 아이디·비밀번호로 따로 로그인한다. */
 export default function AdminPage() {
   const [state, setState] = useState<'checking' | 'out' | 'in'>('checking')
-  const [tab, setTab] = useState<'overview' | 'orders'>('overview')
+  const [tab, setTab] = useState<'overview' | 'orders' | 'support'>('overview')
+  const [csCount, setCsCount] = useState(0)
 
   useEffect(() => {
     document.title = 'TodayHero 관리자'
@@ -24,6 +27,14 @@ export default function AdminPage() {
       .then((me) => setState(me.isAdmin ? 'in' : 'out'))
       .catch(() => setState('out'))
   }, [])
+
+  // 고객센터 탭 배지: 답변 안 한 질문 + 처리 안 한 환불 요청.
+  useEffect(() => {
+    if (state !== 'in') return
+    getAdminSupportSummary()
+      .then((s) => setCsCount(s.unansweredQna + s.openRefunds))
+      .catch(() => setCsCount(0))
+  }, [state, tab])
 
   const onLogout = async () => {
     await logout().catch(() => {})
@@ -43,10 +54,13 @@ export default function AdminPage() {
         <nav className="ad-tabs" aria-label="관리자 메뉴">
           <button className={tab === 'overview' ? 'on' : ''} onClick={() => setTab('overview')}>현황판</button>
           <button className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>제작·주문 관리</button>
+          <button className={tab === 'support' ? 'on' : ''} onClick={() => setTab('support')}>
+            고객센터{csCount > 0 && <span className="ads-count">{csCount}</span>}
+          </button>
         </nav>
         <button className="ad-link" onClick={onLogout}>로그아웃</button>
       </header>
-      {tab === 'overview' ? <Overview /> : <AdminDashboard onHome={() => setTab('overview')} />}
+      {tab === 'overview' ? <Overview /> : tab === 'support' ? <AdminSupport /> : <AdminDashboard onHome={() => setTab('overview')} />}
     </main>
   )
 }
