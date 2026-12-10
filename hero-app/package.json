@@ -1,0 +1,17 @@
+{
+  "name": "hero-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "히어로 탐험대 안드로이드·iOS 앱 (Capacitor). 화면은 운영 게임 game.todayhero.co.kr 을 그대로 연다.",
+  "scripts": {
+    "sync": "cap sync android",
+    "apk": "cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
