@@ -1114,6 +1114,62 @@ async function adminSummary(req, env) {
 // ── 보호자에게 보내는 기록 ──
 // 게임이 아이의 모험·공부·마을 기록을 글(HTML)로 모아 올리면(PUT /api/report/:hero) 링크를 준다(/report/<token>, 아는 사람만 본다).
 // 올라온 글은 허용한 태그·class 만 남기고 모두 버린다. 이메일은 홈페이지 서버(Resend)가 보내고(ADMIN_TOKEN 으로 서버끼리),
+// ── 계정 삭제 ──
+// 게임 안 계정 화면과 보호자 페이지(/parent)에서 부른다. 아이디 계정은 비밀번호를, 간편가입 계정은 방금(15분 안) 로그인했는지를 본다.
+// 확인 글자("삭제")도 받아 실수로 누르는 것을 막는다.
+// 지우는 것: 계정·세션·캐릭터 저장·그림·보호자 기록·이용 시간·관리번호. 남기는 것: 결제 주문(orders)과 충전 별 장부(star_ledger) —
+// 전자상거래법상 거래 기록(5년)이며 이름·연락처는 없고 계정 번호만 있다.
+const DELETE_WORD = '삭제';
+async function deleteAccount(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (String(b.confirm || '').trim() !== DELETE_WORD) return fail(400, 'confirm', `확인 칸에 "${DELETE_WORD}"라고 적어 주세요.`);
+  if (user.nopw) {
+    if (Date.now() - user.created > 900000) return fail(403, 'relogin', '보안을 위해 로그아웃한 뒤 다시 로그인하고 15분 안에 지워 주세요.');
+  } else {
+    if (!HASH.test(b.hash || '')) return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+    const k = `pw:${user.id}:${Math.floor(Date.now() / 900000)}`;
+    if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
+    const row = await env.DB.prepare('SELECT salt, hash FROM users WHERE id = ?1').bind(user.id).first();
+    if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
+      await bump(env, k, 3600000);
+      return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+    }
+  }
+  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'social_state', 'sessions'];
+  for (const t of tables) {
+    try { await env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id).run(); } catch (e) { if (!noTable(e)) throw e; }
+  }
+  await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(user.id).run();
+  console.log('account deleted', user.id);
+  return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
+}
+
+// ── 메일 수신 거부 ──
+// 보호자 기록 메일마다 이 계정만의 링크를 넣는다: /api/mail/unsub?u=<계정 번호>&s=<서명>. 서명은 서버 비밀 값으로 만들어 남이 못 만든다.
+// GET 은 확인 단추가 있는 쪽을 보여 주고(메일 검사기가 링크를 미리 열어도 끊기지 않게), POST 는 바로 끊는다 —
+// 메일 앱의 "수신 거부" 단추가 보내는 원클릭 요청(RFC 8058, List-Unsubscribe=One-Click)도 POST 다.
+async function unsubSig(env, userId) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(env.ADMIN_TOKEN || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`unsub:${userId}`))).slice(0, 32);
+}
+async function unsubUrl(env, origin, userId) {
+  return env.ADMIN_TOKEN ? `${origin}/api/mail/unsub?u=${userId}&s=${await unsubSig(env, userId)}` : '';
+}
+async function mailUnsub(req, env, url) {
+  const nonce = rand(12), id = num(url.searchParams.get('u'), 0), s = url.searchParams.get('s') || '';
+  const ok = id > 0 && env.ADMIN_TOKEN && /^[0-9a-f]{32}$/.test(s) && s === await unsubSig(env, id);
+  const shell = (title, msg) => page(title, `<div class="sheet"><h1>${title}</h1><p>${msg}</p><p class="foot">히어로 탐험대 · 보호자 기록 메일. 다시 받으려면 <a href="/parent">보호자 페이지</a>에서 매주 받기를 켜 주세요.</p></div>`, '', nonce);
+  if (!ok) return shell('링크가 맞지 않아요', '메일에 있던 링크를 그대로 열어 주세요. 보호자 페이지에서 매주 받기를 끌 수도 있어요.');
+  if (req.method === 'GET') {
+    const action = `/api/mail/unsub?u=${id}&amp;s=${s}`;
+    return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>메일 수신 거부</title><style nonce="${nonce}">${PAGE_CSS}</style></head><body><div class="wrap"><div class="sheet"><h1>보호자 기록 메일 그만 받기</h1><p>아래 단추를 누르면 매주 보내던 기록 메일을 더 보내지 않아요.</p><form method="post" action="${action}"><input type="hidden" name="List-Unsubscribe" value="One-Click"><div class="btns"><button class="btn" type="submit">수신 거부</button></div></form><p class="foot">다시 받으려면 <a href="/parent">보호자 페이지</a>에서 매주 받기를 켜 주세요.</p></div></div></body></html>`,
+      { headers: Object.assign(pageHeaders(nonce), { 'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; form-action 'self'; base-uri 'none'` }) });
+  }
+  try { await env.DB.prepare('UPDATE users SET weekly = 0 WHERE id = ?1').bind(id).run(); } catch (e) { if (!/no such column/i.test(String(e))) throw e; }
+  console.log('mail unsub', id);
+  return shell('수신 거부했어요', '이제 매주 보내던 보호자 기록 메일을 보내지 않아요.');
+}
+
 // 보호자 이메일·매주 받기는 계정(users.parent_email, weekly)에 적는다. 매주 월요일 아침(한국 09시)에 scheduled() 가 보낸다.
 // 보호자 페이지(/parent)는 로그인한 계정의 모든 캐릭터 기록 링크와 설정을 보여 준다.
 const MAX_REPORT = 200 * 1024, MAIL_DAY = 6, EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,120}\.[a-zA-Z]{2,}$/;
@@ -1180,7 +1236,7 @@ async function reportSettings(req, env, user) {
   return json({ ok: true, email, weekly: !!weekly });
 }
 /** 홈페이지 서버에 이메일을 부탁한다. 보낸 결과만 돌려준다 */
-async function sendReportMail(env, to, row, link, weekly) {
+async function sendReportMail(env, to, row, link, weekly, unsub) {
   if (!env.ADMIN_TOKEN || !backend(env)) return { sent: false, message: '이메일 보내기가 아직 준비되지 않았어요.' };
   const name = row.name || '아이', when = new Date(row.updated + 9 * 3600000), day = `${when.getUTCFullYear()}.${String(when.getUTCMonth() + 1).padStart(2, '0')}.${String(when.getUTCDate()).padStart(2, '0')}`;
   const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#f6f1e7;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#2d3142">
@@ -1193,12 +1249,12 @@ h1{font-size:21px;margin:4px 0 6px}h3{font-size:16px;margin:16px 0 8px;padding-t
 .vp-talk,.vl-talk{margin:0;padding-left:20px;font-size:15px;line-height:1.7}.vp-chips{margin:0}.vp-chip{display:inline-block;padding:4px 10px;border-radius:99px;border:1px solid #d5cdb9;font-size:13px;margin:0 4px 4px 0}</style>
 ${row.html}
 <p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #ece4d2;font-size:14px"><a href="${link}" style="color:#1f7a55">기록 페이지에서 보기</a> · <a href="${new URL(link).origin}/parent" style="color:#1f7a55">보호자 페이지</a></p>
-<p style="font-size:12px;color:#7a7f93;line-height:1.5">이 메일은 게임의 보호자 화면에서 보내기를 눌렀거나 매주 받기를 켜 두어 보냈어요. 그만 받으려면 보호자 페이지에서 매주 받기를 끄거나 이메일을 지워 주세요. 이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요.</p>
+<p style="font-size:12px;color:#7a7f93;line-height:1.5">이 메일은 게임의 보호자 화면에서 보내기를 눌렀거나 매주 받기를 켜 두어 보냈어요. ${unsub ? `매주 받기를 그만하려면 <a href="${unsub}" style="color:#7a7f93">수신 거부</a>를 누르세요. ` : '그만 받으려면 보호자 페이지에서 매주 받기를 끄거나 이메일을 지워 주세요. '}이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요.</p>
 </div></div></body></html>`;
-  const text = `${name}의 모험 기록 (${day})\n\n${plainText(row.html)}\n\n기록 페이지: ${link}`;
+  const text = `${name}의 모험 기록 (${day})\n\n${plainText(row.html)}\n\n기록 페이지: ${link}${unsub ? `\n수신 거부: ${unsub}` : ''}`;
   const r = await fetch(`${backend(env)}/api/game/report-mail`, {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` },
-    body: JSON.stringify({ to, subject: `[히어로 탐험대] ${name}의 모험 기록 ${day}`, html, text }),
+    body: JSON.stringify({ to, subject: `[히어로 탐험대] ${name}의 모험 기록 ${day}`, html, text, unsubscribe: unsub || undefined }),
   }).catch(() => null);
   if (!r) return { sent: false, message: '이메일 서버와 연결이 안 돼요. 잠시 뒤에 다시 해 주세요.' };
   const d = await r.json().catch(() => ({}));
@@ -1214,18 +1270,18 @@ async function reportMail(req, env, user, url) {
   if (!row) return fail(404, 'none', '먼저 기록을 올려 주세요.');
   if ((await bump(env, `rm:${user.id}:${dayKey()}`, 2 * DAY)) > MAIL_DAY) return json({ sent: false, message: `이메일은 하루에 ${MAIL_DAY}번까지 보낼 수 있어요. 링크를 복사해 보내 주세요.` });
   await env.DB.prepare('UPDATE users SET parent_email = ?2, weekly = ?3 WHERE id = ?1').bind(user.id, email, b.weekly ? 1 : 0).run();
-  return json(await sendReportMail(env, email, row, reportUrl(url, row.token), !!b.weekly));
+  return json(await sendReportMail(env, email, row, reportUrl(url, row.token), !!b.weekly, await unsubUrl(env, url.origin, user.id)));
 }
 /** 매주 월요일 아침: 매주 받기를 켠 계정의, 최근 2주 안에 올라온 기록을 보낸다 */
 async function weeklyMail(env) {
   if (!env.ADMIN_TOKEN || !backend(env)) return;
   const origin = env.GAME_ORIGIN || 'https://game.todayhero.co.kr';
-  const { results } = await env.DB.prepare('SELECT r.token, r.name, r.html, r.updated, u.parent_email AS email FROM reports r JOIN users u ON u.id = r.user_id WHERE u.weekly = 1 AND u.parent_email IS NOT NULL AND r.updated > ?1 ORDER BY r.updated DESC LIMIT 300')
+  const { results } = await env.DB.prepare('SELECT r.token, r.name, r.html, r.updated, u.id AS uid, u.parent_email AS email FROM reports r JOIN users u ON u.id = r.user_id WHERE u.weekly = 1 AND u.parent_email IS NOT NULL AND r.updated > ?1 ORDER BY r.updated DESC LIMIT 300')
     .bind(Date.now() - 14 * DAY).all();
   let n = 0;
   for (const r of results) {
     if (!EMAIL.test(r.email || '')) continue;
-    const out = await sendReportMail(env, r.email, r, `${origin}/report/${r.token}`, true);
+    const out = await sendReportMail(env, r.email, r, `${origin}/report/${r.token}`, true, await unsubUrl(env, origin, r.uid));
     if (out.sent) n++; else console.log('weekly mail fail', out.message);
   }
   console.log('weekly mail', results.length, n);
@@ -1242,7 +1298,7 @@ h1{font-size:22px;margin:4px 0 4px}h2{font-size:20px;margin:4px 0 10px}section{p
 .vp-works{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.vp-list{margin:0;padding-left:18px;line-height:1.6}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:#2f9e77;color:#fff;text-decoration:none;display:inline-block}.btn.ghost{background:#fff;color:#2d3142;border:2px solid #d5cdb9}.btn.small{padding:8px 12px;font-size:14px}
 .msg{font-size:14px;color:#1f7a55;min-height:1.4em;margin:4px 0 0}.msg.bad{color:#b23b3b}
-.form label{display:block;font-size:14px;color:#7a7f93;margin:10px 0 4px}.form input[type=email]{width:100%;max-width:360px;padding:11px 12px;border-radius:12px;border:2px solid #d5cdb9;font:inherit;font-size:16px}.form .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:#2d3142;margin-top:10px}.form .chk input{width:20px;height:20px}
+.form label{display:block;font-size:14px;color:#7a7f93;margin:10px 0 4px}.form input[type=password],.form input[type=text],.form input[type=email]{width:100%;max-width:360px;padding:11px 12px;border-radius:12px;border:2px solid #d5cdb9;font:inherit;font-size:16px}.form .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:#2d3142;margin-top:10px}.form .chk input{width:20px;height:20px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#f5efe0;margin-bottom:8px}.hero b{font-size:17px}.hero small{display:block;color:#7a7f93;font-size:13px}
 .foot{margin-top:14px;font-size:12px;color:#7a7f93;line-height:1.5}
 @media (max-width:560px){.vp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{padding:14px 14px 18px}}`;
@@ -1286,11 +1342,18 @@ async function parentPage(req, env) {
 <section><h3>이메일 설정</h3><div class="form"><label for="email">보호자 이메일</label><input id="email" type="email" value="${escHtml(p.email || '')}" placeholder="name@example.com" autocomplete="email"><label class="chk"><input id="weekly" type="checkbox"${p.weekly ? ' checked' : ''}> 매주 월요일 아침에 최근 기록을 이메일로 받기</label>
 <div class="btns"><button class="btn" id="save">저장</button></div><p class="msg" id="msg"></p></div>
 <p class="vp-note">카카오톡으로 보내려면 기록 보기 페이지의 "카톡·문자로 공유"를 누르거나 링크를 복사해 붙여 넣어요. 매주 받기는 최근 2주 안에 올라온 기록만 보내요.</p></section>
+<section id="delete"><h3>계정 삭제</h3><p class="vp-note">계정과 캐릭터·놀이 저장·그림·보호자 기록·남은 충전 별과 이용권이 바로 지워지고 되살릴 수 없어요. 결제 주문 기록(주문번호·상품·금액·결제일)만 법에 따라 5년 보관한 뒤 지워요. 남은 충전 별을 환불받으려면 지우기 전에 고객센터(02-6925-0517)로 알려 주세요.</p>
+<div class="form">${user.nopw ? '<p class="vp-note">간편 로그인 계정은 보안을 위해 로그아웃했다가 다시 로그인하고 15분 안에 지울 수 있어요.</p>' : '<label for="delpw">계정 비밀번호</label><input id="delpw" type="password" autocomplete="current-password">'}<label for="delword">확인을 위해 <b>삭제</b>라고 적어 주세요</label><input id="delword" type="text" autocomplete="off" placeholder="삭제">
+<div class="btns"><button class="btn ghost" id="delgo">계정 삭제</button></div><p class="msg" id="delmsg"></p></div>
+<p class="foot">자세한 내용: <a href="https://todayhero.co.kr/account-delete">계정 삭제 안내</a> · <a href="https://todayhero.co.kr/privacy">개인정보처리방침</a></p></section>
 <p class="foot">이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요. 게임 안의 보호자 화면에서는 교육 목표·하루 놀이 시간·나이대도 정할 수 있어요.</p></div>`;
   const script = `const $=(s)=>document.querySelector(s);const msg=(t,b)=>{const m=$('#msg');m.textContent=t;m.className='msg'+(b?' bad':'')};
 const api=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'x-hero':'1','content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'잠시 문제가 생겼어요.');return d};
 const mail=()=>$('#email').value.trim();
 $('#save').onclick=async()=>{try{const d=await api('/api/report/settings',{email:mail(),weekly:$('#weekly').checked});msg(d.email?(d.weekly?'저장했어요. 매주 월요일 아침에 보내 드려요.':'저장했어요.'):'이메일을 지웠어요. 매주 받기도 꺼졌어요.')}catch(e){msg(e.message,1)}};
+const LOGIN=${JSON.stringify(String(user.login))},NOPW=${user.nopw ? 1 : 0};
+const stretch=async(login,pw)=>{const e=new TextEncoder();const k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('hero-game:'+login),iterations:150000},k,256);return [...new Uint8Array(b)].map((x)=>x.toString(16).padStart(2,'0')).join('')};
+$('#delgo').onclick=async()=>{const m=(t,b)=>{const el=$('#delmsg');el.textContent=t;el.className='msg'+(b?' bad':'')};const w=$('#delword').value.trim();if(w!=='삭제')return m('확인 칸에 "삭제"라고 적어 주세요.',1);const pw=NOPW?'':$('#delpw').value;if(!NOPW&&!pw)return m('계정 비밀번호를 적어 주세요.',1);if(!confirm('정말 계정을 지울까요? 되살릴 수 없어요.'))return;$('#delgo').disabled=true;m('지우는 중이에요…');try{await api('/api/account/delete',NOPW?{confirm:w}:{confirm:w,hash:await stretch(LOGIN,pw)});try{localStorage.clear()}catch(e){}document.querySelector('.sheet').innerHTML='<h1>계정을 지웠어요</h1><p>그동안 히어로 탐험대와 함께해 주셔서 고마워요.</p><div class="btns"><a class="btn" href="/">게임으로</a></div>'}catch(e){$('#delgo').disabled=false;m(e.message,1)}};
 document.querySelectorAll('[data-mail]').forEach((b)=>{b.onclick=async()=>{if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(mail())){$('#email').focus();return msg('보호자 이메일을 먼저 적어 주세요.',1)}b.disabled=true;msg('보내는 중이에요…');try{const d=await api('/api/report/mail',{hero:b.dataset.mail,email:mail(),weekly:$('#weekly').checked});msg(d.sent?mail()+' 로 보냈어요.':(d.message||'보내지 못했어요.'),!d.sent)}catch(e){msg(e.message,1)}b.disabled=false}});`;
   return page('보호자 페이지 · 히어로 탐험대', body, script, nonce);
 }
@@ -1308,6 +1371,8 @@ export default {
       if (path === '/api/admin/pay/grant' && m === 'POST') return await adminGrant(req, env);
       if (path === '/api/admin/pay/quote' && m === 'POST') return await adminQuote(req, env);
       if (path === '/api/admin/pay/refund' && m === 'POST') return await adminRefund(req, env);
+      // 메일의 수신 거부 링크·메일 앱의 원클릭 단추(POST). 서명으로 확인하므로 x-hero 확인보다 앞에 둔다.
+      if (path === '/api/mail/unsub' && (m === 'GET' || m === 'POST')) return await mailUnsub(req, env, url);
       if (m !== 'GET') { // 다른 사이트가 몰래 보내는 요청을 막는다
         const origin = req.headers.get('origin');
         if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
@@ -1323,6 +1388,7 @@ export default {
       const user = await whoami(req, env);
       if (path === '/api/me' && m === 'GET') return await me(env, user);
       if (!user) return fail(401, 'login', '로그인이 필요해요.');
+      if (path === '/api/account/delete' && m === 'POST') return await deleteAccount(req, env, user); // 본인인증 전이어도 지울 수 있다
       if (path === '/api/identity/verify' && m === 'POST') return await identityVerify(req, env, user);
       if (idvOf(env, user).must) return fail(403, 'identity', '본인인증을 먼저 해 주세요.'); // 스위치가 켜진 뒤 가입한 계정은 인증을 마쳐야 쓴다
       if (path === '/api/social/link' && m === 'POST') return await socialLink(req, env, user);

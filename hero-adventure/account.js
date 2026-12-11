@@ -252,6 +252,8 @@
     onMe: null, // game.js 가 넣는다: 로그인 상태·서버의 캐릭터를 받았을 때
     signup: (login, pw, agree) => enter('/api/signup', login, pw, { agree }),
     login: (login, pw) => enter('/api/login', login, pw),
+    // 계정 삭제: 아이디 계정은 비밀번호를, 간편가입 계정은 방금 로그인했는지를 서버가 본다. confirm 은 "삭제" 그대로.
+    deleteAccount: async (pw, confirm) => { await api('POST', '/api/account/delete', st.user.nopw ? { confirm } : { confirm, hash: await stretch(st.user.login, pw) }); st.state = 'out'; st.user = null; st.quota = null; st.me = null; parts.clear(); },
     async logout() { await api('POST', '/api/logout').catch(() => {}); st.state = 'out'; st.user = null; st.quota = null; st.me = null; parts.clear(); },
     refresh: () => api('GET', '/api/me').then(set),
     // 충전한 별 쓰기. 같은 key 로 다시 보내면 서버가 또 빼지 않는다. 대답에 남은 충전 별이 온다.

@@ -794,6 +794,32 @@
       }));
     });
   }
+  /** 계정 삭제 — 보호자가 비밀번호(간편가입은 방금 로그인)와 "삭제" 글자로 확인한다. 지우면 이 기기의 계정 캐릭터도 지운다. */
+  function openDelete() {
+    const nopw = !!(AC.user && AC.user.nopw);
+    openModal(`<h2>계정 삭제</h2>
+      <p class="sub">계정과 캐릭터·놀이 저장·그림·보호자 기록, 남은 충전 별과 이용권이 바로 지워지고 되살릴 수 없어요.<br>결제 주문 기록만 법에 따라 5년 보관한 뒤 지워요. 환불이 필요하면 지우기 전에 고객센터로 알려 주세요.</p>
+      <div class="pin-form">${nopw ? '<p class="ac-note">간편 로그인 계정은 로그아웃했다가 다시 로그인하고 15분 안에 지울 수 있어요.</p>' : '<label class="pin-row">계정 비밀번호<input id="delPw" class="pin-in wide" type="password" autocomplete="current-password"></label>'}
+        <label class="pin-row">확인 글자 <b>삭제</b><input id="delWord" class="pin-in wide" type="text" autocomplete="off" placeholder="삭제"></label></div>
+      <p id="acErr" class="ac-err" hidden></p>
+      <div class="btns"><button class="big-btn ghost small" data-act="close">돌아가기</button><button class="big-btn go" data-act="ok">계정 삭제</button></div>`, {
+      ok: async (e) => {
+        const btn = e.currentTarget, el = $('#acErr'), word = $('#delWord').value.trim(), pw = nopw ? '' : $('#delPw').value;
+        const say = (t) => { el.hidden = false; el.textContent = t; S.sfx('nope'); };
+        if (word !== '삭제') return say('확인 칸에 "삭제"라고 적어 주세요.');
+        if (!nopw && !pw) return say('계정 비밀번호를 적어 주세요.');
+        btn.disabled = true;
+        try { await AC.deleteAccount(pw, word); }
+        catch (err) { btn.disabled = false; return say(err.code ? err.message : '지금은 지울 수 없어요. 잠시 뒤에 다시 해 주세요.'); }
+        roster.synced.forEach(dropLocal);
+        Object.assign(roster, { uid: '', synced: [], dirty: [], gone: [] });
+        if (!roster.ids.includes(roster.cur)) roster.cur = roster.ids[0] || '';
+        loadSave(); saveRoster();
+        openModal('<h2>계정을 지웠어요</h2><p class="sub">그동안 함께해 주셔서 고마워요.</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>', { close: () => { closeModal(); go('title'); } }, 'has-back');
+      },
+      close: () => openAccount(),
+    }, 'account has-back');
+  }
   /** 아이디·비밀번호 계정에 구글(카카오)을 잇기 — 계정 비밀번호를 다시 적은 뒤에만 */
   function openLink(provider) {
     openModal(`<h2>${SOCIAL[provider][0]} 계정 잇기</h2>
@@ -823,8 +849,9 @@
         <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
         <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
         <p id="acErr" class="ac-err" hidden></p>
-        <div class="btns"><button class="big-btn ghost small" data-act="out">로그아웃</button><button class="big-btn" data-act="close">닫기</button></div>`,
-      { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal }, 'account has-back');
+        <div class="btns"><button class="big-btn ghost small" data-act="out">로그아웃</button><button class="big-btn" data-act="close">닫기</button></div>
+        <p class="ac-note"><button type="button" class="link-btn" data-act="del">계정 삭제</button> · <a href="https://todayhero.co.kr/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>`,
+      { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal, del: openDelete }, 'account has-back');
       const line = $('#acLink');
       if (AC.user.social && SOCIAL[AC.user.social]) { line.hidden = false; line.textContent = AC.user.nopw ? `🔗 ${SOCIAL[AC.user.social][0]}로 로그인하는 계정이에요` : `🔗 ${AC.user.label || SOCIAL[AC.user.social][0]} 이어짐 · 아이디로도 로그인할 수 있어요`; }
       else AC.providers().then((p) => { // 아직 잇지 않은 아이디 계정: 켜져 있는 간편 로그인을 이을 수 있다
@@ -845,7 +872,7 @@
           <label>비밀번호<input id="acPw" type="password" maxlength="64" autocomplete="${join ? 'new-password' : 'current-password'}" placeholder="6자 이상"></label>
           ${join ? '<label>비밀번호 확인<input id="acPw2" type="password" maxlength="64" autocomplete="new-password" placeholder="한 번 더"></label>' : ''}
         </div>
-        ${join ? `<label class="ac-agree"><input id="acAgree" type="checkbox"><span>저는 아이의 보호자이며, 캐릭터를 그리기 위해 <b>아이 사진을 Google 의 그림 AI(Gemini)로 보내는 것</b>에 동의해요. 사진은 서버에 저장하지 않고, 다 그린 그림만 계정에 보관해요.</span></label>` : ''}
+        ${join ? `<label class="ac-agree"><input id="acAgree" type="checkbox"><span>저는 아이의 보호자이며, 캐릭터를 그리기 위해 <b>아이 사진을 Google 의 그림 AI(Gemini)로 보내는 것</b>에 동의해요. 사진은 서버에 저장하지 않고, 다 그린 그림만 계정에 보관해요. <a href="https://todayhero.co.kr/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="https://todayhero.co.kr/privacy" target="_blank" rel="noopener">개인정보처리방침</a>에도 동의해요.</span></label>` : ''}
         <p id="acErr" class="ac-err" hidden></p>
         <div class="btns"><button type="button" class="big-btn ghost small" data-act="close">닫기</button><button type="submit" id="acGo" class="big-btn go">${join ? '회원가입' : '로그인'}</button></div>
         <p class="ac-note">${join ? '이메일을 받지 않아서 비밀번호를 잊으면 찾을 수 없어요. 꼭 적어 두세요.' : '아이디가 없으면 위의 회원가입을 눌러 주세요.'}</p>
