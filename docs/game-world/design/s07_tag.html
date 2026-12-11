@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.joy { position:absolute; left:40px; bottom:34px; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.45); border:5px solid rgba(255,255,255,.85); }
+.joy .k { position:absolute; left:62px; top:40px; width:76px; height:76px; border-radius:50%; background:var(--cream); border:4px solid var(--line-2); box-shadow:0 5px 0 #D9B26A; }
+.dash { position:absolute; right:44px; bottom:40px; width:160px; height:160px; border-radius:50%; flex-direction:column; gap:0; font-size:30px; }
+.dash small { font-size:16px; }
+.caught { position:absolute; left:22px; top:84px; background:rgba(255,248,231,.96); border:3px solid var(--line); border-radius:22px; padding:10px 14px; box-shadow:var(--sh-pill); display:flex; gap:10px; align-items:center; }
+.caught .c { width:50px; height:50px; border-radius:50%; border:3px solid #fff; background-size:118%; background-position:50% 38%; position:relative; }
+.caught .c.ok::after { content:"✓"; position:absolute; right:-6px; bottom:-6px; width:24px; height:24px; border-radius:50%; background:var(--green); color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; }
+.caught .c.no { filter:grayscale(.2) opacity(.55); }
+.caught span { font-size:18px; color:var(--ink-2); }
+.run { position:absolute; }
+.peek { position:absolute; width:46px; height:46px; border-radius:50%; background:url(assets/choco.jpg) 50% 30%/130%; border:3px solid #fff; clip-path: inset(0 0 45% 0); }
+.ban { position:absolute; left:50%; transform:translateX(-50%); top:84px; background:var(--orange); color:#fff; border-radius:24px; padding:8px 26px; font-size:24px; box-shadow:0 5px 0 var(--orange-d); border:3px solid #fff; }
+</style></head><body><div class="screen" style="background:#A6DB7F">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs><pattern id="g" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#A6DB7F"/><path d="M10 20 l3 -7 l3 7 M40 48 l3 -7 l3 7" stroke="#86C460" stroke-width="2" fill="none"/></pattern></defs>
+  <rect width="1280" height="720" fill="url(#g)"/>
+  <!-- 놀이 구역 경계 -->
+  <rect x="60" y="150" width="1160" height="540" rx="60" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="18 14" opacity=".8"/>
+  <!-- 미끄럼틀 -->
+  <ellipse cx="900" cy="300" rx="140" ry="70" fill="#F3DDA8"/>
+  <rect x="820" y="210" width="70" height="110" rx="10" fill="#63B8F0" stroke="#3A8CC9" stroke-width="5"/>
+  <path d="M890 220 Q970 250 1000 340" fill="none" stroke="#FFC83D" stroke-width="32" stroke-linecap="round"/>
+  <!-- 덤불·나무 (숨을 곳) -->
+  <ellipse cx="300" cy="300" rx="80" ry="46" fill="#4E9E42"/><ellipse cx="280" cy="284" rx="48" ry="30" fill="#6FC05C"/>
+  <ellipse cx="560" cy="560" rx="90" ry="50" fill="#4E9E42"/><ellipse cx="584" cy="544" rx="54" ry="32" fill="#6FC05C"/>
+  <circle cx="1100" cy="560" r="62" fill="#5FAE4E"/><circle cx="1130" cy="530" r="44" fill="#6FC05C"/>
+  <!-- 반짝이: 누군가 숨어 있어요 -->
+  <g fill="#fff"><path d="M600 500 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M640 520 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>
+  <!-- 내 잡기 범위 -->
+  <circle cx="640" cy="390" r="110" fill="#FF8A3D" opacity=".12"/><circle cx="640" cy="390" r="110" fill="none" stroke="#FF8A3D" stroke-width="4" stroke-dasharray="10 8"/>
+</svg>
+<div class="peek" style="left:540px;top:510px"></div>
+<!-- 도망가는 친구들 -->
+<div class="friend" style="left:820px;top:430px"><div class="face f-byeol"></div><div class="nm">별이</div></div>
+<svg class="run" style="left:760px;top:448px" width="60" height="50"><g stroke="#fff" stroke-width="5" stroke-linecap="round"><line x1="50" y1="10" x2="10" y2="10"/><line x1="54" y1="26" x2="16" y2="26"/><line x1="50" y1="42" x2="20" y2="42"/></g></svg>
+<div class="friend" style="left:330px;top:440px"><div class="face f-pado"></div><div class="nm">파도</div></div>
+<svg class="run" style="left:410px;top:458px" width="60" height="50"><g stroke="#fff" stroke-width="5" stroke-linecap="round"><line x1="10" y1="10" x2="50" y2="10"/><line x1="6" y1="26" x2="44" y2="26"/><line x1="10" y1="42" x2="40" y2="42"/></g></svg>
+<div class="bubble" style="left:300px;top:396px">못 잡지~ 😝</div>
+<!-- 나 (술래) -->
+<div class="shadow" style="left:598px;top:452px;width:84px;height:20px"></div>
+<div class="hero" style="left:590px;top:318px;width:100px"><img src="assets/hero.webp"></div>
+<div class="me-tag" style="left:604px;top:474px;background:var(--orange);color:#fff">술래 하늘</div>
+
+<div class="ban">🙈 내가 술래! 친구들을 잡아요</div>
+<div class="caught"><span>잡은 친구</span>
+  <div class="c ok f-buri"></div><div class="c ok f-boogi"></div><div class="c no f-byeol"></div><div class="c no f-pado"></div><div class="c no f-choco"></div></div>
+
+<div class="joy"><div class="k"></div></div>
+<svg class="abs" style="right:28px;bottom:24px" width="192" height="192" viewBox="0 0 192 192"><circle cx="96" cy="96" r="88" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="8"/><circle cx="96" cy="96" r="88" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="380 553" transform="rotate(-90 96 96)" stroke-linecap="round"/></svg>
+<div class="btn orange dash">후다닥!<small>3초에 한 번</small></div>
+
+<!-- HUD -->
+<div class="round" style="left:18px;top:14px">⏸</div>
+<div class="pill" style="left:82px;top:18px"><span class="ico">🏃</span>술래잡기</div>
+<div class="pill" style="left:240px;top:18px"><span class="ico">⏱</span>0:58</div>
+<div class="pill" style="left:350px;top:18px"><span class="ico">🔄</span>술래 바꾸기까지 <span class="tag">3명 더</span></div>
+<div class="stars" style="right:18px;top:16px">⭐ <b>530</b></div>
+
+<div class="note" style="left:420px;top:76px">1</div>
+<div class="note" style="left:2px;top:84px">2</div>
+<div class="note" style="left:720px;top:300px">3</div>
+<div class="note" style="left:610px;top:560px">4</div>
+<div class="note" style="left:30px;top:500px">5</div>
+<div class="note" style="left:1100px;top:500px">6</div>
+</div></body></html>

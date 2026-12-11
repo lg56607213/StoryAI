@@ -1,0 +1,65 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.door { position:absolute; top:150px; width:200px; height:250px; }
+.door .frame { position:absolute; inset:0; border-radius:100px 100px 10px 10px; background:var(--c); border:8px solid #fff; box-shadow:0 8px 0 rgba(0,0,0,.15); overflow:hidden; }
+.door .frame::after { content:""; position:absolute; left:50%; top:24px; bottom:0; width:6px; margin-left:-3px; background:rgba(0,0,0,.12); }
+.door .ic { position:absolute; left:50%; top:46px; transform:translateX(-50%); width:84px; height:84px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:46px; z-index:2; }
+.door .sign { position:absolute; left:50%; bottom:-22px; transform:translateX(-50%); background:var(--cream); border:3px solid var(--line-2); border-radius:16px; padding:4px 18px; font-size:22px; white-space:nowrap; z-index:2; }
+.door.lock .frame { filter:grayscale(.7) brightness(1.05); }
+.door .lk { position:absolute; left:50%; top:150px; transform:translateX(-50%); background:rgba(74,52,38,.85); color:#fff; border-radius:12px; padding:3px 10px; font-size:15px; white-space:nowrap; z-index:3; }
+.poster { position:absolute; left:40px; top:430px; width:250px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 6px 16px rgba(0,0,0,.2); transform:rotate(-3deg); text-align:center; }
+.poster h4 { font-weight:normal; font-size:24px; color:var(--sky-d); }
+.poster p { font-size:16px; color:var(--ink-2); margin-top:4px; line-height:1.4; }
+.poster .d { display:inline-block; margin-top:8px; background:#E5484D; color:#fff; border-radius:12px; padding:2px 14px; font-size:20px; }
+.board { position:absolute; right:36px; top:430px; width:290px; background:#3F6B4E; border:8px solid #B07A4E; border-radius:12px; padding:12px 16px; color:#F4F1E1; }
+.board h4 { font-weight:normal; font-size:20px; text-align:center; color:#FFE38A; margin-bottom:6px; }
+.board div { display:flex; justify-content:space-between; font-size:18px; padding:3px 0; border-bottom:1px dashed rgba(255,255,255,.25); }
+.board small { display:block; text-align:center; font-size:14px; opacity:.8; margin-top:6px; }
+.coach { position:absolute; left:560px; top:470px; width:160px; text-align:center; }
+</style></head><body><div class="screen" style="background:#DFF1FB">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="420" fill="#DFF1FB"/>
+  <g fill="#C9E6F7"><rect x="0" y="120" width="1280" height="16"/></g>
+  <!-- 바닥 -->
+  <path d="M0 420 H1280 V720 H0 Z" fill="#E9C48E"/>
+  <g stroke="#D9AE72" stroke-width="3"><line x1="0" y1="470" x2="1280" y2="470"/><line x1="0" y1="530" x2="1280" y2="530"/><line x1="0" y1="600" x2="1280" y2="600"/><line x1="0" y1="680" x2="1280" y2="680"/></g>
+  <ellipse cx="640" cy="600" rx="300" ry="70" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>
+  <!-- 접수대 -->
+  <rect x="540" y="520" width="200" height="70" rx="14" fill="#63B8F0" stroke="#fff" stroke-width="5"/>
+  <!-- 깃발 -->
+  <g><path d="M40 40 Q640 110 1240 40" fill="none" stroke="#fff" stroke-width="3"/>
+  <path d="M120 52 l20 34 l20 -30z" fill="#FF8A3D"/><path d="M260 66 l20 34 l20 -30z" fill="#63B8F0"/><path d="M400 76 l20 34 l20 -30z" fill="#5DBB5E"/><path d="M540 82 l20 34 l20 -30z" fill="#FFC83D"/><path d="M700 82 l20 34 l20 -30z" fill="#FF7FA8"/><path d="M840 76 l20 34 l20 -30z" fill="#9B78E6"/><path d="M980 66 l20 34 l20 -30z" fill="#FF8A3D"/><path d="M1120 52 l20 34 l20 -30z" fill="#63B8F0"/></g>
+</svg>
+<div class="door" style="left:150px;--c:#FF8A3D"><div class="frame"></div><div class="ic">🎳</div><div class="sign">볼링장</div></div>
+<div class="door" style="left:410px;--c:#5DBB5E"><div class="frame"></div><div class="ic">🏓</div><div class="sign">탁구장</div></div>
+<div class="door" style="left:670px;--c:#63B8F0"><div class="frame"></div><div class="ic">⚽</div><div class="sign">축구 골대</div></div>
+<div class="door lock" style="left:930px;--c:#9B78E6"><div class="frame"></div><div class="ic">🪢</div><div class="lk">🔒 운동회 뒤에 열려요</div><div class="sign">줄넘기방</div></div>
+
+<div class="friend" style="left:300px;top:470px"><div class="face f-pado"></div><div class="nm">파도</div></div>
+<div class="bubble" style="left:332px;top:428px">볼링 한 판 어때? 🎳</div>
+
+<div class="coach"><div class="friend" style="position:relative;margin:0 auto;left:0"><div class="face" style="background:#C98E5C;display:flex;align-items:center;justify-content:center;font-size:44px">🐻</div><div class="nm">곰 코치님</div></div></div>
+
+<div class="shadow" style="left:798px;top:636px;width:84px;height:20px"></div>
+<div class="hero" style="left:790px;top:500px;width:100px"><img src="assets/hero.webp"></div>
+<div class="me-tag" style="left:816px;top:660px">하늘</div>
+
+<div class="poster"><h4>🏅 새싹 마을 운동회</h4><p>볼링 · 탁구 · 골넣기에서<br>내 기록을 넘으면 메달!</p><div class="d">D-3 · 토요일</div></div>
+<div class="board"><h4>📋 하늘이 기록판</h4>
+  <div><span>🎳 볼링</span><span>82점</span></div>
+  <div><span>🏓 탁구 랠리</span><span>14번</span></div>
+  <div><span>⚽ 골넣기</span><span>7 / 10골</span></div>
+  <small>친구와 순위가 아니라, 어제의 나와 겨뤄요</small></div>
+
+<!-- HUD -->
+<div class="round" style="left:18px;top:14px">←</div>
+<div class="pill" style="left:82px;top:18px"><span class="ico">🏟</span>새싹 마을 · 운동센터</div>
+<div class="pill" style="left:330px;top:18px"><span class="ico">🎯</span>오늘의 운동: 골 5개 넣기 <span class="tag">0 / 5</span></div>
+<div class="stars" style="right:18px;top:16px">⭐ <b>530</b></div>
+
+<div class="note" style="left:140px;top:140px">1</div>
+<div class="note" style="left:1110px;top:280px">2</div>
+<div class="note" style="left:30px;top:410px">3</div>
+<div class="note" style="left:1220px;top:420px">4</div>
+<div class="note" style="left:550px;top:450px">5</div>
+</div></body></html>
