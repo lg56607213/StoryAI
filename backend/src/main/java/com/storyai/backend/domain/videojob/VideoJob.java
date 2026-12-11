@@ -269,6 +269,34 @@ public class VideoJob {
     @Builder.Default
     private List<MediaAsset> mediaAssets = new ArrayList<>();
 
+    /**
+     * 회원 탈퇴: 결제한 주문은 전자상거래법상 거래 기록(주문번호·금액·결제일·받는 사람·연락처·주소)만 남기고,
+     * 아이 정보·이야기 내용·만든 결과물(그림·PDF·영상 주소)·음성 모델은 지운다. 목록에서도 숨긴다.
+     */
+    public void scrubForAccountDeletion() {
+        // theme·protagonistDescription 은 비울 수 없는 열이라 아이 이름·직접 적은 주제 대신 일반 문구를 넣는다.
+        this.theme = storyTheme != null ? storyTheme.getLabel() : "-";
+        this.customTheme = null;
+        this.protagonistDescription = "(탈퇴 회원)";
+        this.generatedTitle = null;      // 제목에 아이 이름이 들어간다
+        this.generatedTitleEn = null;
+        this.errorMessage = null;
+        this.dedication = null;
+        this.dedicationPhotoUrl = null;
+        this.storyDirection = null;
+        this.outlineFeedback = null;
+        this.synopsis = null;
+        this.parentVoiceId = null;
+        this.resultUrl = null;
+        this.resultVideoUrl = null;
+        this.narrationVideoUrl = null;
+        this.hiddenByUser = true;
+        this.storyCharacters.clear();
+        this.scenes.clear();
+        this.mediaAssets.clear();
+        this.characterProfile = null;
+    }
+
     /** 한글·영어 마주보기 책인지(옛 주문·미선택은 한글 단독). */
     public boolean isBilingualBook() {
         return bookLanguage == BookLanguage.KO_EN;

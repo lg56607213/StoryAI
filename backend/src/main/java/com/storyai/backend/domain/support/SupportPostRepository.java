@@ -13,4 +13,6 @@ public interface SupportPostRepository extends JpaRepository<SupportPost, Long> 
     Page<SupportPost> findByKind(SupportPost.Kind kind, Pageable pageable);
 
     long countByKindAndHiddenFalseAndAnswerIsNull(SupportPost.Kind kind);
+    /** 회원 탈퇴: 이 계정이 쓴 글. */
+    java.util.List<SupportPost> findByAuthorIdentity(String authorIdentity);
 }

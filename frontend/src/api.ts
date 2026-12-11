@@ -451,6 +451,23 @@ export async function hideMyBook(id: number): Promise<void> {
   if (!res.ok) throw new Error(`삭제 실패 (HTTP ${res.status})`)
 }
 
+/** 회원 탈퇴 결과: 지운 미리보기 수, 거래 기록만 남긴 구매 주문 수 등. */
+export interface AccountDeleteResult {
+  deletedBooks: number
+  keptOrders: number
+  deletedReviews: number
+  deletedPosts: number
+}
+/** 회원 탈퇴. confirm 에 '탈퇴'를 그대로 넣어야 서버가 지운다. 끝나면 로그인도 풀린다. */
+export function deleteAccount(confirm: string): Promise<AccountDeleteResult> {
+  return fetch(apiUrl('/api/me/account'), {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ confirm }),
+    ...withCreds,
+  }).then((r) => handle<AccountDeleteResult>(r))
+}
+
 /** 저장소 사용량 현황(관리자). */
 export function getAdminStorage(): Promise<Record<string, unknown>> {
   return fetch(apiUrl('/api/admin/storage'), withCreds).then((r) => handle<Record<string, unknown>>(r))

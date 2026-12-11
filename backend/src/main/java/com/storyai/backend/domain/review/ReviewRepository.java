@@ -10,4 +10,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> findTop60ByHiddenFalseOrderByCreatedAtDesc();
 
     long countByHiddenFalse();
+    /** 회원 탈퇴: 이 계정이 쓴 후기. */
+    List<Review> findByProviderAndProviderId(String provider, String providerId);
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Me } from '../api'
-import LegalModal, { COMPANY, type LegalDoc } from '../Legal'
+import { COMPANY } from '../Legal'
+import LegalPage, { LEGAL_PAGES, legalPageOf } from './LegalPages'
 import { GAME_URL, MENU, groupOf, type MenuGroup } from './menu'
 import { Link, navigate, usePath } from './router'
 import HomePage from './HomePage'
@@ -43,15 +44,17 @@ function route(path: string, p: SiteProps): { title: string; node: ReactNode } {
       if (seg[1] === 'refund') return { title: '환불 요청', node: <RefundPage me={p.me} /> }
       return { title: '고객센터', node: <SupportHome /> }
     }
-    default:
+    default: {
+      const legal = legalPageOf(path)
+      if (legal) return { title: legal.title, node: <LegalPage doc={legal.doc} /> }
       return { title: '페이지를 찾을 수 없어요', node: <NotFound /> }
+    }
   }
 }
 
 /** 상용 홈페이지: 상단 메뉴로 페이지를 옮겨 다니는 구조. */
 export default function Site(props: SiteProps) {
   const path = usePath()
-  const [legal, setLegal] = useState<LegalDoc | null>(null)
   const { title, node } = route(path, props)
 
   useEffect(() => {
@@ -82,8 +85,7 @@ export default function Site(props: SiteProps) {
     <div className="landing site">
       <SiteHeader {...props} path={path} />
       <main className="site-main">{node}</main>
-      <SiteFooter onLegal={setLegal} />
-      {legal && <LegalModal doc={legal} onClose={() => setLegal(null)} />}
+      <SiteFooter />
     </div>
   )
 }
@@ -228,7 +230,7 @@ export function PageNav({ prev, next }: { prev?: { to: string; label: string }; 
   )
 }
 
-function SiteFooter({ onLegal }: { onLegal: (d: LegalDoc) => void }) {
+function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="site-footer-in">
@@ -253,8 +255,9 @@ function SiteFooter({ onLegal }: { onLegal: (d: LegalDoc) => void }) {
           </div>
         </div>
         <div className="site-footer-links">
-          <a href="#" onClick={(e) => { e.preventDefault(); onLegal('terms') }}>이용약관</a>
-          <a href="#" onClick={(e) => { e.preventDefault(); onLegal('privacy') }}><b>개인정보처리방침</b></a>
+          {LEGAL_PAGES.map((p) => (
+            <Link key={p.to} to={p.to}>{p.doc === 'privacy' ? <b>{p.title}</b> : p.title}</Link>
+          ))}
           <a href={GAME_URL} target="_blank" rel="noopener">게임 바로가기</a>
         </div>
         <div className="site-footer-biz">
