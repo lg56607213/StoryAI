@@ -30,7 +30,11 @@ public class GameReportController {
     private final GameAdminClient gameAdminClient;
     private final ResendMailer mailer;
 
-    public record MailRequest(String to, String subject, String html, String text) {
+    /** 수신거부 주소: 게임 주소의 https 링크만 받는다(헤더에 그대로 들어가므로 꺾쇠·따옴표·공백은 막는다). */
+    private static final Pattern UNSUB = Pattern.compile("^https://[a-z0-9.-]+(:[0-9]+)?/[^\\s<>\"']{1,400}$");
+
+    /** unsubscribe: 원클릭 수신거부 주소(선택). 있으면 List-Unsubscribe 헤더를 붙인다. */
+    public record MailRequest(String to, String subject, String html, String text, String unsubscribe) {
     }
 
     @PostMapping("/api/game/report-mail")
@@ -52,7 +56,8 @@ public class GameReportController {
         }
         String subject = req.subject() == null || req.subject().isBlank() ? "[히어로 탐험대] 아이의 모험 기록" : req.subject().trim();
         try {
-            mailer.sendHtml(req.to().trim(), subject, req.html(), req.text());
+            String unsub = req.unsubscribe() != null && UNSUB.matcher(req.unsubscribe().trim()).matches() ? req.unsubscribe().trim() : null;
+            mailer.sendHtml(req.to().trim(), subject, req.html(), req.text(), unsub);
             return ResponseEntity.ok(Map.of("sent", true));
         } catch (Exception e) {
             log.warn("게임 기록 이메일 실패: {}", e.getMessage());

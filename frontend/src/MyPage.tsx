@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { apiUrl, getMyBooks, getMyQuota, hideMyBook } from './api'
+import { apiUrl, deleteAccount, getMyBooks, getMyQuota, hideMyBook } from './api'
 import type { Me, MyBook, MyQuota } from './api'
 
-type Tab = 'books' | 'orders'
+type Tab = 'books' | 'orders' | 'account'
 const FILTERS = ['전체', '제작 중', '미리보기', '제작 완료'] as const
 type Filter = (typeof FILTERS)[number]
 
@@ -86,13 +86,21 @@ export default function MyPage({
             <button className={tab === 'orders' ? 'on' : ''} onClick={() => { setTab('orders'); setFilter('전체') }}>
               주문 · 배송
             </button>
+            <button className={tab === 'account' ? 'on' : ''} onClick={() => setTab('account')}>
+              회원 탈퇴
+            </button>
           </nav>
           <div className="mp-nav-foot">
             <button onClick={onLogout}>로그아웃</button>
           </div>
         </aside>
 
-        {/* 우측: 목록 */}
+        {/* 우측: 목록 (회원 탈퇴 탭이면 탈퇴 안내) */}
+        {tab === 'account' ? (
+          <section className="mp-main">
+            <AccountDelete onDone={onLogout} />
+          </section>
+        ) : (
         <section className="mp-main">
           {quota && quota.remaining >= 0 && (
             <div className="mp-quota">
@@ -145,8 +153,71 @@ export default function MyPage({
             ))}
           </ul>
         </section>
+        )}
       </div>
     </main>
+  )
+}
+
+/** 회원 탈퇴: 지워지는 것·남는 것을 알려 주고, '탈퇴'를 직접 적어야 진행한다. */
+function AccountDelete({ onDone }: { onDone: () => void }) {
+  const [word, setWord] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const [done, setDone] = useState(false)
+
+  async function submit() {
+    if (word.trim() !== '탈퇴') {
+      setErr("확인란에 '탈퇴'라고 적어 주세요.")
+      return
+    }
+    setBusy(true)
+    setErr(null)
+    try {
+      await deleteAccount(word.trim())
+      setDone(true)
+    } catch (e) {
+      setErr(String((e as Error).message ?? e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="mp-delete">
+        <h2>탈퇴가 끝났어요</h2>
+        <p>그동안 투데이히어로를 이용해 주셔서 고맙습니다. 계정과 만든 동화책 자료를 지웠어요.</p>
+        <button className="btn primary" onClick={onDone}>홈으로</button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mp-delete">
+      <h2>회원 탈퇴</h2>
+      <p>탈퇴하면 아래 정보가 바로 지워지고 되살릴 수 없어요.</p>
+      <ul>
+        <li>계정 정보(이름, 이메일, 로그인 연결)</li>
+        <li>올린 아이 사진, 아이 이름·이야기 내용, 만든 그림·PDF·영상, 녹음한 목소리</li>
+        <li>구매하지 않은 미리보기 전부, 작성한 후기와 Q&amp;A 글, 본인인증 기록</li>
+      </ul>
+      <p className="muted small">
+        구매한 주문은 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 주문번호·금액·결제일·받는 분·연락처·주소만
+        5년 동안 따로 보관한 뒤 지워요. 환불 요청 기록은 3년 보관해요. 받은 PDF·영상은 탈퇴 전에 내려받아 두세요.
+      </p>
+      <p className="muted small">
+        히어로 탐험대(게임) 계정은 따로예요. 게임의 계정 화면이나 보호자 페이지에서 지울 수 있어요.
+      </p>
+      <label className="mp-delete-confirm">
+        계속하려면 <b>탈퇴</b>라고 적어 주세요
+        <input value={word} onChange={(e) => setWord(e.target.value)} placeholder="탈퇴" autoComplete="off" />
+      </label>
+      {err && <p className="error-text">{err}</p>}
+      <button className="btn danger" disabled={busy || word.trim() !== '탈퇴'} onClick={submit}>
+        {busy ? '지우는 중…' : '탈퇴하기'}
+      </button>
+    </div>
   )
 }
 

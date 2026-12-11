@@ -75,6 +75,15 @@ public class ResendMailer {
 
     /** HTML 이메일 발송(글만 보는 메일 앱을 위해 text 도 함께). 실패 시 예외를 던진다. */
     public void sendHtml(String to, String subject, String html, String text) throws Exception {
+        sendHtml(to, subject, html, text, null);
+    }
+
+    /**
+     * HTML 이메일 발송 + 원클릭 수신거부(RFC 8058). unsubscribeUrl 이 있으면 List-Unsubscribe 와
+     * List-Unsubscribe-Post 헤더를 붙여 메일 앱(Gmail 등)에 "수신 거부" 단추가 보이게 한다.
+     * 그 주소는 POST(List-Unsubscribe=One-Click)를 받아 바로 끊어야 한다.
+     */
+    public void sendHtml(String to, String subject, String html, String text, String unsubscribeUrl) throws Exception {
         if (!isConfigured()) {
             throw new IllegalStateException("RESEND_API_KEY 미설정");
         }
@@ -84,6 +93,9 @@ public class ResendMailer {
                 + "\"subject\":\"" + esc(subject) + "\","
                 + "\"html\":\"" + esc(html) + "\","
                 + "\"text\":\"" + esc(text == null ? "" : text) + "\""
+                + (unsubscribeUrl == null || unsubscribeUrl.isBlank() ? "" : ",\"headers\":{"
+                        + "\"List-Unsubscribe\":\"<" + esc(unsubscribeUrl) + ">\","
+                        + "\"List-Unsubscribe-Post\":\"List-Unsubscribe=One-Click\"}")
                 + "}";
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(ENDPOINT))
