@@ -282,6 +282,10 @@
     payGate: () => api('GET', '/api/pay/gate'),
     payStart: (item, gate, type, method) => api('POST', '/api/pay/start', { item, gate, type, method }),
     payHistory: () => api('GET', '/api/pay/history'),
+    // 앱 결제(구글 플레이 · 애플): 켜져 있는지 · 주문 시작(보호자 확인) · 스토어 결제 확인 → 지급
+    storeConfig: () => api('GET', '/api/pay/store/config'),
+    storeStart: (item, gate, store) => api('POST', '/api/pay/store/start', { item, gate, store }),
+    storeVerify: (store, product, token, order) => api('POST', '/api/pay/store/verify', { store, product, token, order }),
     // 이용권으로만 열리는 이야기에 들어갔다고 알린다 (환불 기준에 쓰인다). 실패해도 놀이는 그대로 한다.
     passUse: () => api('POST', '/api/pass/use').catch(() => null),
     // 사진은 올리지 않는다 (서버도 받지 않는다)

@@ -81,9 +81,13 @@ CREATE TABLE IF NOT EXISTS orders (
   paid_at INTEGER,
   refund_won INTEGER NOT NULL DEFAULT 0,
   refund_stars INTEGER NOT NULL DEFAULT 0,
-  refunded_at INTEGER
+  refunded_at INTEGER,
+  channel TEXT NOT NULL DEFAULT 'web', -- web(키움페이) | google | apple (migrations/0007)
+  store_token TEXT,                -- "google:<purchaseToken>" · "apple:<transactionId>" — 같은 앱 결제로 두 번 지급하지 않게 고유
+  store_order TEXT                 -- 구글 주문번호(GPA.…) · 애플 거래번호
 );
 CREATE INDEX IF NOT EXISTS orders_user ON orders (user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS orders_store_token ON orders (store_token);
 -- user_pay: 계정마다 한 줄. 보호자 비밀번호(숫자 4자리를 소금 쳐 감싼 값), 이용권이 끝나는 때, 이용권으로 이야기를 연 때.
 CREATE TABLE IF NOT EXISTS user_pay (
   user_id INTEGER PRIMARY KEY,

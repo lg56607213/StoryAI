@@ -11,9 +11,10 @@
                 꺼져 있으면 아무것도 잠기지 않는다. 켜도 이미 끝낸 이야기와 별로 연 이야기는 그대로 열려 있다.
                 켜기 전에: 이용권 결제가 실제로 되어야 한다 (PAY_ENABLED 의 할 일과 같다). */
 /* 앱(안드로이드·iOS, hero-app/)에서 열렸는지. 앱은 User-Agent 끝에 "HeroApp/버전" 을 붙인다(capacitor.config.json appendUserAgent).
-   스토어 규정상 앱 안에서는 키움페이로 별·이용권을 팔 수 없어서, 스토어 결제를 붙이기 전까지 앱에서는 결제 단추를 '준비 중'으로 둔다. */
+   스토어 규정상 앱 안에서는 키움페이로 팔 수 없어서, 앱에서는 구글 플레이·애플 결제로 판다(game.js startStorePay, 서버 STORE_ENABLED).
+   결제 기능이 없는 옛 앱(0.1)에서는 결제 단추가 '준비 중'으로 보인다. */
 window.HERO_APP = navigator.userAgent.indexOf('HeroApp/') >= 0;
 window.HERO_FLAGS = Object.freeze({
-  PAY_ENABLED: true && !window.HERO_APP,
+  PAY_ENABLED: true,
   STORY_LOCK: false,
 });

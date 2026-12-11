@@ -3011,9 +3011,98 @@
   const ITEM_NAME = (item) => (item === PASS.item ? '이야기 이용권 1개월' : `별 ${Number(String(item || '').replace('stars', '')).toLocaleString('ko-KR')}개`);
   const priceOf = (item) => (item === PASS.item ? PASS : STAR_PACKS.find((p) => `stars${p.n}` === item) || { list: 0, won: 0 });
   const priceTag = (p) => `<b>${won(p.list)}<small>부가세 포함 ${won(p.won)}</small></b>`;
+
+  // ── 앱 결제 (hero-app 안에서만): 키움페이 대신 구글 플레이 · 애플 결제 ──
+  // 서버(worker.js storeStart · storeVerify)가 주문을 적고, 스토어 서버에 결제를 직접 확인한 뒤 별·이용권을 준다.
+  // 상품 ID 는 stars100 · stars200 · stars300 · pass1m (스토어 콘솔에 같은 이름의 '소비성' 상품으로 만든다).
+  const NP = window.HERO_APP && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.NativePurchases || null : null;
+  const STORE = NP ? (window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios' ? 'apple' : 'google') : '';
+  const STORE_NAME = STORE === 'apple' ? 'App Store' : '구글 플레이';
+  const APP_NO_STORE = !!window.HERO_APP && !NP; // 결제 기능이 없는 옛 앱: 앱 안에서는 팔지 않는다(키움페이로 새지 않게)
+  let store = null; // { on, prices: { 상품: '₩1,100' } } — 앱에서 가게를 처음 열 때 채운다
+  async function storeInit() {
+    store = { on: false, prices: {} };
+    if (!NP) return store;
+    try {
+      const cfg = await AC.storeConfig();
+      if (!cfg || !cfg[STORE]) return store;
+      await NP.configure({ autoFinishTransactions: false }).catch(() => {}); // 서버가 확인·지급한 뒤에만 거래를 마친다
+      const { products } = await NP.getProducts({ productIdentifiers: cfg.items, productType: 'inapp' });
+      (products || []).forEach((p) => { if (p && p.identifier) store.prices[p.identifier] = p.priceString || ''; });
+      store.on = Object.keys(store.prices).length > 0;
+    } catch (e) {
+      console.log('store init', e);
+    }
+    return store;
+  }
+  /** 스토어 거래 마치기. 구글은 서버가 '소비'까지 했으면 할 일이 없다(실패해도 괜찮다). 애플은 여기서 finish 해야 다음 결제가 막히지 않는다. */
+  async function storeFinish(tx, v) {
+    if (STORE === 'google') { if (!(v && v.consumed)) await NP.consumePurchase({ purchaseToken: tx.purchaseToken }).catch(() => {}); return; }
+    await NP.finishTransaction({ transactionId: tx.transactionId }).catch(() => {});
+  }
+  const storeToken = (tx) => (STORE === 'google' ? tx.purchaseToken : tx.transactionId);
+  /** 결제 도중 앱이 꺼졌거나 확인이 끊긴 거래를 이어서 확인·지급한다 (가게를 열 때마다). */
+  async function storeRecover() {
+    try {
+      const { transactions } = await NP.getUnfinishedTransactions();
+      let got = false;
+      for (const tx of transactions || []) {
+        if (!tx || !tx.productIdentifier || !storeToken(tx)) continue;
+        const v = await AC.storeVerify(STORE, tx.productIdentifier, storeToken(tx)).catch(() => null);
+        if (v && v.state === 'paid') { await storeFinish(tx, v); got = true; }
+      }
+      if (got) { await AC.refresh().catch(() => null); showStars(); }
+    } catch (e) {
+      console.log('store recover', e);
+    }
+  }
+  function showStars() { ['#modesStars', '#mapStars', '#stars'].forEach((q) => { const el = $(q); if (el) el.textContent = starN(); }); }
+  /** 앱 결제: 보호자 확인 → 서버에 주문 → 스토어 결제창 → 서버가 스토어에 확인·지급 → 거래 마치기 */
+  async function startStorePay(item) {
+    if (!gateFresh(AC.state === 'in')) return parentGate(() => { openStore(); startStorePay(item); });
+    const btns = document.querySelectorAll('#sheet [data-act="pay"]');
+    const done = (text) => { btns.forEach((b) => { b.disabled = false; }); payMsg(text); };
+    btns.forEach((b) => { b.disabled = true; });
+    payMsg(`${STORE_NAME} 결제창을 여는 중이에요…`);
+    let r;
+    try {
+      r = await AC.storeStart(item, { a: gateOk.a, b: gateOk.b, answer: gateOk.answer, token: gateOk.token }, STORE);
+    } catch (err) {
+      done(err.message || '결제를 시작하지 못했어요.');
+      if (err.code === 'gate') { gateOk = null; parentGate(() => { openStore(); startStorePay(item); }); }
+      if (err.code === 'identity') openIdentity(openStore, false);
+      return;
+    }
+    syncNow(); // 스토어 결제창으로 넘어가기 전에 하던 것을 저장해 둔다
+    let tx;
+    try {
+      tx = await NP.purchaseProduct({ productIdentifier: r.product, productType: 'inapp', isConsumable: true, autoAcknowledgePurchases: false, appAccountToken: r.account, quantity: 1 });
+    } catch (err) {
+      return done('결제를 마치지 않았어요. 빠져나간 돈은 없어요.');
+    }
+    if (!tx || !storeToken(tx)) return done('결제를 마치지 않았어요. 빠져나간 돈은 없어요.');
+    payMsg('결제를 확인하는 중이에요…');
+    let v;
+    try {
+      v = await AC.storeVerify(STORE, r.product, storeToken(tx), r.order);
+    } catch (err) {
+      return done(`${err.message || '결제를 확인하지 못했어요.'} 가게를 다시 열면 이어서 확인해요.`);
+    }
+    if (v.state === 'pending') return done(`${STORE_NAME}에서 결제가 아직 끝나지 않았어요. 결제가 확인되면 가게를 다시 열 때 별·이용권이 들어와요.`);
+    await storeFinish(tx, v);
+    await AC.refresh().catch(() => null);
+    showStars();
+    openModal(`<h2>보호자 확인</h2><p class="sub">결제가 끝났어요. 지금 충전한 별은 <b>${paidN()}</b>개${passUntil() ? `, 이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요` : '예요'}.</p>
+      <div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: openStore });
+  }
+
   function openStore() {
-    const inAcc = AC.state === 'in' && !!AC.user, live = !!FLAGS.PAY_ENABLED && inAcc;
-    const buy = (item) => (live ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
+    const inAcc = AC.state === 'in' && !!AC.user;
+    if (NP && inAcc && !store) { storeInit().then(openStore); return; } // 앱: 로그인한 뒤 스토어 값(가격)을 먼저 한 번 읽는다
+    if (NP && inAcc && store && store.on) storeRecover(); // 끝나지 않은 앱 결제가 있으면 이어서 확인·지급
+    const live = !!FLAGS.PAY_ENABLED && inAcc && !APP_NO_STORE && (!NP || !!(store && store.on));
+    const buy = (item) => (live && (!NP || store.prices[item]) ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
+    const tag = (p, item) => (NP && store && store.prices[item] ? `<b>${store.prices[item]}<small>${STORE_NAME} 결제</small></b>` : priceTag(p));
     const until = passUntil();
     openModal(`
       <h2>⭐ 별 충전 · 이야기 이용권</h2>
@@ -3021,21 +3110,22 @@
         <dt>이야기 이용권</dt><dd>${until ? `👑 ${dayText(until)}까지 이야기 전체 이용` : inAcc && AC.user.premium ? '👑 이야기 전체 이용' : '없어요'}</dd></dl>
       <div class="store">
         <h3>별 충전</h3>
-        ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span>${priceTag(p)}${buy(`stars${p.n}`)}</div>`).join('')}
+        ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span>${tag(p, `stars${p.n}`)}${buy(`stars${p.n}`)}</div>`).join('')}
         <p class="store-note">별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
         <h3>이야기 이용권</h3>
-        <div class="store-row"><span>📖 이야기 전체 이용 · 1개월<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편 · ${PASS.days}일 동안</small></span>${priceTag(PASS)}${buy(PASS.item)}</div>
+        <div class="store-row"><span>📖 이야기 전체 이용 · 1개월<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편 · ${PASS.days}일 동안</small></span>${tag(PASS, PASS.item)}${buy(PASS.item)}</div>
         <p class="store-note">한 번 결제하면 ${PASS.days}일 동안 쓰고, <b>자동으로 다시 결제되지 않아요.</b> 기간이 남았을 때 또 사면 그만큼 뒤로 늘어나요.
           ${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요.' : '이용권이 없어도 모험마다 처음 두 편은 무료예요.'}</p>
       </div>
       <div class="soon"><b>환불 안내</b>쓰지 않은 충전 별은 결제한 날부터 7일 안에 모두 환불받을 수 있어요. 일부를 쓴 뒤에는 쓰지 않고 남은 충전 별만큼 환불돼요.
         놀아서 모은 별은 환불 대상이 아니에요. 이야기 이용권은 결제한 날부터 7일 안이고 이용권으로 연 이야기가 없을 때 모두 환불받을 수 있어요.
-        별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. 환불은 고객센터로 알려 주세요.</div>
-      ${inAcc ? '' : '<p class="store-note">충전한 별과 이용권은 로그인한 계정에 담겨요.</p>'}
+        별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. ${NP ? `앱에서 ${STORE_NAME}로 결제한 것은 ${STORE_NAME}에서 환불을 신청해요. 환불되면 그 결제로 받은 별·이용권은 거둬들여요.` : '환불은 고객센터로 알려 주세요.'}</div>
+      ${inAcc ? '' : '<p class="store-note">충전한 별과 이용권은 로그인한 계정에 담겨요. 웹과 앱에서 같은 계정으로 쓸 수 있어요.</p>'}
+      <p class="store-note" id="payMsg"></p>
       <div class="btns">
         ${inAcc ? '<button class="big-btn ghost small" data-act="history">🧾 결제 · 사용 내역</button>' : ''}
         <button class="big-btn" data-act="close">돌아가기</button></div>`, {
-      pay: (e) => openPayWays(e.currentTarget.dataset.item),
+      pay: (e) => (NP ? startStorePay(e.currentTarget.dataset.item) : openPayWays(e.currentTarget.dataset.item)),
       history: () => openPayHistory(openStore),
       close: openParent,
     }, 'has-back');
@@ -3091,7 +3181,7 @@
     let h;
     try { h = await AC.payHistory(); } catch (err) { return payMsg(err.message || '불러오지 못했어요.'); }
     const when = (t) => { const d = new Date(t); return `${dayText(t)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-    const orders = h.orders.map((o) => `<div class="store-row"><span>${ITEM_NAME(o.product)}<small>${when(o.paid_at || o.created)} · ${o.status === 'refunded' ? `환불 ${won(o.refund_won)}` : '결제 완료'}</small></span><b>${won(o.won)}</b></div>`).join('');
+    const orders = h.orders.map((o) => `<div class="store-row"><span>${ITEM_NAME(o.product)}<small>${when(o.paid_at || o.created)}${o.channel === 'google' ? ' · 구글 플레이' : o.channel === 'apple' ? ' · App Store' : ''} · ${o.status === 'refunded' ? `환불 ${won(o.refund_won)}` : '결제 완료'}</small></span><b>${won(o.won)}</b></div>`).join('');
     const USE = { credit: '충전', refund: '환불', spend: '사용' };
     const what = (l) => (l.kind !== 'spend' ? '' : /^story:/.test(l.source || '') ? ' · 이야기 열기' : /^suit|^wardrobe/.test(l.source || '') ? ' · 옷' : /^pet|^gift/.test(l.source || '') ? ' · 단짝 선물' : /^room|^vill|^furn/.test(l.source || '') ? ' · 가구' : '');
     const ledger = h.ledger.map((l) => `<div class="store-row"><span>${USE[l.kind] || l.kind}${what(l)}<small>${when(l.created)}</small></span><b>${l.amount > 0 ? '+' : ''}${l.amount}개</b></div>`).join('');
@@ -3122,7 +3212,7 @@
       : m[1] === 'vacct' ? '가상계좌 번호를 받았어요. 결제창에 적힌 계좌로 기한 안에 입금하면 별·이용권이 들어와요.<br>입금한 뒤에는 \'결제 · 사용 내역\'에서 확인해 주세요.'
       : m[1] === 'fail' ? '결제가 되지 않았어요. 빠져나간 돈은 없어요.' : '결제를 그만두었어요. 빠져나간 돈은 없어요.';
     openModal(`<h2>보호자 확인</h2><p class="sub">${text}</p><div class="btns"><button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal });
-    ['#modesStars', '#mapStars', '#stars'].forEach((q) => { const el = $(q); if (el) el.textContent = starN(); });
+    showStars();
   }
 
   function refreshMusicBtn() { document.querySelectorAll('.btn-music').forEach((b) => { b.textContent = save.music !== false ? '🎵' : '🔕'; }); }
