@@ -238,9 +238,9 @@ const VENDORS: { who: string; country: string; job: string; items: string }[] = 
   { who: 'Resend Inc.', country: '미국', job: '완성본·보호자 기록 이메일 발송', items: '이메일 주소, 메일 내용' },
   { who: 'Cloudflare Inc.', country: '미국', job: '홈페이지·게임 호스팅, 파일 저장, 게임 계정 데이터베이스', items: '서비스 이용 중 생기는 모든 정보' },
   { who: 'Railway Corporation', country: '미국', job: '홈페이지 서버·데이터베이스 운영', items: '회원·주문·결제 기록' },
-  { who: '키움페이', country: '대한민국', job: '전자결제(카드·계좌이체·가상계좌 등) 처리', items: '주문번호, 결제 금액, 결제수단 정보' },
+  { who: '주식회사 다우데이타 (키움페이)', country: '대한민국', job: '전자결제(카드·계좌이체·가상계좌 등) 처리', items: '주문번호, 결제 금액, 결제수단 정보' },
   { who: 'Google LLC (Google Play) · Apple Inc. (App Store)', country: '미국', job: '모바일 앱 안 결제 처리', items: '스토어 계정, 결제 내역 (각 스토어가 직접 처리)' },
-  { who: '포트원(PortOne)', country: '대한민국', job: '휴대폰 본인인증 연동 (본인인증을 켠 경우에만)', items: '인증 결과 (이름·전화번호는 회사가 받지 않음)' },
+  { who: '주식회사 코리아포트원 (포트원)', country: '대한민국', job: '휴대폰 본인인증 연동 (본인인증을 켠 경우에만)', items: '인증 결과 (이름·전화번호는 회사가 받지 않음)' },
   { who: '배송업체', country: '대한민국', job: '실물 동화책 배송', items: '받는 사람 이름, 연락처, 주소' },
 ]
 
