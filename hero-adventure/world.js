@@ -579,6 +579,24 @@
       const side = h.dir === 'left' ? -1 : 1, cim = pic(carry.src);
       if (h.dir !== 'up') { if (cim) sprite(cim, h.x + side * (carry.dx == null ? 44 : carry.dx), y - (carry.dy == null ? 30 : carry.dy), carry.h || 46, false); else emoji('🧺', h.x + side * 44, y - 30, 44); }
     }
+    // 비 오는 날 쓴 무지개 우산: 머리 위를 덮고, 자루는 손까지 내려온다
+    if (S.wet && hooks.umbrella && hooks.umbrella()) { const side = h.dir === 'left' ? 1 : -1; umbrella(c, h.x + side * 24, y - HERO_H - 2, 74, HERO_H * 0.62, side * -0.1 + Math.sin(T * 2.2) * 0.03); }
+  }
+  /** 무지개 우산. (x, y) = 펼친 우산 아래 테두리의 가운데, r = 반지름, L = 자루 길이 */
+  const RAINBOW = ['#ff5b5b', '#ff9f40', '#ffd43b', '#55c96a', '#4da8f5', '#8d6bf0'];
+  function umbrella(cx, x, y, r, L, tilt) {
+    const n = RAINBOW.length, top = -r * 0.66, xs = (i) => -r + (2 * r * i) / n;
+    cx.save(); cx.translate(x, y); cx.rotate(tilt || 0);
+    cx.lineCap = 'round'; cx.strokeStyle = '#7a5434'; cx.lineWidth = 5; // 자루 · 손잡이
+    cx.beginPath(); cx.moveTo(0, top); cx.lineTo(0, L); cx.arc(-9, L, 9, 0, Math.PI); cx.stroke();
+    const dome = () => { cx.beginPath(); cx.moveTo(-r, 0); cx.ellipse(0, 0, r, -top, 0, Math.PI, Math.PI * 2); for (let i = n; i > 0; i--) cx.quadraticCurveTo((xs(i) + xs(i - 1)) / 2, -r * 0.16, xs(i - 1), 0); cx.closePath(); };
+    cx.save(); dome(); cx.clip();
+    RAINBOW.forEach((col, i) => { cx.beginPath(); cx.moveTo(0, top * 1.05); cx.lineTo(xs(i) - 1, 2); cx.lineTo(xs(i + 1) + 1, 2); cx.closePath(); cx.fillStyle = col; cx.fill(); });
+    cx.fillStyle = 'rgba(255,255,255,.28)'; cx.beginPath(); cx.ellipse(-r * 0.32, top * 0.62, r * 0.26, -top * 0.2, -0.5, 0, 7); cx.fill(); // 반짝이는 빛
+    cx.restore();
+    dome(); cx.lineWidth = 3; cx.strokeStyle = 'rgba(70,40,60,.55)'; cx.stroke();
+    cx.fillStyle = '#7a5434'; cx.beginPath(); cx.arc(0, top - 4, 5, 0, 7); cx.fill(); // 꼭지
+    cx.restore();
   }
   // 단짝 옷·장신구: 단짝 그림의 머리·목 위에, 등(망토·가방·날개)은 그림 뒤에 덧그린다. list = [{ slot, src, emoji, dy }]
   const WEAR_AT = { head: [0.8, 0.34], neck: [0.3, 0.22], back: [0.12, 0.72] };
@@ -684,6 +702,7 @@
     }
     drawWater(cx, cy, vw, vh);
     const sky = (hooks.sky && hooks.sky()) || {}, gd = hooks.guide && !S.busy ? hooks.guide() : null;
+    S.wet = !!sky.rain;
     if (gd) guideRing(gd);
     if (S.tap) { const t = S.tap.t / 0.6; c.strokeStyle = `rgba(255,255,255,${1 - t})`; c.lineWidth = 5; c.beginPath(); c.ellipse(S.tap.x, S.tap.y, 18 + t * 30, (18 + t * 30) * 0.5, 0, 0, 7); c.stroke(); }
     const pad = 420;
@@ -797,7 +816,7 @@
   /** 놀이 기구에 탄다: pose(t) 가 그때그때의 자리 {x,y,rot,dir,z,air} 를 알려 준다. 내리면 off(x, y) */
   function ride(pose) { S.busy = true; S.path = null; S.goal = null; S.ride = { t: 0, pose }; }
   function off(x, y, dir) { S.ride = null; S.busy = false; if (x != null) { S.hero.x = x; S.hero.y = y; } if (dir) S.hero.dir = dir; }
-  const GFX = { sprite, shadow, emoji, pic, rr, get T() { return T; } };
+  const GFX = { sprite, shadow, emoji, pic, rr, umbrella, get T() { return T; } };
   const ent = (id) => S.ents.find((e) => e.id === id);
   function walkTo(id, look) { const e = ent(id); if (e && !S.busy) { S.hero.chase = 0; goTo(e, look); return true; } return false; } // look: 가기만 하고 누르지는 않는다
 
