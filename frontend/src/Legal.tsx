@@ -18,14 +18,14 @@ export const COMPANY = {
   game: '히어로 탐험대',
   site: 'todayhero.co.kr',
   gameSite: 'game.todayhero.co.kr',
-  effective: '2026년 12월 18일',
+  effective: '2026년 12월 19일',
 }
 
 /** 문서별 시행일과 바로 전 판의 시행일. 고칠 때마다 여기와 각 문서의 '변경 이력'을 함께 고친다. */
 export const EFFECTIVE = {
-  terms: { now: '2026년 12월 18일', before: '2026년 7월 22일' },
+  terms: { now: '2026년 12월 19일', before: '2026년 7월 22일' },
   privacy: { now: '2026년 12월 11일', before: '2026년 7월 22일' },
-  refund: { now: '2026년 12월 18일' },
+  refund: { now: '2026년 12월 19일' },
 }
 
 export type LegalDoc = 'terms' | 'privacy' | 'refund' | 'account-delete'
