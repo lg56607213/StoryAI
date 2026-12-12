@@ -273,6 +273,8 @@ div.sc-cand { cursor: default; }
 .pk-pill { padding: 6px 16px; border-radius: 22px; background: #fff8e7; border: 3px solid #f0cf8a; box-shadow: 0 3px 0 rgba(150, 105, 40, .25); font-size: clamp(15px, 2.2vw, 20px); color: #4a3426; white-space: nowrap; }
 .pk-meter { padding: 6px 14px; border-radius: 22px; background: rgba(255, 255, 255, .92); border: 3px solid #f0cf8a; font-size: clamp(14px, 2vw, 18px); color: #4a3426; white-space: nowrap; }
 .pk-meter[hidden] { display: none; }
+.pk-back { pointer-events: auto; flex: none; width: 48px; height: 48px; font-size: 24px; }
+.pk-back + .pk-turns { margin-right: auto; }
 .pk-turns { display: flex; align-items: flex-end; gap: 6px; padding: 4px 10px; border-radius: 40px; background: rgba(255, 248, 231, .95); border: 3px solid #f0cf8a; box-shadow: 0 3px 0 rgba(150, 105, 40, .25); }
 .pk-turns:empty { display: none; }
 .pk-turn { display: grid; justify-items: center; gap: 0; }
@@ -340,3 +342,24 @@ button.gy-row:active { transform: scale(.98); }
 /* 보호자 화면: 이번 주 이야기책 */
 .pl-week-list .vp-talk { margin: 0 0 8px; }
 .pl-week-ic { letter-spacing: 2px; }
+
+/* ── 피아노 (arcade.js piano) ── */
+.pn-box { position: absolute; inset: 92px 0 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.pn-sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; max-width: min(980px, 100%); padding: 8px 14px; border-radius: 20px; background: #fffdf6; border: 3px solid #f0cf8a; box-shadow: 0 4px 0 rgba(150, 105, 40, .18); font-size: clamp(17px, 2.6vw, 24px); color: #b9a68a; min-height: 52px; align-items: center; }
+.pn-sheet span { min-width: 1.6em; text-align: center; border-radius: 10px; padding: 1px 3px; }
+.pn-sheet .done { color: #4a3426; }
+.pn-sheet .now { color: #fff; background: #ff8a3d; font-weight: 700; transform: scale(1.18); box-shadow: 0 3px 0 #d9661c; }
+.pn-sheet .hint { color: #8a7458; }
+.pn-done { position: absolute; top: 0; right: max(12px, env(safe-area-inset-right, 0px)); padding: 8px 18px; border-radius: 99px; border: 3px solid #fff; background: #5dbb5e; color: #fff; font-size: clamp(16px, 2.2vw, 20px); box-shadow: 0 4px 0 #3d8a3e; }
+.pn-pop { font-size: clamp(54px, 10vw, 96px); font-weight: 800; line-height: 1; text-shadow: 0 4px 0 rgba(0, 0, 0, .12); pointer-events: none; min-height: 1em; }
+.pn-pop.go { animation: pn-pop .45s ease-out; }
+@keyframes pn-pop { 0% { transform: scale(.5); opacity: .3; } 40% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.pn-keys { margin-top: auto; display: flex; gap: 6px; width: min(1000px, 100%); height: min(46vh, 300px); }
+.pn-key { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 14px; border-radius: 0 0 16px 16px; border: 3px solid #d9cdb8; border-top: 10px solid var(--c); background: linear-gradient(#fff, #f6f1e7); box-shadow: 0 8px 0 #cbbca3; color: var(--c); font-size: clamp(22px, 3.6vw, 34px); font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .06s, box-shadow .06s, background .06s; }
+.pn-key em { font-size: .45em; font-style: normal; color: #8a7458; }
+.pn-key.next { background: linear-gradient(#fff, color-mix(in srgb, var(--c) 30%, #fff)); animation: pn-next 1s ease-in-out infinite; }
+@keyframes pn-next { 50% { box-shadow: 0 8px 0 #cbbca3, 0 0 0 6px color-mix(in srgb, var(--c) 45%, transparent); } }
+.pn-key.on { transform: translateY(7px); box-shadow: 0 1px 0 #cbbca3; background: var(--c); color: #fff; }
+.pn-key.miss { animation: pn-miss .3s; }
+@keyframes pn-miss { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+@media (max-height: 460px) { .pn-box { inset: 66px 0 0; gap: 4px; } .pn-sheet { min-height: 40px; padding: 4px 10px; font-size: 16px; } .pn-keys { height: 52vh; } .pn-pop { font-size: 44px; } }

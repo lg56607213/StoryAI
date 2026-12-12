@@ -101,9 +101,11 @@
     if (cur) cur.close(true);
     const el = document.createElement('div');
     el.className = 'pk-scene'; if (o.bg) el.style.background = o.bg;
-    el.innerHTML = `<canvas class="pk-cv" aria-label="${esc(o.name)}"></canvas><div class="pk-top"><span class="pk-turns"></span><span class="pk-pill">${o.icon || ''} ${esc(o.name)}</span><span class="pk-meter" hidden></span></div>
+    el.innerHTML = `<canvas class="pk-cv" aria-label="${esc(o.name)}"></canvas><div class="pk-top"><button class="round-btn pk-back" aria-label="그만하고 돌아가기">←</button><span class="pk-turns"></span><span class="pk-pill">${o.icon || ''} ${esc(o.name)}</span><span class="pk-meter" hidden></span></div>
       <div class="pk-cheer" hidden></div><div class="pk-tip" hidden></div><div class="pk-bar"></div>`;
     $('#townWorld').appendChild(el);
+    // 놀이 장면이 위쪽 ← 를 가리므로 장면 안에도 ← 를 둔다. 언제 눌러도 열린 창과 장면을 닫고 마을로 돌아간다
+    el.querySelector('.pk-back').addEventListener('click', (e) => { e.stopPropagation(); if (cur === S) back(); });
     W().busy = true; C.api.hush();
     $('#townTitle').textContent = `${o.icon || ''} ${o.name}`;
     const cv = el.querySelector('.pk-cv'), ctx = cv.getContext('2d');
@@ -204,7 +206,8 @@
       <div class="pk-inv-btns"><button class="big-btn ghost" data-pk="again">한 번 더</button><button class="big-btn go" data-pk="done">이야기에 붙이기 ▶</button></div>`, (e) => {
       const b = e.target.closest('[data-pk]'); if (!b) return;
       C.sfx('good'); C.closeOverlay(); C.api.hush();
-      if (b.dataset.pk === 'again' && o.again) { S.done = false; o.again(); } else S.close();
+      // 한 번 더: 끝난 장면을 먼저 닫는다. 그래야 다음 단계(노래 고르기·초대 카드)를 X 로 닫아도 빈 장면에 갇히지 않는다
+      S.close(); if (b.dataset.pk === 'again' && o.again) o.again();
     });
     // ← 로 결과를 닫으면 장면도 닫는다
     const ov = $('#town .vl-over'); if (ov) ov.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) S.close(); });
