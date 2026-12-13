@@ -244,6 +244,31 @@
   }
 
   let social = null; // 켜져 있는 간편 로그인 (한 번만 묻는다)
+  // ── 앱 안 간편 로그인: 브라우저에서 돌아온 kr.co.todayhero.game://login?code=…&why=… 을 받아 세션으로 바꾼다 ──
+  const APP_V = 'hero-app-login';
+  const appPlugins = () => (window.HERO_APP && window.Capacitor && window.Capacitor.Plugins) || null;
+  (function appLogin() {
+    const P = appPlugins();
+    if (!P || !P.App) return;
+    let busy = false;
+    const take = async (url) => {
+      const m = /^kr\.co\.todayhero\.game:\/\/login\?(.*)$/.exec(String(url || ''));
+      if (!m || busy) return;
+      busy = true;
+      try { if (P.Browser) P.Browser.close().catch(() => {}); } catch (e) { /* 안드로이드는 닫을 창이 없다 */ }
+      const q = new URLSearchParams(m[1]), code = q.get('code') || '';
+      let why = /^[a-z]{2,8}$/.test(q.get('why') || '') ? q.get('why') : 'fail';
+      if (code) {
+        let v = ''; try { v = localStorage.getItem(APP_V) || ''; } catch (e) { /* 무시 */ }
+        try { await api('POST', '/api/social/app-finish', { code, v }); } catch (e) { why = 'fail'; }
+        try { localStorage.removeItem(APP_V); } catch (e) { /* 무시 */ }
+      }
+      location.href = `/?social=${encodeURIComponent(why)}`;
+    };
+    try { P.App.addListener('appUrlOpen', (e) => take(e && e.url)); } catch (e) { /* 옛 앱 */ }
+    try { if (P.App.getLaunchUrl) P.App.getLaunchUrl().then((r) => r && take(r.url)).catch(() => {}); } catch (e) { /* 옛 앱 */ }
+  })();
+
   const Account = {
     get state() { return st.state; },
     get user() { return st.user; },
@@ -272,7 +297,21 @@
     timeExtra: (min, pin) => api('POST', '/api/time/extra', { min, pin }),
     // 간편가입(구글·카카오): 켜져 있는 것을 묻고, 시작하면 이 창이 로그인 화면으로 넘어갔다가 /?social=… 로 돌아온다.
     providers: () => (social || (social = api('GET', '/api/social/providers').catch(() => { social = null; return { google: false, kakao: false }; }))),
-    socialStart(provider, agree) { location.href = `/api/social/start?provider=${encodeURIComponent(provider)}${agree ? '&agree=1' : ''}`; },
+    // 앱(웹뷰)에서는 구글이 로그인을 막으므로 휴대폰 브라우저(Custom Tabs)로 열고, 끝나면 한 번 쓰는 번호를 들고 앱으로 돌아온다(아래 appLogin).
+    async socialStart(provider, agree) {
+      const base = `/api/social/start?provider=${encodeURIComponent(provider)}${agree ? '&agree=1' : ''}`;
+      const P = appPlugins();
+      if (P && P.Browser && P.App) {
+        const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+        const v = hex(crypto.getRandomValues(new Uint8Array(32)));
+        try { localStorage.setItem(APP_V, v); } catch (e) { /* 무시 */ }
+        const ch = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+        await P.Browser.open({ url: `${location.origin}${base}&app=${ch}`, presentationStyle: 'popover' });
+        return;
+      }
+      location.href = base;
+    },
+    appLogin: () => !!(appPlugins() && appPlugins().Browser),
     // 아이디·비밀번호 계정에 간편 로그인을 잇는다. 계정 비밀번호를 다시 적어야 하고, 대답으로 넘어갈 주소가 온다.
     linkStart: async (provider, pw) => api('POST', '/api/social/link', { provider, hash: await stretch(st.user.login, pw) }),
     // 본인인증: 켜져 있는지·인증 창에 쓸 값 / 인증 창이 준 번호를 서버에 확인받기
@@ -301,6 +340,7 @@
     mailSend: (to, sticker, body) => api('POST', '/api/mail/send', { to, sticker, body }),
     mailDelete: (id) => api('POST', '/api/mail/delete', { id }).then((r) => { if (st.user) st.user.mail = r.unread; return r; }),
     mailOff: (off) => api('POST', '/api/mail/off', { off }),
+    mailReport: (id, reason) => api('POST', '/api/mail/report', { id, reason }).then((r) => { if (st.user) st.user.mail = r.unread; return r; }),
     // 사진은 올리지 않는다 (서버도 받지 않는다)
     // 보호자 내역: 올리기(링크를 받는다) · 설정 읽기 · 이메일로 보내기(보호자 이메일·매주 받기 저장)
     putReport: (id, name, html) => api('PUT', `/api/report/${id}`, { name, html }),

@@ -64,3 +64,8 @@
   .ml-card { padding: 8px 10px; }
   .ml-ic.big { font-size: 32px; width: 44px; }
 }
+
+/* 🚩 신고 */
+.ml-why { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.ml-why .big-btn { font-size: 18px; padding: 12px 8px; white-space: nowrap; }
+.ml-mini.ml-rep { opacity: .7; }

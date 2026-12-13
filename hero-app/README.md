@@ -19,6 +19,11 @@ cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/ap
 ```
 
 ## 알려진 한계 (다음 단계)
-- 구글·카카오 로그인: 구글은 앱 속 웹뷰 로그인을 막는다. 지금은 아이디·비밀번호 로그인만 앱 안에서 된다.
+- 구글·카카오 로그인(0.3부터): 구글은 앱 속 웹뷰 로그인을 막으므로 **휴대폰 브라우저(Custom Tabs, `@capacitor/browser`)로 로그인**하고,
+  끝나면 `kr.co.todayhero.game://login?code=…` 로 앱에 돌아온다(`@capacitor/app` 의 appUrlOpen, AndroidManifest 의 intent-filter).
+  앱은 시작할 때 비밀 값 v 를 만들고 sha256(v) 만 서버에 보내며, 돌아온 번호는 v 를 가진 이 앱만 `/api/social/app-finish` 로 로그인으로 바꾼다.
+  서버 쪽은 `game-api/migrations/0010_app_login.sql` 을 운영 D1 에 적용해야 켜진다(적용 전에는 예전처럼 브라우저 로그인만).
+  옛 앱(0.2, 플러그인 없음)에서는 간편 로그인 단추를 숨긴다. 간편 로그인 '잇기'는 앱에서 하지 않는다(브라우저에서).
+- iOS 를 낼 때: 구글·카카오 로그인이 있으면 '애플로 로그인'도 넣어야 한다(심사 4.8), 앱 주소(kr.co.todayhero.game)를 Info.plist URL Types 에.
 - 스토어 등록용 서명(릴리스 키), 앱 아이콘·스플래시 그림은 아직 기본값.
 - iOS 는 서버 주소만 여는 앱을 거절하는 경우가 많아(심사 4.2), 그때는 게임 파일을 앱에 넣는 방식으로 바꾼다.

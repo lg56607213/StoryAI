@@ -22,6 +22,8 @@
     sent: '우편을 보냈어요!',
     empty: '아직 우편이 없어요.',
     off: '보호자가 친구 우편을 꺼 두었어요.',
+    report: '이 우편이 싫었어요? 왜 그런지 골라 줘요.',
+    reported: '알려 줘서 고마워요. 이 친구는 이제 우편을 보낼 수 없어요. 어른에게도 꼭 말해 줘요.',
   };
   const $ = (q) => document.querySelector(q);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -67,7 +69,7 @@
   }
   function msgCard(m) {
     return `<div class="ml-card msg${m.read ? '' : ' new'}"><span class="ml-ic big">${esc(m.sticker || '💌')}</span><div class="ml-txt"><b>${esc(m.from || '친구')}${josa(m.from || '친구', '이', '')}가 보낸 우편</b><small>${day(m.created)}</small>${m.body ? `<p class="ml-body">${esc(m.body)}</p>` : ''}</div>
-      <div class="ml-acts"><button class="ml-mini" data-act="hear" data-id="${m.id}" aria-label="듣기">🔊</button>${m.from ? `<button class="big-btn go small" data-act="reply" data-to="${esc(m.from)}">답장</button>` : ''}<button class="ml-mini" data-act="del" data-id="${m.id}" aria-label="지우기">🗑️</button></div></div>`;
+      <div class="ml-acts"><button class="ml-mini ml-rep" data-act="report" data-id="${m.id}" aria-label="신고">🚩</button><button class="ml-mini" data-act="hear" data-id="${m.id}" aria-label="듣기">🔊</button>${m.from ? `<button class="big-btn go small" data-act="reply" data-to="${esc(m.from)}">답장</button>` : ''}<button class="ml-mini" data-act="del" data-id="${m.id}" aria-label="지우기">🗑️</button></div></div>`;
   }
   function inHtml() {
     const asks = data.asks.map((n) => `<div class="ml-card ask"><span class="ml-ic big">💌</span><div class="ml-txt"><b>${esc(n)}${josa(n, '이', '')}가 친구 하자고 해요</b><small>친구 하기를 누르면 우편을 주고받아요</small></div>
@@ -129,6 +131,7 @@
         await again(`⭐ 별 ${r.stars}개를 받았어요! 이제 충전한 별은 ${r.paid}개예요.`);
       } catch (err) { e.currentTarget.disabled = false; fail(err); }
     },
+    report(e) { const m = find(e); if (m) openReport(m); },
     withdraw(e) {
       const m = find(e); if (!m) return;
       A.gate(() => openWithdraw(m)); // 보호자만
@@ -188,6 +191,26 @@
     const i = $('#mlNick'); if (i) { i.focus(); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('[data-act="ok"]').click(); } }); }
   }
   /** 청약철회 확인 (보호자 확인을 통과한 뒤) */
+  // 🚩 신고: 아이가 고르기 쉬운 네 가지 이유. 신고하면 그 친구는 바로 '받지 않기'가 되고, 운영자가 관리자 화면에서 본다
+  const WHY = [['bad', '😠', '나쁜 말을 했어요'], ['scary', '😨', '무섭거나 싫었어요'], ['stranger', '❓', '모르는 사람이에요'], ['other', '💬', '다른 이유가 있어요']];
+  function openReport(m) {
+    say(SAY.report);
+    A.openModal(`<h2>🚩 신고하기</h2><p class="sub">${esc(m.from || '친구')}${josa(m.from || '친구', '이', '')}가 보낸 우편이 싫었나요? 왜 그런지 골라 줘요.</p>
+      <div class="ml-why">${WHY.map(([k, ic, t]) => `<button class="big-btn ghost" data-act="pick" data-k="${k}">${ic} ${t}</button>`).join('')}</div>
+      <p class="store-note">신고하면 이 친구는 더 우편을 보낼 수 없어요. 무서운 일이 있으면 어른에게 꼭 말해 줘요.</p>
+      <p class="store-note" id="mlMsg"></p>
+      <div class="btns"><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
+      async pick(e) {
+        [...document.querySelectorAll('.ml-why button')].forEach((b) => { b.disabled = true; });
+        try {
+          await A.AC.mailReport(m.id, e.currentTarget.dataset.k);
+          A.S.sfx('good'); say(SAY.reported); tab = 'in';
+          await again('🚩 신고했어요. 알려 줘서 고마워요. 이 친구는 이제 우편을 보낼 수 없어요.');
+        } catch (err) { [...document.querySelectorAll('.ml-why button')].forEach((b) => { b.disabled = false; }); fail(err); }
+      },
+      close: render,
+    }, 'has-back');
+  }
   function openWithdraw(m) {
     A.openModal(`<h2>청약철회</h2>
       <dl class="list"><dt>철회할 것</dt><dd>별 ${m.stars}개 (아직 받지 않은 우편)</dd><dt>돌려받는 돈</dt><dd><b>${won(m.won)}</b> · 결제한 수단으로 돌아가요</dd><dt>할 수 있는 날</dt><dd>${day(m.until)}까지</dd></dl>

@@ -655,6 +655,32 @@ async function storeVoided(env) {
   if (n) console.log('store voided', n);
 }
 
+/** 애플 App Store Server Notifications V2 — App Store Connect 의 '프로덕션·샌드박스 서버 URL' 에
+    https://game.todayhero.co.kr/api/pay/store/apple-notify 를 적는다.
+    알림(signedPayload)은 서명을 직접 검증하지 않고 거래 번호만 꺼낸 뒤, 그 번호로 애플 서버(appleCheck)에 다시 물어서
+    정말 환불·취소(revocationDate)된 결제일 때만 그 주문의 별·이용권을 거둔다(받지 않은 별 우편은 사라짐). 가짜 알림으로는 아무것도 바뀌지 않는다.
+    애플은 200 이 아니면 다시 보내므로, 우리가 다룰 일이 아니거나 이미 처리한 알림도 200 으로 답한다. */
+const APPLE_TAKE = ['REFUND', 'REVOKE'];
+async function appleNotify(req, env) {
+  const ok = () => json({ ok: true });
+  if (!storeOn(env, 'apple')) return ok();
+  const b = await req.json().catch(() => ({}));
+  const part = (jws) => { try { return JSON.parse(new TextDecoder().decode(unb64u(String(jws || '').split('.')[1] || ''))); } catch (e) { return null; } };
+  const n = part(b.signedPayload);
+  if (!n || !APPLE_TAKE.includes(n.notificationType)) return ok();
+  const tx = part(n.data && n.data.signedTransactionInfo);
+  const id = tx && String(tx.transactionId || '');
+  if (!id || !/^\d{1,40}$/.test(id) || (tx.bundleId && tx.bundleId !== bundleOf(env))) return ok();
+  const o = await env.DB.prepare('SELECT * FROM orders WHERE store_token = ?1').bind(`apple:${id}`).first();
+  if (!o || o.status !== 'paid') return ok();
+  let c;
+  try { c = await appleCheck(env, id); } catch (e) { console.log('apple notify check', String(e && e.message || e)); return fail(502, 'store', 'retry'); } // 애플이 나중에 다시 보낸다
+  if (c.state !== 'bad') return ok(); // 애플이 아직 취소로 보지 않는다
+  const r = await refundOrder(env, o, o.won, o.stars);
+  console.log('apple refund', o.id, n.notificationType, r.done);
+  return ok();
+}
+
 // ── 우편함 (migrations/0008_mail.sql) ──
 // 결제한 별이 오는 곳이자, 서로 친구로 추가한 아이끼리 짧은 우편을 주고받는 곳. 실시간 대화가 아니라 우편이다.
 // 지키는 것: 서로 추가한 친구만 · 글은 60자, 전화번호·주소·링크·욕은 막음 · 하루 30통 · 보호자가 끌 수 있음(users.mail_off) · 90일 지난 우편은 지움.
@@ -837,6 +863,36 @@ async function mailDelete(req, env, user) {
   await env.DB.prepare("UPDATE mail SET gone_at = ?3 WHERE id = ?1 AND to_user = ?2 AND (kind = 'msg' OR claimed_at IS NOT NULL)").bind(b.id, user.id, Date.now()).run();
   return json({ ok: true, unread: await mailUnread(env, user.id) });
 }
+/** 친구 우편 신고(🚩): 적어 두고, 그 친구는 바로 '받지 않기'로 — 더 우편을 못 보낸다. 우편은 받은 함에서 사라진다. (migrations/0009) */
+const REPORT_WHY = ['bad', 'scary', 'stranger', 'other'];
+async function mailReport(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (!mailId(b)) return fail(400, 'bad', '우편을 찾지 못했어요.');
+  const reason = REPORT_WHY.includes(b.reason) ? b.reason : 'other';
+  const m = await env.DB.prepare("SELECT id, from_user, body, sticker, created FROM mail WHERE id = ?1 AND to_user = ?2 AND kind = 'msg'").bind(b.id, user.id).first();
+  if (!m) return fail(400, 'gone', '없는 우편이에요.');
+  if (await bump(env, `mr:${user.id}:${dayKey()}`, 2 * DAY) > 20) return fail(429, 'many', '오늘은 더 신고할 수 없어요. 고객센터로 알려 주세요.');
+  const t = Date.now(), q = [
+    env.DB.prepare('INSERT INTO mail_reports (mail_id, reporter, reported, reason, body, sticker, sent_at, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(mail_id) DO NOTHING')
+      .bind(m.id, user.id, m.from_user, reason, m.body, m.sticker, m.created, t),
+    env.DB.prepare('UPDATE mail SET gone_at = ?2, read_at = COALESCE(read_at, ?2) WHERE id = ?1').bind(m.id, t),
+  ];
+  if (m.from_user) q.push(env.DB.prepare('INSERT INTO friends (user_id, friend_id, state, created) VALUES (?1, ?2, 2, ?3) ON CONFLICT(user_id, friend_id) DO UPDATE SET state = 2').bind(user.id, m.from_user, t));
+  try { await env.DB.batch(q); } catch (e) { if (noTable(e)) return fail(503, 'off', '아직 준비되지 않았어요.'); throw e; }
+  return json({ ok: true, unread: await mailUnread(env, user.id) });
+}
+/** 관리자: 신고 처리 { id, op: 'done' | 'mute' } — mute 는 보낸 계정의 친구 우편을 끈다(보호자 끄기와 같은 칸) */
+async function adminMailReport(req, env) {
+  if (!await isAdmin(req, env)) return fail(404, 'none', '없는 주소예요.');
+  const b = await req.json().catch(() => ({}));
+  if (!Number.isInteger(b.id)) return fail(400, 'bad', '신고를 찾지 못했어요.');
+  const r = await env.DB.prepare('SELECT id, reported FROM mail_reports WHERE id = ?1').bind(b.id).first();
+  if (!r) return fail(400, 'none', '없는 신고예요.');
+  const op = b.op === 'mute' ? 'mute' : 'done', t = Date.now(), q = [env.DB.prepare('UPDATE mail_reports SET handled_at = ?2, action = ?3 WHERE id = ?1').bind(r.id, t, op)];
+  if (op === 'mute' && r.reported) q.push(env.DB.prepare('UPDATE users SET mail_off = 1 WHERE id = ?1').bind(r.reported));
+  await env.DB.batch(q);
+  return json({ ok: true, op });
+}
 /** 보호자 화면: 친구 우편 켜기·끄기 */
 async function mailSetOff(req, env, user) {
   const b = await req.json().catch(() => ({}));
@@ -915,9 +971,10 @@ async function providers(env) {
   } catch (e) { /* 못 읽으면 꺼진 것으로 */ }
   return v;
 }
-async function newState(env, provider, userId, agree) {
+async function newState(env, provider, userId, agree, app) {
   const state = rand(24);
   await env.DB.prepare('DELETE FROM social_state WHERE created < ?1').bind(Date.now() - STATE_MS).run();
+  if (app) { try { await env.DB.prepare('INSERT INTO social_state (state, provider, user_id, agree, created, app) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(state, provider, userId || null, agree ? 1 : 0, Date.now(), app).run(); return state; } catch (e) { if (!noColumn(e)) throw e; } } // 0010 전이면 앱 표시 없이
   await env.DB.prepare('INSERT INTO social_state (state, provider, user_id, agree, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(state, provider, userId || null, agree ? 1 : 0, Date.now()).run();
   return state;
 }
@@ -928,7 +985,8 @@ async function socialStart(req, env, url) {
   if (!SOCIAL[provider] || !(await providers(env))[provider]) return goto('/?social=off');
   const ip = req.headers.get('cf-connecting-ip') || 'local';
   if (await bump(env, `so:${ip}:${dayKey()}`, 2 * DAY) > 60) return goto('/?social=many');
-  const state = await newState(env, provider, null, url.searchParams.get('agree') === '1');
+  const app = /^[0-9a-f]{64}$/.test(url.searchParams.get('app') || '') ? url.searchParams.get('app') : null; // 앱에서 휴대폰 브라우저로 연 로그인
+  const state = await newState(env, provider, null, url.searchParams.get('agree') === '1', app);
   return goto(startUrl(env, provider, state), [stateCookie(state, STATE_MS / 1000)]);
 }
 /** 아이디·비밀번호 계정에 간편 로그인을 잇기: 계정 비밀번호를 다시 적으면 시작 주소를 돌려준다. 계정을 저절로 합치는 일은 없다. */
@@ -952,10 +1010,26 @@ async function socialCallback(req, env, url) {
   const clear = stateCookie('', 0), state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
   const back = (why, more) => goto(`/?social=${why}`, [clear].concat(more || []));
   if (!/^[0-9a-f]{48}$/.test(state) || stateOf(req) !== state) return back('fail');
-  const row = await env.DB.prepare('DELETE FROM social_state WHERE state = ?1 RETURNING provider, user_id, agree, created').bind(state).first();
+  let row;
+  try { row = await env.DB.prepare('DELETE FROM social_state WHERE state = ?1 RETURNING provider, user_id, agree, created, app').bind(state).first(); }
+  catch (e) { // migrations/0010 전(social_state.app 칸이 없다): 예전처럼
+    if (!noColumn(e)) throw e;
+    row = await env.DB.prepare('DELETE FROM social_state WHERE state = ?1 RETURNING provider, user_id, agree, created').bind(state).first();
+  }
   if (!row || Date.now() - row.created > STATE_MS) return back('fail');
-  if (url.searchParams.get('error') || !code) return back(url.searchParams.get('error') === 'off' ? 'off' : 'fail');
-  if (!env.ADMIN_TOKEN) return back('off');
+  // 끝내기: 브라우저면 세션 쿠키를 주고 게임으로, 앱에서 연 로그인이면 한 번 쓰는 번호를 들고 앱으로 돌아간다
+  const end = async (why, uid) => {
+    if (!row.app) return back(why, uid ? [await openSession(env, uid)] : []);
+    let code = '';
+    if (uid) {
+      code = rand(24);
+      await env.DB.prepare('DELETE FROM app_login WHERE created < ?1').bind(Date.now() - APP_LOGIN_MS).run();
+      await env.DB.prepare('INSERT INTO app_login (code, user_id, ch, why, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(code, uid, row.app, why, Date.now()).run();
+    }
+    return appReturn(code, why, clear);
+  };
+  if (url.searchParams.get('error') || !code) return end(url.searchParams.get('error') === 'off' ? 'off' : 'fail');
+  if (!env.ADMIN_TOKEN) return end('off');
   let who = null;
   try {
     const r = await fetch(`${backend(env)}/api/game/login/exchange`, {
@@ -963,10 +1037,11 @@ async function socialCallback(req, env, url) {
     });
     if (r.ok) who = await r.json();
   } catch (e) { who = null; }
-  if (!who || who.provider !== row.provider || !SOCIAL[who.provider] || !/^[A-Za-z0-9_.:-]{1,120}$/.test(String(who.subject || ''))) return back('fail');
+  if (!who || who.provider !== row.provider || !SOCIAL[who.provider] || !/^[A-Za-z0-9_.:-]{1,120}$/.test(String(who.subject || ''))) return end('fail');
   const subject = String(who.subject), label = labelOf(who);
   const cols = "id, login, gen_total, premium, sheets, sheet_tries, provider, label, verified_at, need_verify, (hash = '-') AS nopw";
   const found = await env.DB.prepare(`SELECT ${cols} FROM users WHERE provider = ?1 AND subject = ?2`).bind(who.provider, subject).first();
+  if (row.user_id && row.app) return end('fail'); // 앱에서는 잇기를 하지 않는다
   if (row.user_id) { // 로그인해 있는 계정에 잇기
     const me0 = await whoami(req, env);
     if (!me0 || me0.id !== row.user_id) return back('fail');
@@ -978,23 +1053,48 @@ async function socialCallback(req, env, url) {
   }
   if (found) {
     if (found.label !== label && found.nopw) await env.DB.prepare('UPDATE users SET label = ?1 WHERE id = ?2').bind(label, found.id).run();
-    return back('in', [await openSession(env, found.id)]);
+    return end('in', found.id);
   }
-  if (!row.agree) return back('agree'); // 처음 온 사람은 보호자 동의에 표시하고 다시
+  if (!row.agree) return end('agree'); // 처음 온 사람은 보호자 동의에 표시하고 다시
   const ip = req.headers.get('cf-connecting-ip') || 'local';
-  if (await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return back('many');
+  if (await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return end('many');
   for (let i = 0; i < 4; i++) { // 안에서만 쓰는 아이디가 겹치면 다시 뽑는다
     try {
       const made = await env.DB.prepare('INSERT INTO users (login, salt, hash, created, provider, subject, label, need_verify) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id')
         .bind(`${who.provider[0]}_${rand(6)}`, rand(16), '-', Date.now(), who.provider, subject, label, idOn(env) ? 1 : 0).first();
-      return back('new', [await openSession(env, made.id)]);
+      return end('new', made.id);
     } catch (e) {
       const again = await env.DB.prepare('SELECT id FROM users WHERE provider = ?1 AND subject = ?2').bind(who.provider, subject).first();
-      if (again) return back('in', [await openSession(env, again.id)]); // 두 번 눌러 동시에 온 때
+      if (again) return end('in', again.id); // 두 번 눌러 동시에 온 때
       if (!/unique/i.test(String(e && e.message || e))) throw e;
     }
   }
-  return back('fail');
+  return end('fail');
+}
+
+// ── 앱 안 간편 로그인 (migrations/0010_app_login.sql) ──
+const APP_LOGIN_MS = 5 * 60000, APP_SCHEME = 'kr.co.todayhero.game';
+/** 휴대폰 브라우저에서 로그인이 끝났다 → 앱으로 돌아가는 쪽. 안드로이드 크롬은 intent:// 로, 그 밖은 앱 주소로. 저절로 안 넘어가면 단추를 누른다. */
+function appReturn(code, why, clear) {
+  const q = `code=${code}&why=${encodeURIComponent(why)}`;
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>히어로 탐험대</title>
+<body style="font-family:sans-serif;text-align:center;padding:48px 20px;background:#fff7e6"><h2>${why === 'in' || why === 'new' ? '로그인했어요!' : '로그인하지 못했어요'}</h2>
+<p>앱으로 돌아가요.</p><p><a id="go" href="${APP_SCHEME}://login?${q}" style="display:inline-block;padding:14px 26px;border-radius:14px;background:#3fbf8f;color:#fff;text-decoration:none;font-weight:700">앱으로 돌아가기</a></p>
+<script>(function(){var a=/Android/i.test(navigator.userAgent)?'intent://login?${q}#Intent;scheme=${APP_SCHEME};package=${APP_SCHEME};end':'${APP_SCHEME}://login?${q}';document.getElementById('go').href=a;location.href=a;})();</script></body>`;
+  const h = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
+  h.append('set-cookie', clear);
+  return new Response(html, { status: 200, headers: h });
+}
+/** 앱(웹뷰)이 돌아온 번호와 자기만 아는 v 를 보내면 웹뷰에 세션 쿠키를 준다. 번호는 한 번만, 5분 안에만 쓴다. */
+async function appLoginFinish(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const code = String(b.code || ''), v = String(b.v || '');
+  if (!/^[0-9a-f]{48}$/.test(code) || !/^[0-9a-f]{64}$/.test(v)) return fail(400, 'bad', '로그인을 마치지 못했어요. 다시 해 주세요.');
+  let row;
+  try { row = await env.DB.prepare('DELETE FROM app_login WHERE code = ?1 RETURNING user_id, ch, why, created').bind(code).first(); }
+  catch (e) { if (noTable(e)) return fail(503, 'off', '아직 준비되지 않았어요.'); throw e; }
+  if (!row || Date.now() - row.created > APP_LOGIN_MS || row.ch !== await sha(v)) return fail(400, 'bad', '로그인을 마치지 못했어요. 다시 해 주세요.');
+  return json({ ok: true, why: row.why }, 200, { 'set-cookie': await openSession(env, row.user_id) });
 }
 
 // ── 본인인증 (포트원) ──
@@ -1302,7 +1402,14 @@ async function adminSummary(req, env) {
   } catch (e) {
     if (!noTable(e)) throw e;
   }
-  return json({ ...tot, list: results });
+  let mailReports = [];
+  try { // 친구 우편 신고 — 처리 안 한 것 먼저, 최근 100건
+    mailReports = (await env.DB.prepare(`SELECT r.id, r.reason, r.body, r.sticker, r.sent_at, r.created, r.handled_at, r.action,
+        a.login AS reporter, a.nick AS reporter_nick, b.login AS reported, b.nick AS reported_nick, b.mail_off AS reported_off
+      FROM mail_reports r LEFT JOIN users a ON a.id = r.reporter LEFT JOIN users b ON b.id = r.reported
+      ORDER BY (r.handled_at IS NULL) DESC, r.created DESC LIMIT 100`).all()).results;
+  } catch (e) { if (!noTable(e) && !noColumn(e)) throw e; }
+  return json({ ...tot, list: results, mailReports });
 }
 
 // ── 보호자에게 보내는 기록 ──
@@ -1333,6 +1440,10 @@ async function deleteAccount(req, env, user) {
   for (const t of tables) {
     try { await env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id).run(); } catch (e) { if (!noTable(e)) throw e; }
   }
+  try { // 친구 사이와 친구 우편(보낸 것·받은 것). 결제 별 우편은 주문 기록이라 남긴다(이름·글 없음)
+    await env.DB.batch([env.DB.prepare('DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1').bind(user.id),
+      env.DB.prepare("DELETE FROM mail WHERE kind = 'msg' AND (to_user = ?1 OR from_user = ?1)").bind(user.id)]);
+  } catch (e) { if (!noTable(e)) throw e; }
   await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(user.id).run();
   console.log('account deleted', user.id);
   return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
@@ -1563,8 +1674,11 @@ export default {
       // 결제 서버가 부르는 주소. 브라우저가 아니라서 x-hero 확인보다 앞에 두고, 값이 틀리면 없는 주소처럼 답한다.
       if (path === '/api/admin/stars/credit' && m === 'POST') return await adminCredit(req, env);
       if (path === '/api/admin/pay/grant' && m === 'POST') return await adminGrant(req, env);
+      if (path === '/api/admin/mail/report' && m === 'POST') return await adminMailReport(req, env);
       if (path === '/api/admin/pay/quote' && m === 'POST') return await adminQuote(req, env);
       if (path === '/api/admin/pay/refund' && m === 'POST') return await adminRefund(req, env);
+      // 애플 서버 알림(환불·취소). 애플 서버가 보내므로 x-hero 확인보다 앞에 둔다 — 내용은 믿지 않고 거래 번호로 애플에 다시 물어본다.
+      if (path === '/api/pay/store/apple-notify' && m === 'POST') return await appleNotify(req, env);
       // 메일의 수신 거부 링크·메일 앱의 원클릭 단추(POST). 서명으로 확인하므로 x-hero 확인보다 앞에 둔다.
       if (path === '/api/mail/unsub' && (m === 'GET' || m === 'POST')) return await mailUnsub(req, env, url);
       if (m !== 'GET') { // 다른 사이트가 몰래 보내는 요청을 막는다
@@ -1575,6 +1689,7 @@ export default {
       if (path === '/api/social/providers' && m === 'GET') return json(await providers(env));
       if (path === '/api/social/start' && m === 'GET') return await socialStart(req, env, url);
       if (path === '/api/social/callback' && m === 'GET') return await socialCallback(req, env, url);
+      if (path === '/api/social/app-finish' && m === 'POST') return await appLoginFinish(req, env);
       if (path === '/api/identity/config' && m === 'GET') return json(await identityConfig(env));
       if (path === '/api/signup' && m === 'POST') return await signup(req, env);
       if (path === '/api/login' && m === 'POST') return await login(req, env);
@@ -1611,6 +1726,7 @@ export default {
       if (path === '/api/mail/send' && m === 'POST') return await mailSend(req, env, user);
       if (path === '/api/mail/delete' && m === 'POST') return await mailDelete(req, env, user);
       if (path === '/api/mail/off' && m === 'POST') return await mailSetOff(req, env, user);
+      if (path === '/api/mail/report' && m === 'POST') return await mailReport(req, env, user);
       if (path === '/api/report/mail' && m === 'POST') return await reportMail(req, env, user, url);
       if (path === '/api/report/settings' && m === 'POST') return await reportSettings(req, env, user);
       const p = path.split('/'); // ['', 'api', 'hero'|'art', hero, art id]

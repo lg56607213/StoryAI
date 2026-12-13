@@ -782,7 +782,7 @@
     const box = $('#acSocial');
     if (!box) return;
     AC.providers().then((p) => {
-      const on = Object.keys(SOCIAL).filter((k) => p && p[k]);
+      const on = Object.keys(SOCIAL).filter((k) => p && p[k] && (!window.HERO_APP || AC.appLogin())); // 옛 앱(브라우저 로그인을 못 여는 앱)에서는 간편 로그인 단추를 숨긴다
       if (!on.length || !box.isConnected) return;
       box.innerHTML = `${on.map((k) => `<button type="button" class="social-btn ${k}" data-so="${k}">${SOCIAL[k][1]}${SOCIAL[k][0]}로 ${join ? '시작하기' : '로그인'}</button>`).join('')}<p class="ac-or"><span>또는 아이디로 ${join ? '가입' : '로그인'}</span></p>`;
       box.hidden = false;
@@ -791,7 +791,7 @@
         if (join && !$('#acAgree').checked) return err('아래의 보호자 동의에 먼저 표시해 주세요.');
         box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
         persist();
-        AC.socialStart(b.dataset.so, join);
+        Promise.resolve(AC.socialStart(b.dataset.so, join)).then(() => { if (window.HERO_APP) box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }, () => { box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); err('로그인 창을 열지 못했어요. 다시 눌러 주세요.'); });
       }));
     });
   }
@@ -832,6 +832,7 @@
         const pw = $('#linkPw').value, btn = e.currentTarget, el = $('#acErr');
         const say = (t) => { el.hidden = false; el.textContent = t; };
         if (!pw) return say('계정 비밀번호를 적어 주세요.');
+        if (window.HERO_APP) return say('간편 로그인 잇기는 휴대폰이나 컴퓨터의 인터넷 창(game.todayhero.co.kr)에서 할 수 있어요.');
         btn.disabled = true;
         try { const r = await AC.linkStart(provider, pw); await syncNow(); location.href = r.url; }
         catch (err) { btn.disabled = false; say(err.code ? err.message : '이 브라우저에서는 할 수 없어요.'); }
@@ -857,7 +858,7 @@
       if (AC.user.social && SOCIAL[AC.user.social]) { line.hidden = false; line.textContent = AC.user.nopw ? `🔗 ${SOCIAL[AC.user.social][0]}로 로그인하는 계정이에요` : `🔗 ${AC.user.label || SOCIAL[AC.user.social][0]} 이어짐 · 아이디로도 로그인할 수 있어요`; }
       else AC.providers().then((p) => { // 아직 잇지 않은 아이디 계정: 켜져 있는 간편 로그인을 이을 수 있다
         const k = Object.keys(SOCIAL).find((x) => p && p[x]);
-        if (!k || !line.isConnected) return;
+        if (!k || !line.isConnected || window.HERO_APP) return; // 잇기는 브라우저에서
         line.hidden = false;
         line.innerHTML = `<button type="button" class="link-btn">🔗 ${SOCIAL[k][0]} 계정 잇기</button>`;
         line.firstChild.addEventListener('click', () => { S.sfx('tap'); openLink(k); });
