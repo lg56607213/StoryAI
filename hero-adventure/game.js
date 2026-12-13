@@ -2652,6 +2652,14 @@
   let gateOk = null;
   const gateFresh = (needToken) => !!gateOk && Date.now() - gateOk.at < GATE_KEEP && (!needToken || !!gateOk.token);
   const gateNum = () => 11 + Math.floor(Math.random() * 39);
+  // 앱 안에서는 바깥 사이트로 나가는 링크(약관·개인정보처리방침)를 보호자 확인(덧셈) 뒤에만 연다 — 스토어 어린이 정책
+  if (window.HERO_APP) document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="http"]');
+    if (!a || a.host === location.host) return;
+    e.preventDefault();
+    const href = a.href;
+    parentGate(() => { closeModal(); window.open(href, '_blank', 'noopener'); });
+  }, true);
   async function parentGate(next) {
     if (gateFresh(AC.state === 'in')) return next();
     hush();

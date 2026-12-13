@@ -203,8 +203,8 @@
     const days = weekDays(), n = days.filter((w) => w.scenes.length).length;
     return `<h3>📖 이번 주 이야기책 <small class="muted">${n}/7일</small></h3>
       <div class="store pl-week-list">${days.length ? `<ul class="vp-talk">${days.map((b) => `<li><b>${esc(b.d.slice(5).replace('-', '/'))}</b> ${esc(b.title || '')} <span class="pl-week-ic">${b.scenes.map((s) => esc(s.icon)).join('')}</span>${b.mood ? ` ${esc(b.mood)}` : ''}</li>`).join('')}</ul>` : '<p class="store-note">아직 이야기가 없어요. 놀이터 · 운동센터 · 게임월드에서 친구들과 놀면 하루에 장면 네 개가 모여요.</p>'}
-        <div class="btns"><button class="big-btn go small" data-act="bookmake" ${n ? '' : 'disabled'}>📚 todayhero.co.kr 에서 동화책으로 만들기</button><button class="big-btn ghost small" data-act="bookcopy" ${n ? '' : 'disabled'}>📋 이야기 글 복사</button></div>
-        <p class="store-note">동화책 만들기는 보호자가 홈페이지(새 창)에서 진행하고, 이번 주 이야기 글이 '스토리 방향' 칸에 미리 채워져요. 가격 · 결제는 홈페이지에만 있어요.</p></div>`;
+        <div class="btns">${window.HERO_APP ? '' : `<button class="big-btn go small" data-act="bookmake" ${n ? '' : 'disabled'}>📚 todayhero.co.kr 에서 동화책으로 만들기</button>`}<button class="big-btn ghost small" data-act="bookcopy" ${n ? '' : 'disabled'}>📋 이야기 글 복사</button></div>
+        ${window.HERO_APP ? '' : `<p class="store-note">동화책 만들기는 보호자가 홈페이지(새 창)에서 진행하고, 이번 주 이야기 글이 '스토리 방향' 칸에 미리 채워져요. 가격 · 결제는 홈페이지에만 있어요.</p>`}</div>`; // 앱 안에서는 바깥 사이트·다른 결제로 가는 길을 두지 않는다(스토어 어린이 정책)
   }
   /** 보호자 화면의 단추: 'open' 새 창으로 홈페이지 · 'copy' 글 복사 */
   function bookOrder(kind, btn) {
@@ -215,6 +215,7 @@
       else if (btn) btn.textContent = text.slice(0, 40) + '…';
       return;
     }
+    if (window.HERO_APP) return;
     api.S.sfx('good');
     window.open(`${BOOK_URL}?story=${encodeURIComponent(text)}&title=${encodeURIComponent('친구들과 보낸 일주일')}`, '_blank', 'noopener');
   }
