@@ -54,6 +54,22 @@ public class AdminDashboardController {
     private final GameAdminClient gameAdminClient;
     private final com.storyai.backend.domain.gamepay.GamePaymentRepository gamePaymentRepository;
 
+    /** 게임 친구 우편 신고 처리: op = done | mute */
+    @org.springframework.web.bind.annotation.PostMapping("/game-mail-reports/{id}/{op}")
+    public Map<String, Object> mailReport(@org.springframework.web.bind.annotation.PathVariable long id,
+                                          @org.springframework.web.bind.annotation.PathVariable String op, Authentication auth) {
+        adminGuard.require(auth);
+        if (!"done".equals(op) && !"mute".equals(op)) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "op");
+        }
+        try {
+            JsonNode r = gameAdminClient.mailReport(id, op);
+            return Map.of("ok", r != null && r.path("ok").asBoolean(false), "op", op);
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY, e.getMessage());
+        }
+    }
+
     @GetMapping("/dashboard")
     public Map<String, Object> dashboard(@RequestParam(defaultValue = "30") int days, Authentication auth) {
         adminGuard.require(auth);
@@ -145,6 +161,27 @@ public class AdminDashboardController {
             game.put("photoCharacters", g.path("sheets").asLong(0));
             game.put("premium", g.path("premium").asLong(0));
             game.put("list", list);
+            // 친구 우편 신고 (게임 서버 mail_reports)
+            List<Map<String, Object>> reports = new ArrayList<>();
+            for (JsonNode n : g.path("mailReports")) {
+                Map<String, Object> r = new LinkedHashMap<>();
+                r.put("id", n.path("id").asLong());
+                r.put("reason", n.path("reason").asText("other"));
+                r.put("body", n.path("body").isTextual() ? n.path("body").asText() : null);
+                r.put("sticker", n.path("sticker").isTextual() ? n.path("sticker").asText() : null);
+                LocalDateTime sent = fromMillis(n.path("sent_at").asLong(0)), at = fromMillis(n.path("created").asLong(0)), done = fromMillis(n.path("handled_at").asLong(0));
+                r.put("sentAt", sent == null ? null : sent.format(DT));
+                r.put("reportedAt", at == null ? null : at.format(DT));
+                r.put("handledAt", done == null ? null : done.format(DT));
+                r.put("action", n.path("action").isTextual() ? n.path("action").asText() : null);
+                r.put("reporter", n.path("reporter").asText(""));
+                r.put("reporterNick", n.path("reporter_nick").isTextual() ? n.path("reporter_nick").asText() : null);
+                r.put("reported", n.path("reported").isTextual() ? n.path("reported").asText() : null);
+                r.put("reportedNick", n.path("reported_nick").isTextual() ? n.path("reported_nick").asText() : null);
+                r.put("reportedOff", n.path("reported_off").asInt(0) == 1);
+                reports.add(r);
+            }
+            game.put("mailReports", reports);
         } catch (Exception e) {
             game.put("available", false);
             game.put("error", e.getMessage());

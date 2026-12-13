@@ -715,6 +715,22 @@ export interface DashDaily {
   payCount: number
   payAmount: number
 }
+/** 게임 친구 우편 신고 */
+export interface DashMailReport {
+  id: number
+  reason: 'bad' | 'scary' | 'stranger' | 'other' | string
+  body: string | null
+  sticker: string | null
+  sentAt: string | null
+  reportedAt: string | null
+  handledAt: string | null
+  action: string | null
+  reporter: string
+  reporterNick: string | null
+  reported: string | null
+  reportedNick: string | null
+  reportedOff: boolean
+}
 export interface AdminDashboardData {
   days: number
   from: string
@@ -731,6 +747,7 @@ export interface AdminDashboardData {
     photoCharacters?: number
     premium?: number
     list: DashGameUser[]
+    mailReports?: DashMailReport[]
   }
   payments: {
     paidCount: number
@@ -781,6 +798,11 @@ export function gamePaymentAction(id: number, action: 'grant' | 'refund' | 'refu
   return fetch(apiUrl(`/api/admin/game-payments/${id}/${action}`), { method: 'POST', ...withCreds }).then((r) =>
     handle<DashGamePayment>(r),
   )
+}
+
+/** 게임 친구 우편 신고: 확인(done) · 보낸 아이의 친구 우편 끄기(mute) */
+export function gameMailReportAction(id: number, op: 'done' | 'mute'): Promise<{ ok: boolean; op: string }> {
+  return fetch(apiUrl(`/api/admin/game-mail-reports/${id}/${op}`), { method: 'POST', ...withCreds }).then((r) => handle<{ ok: boolean; op: string }>(r))
 }
 
 // ───────── 고객센터(공지사항·묻고 답하기·환불 요청) ─────────

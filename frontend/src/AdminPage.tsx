@@ -6,12 +6,14 @@ import AdminSupport from './AdminSupport'
 import {
   adminLogin,
   gamePaymentAction,
+  gameMailReportAction,
   getAdminDashboard,
   getAdminSupportSummary,
   getGameRefundQuote,
   getMe,
   logout,
   type AdminDashboardData,
+  type DashMailReport,
   type DashDaily,
 } from './api'
 
@@ -270,6 +272,8 @@ function Overview() {
 
       <GamePayPanel gp={data.gamePayments} onChanged={() => load(days)} />
 
+      <MailReportPanel list={data.game.mailReports} onChanged={() => load(days)} />
+
       <div className="ad-panel">
         <h2>결제 내역 <span className="ad-count">최근 {num(data.payments.recent.length)}건</span></h2>
         {data.payments.recent.length === 0 ? (
@@ -330,6 +334,63 @@ function Overview() {
 }
 
 /** 게임 결제(별 충전 · 이야기 이용권): 건수·금액과 내역, 다시 지급·환불. */
+const WHY: Record<string, string> = { bad: '나쁜 말', scary: '무섭거나 싫음', stranger: '모르는 사람', other: '다른 이유' }
+/** 게임 친구 우편 신고 — 아이가 🚩 를 누르면 보낸 친구는 그 아이에게 바로 '받지 않기'가 된다. 여기서는 확인하거나, 보낸 아이의 친구 우편을 끈다. */
+function MailReportPanel({ list, onChanged }: { list?: DashMailReport[]; onChanged: () => void }) {
+  const [busy, setBusy] = useState<number | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  if (!list) return null
+  const open = list.filter((r) => !r.handledAt).length
+  const run = async (r: DashMailReport, op: 'done' | 'mute') => {
+    if (op === 'mute' && !window.confirm(`${r.reportedNick ?? r.reported ?? '보낸 계정'}의 친구 우편을 끕니다(보내기·받기 모두). 계속할까요?`)) return
+    setBusy(r.id)
+    setMsg(null)
+    try {
+      await gameMailReportAction(r.id, op)
+      setMsg(op === 'mute' ? '보낸 계정의 친구 우편을 껐습니다.' : '확인으로 처리했습니다.')
+      onChanged()
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : '처리하지 못했습니다.')
+    } finally {
+      setBusy(null)
+    }
+  }
+  return (
+    <div className="ad-panel">
+      <h2>게임 우편 신고 <span className="ad-count">처리 안 함 {num(open)}건 · 최근 {num(list.length)}건</span></h2>
+      {msg && <p className="ad-note ad-strong">{msg}</p>}
+      {list.length === 0 ? (
+        <p className="ad-muted">아직 신고가 없습니다.</p>
+      ) : (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr><th>신고 일시</th><th>이유</th><th>우편 내용</th><th>보낸 아이</th><th>신고한 아이</th><th>상태</th><th>처리</th></tr>
+            </thead>
+            <tbody>
+              {list.map((r) => (
+                <tr key={r.id} className={r.handledAt ? '' : 'ad-error'}>
+                  <td>{r.reportedAt ?? '-'}</td>
+                  <td>{WHY[r.reason] ?? r.reason}</td>
+                  <td>{r.sticker ?? ''} {r.body ?? ''}<br /><small className="ad-muted">보낸 때 {r.sentAt ?? '-'}</small></td>
+                  <td className="strong">{r.reportedNick ?? '-'}<br /><small className="mono">{r.reported ?? '(삭제된 계정)'}</small>{r.reportedOff ? <small> · 우편 꺼짐</small> : null}</td>
+                  <td>{r.reporterNick ?? '-'}<br /><small className="mono">{r.reporter}</small></td>
+                  <td>{r.handledAt ? `${r.action === 'mute' ? '우편 끔' : '확인'} (${r.handledAt})` : '처리 안 함'}</td>
+                  <td>
+                    {!r.handledAt && <button className="ad-btn" disabled={busy === r.id} onClick={() => run(r, 'done')}>확인</button>}
+                    {r.reported && !r.reportedOff && <button className="ad-btn" disabled={busy === r.id} onClick={() => run(r, 'mute')}>우편 끄기</button>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="ad-note">신고하면 보낸 아이는 신고한 아이에게 더는 우편을 못 보냅니다. 반복되거나 위험한 내용이면 ‘우편 끄기’로 보낸 계정의 친구 우편을 모두 끄고, 필요하면 보호자에게 연락하세요.</p>
+    </div>
+  )
+}
+
 function GamePayPanel({ gp, onChanged }: { gp: AdminDashboardData['gamePayments']; onChanged: () => void }) {
   const [busy, setBusy] = useState<number | null>(null)
   const [msg, setMsg] = useState<string | null>(null)

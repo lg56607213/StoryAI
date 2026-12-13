@@ -82,6 +82,11 @@ public class GameAdminClient {
     }
 
     /** 서버끼리 쓰는 비밀 값이 맞는지(시간이 새지 않게 해시끼리 비교). 값을 넣지 않았으면 누구도 맞지 않는다. */
+    /** 친구 우편 신고 처리: op = done(확인) | mute(보낸 계정의 친구 우편을 끈다) */
+    public JsonNode mailReport(long id, String op) {
+        return post("/api/admin/mail/report", mapper.createObjectNode().put("id", id).put("op", op));
+    }
+
     public boolean tokenMatches(String bearer) {
         if (!isConfigured() || bearer == null) {
             return false;
