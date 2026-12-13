@@ -354,7 +354,7 @@ async function payStart(req, env, user) {
 /** 보호자가 보는 결제·사용 내역 */
 async function payHistory(env, user) {
   try {
-    const o = await env.DB.prepare("SELECT id, product, stars, days, won, status, created, paid_at, refund_won FROM orders WHERE user_id = ?1 AND status != 'pending' ORDER BY created DESC LIMIT 50").bind(user.id).all();
+    const o = await env.DB.prepare("SELECT id, product, stars, days, won, status, created, paid_at, refund_won, channel FROM orders WHERE user_id = ?1 AND status != 'pending' ORDER BY created DESC LIMIT 50").bind(user.id).all();
     const l = await env.DB.prepare('SELECT amount, kind, source, created FROM star_ledger WHERE user_id = ?1 ORDER BY id DESC LIMIT 100').bind(user.id).all();
     const pay = await payRow(env, user.id);
     return json({ orders: o.results, ledger: l.results, paid: await paidOf(env, user.id), pass: pay.premium_until || 0 });
@@ -387,6 +387,17 @@ async function adminGrant(req, env) {
     const o = await orderOf(env, id);
     if (!o) return fail(400, 'order', '없는 주문이에요.');
     if (b.amount !== o.won) return fail(409, 'amount', '주문한 값과 결제한 값이 달라요.');
+    const g = await grantOrder(env, o);
+    return json({ ok: true, done: g.done, again: !g.done, status: g.status, paid: g.paid, pass: g.pass });
+  } catch (e) {
+    if (noTable(e)) return payOff();
+    throw e;
+  }
+}
+/** 주문 하나에 별·이용권을 준다(키움페이·앱 결제 공통). 주는 일과 '줬다'는 표시를 한 묶음으로 해서 두 번 주지 않는다. */
+async function grantOrder(env, o) {
+  const id = o.id;
+  {
     const t = Date.now(), pending = "EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'pending')";
     // 별은 우편으로 보낸다. 아이가 우편을 '받기' 하면 그때 장부에 들어가고(mailClaim), 받기 전에는 보호자가 청약철회를 할 수 있다.
     const give = o.stars
@@ -397,10 +408,7 @@ async function adminGrant(req, env) {
     const out = await env.DB.batch(give.concat(env.DB.prepare("UPDATE orders SET status = 'paid', paid_at = ?2 WHERE id = ?1 AND status = 'pending'").bind(id, t)));
     const done = !!out[out.length - 1].meta.changes;
     const pay = await payRow(env, o.user_id);
-    return json({ ok: true, done, again: !done, status: done ? 'paid' : o.status, paid: await paidOf(env, o.user_id), pass: pay.premium_until || 0 });
-  } catch (e) {
-    if (noTable(e)) return payOff();
-    throw e;
+    return { done, status: done ? 'paid' : o.status, paid: await paidOf(env, o.user_id), pass: pay.premium_until || 0 };
   }
 }
 /** 지금 환불하면 돌려줄 값. 별: 쓰지 않고 남은 충전 별만큼(그 주문의 별 개수까지). 이용권: 7일 안이고 아직 쓰지 않았을 때만 전액. */
@@ -445,8 +453,8 @@ async function adminRefund(req, env) {
     if (o.status === 'refunded') return json({ ok: true, done: false, again: true, won: o.refund_won, stars: o.refund_stars });
     if (o.status !== 'paid') return fail(409, 'state', '결제가 끝나지 않은 주문이에요.');
     if (b.won > o.won) return fail(409, 'amount', '결제한 값보다 많이 환불할 수 없어요.');
-    const r = await recordRefund(env, o, b.won, b.stars);
-    return json(Object.assign({ ok: true, again: !r.done }, r, { paid: await paidOf(env, o.user_id) }));
+    const r = await refundOrder(env, o, b.won, Number.isInteger(b.stars) ? b.stars : 0);
+    return json({ ok: true, done: r.done, again: !r.done, won: b.won, stars: r.stars, paid: await paidOf(env, o.user_id) });
   } catch (e) {
     if (noTable(e)) return payOff();
     throw e;
@@ -454,8 +462,8 @@ async function adminRefund(req, env) {
 }
 /** 환불을 장부에 적는다. 별 주문은 우편을 받았는지에 따라 다르다:
     받기 전 — 장부에 들어간 별이 없으니 빼지 않고 우편만 거둔다(청약철회). 받은 뒤 — 남은 충전 별까지만 뺀다.
-    받았는지는 같은 묶음 안에서 다시 보므로, 그 사이에 받기를 눌러도 두 가지가 섞이지 않는다. */
-async function recordRefund(env, o, won, wantStars) {
+    키움페이 취소·스토어 환불 공통. 받았는지는 같은 묶음 안에서 다시 보므로, 그 사이에 받기를 눌러도 두 가지가 섞이지 않는다. */
+async function refundOrder(env, o, won, wantStars) {
   const id = o.id, t = Date.now(), paidNow = "EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'paid')";
   const stars = o.stars ? (o.claimed_at ? Math.max(0, Math.min(o.stars, Number.isInteger(wantStars) ? wantStars : 0)) : o.stars) : 0;
   const take = o.stars
@@ -467,7 +475,187 @@ async function recordRefund(env, o, won, wantStars) {
   return { done: !!out[out.length - 1].meta.changes, won, stars };
 }
 
-// ── 우편함 (migrations/0007_mail.sql) ──
+// ── 앱 결제: 구글 플레이 · 애플 (orders.channel · store_token — migrations/0007) ──
+// 앱(hero-app) 안에서는 키움페이 대신 스토어 결제를 쓴다. 웹은 그대로 키움페이(위 payStart).
+//   보호자 확인(덧셈) → /api/pay/store/start (주문을 적고 스토어 상품 ID 와 계정 표시값을 준다) → 앱이 스토어 결제창을 연다
+//   → /api/pay/store/verify (이 서버가 구글·애플 서버에 결제를 직접 물어 확인하고 별·이용권을 준다. 구글은 여기서 '소비' 처리)
+//   → 앱이 거래를 마친다(애플 finish). 앱이 중간에 꺼져도 다음에 가게를 열 때 끝나지 않은 거래를 verify 로 다시 보낸다.
+// 스토어 상품 ID 는 PRODUCTS 의 이름 그대로다(stars100 · stars200 · stars300 · pass1m, 모두 '소비성' 일회 상품).
+// 켜기: vars STORE_ENABLED = "1" 과 비밀 값(npx wrangler secret put ...)
+//   구글: GOOGLE_PLAY_SA = 서비스 계정 JSON 통째로(또는 base64 로 감싼 것) (Play Console 에서 그 계정에 '재무 데이터 보기'·'주문 및 구독 관리' 권한)
+//   애플: APPLE_IAP_KEY = .p8 파일 내용, APPLE_IAP_KEY_ID, APPLE_IAP_ISSUER (App Store Connect → 사용자 및 액세스 → 통합 → 앱 내 구입)
+// 구글에서 환불·취소된 결제는 매일 예약 작업(storeVoided)이 찾아 별·이용권을 거둔다. 애플 환불 알림은 아직 받지 않는다.
+const APP_ID = 'kr.co.todayhero.game';
+const STORES = ['google', 'apple'];
+const STORE_TOKEN = /^[A-Za-z0-9._:-]{6,1000}$/;
+const noColumn = (e) => /no such column|has no column/i.test(String(e && e.message || e));
+const storeOn = (env, s) => env.STORE_ENABLED === '1' && !!env.ADMIN_TOKEN
+  && (s === 'google' ? !!env.GOOGLE_PLAY_SA : s === 'apple' ? !!(env.APPLE_IAP_KEY && env.APPLE_IAP_KEY_ID && env.APPLE_IAP_ISSUER) : false);
+const pkgOf = (env) => env.ANDROID_PACKAGE || APP_ID;
+const bundleOf = (env) => env.APPLE_BUNDLE_ID || APP_ID;
+const productOf = (item) => (Object.prototype.hasOwnProperty.call(PRODUCTS, item) ? PRODUCTS[item] : null);
+const newOrderId = (p, user) => `${p.stars ? 'GS' : 'GP'}${user.id}-${Date.now().toString(36)}${rand(2)}`;
+/** 계정마다 늘 같은 UUID 모양 값. 스토어 결제에 붙여 보내고(구글 obfuscatedAccountId · 애플 appAccountToken), 확인할 때 이 계정의 결제인지 본다. */
+async function storeAccount(env, user) {
+  const h = await sha(`${env.ADMIN_TOKEN}:store:${user.id}`);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${'89ab'[parseInt(h[16], 16) & 3]}${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const pemDer = (pem) => unb64u(String(pem).replace(/\\n/g, '\n').replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''));
+/** JWT 서명. RS256 = 구글 서비스 계정(RSA), ES256 = 애플 앱 내 구입 키(P-256). */
+async function signJwt(header, payload, keyPem) {
+  const rsa = header.alg === 'RS256';
+  const key = await crypto.subtle.importKey('pkcs8', pemDer(keyPem), rsa ? { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' } : { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const data = `${enc(header)}.${enc(payload)}`;
+  const sig = await crypto.subtle.sign(rsa ? { name: 'RSASSA-PKCS1-v1_5' } : { name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(data));
+  return `${data}.${b64u(sig)}`;
+}
+let googleTok = null; // { token, exp } — 한 시간짜리 접근 토큰을 다시 쓴다
+async function googleToken(env) {
+  if (googleTok && googleTok.exp > Date.now() + 60000) return googleTok.token;
+  const raw = String(env.GOOGLE_PLAY_SA).trim(); // JSON 그대로 또는 base64 로 감싼 JSON
+  const sa = JSON.parse(raw.startsWith('{') ? raw : atob(raw)), now = Math.floor(Date.now() / 1000), aud = sa.token_uri || 'https://oauth2.googleapis.com/token';
+  const jwt = await signJwt({ alg: 'RS256', typ: 'JWT' }, { iss: sa.client_email, scope: 'https://www.googleapis.com/auth/androidpublisher', aud, iat: now, exp: now + 3600 }, sa.private_key);
+  const r = await fetch(aud, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${jwt}` });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error(`google token ${r.status} ${JSON.stringify(d).slice(0, 200)}`);
+  googleTok = { token: d.access_token, exp: Date.now() + (d.expires_in || 3600) * 1000 };
+  return googleTok.token;
+}
+// PLAY_API · APPLE_API 는 로컬 시험(가짜 스토어 서버)에서만 쓴다. 운영에는 두지 않는다.
+const playApi = (env) => `${env.PLAY_API || 'https://androidpublisher.googleapis.com'}/androidpublisher/v3/applications/${encodeURIComponent(pkgOf(env))}`;
+/** 구글 결제 확인 → { state: 'paid' | 'pending' | 'bad', product, account, storeOrder, test } */
+async function googleCheck(env, item, token) {
+  const r = await fetch(`${playApi(env)}/purchases/products/${encodeURIComponent(item)}/tokens/${encodeURIComponent(token)}`, { headers: { authorization: `Bearer ${await googleToken(env)}` } });
+  if (r.status === 400 || r.status === 404 || r.status === 410) return { state: 'bad' };
+  const d = await r.json().catch(() => null);
+  if (!r.ok || !d) throw new Error(`google get ${r.status} ${JSON.stringify(d).slice(0, 200)}`);
+  return { state: d.purchaseState === 0 ? 'paid' : d.purchaseState === 2 ? 'pending' : 'bad', product: item,
+    account: d.obfuscatedExternalAccountId || '', storeOrder: String(d.orderId || ''), test: d.purchaseType === 0 };
+}
+/** 구글 '소비' — 해야 같은 상품을 다시 살 수 있고, 3일 안에 안 하면 구글이 결제를 돌려준다. */
+async function googleConsume(env, item, token) {
+  const r = await fetch(`${playApi(env)}/purchases/products/${encodeURIComponent(item)}/tokens/${encodeURIComponent(token)}:consume`,
+    { method: 'POST', headers: { authorization: `Bearer ${await googleToken(env)}` } });
+  if (!r.ok) console.log('google consume', r.status, (await r.text().catch(() => '')).slice(0, 200));
+  return r.ok;
+}
+/** 애플 결제 확인(App Store Server API, 거래 번호로 묻는다). 운영에 없으면 샌드박스(심사·테스트 결제)에 묻는다 — 애플 권장 순서. */
+async function appleCheck(env, transactionId) {
+  const now = Math.floor(Date.now() / 1000);
+  const jwt = await signJwt({ alg: 'ES256', kid: env.APPLE_IAP_KEY_ID, typ: 'JWT' },
+    { iss: env.APPLE_IAP_ISSUER, iat: now, exp: now + 1800, aud: 'appstoreconnect-v1', bid: bundleOf(env) }, env.APPLE_IAP_KEY);
+  for (const host of env.APPLE_API ? [env.APPLE_API] : ['https://api.storekit.itunes.apple.com', 'https://api.storekit-sandbox.itunes.apple.com']) {
+    const r = await fetch(`${host}/inApps/v1/transactions/${encodeURIComponent(transactionId)}`, { headers: { authorization: `Bearer ${jwt}` } });
+    if (r.status === 404) continue;
+    const d = await r.json().catch(() => null);
+    if (r.status === 400) return { state: 'bad' };
+    if (!r.ok || !d || !d.signedTransactionInfo) throw new Error(`apple get ${r.status} ${JSON.stringify(d).slice(0, 200)}`);
+    // 애플 서버가 TLS 로 직접 준 값이라 그대로 읽는다
+    const t = JSON.parse(new TextDecoder().decode(unb64u(String(d.signedTransactionInfo).split('.')[1])));
+    if (t.bundleId !== bundleOf(env)) return { state: 'bad' };
+    return { state: t.revocationDate ? 'bad' : 'paid', product: t.productId, account: String(t.appAccountToken || '').toLowerCase(),
+      storeOrder: String(t.transactionId || ''), test: t.environment === 'Sandbox' };
+  }
+  return { state: 'bad' };
+}
+async function payNow(env, userId) {
+  const pay = await payRow(env, userId);
+  return { paid: await paidOf(env, userId), pass: pay.premium_until || 0 };
+}
+/** 앱이 스토어 결제를 쓸 수 있는지(가게 화면이 묻는다) */
+function storeConfig(env) {
+  return json({ on: payOn(env), google: payOn(env) && storeOn(env, 'google'), apple: payOn(env) && storeOn(env, 'apple'), items: Object.keys(PRODUCTS) });
+}
+/** 앱 결제 시작: 보호자 확인(덧셈)을 맞춰 보고 주문을 적는다. 결제창은 앱이 스토어로 연다. */
+async function storeStart(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const store = STORES.includes(b.store) ? b.store : '';
+  if (!payOn(env) || !storeOn(env, store)) return payOff();
+  if (idOn(env) && !user.verified_at) return fail(403, 'identity', '본인인증을 먼저 해 주세요.');
+  const item = String(b.item || ''), p = productOf(item);
+  if (!p) return fail(400, 'item', '살 수 없는 것이에요.');
+  const bad = await checkGate(env, user, b.gate);
+  if (bad) return bad;
+  if (await bump(env, `po:${user.id}:${dayKey()}`, 2 * DAY) > 20) return fail(429, 'many', '오늘은 더 주문할 수 없어요. 내일 다시 해 주세요.');
+  const order = newOrderId(p, user);
+  try {
+    await env.DB.prepare("INSERT INTO orders (id, user_id, product, stars, days, won, status, created, channel) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7, ?8)")
+      .bind(order, user.id, item, p.stars || 0, p.days || 0, p.won, Date.now(), store).run();
+  } catch (e) {
+    if (noTable(e) || noColumn(e)) return payOff();
+    throw e;
+  }
+  return json({ order, product: item, account: await storeAccount(env, user) });
+}
+/** 앱 결제 확인 → 지급. { store, product, token(구글 purchaseToken · 애플 transactionId), order? }
+    같은 결제는 store_token(고유)으로 한 번만 지급한다. 주문이 없으면(앱이 꺼진 뒤 복구) 지금 적는다. */
+async function storeVerify(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const store = STORES.includes(b.store) ? b.store : '';
+  if (!payOn(env) || !storeOn(env, store)) return payOff();
+  const item = String(b.product || ''), p = productOf(item), token = String(b.token || '');
+  if (!p || !STORE_TOKEN.test(token)) return fail(400, 'bad', '결제를 읽을 수 없어요.');
+  if (await bump(env, `sv:${user.id}:${dayKey()}`, 2 * DAY) > 60) return fail(429, 'many', '오늘은 더 확인할 수 없어요. 내일 다시 해 주세요.');
+  let c;
+  try {
+    c = store === 'google' ? await googleCheck(env, item, token) : await appleCheck(env, token);
+  } catch (e) {
+    console.log('store check', store, String(e && e.message || e));
+    return fail(502, 'store', '결제를 확인하지 못했어요. 잠시 뒤에 가게를 다시 열면 이어서 확인해요. 결제한 것은 사라지지 않아요.');
+  }
+  if (c.state === 'pending') return json({ ok: true, state: 'pending' });
+  if (c.state !== 'paid' || c.product !== item) return fail(400, 'store', '확인되지 않은 결제예요.');
+  if (c.account && c.account !== await storeAccount(env, user)) return fail(403, 'account', '다른 계정으로 한 결제예요. 결제할 때 쓴 계정으로 로그인해 주세요.');
+  const key = `${store}:${token}`;
+  try {
+    const seen = await env.DB.prepare('SELECT id, user_id, status FROM orders WHERE store_token = ?1').bind(key).first();
+    if (seen) {
+      if (seen.user_id !== user.id) return fail(409, 'account', '다른 계정에 이미 들어간 결제예요.');
+      const consumed = store === 'google' ? await googleConsume(env, item, token).catch(() => false) : true;
+      return json(Object.assign({ ok: true, state: seen.status, done: false, again: true, order: seen.id, consumed }, await payNow(env, user.id)));
+    }
+    let id = KEY.test(String(b.order || '')) ? String(b.order) : '';
+    const mine = id ? await env.DB.prepare("SELECT id FROM orders WHERE id = ?1 AND user_id = ?2 AND product = ?3 AND channel = ?4 AND status = 'pending' AND store_token IS NULL")
+      .bind(id, user.id, item, store).first() : null;
+    if (!mine) {
+      id = newOrderId(p, user);
+      await env.DB.prepare("INSERT INTO orders (id, user_id, product, stars, days, won, status, created, channel) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7, ?8)")
+        .bind(id, user.id, item, p.stars || 0, p.days || 0, p.won, Date.now(), store).run();
+    }
+    await env.DB.prepare('UPDATE orders SET store_token = ?2, store_order = ?3 WHERE id = ?1 AND store_token IS NULL').bind(id, key, c.storeOrder.slice(0, 80)).run();
+    const g = await grantOrder(env, await orderOf(env, id));
+    const consumed = store === 'google' ? await googleConsume(env, item, token).catch(() => false) : true;
+    return json({ ok: true, state: 'paid', done: g.done, again: !g.done, order: id, consumed, test: !!c.test, paid: g.paid, pass: g.pass });
+  } catch (e) {
+    if (/UNIQUE/i.test(String(e && e.message || e))) return fail(409, 'again', '이미 확인하고 있는 결제예요. 잠시 뒤에 가게를 다시 열어 주세요.');
+    if (noTable(e) || noColumn(e)) return payOff();
+    throw e;
+  }
+}
+/** 매일: 구글에서 환불·취소(지불 거절 포함)된 결제를 찾아 별·이용권을 거둔다. 최근 30일을 매번 다시 봐서 하루 이틀 빠져도 괜찮다. */
+async function storeVoided(env) {
+  if (!storeOn(env, 'google')) return;
+  let next = '', n = 0;
+  do {
+    const r = await fetch(`${playApi(env)}/purchases/voidedpurchases?startTime=${Date.now() - 30 * DAY}&maxResults=1000${next ? `&token=${encodeURIComponent(next)}` : ''}`,
+      { headers: { authorization: `Bearer ${await googleToken(env)}` } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`google voided ${r.status} ${JSON.stringify(d).slice(0, 200)}`);
+    for (const v of d.voidedPurchases || []) {
+      const o = await env.DB.prepare('SELECT * FROM orders WHERE store_token = ?1').bind(`google:${v.purchaseToken}`).first();
+      if (!o || o.status !== 'paid') continue;
+      if ((await refundOrder(env, o, o.won, o.stars)).done) n++;
+    }
+    next = (d.tokenPagination && d.tokenPagination.nextPageToken) || '';
+  } while (next);
+  if (n) console.log('store voided', n);
+}
+
+// ── 우편함 (migrations/0008_mail.sql) ──
 // 결제한 별이 오는 곳이자, 서로 친구로 추가한 아이끼리 짧은 우편을 주고받는 곳. 실시간 대화가 아니라 우편이다.
 // 지키는 것: 서로 추가한 친구만 · 글은 60자, 전화번호·주소·링크·욕은 막음 · 하루 30통 · 보호자가 끌 수 있음(users.mail_off) · 90일 지난 우편은 지움.
 const NICK = /^[가-힣a-zA-Z0-9]{2,8}$/;
@@ -506,7 +694,7 @@ async function mailList(env, user) {
     await env.DB.prepare("DELETE FROM mail WHERE to_user = ?1 AND kind = 'msg' AND created < ?2").bind(user.id, now - MAIL_KEEP).run();
     const me = await env.DB.prepare('SELECT nick, mail_off FROM users WHERE id = ?1').bind(user.id).first();
     const items = await env.DB.prepare(`SELECT m.id, m.kind, m.stars, m.body, m.sticker, m.created, m.read_at, m.claimed_at, m.lock_at, u.nick AS from_nick,
-        o.status AS o_status, o.paid_at AS o_paid, o.won AS o_won
+        o.status AS o_status, o.paid_at AS o_paid, o.won AS o_won, o.channel AS o_channel
       FROM mail m LEFT JOIN users u ON u.id = m.from_user LEFT JOIN orders o ON o.id = m.order_id
       WHERE m.to_user = ?1 AND m.gone_at IS NULL ORDER BY (m.kind = 'pay' AND m.claimed_at IS NULL) DESC, m.created DESC LIMIT 60`).bind(user.id).all();
     const fr = await env.DB.prepare(`SELECT u.nick, f.created, EXISTS (SELECT 1 FROM friends g WHERE g.user_id = f.friend_id AND g.friend_id = ?1 AND g.state = 1) AS mutual, u.mail_off AS off
@@ -518,7 +706,7 @@ async function mailList(env, user) {
       items: items.results.map((m) => ({
         id: m.id, kind: m.kind, from: m.from_nick || '', stars: m.stars, body: m.body || '', sticker: m.sticker || '', created: m.created,
         read: !!m.read_at, claimed: !!m.claimed_at, busy: !!m.lock_at, won: m.o_won || 0,
-        withdraw: m.kind === 'pay' && !m.claimed_at && !m.lock_at && m.o_status === 'paid' && now - m.o_paid <= REFUND_DAYS * DAY,
+        withdraw: m.kind === 'pay' && !m.claimed_at && !m.lock_at && m.o_status === 'paid' && now - m.o_paid <= REFUND_DAYS * DAY && (m.o_channel || 'web') === 'web', store: m.kind === 'pay' && (m.o_channel || 'web') !== 'web' ? m.o_channel : '', // 앱 결제는 스토어에서 환불
         until: m.kind === 'pay' && m.o_paid ? m.o_paid + REFUND_DAYS * DAY : 0,
       })),
       friends: fr.results.map((f) => ({ nick: f.nick, mutual: !!f.mutual, off: !!f.off })),
@@ -567,6 +755,7 @@ async function mailWithdraw(req, env, user) {
   if (m.claimed_at) return fail(409, 'claimed', '우편을 받은 뒤에는 청약철회를 할 수 없어요.');
   const o = await orderOf(env, m.order_id);
   if (!o || o.status !== 'paid') return fail(409, 'state', '청약철회할 수 없는 주문이에요.');
+  if ((o.channel || 'web') !== 'web') return fail(409, 'store', `앱에서 결제한 것은 ${o.channel === 'apple' ? '앱스토어' : '구글 플레이'}에서 환불을 신청해 주세요.`);
   if (Date.now() - o.paid_at > REFUND_DAYS * DAY) return fail(409, 'late', `청약철회는 결제한 날부터 ${REFUND_DAYS}일 안에만 할 수 있어요. 고객센터로 알려 주세요.`);
   const lock = await env.DB.prepare('UPDATE mail SET lock_at = ?2 WHERE id = ?1 AND claimed_at IS NULL AND lock_at IS NULL AND gone_at IS NULL').bind(m.id, Date.now()).run();
   if (!lock.meta.changes) return fail(409, 'busy', '이미 처리하고 있어요. 잠시 뒤에 다시 열어 보세요.');
@@ -582,7 +771,7 @@ async function mailWithdraw(req, env, user) {
   const now = await orderOf(env, m.order_id);
   if (now && now.status === 'refunded') return json({ ok: true, won: now.refund_won, unread: await mailUnread(env, user.id) });
   if (r && r.ok && data && data.status === 'REFUNDED') { // 카드 취소는 됐는데 장부 적기가 늦은 때 — 여기서 적는다
-    await recordRefund(env, now, now.won, now.stars);
+    await refundOrder(env, now, now.won, now.stars);
     return json({ ok: true, won: now.won, unread: await mailUnread(env, user.id) });
   }
   if (r && (r.status === 400 || r.status === 409)) { // 취소가 확실히 안 된 때만 잠금을 푼다
@@ -1119,6 +1308,62 @@ async function adminSummary(req, env) {
 // ── 보호자에게 보내는 기록 ──
 // 게임이 아이의 모험·공부·마을 기록을 글(HTML)로 모아 올리면(PUT /api/report/:hero) 링크를 준다(/report/<token>, 아는 사람만 본다).
 // 올라온 글은 허용한 태그·class 만 남기고 모두 버린다. 이메일은 홈페이지 서버(Resend)가 보내고(ADMIN_TOKEN 으로 서버끼리),
+// ── 계정 삭제 ──
+// 게임 안 계정 화면과 보호자 페이지(/parent)에서 부른다. 아이디 계정은 비밀번호를, 간편가입 계정은 방금(15분 안) 로그인했는지를 본다.
+// 확인 글자("삭제")도 받아 실수로 누르는 것을 막는다.
+// 지우는 것: 계정·세션·캐릭터 저장·그림·보호자 기록·이용 시간·관리번호. 남기는 것: 결제 주문(orders)과 충전 별 장부(star_ledger) —
+// 전자상거래법상 거래 기록(5년)이며 이름·연락처는 없고 계정 번호만 있다.
+const DELETE_WORD = '삭제';
+async function deleteAccount(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (String(b.confirm || '').trim() !== DELETE_WORD) return fail(400, 'confirm', `확인 칸에 "${DELETE_WORD}"라고 적어 주세요.`);
+  if (user.nopw) {
+    if (Date.now() - user.created > 900000) return fail(403, 'relogin', '보안을 위해 로그아웃한 뒤 다시 로그인하고 15분 안에 지워 주세요.');
+  } else {
+    if (!HASH.test(b.hash || '')) return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+    const k = `pw:${user.id}:${Math.floor(Date.now() / 900000)}`;
+    if ((await count(env, [k]))[0] >= 10) return fail(429, 'many', '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.');
+    const row = await env.DB.prepare('SELECT salt, hash FROM users WHERE id = ?1').bind(user.id).first();
+    if (!row || row.hash !== await sha(`${row.salt}:${b.hash}`)) {
+      await bump(env, k, 3600000);
+      return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
+    }
+  }
+  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'social_state', 'sessions'];
+  for (const t of tables) {
+    try { await env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id).run(); } catch (e) { if (!noTable(e)) throw e; }
+  }
+  await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(user.id).run();
+  console.log('account deleted', user.id);
+  return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
+}
+
+// ── 메일 수신 거부 ──
+// 보호자 기록 메일마다 이 계정만의 링크를 넣는다: /api/mail/unsub?u=<계정 번호>&s=<서명>. 서명은 서버 비밀 값으로 만들어 남이 못 만든다.
+// GET 은 확인 단추가 있는 쪽을 보여 주고(메일 검사기가 링크를 미리 열어도 끊기지 않게), POST 는 바로 끊는다 —
+// 메일 앱의 "수신 거부" 단추가 보내는 원클릭 요청(RFC 8058, List-Unsubscribe=One-Click)도 POST 다.
+async function unsubSig(env, userId) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(env.ADMIN_TOKEN || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`unsub:${userId}`))).slice(0, 32);
+}
+async function unsubUrl(env, origin, userId) {
+  return env.ADMIN_TOKEN ? `${origin}/api/mail/unsub?u=${userId}&s=${await unsubSig(env, userId)}` : '';
+}
+async function mailUnsub(req, env, url) {
+  const nonce = rand(12), id = num(url.searchParams.get('u'), 0), s = url.searchParams.get('s') || '';
+  const ok = id > 0 && env.ADMIN_TOKEN && /^[0-9a-f]{32}$/.test(s) && s === await unsubSig(env, id);
+  const shell = (title, msg) => page(title, `<div class="sheet"><h1>${title}</h1><p>${msg}</p><p class="foot">히어로 탐험대 · 보호자 기록 메일. 다시 받으려면 <a href="/parent">보호자 페이지</a>에서 매주 받기를 켜 주세요.</p></div>`, '', nonce);
+  if (!ok) return shell('링크가 맞지 않아요', '메일에 있던 링크를 그대로 열어 주세요. 보호자 페이지에서 매주 받기를 끌 수도 있어요.');
+  if (req.method === 'GET') {
+    const action = `/api/mail/unsub?u=${id}&amp;s=${s}`;
+    return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>메일 수신 거부</title><style nonce="${nonce}">${PAGE_CSS}</style></head><body><div class="wrap"><div class="sheet"><h1>보호자 기록 메일 그만 받기</h1><p>아래 단추를 누르면 매주 보내던 기록 메일을 더 보내지 않아요.</p><form method="post" action="${action}"><input type="hidden" name="List-Unsubscribe" value="One-Click"><div class="btns"><button class="btn" type="submit">수신 거부</button></div></form><p class="foot">다시 받으려면 <a href="/parent">보호자 페이지</a>에서 매주 받기를 켜 주세요.</p></div></div></body></html>`,
+      { headers: Object.assign(pageHeaders(nonce), { 'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; form-action 'self'; base-uri 'none'` }) });
+  }
+  try { await env.DB.prepare('UPDATE users SET weekly = 0 WHERE id = ?1').bind(id).run(); } catch (e) { if (!/no such column/i.test(String(e))) throw e; }
+  console.log('mail unsub', id);
+  return shell('수신 거부했어요', '이제 매주 보내던 보호자 기록 메일을 보내지 않아요.');
+}
+
 // 보호자 이메일·매주 받기는 계정(users.parent_email, weekly)에 적는다. 매주 월요일 아침(한국 09시)에 scheduled() 가 보낸다.
 // 보호자 페이지(/parent)는 로그인한 계정의 모든 캐릭터 기록 링크와 설정을 보여 준다.
 const MAX_REPORT = 200 * 1024, MAIL_DAY = 6, EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,120}\.[a-zA-Z]{2,}$/;
@@ -1185,7 +1430,7 @@ async function reportSettings(req, env, user) {
   return json({ ok: true, email, weekly: !!weekly });
 }
 /** 홈페이지 서버에 이메일을 부탁한다. 보낸 결과만 돌려준다 */
-async function sendReportMail(env, to, row, link, weekly) {
+async function sendReportMail(env, to, row, link, weekly, unsub) {
   if (!env.ADMIN_TOKEN || !backend(env)) return { sent: false, message: '이메일 보내기가 아직 준비되지 않았어요.' };
   const name = row.name || '아이', when = new Date(row.updated + 9 * 3600000), day = `${when.getUTCFullYear()}.${String(when.getUTCMonth() + 1).padStart(2, '0')}.${String(when.getUTCDate()).padStart(2, '0')}`;
   const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#f6f1e7;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#2d3142">
@@ -1198,12 +1443,12 @@ h1{font-size:21px;margin:4px 0 6px}h3{font-size:16px;margin:16px 0 8px;padding-t
 .vp-talk,.vl-talk{margin:0;padding-left:20px;font-size:15px;line-height:1.7}.vp-chips{margin:0}.vp-chip{display:inline-block;padding:4px 10px;border-radius:99px;border:1px solid #d5cdb9;font-size:13px;margin:0 4px 4px 0}</style>
 ${row.html}
 <p style="margin:18px 0 0;padding-top:12px;border-top:1px solid #ece4d2;font-size:14px"><a href="${link}" style="color:#1f7a55">기록 페이지에서 보기</a> · <a href="${new URL(link).origin}/parent" style="color:#1f7a55">보호자 페이지</a></p>
-<p style="font-size:12px;color:#7a7f93;line-height:1.5">이 메일은 게임의 보호자 화면에서 보내기를 눌렀거나 매주 받기를 켜 두어 보냈어요. 그만 받으려면 보호자 페이지에서 매주 받기를 끄거나 이메일을 지워 주세요. 이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요.</p>
+<p style="font-size:12px;color:#7a7f93;line-height:1.5">이 메일은 게임의 보호자 화면에서 보내기를 눌렀거나 매주 받기를 켜 두어 보냈어요. ${unsub ? `매주 받기를 그만하려면 <a href="${unsub}" style="color:#7a7f93">수신 거부</a>를 누르세요. ` : '그만 받으려면 보호자 페이지에서 매주 받기를 끄거나 이메일을 지워 주세요. '}이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요.</p>
 </div></div></body></html>`;
-  const text = `${name}의 모험 기록 (${day})\n\n${plainText(row.html)}\n\n기록 페이지: ${link}`;
+  const text = `${name}의 모험 기록 (${day})\n\n${plainText(row.html)}\n\n기록 페이지: ${link}${unsub ? `\n수신 거부: ${unsub}` : ''}`;
   const r = await fetch(`${backend(env)}/api/game/report-mail`, {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ADMIN_TOKEN}` },
-    body: JSON.stringify({ to, subject: `[히어로 탐험대] ${name}의 모험 기록 ${day}`, html, text }),
+    body: JSON.stringify({ to, subject: `[히어로 탐험대] ${name}의 모험 기록 ${day}`, html, text, unsubscribe: unsub || undefined }),
   }).catch(() => null);
   if (!r) return { sent: false, message: '이메일 서버와 연결이 안 돼요. 잠시 뒤에 다시 해 주세요.' };
   const d = await r.json().catch(() => ({}));
@@ -1219,18 +1464,18 @@ async function reportMail(req, env, user, url) {
   if (!row) return fail(404, 'none', '먼저 기록을 올려 주세요.');
   if ((await bump(env, `rm:${user.id}:${dayKey()}`, 2 * DAY)) > MAIL_DAY) return json({ sent: false, message: `이메일은 하루에 ${MAIL_DAY}번까지 보낼 수 있어요. 링크를 복사해 보내 주세요.` });
   await env.DB.prepare('UPDATE users SET parent_email = ?2, weekly = ?3 WHERE id = ?1').bind(user.id, email, b.weekly ? 1 : 0).run();
-  return json(await sendReportMail(env, email, row, reportUrl(url, row.token), !!b.weekly));
+  return json(await sendReportMail(env, email, row, reportUrl(url, row.token), !!b.weekly, await unsubUrl(env, url.origin, user.id)));
 }
 /** 매주 월요일 아침: 매주 받기를 켠 계정의, 최근 2주 안에 올라온 기록을 보낸다 */
 async function weeklyMail(env) {
   if (!env.ADMIN_TOKEN || !backend(env)) return;
   const origin = env.GAME_ORIGIN || 'https://game.todayhero.co.kr';
-  const { results } = await env.DB.prepare('SELECT r.token, r.name, r.html, r.updated, u.parent_email AS email FROM reports r JOIN users u ON u.id = r.user_id WHERE u.weekly = 1 AND u.parent_email IS NOT NULL AND r.updated > ?1 ORDER BY r.updated DESC LIMIT 300')
+  const { results } = await env.DB.prepare('SELECT r.token, r.name, r.html, r.updated, u.id AS uid, u.parent_email AS email FROM reports r JOIN users u ON u.id = r.user_id WHERE u.weekly = 1 AND u.parent_email IS NOT NULL AND r.updated > ?1 ORDER BY r.updated DESC LIMIT 300')
     .bind(Date.now() - 14 * DAY).all();
   let n = 0;
   for (const r of results) {
     if (!EMAIL.test(r.email || '')) continue;
-    const out = await sendReportMail(env, r.email, r, `${origin}/report/${r.token}`, true);
+    const out = await sendReportMail(env, r.email, r, `${origin}/report/${r.token}`, true, await unsubUrl(env, origin, r.uid));
     if (out.sent) n++; else console.log('weekly mail fail', out.message);
   }
   console.log('weekly mail', results.length, n);
@@ -1247,7 +1492,7 @@ h1{font-size:22px;margin:4px 0 4px}h2{font-size:20px;margin:4px 0 10px}section{p
 .vp-works{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.vp-list{margin:0;padding-left:18px;line-height:1.6}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:#2f9e77;color:#fff;text-decoration:none;display:inline-block}.btn.ghost{background:#fff;color:#2d3142;border:2px solid #d5cdb9}.btn.small{padding:8px 12px;font-size:14px}
 .msg{font-size:14px;color:#1f7a55;min-height:1.4em;margin:4px 0 0}.msg.bad{color:#b23b3b}
-.form label{display:block;font-size:14px;color:#7a7f93;margin:10px 0 4px}.form input[type=email]{width:100%;max-width:360px;padding:11px 12px;border-radius:12px;border:2px solid #d5cdb9;font:inherit;font-size:16px}.form .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:#2d3142;margin-top:10px}.form .chk input{width:20px;height:20px}
+.form label{display:block;font-size:14px;color:#7a7f93;margin:10px 0 4px}.form input[type=password],.form input[type=text],.form input[type=email]{width:100%;max-width:360px;padding:11px 12px;border-radius:12px;border:2px solid #d5cdb9;font:inherit;font-size:16px}.form .chk{display:flex;align-items:center;gap:8px;font-size:15px;color:#2d3142;margin-top:10px}.form .chk input{width:20px;height:20px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#f5efe0;margin-bottom:8px}.hero b{font-size:17px}.hero small{display:block;color:#7a7f93;font-size:13px}
 .foot{margin-top:14px;font-size:12px;color:#7a7f93;line-height:1.5}
 @media (max-width:560px){.vp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{padding:14px 14px 18px}}`;
@@ -1291,11 +1536,18 @@ async function parentPage(req, env) {
 <section><h3>이메일 설정</h3><div class="form"><label for="email">보호자 이메일</label><input id="email" type="email" value="${escHtml(p.email || '')}" placeholder="name@example.com" autocomplete="email"><label class="chk"><input id="weekly" type="checkbox"${p.weekly ? ' checked' : ''}> 매주 월요일 아침에 최근 기록을 이메일로 받기</label>
 <div class="btns"><button class="btn" id="save">저장</button></div><p class="msg" id="msg"></p></div>
 <p class="vp-note">카카오톡으로 보내려면 기록 보기 페이지의 "카톡·문자로 공유"를 누르거나 링크를 복사해 붙여 넣어요. 매주 받기는 최근 2주 안에 올라온 기록만 보내요.</p></section>
+<section id="delete"><h3>계정 삭제</h3><p class="vp-note">계정과 캐릭터·놀이 저장·그림·보호자 기록·남은 충전 별과 이용권이 바로 지워지고 되살릴 수 없어요. 결제 주문 기록(주문번호·상품·금액·결제일)만 법에 따라 5년 보관한 뒤 지워요. 남은 충전 별을 환불받으려면 지우기 전에 고객센터(02-6925-0517)로 알려 주세요.</p>
+<div class="form">${user.nopw ? '<p class="vp-note">간편 로그인 계정은 보안을 위해 로그아웃했다가 다시 로그인하고 15분 안에 지울 수 있어요.</p>' : '<label for="delpw">계정 비밀번호</label><input id="delpw" type="password" autocomplete="current-password">'}<label for="delword">확인을 위해 <b>삭제</b>라고 적어 주세요</label><input id="delword" type="text" autocomplete="off" placeholder="삭제">
+<div class="btns"><button class="btn ghost" id="delgo">계정 삭제</button></div><p class="msg" id="delmsg"></p></div>
+<p class="foot">자세한 내용: <a href="https://todayhero.co.kr/account-delete">계정 삭제 안내</a> · <a href="https://todayhero.co.kr/privacy">개인정보처리방침</a></p></section>
 <p class="foot">이 기록은 놀이 기록이며 학습 능력을 판정한 점수가 아니에요. 게임 안의 보호자 화면에서는 교육 목표·하루 놀이 시간·나이대도 정할 수 있어요.</p></div>`;
   const script = `const $=(s)=>document.querySelector(s);const msg=(t,b)=>{const m=$('#msg');m.textContent=t;m.className='msg'+(b?' bad':'')};
 const api=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'x-hero':'1','content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'잠시 문제가 생겼어요.');return d};
 const mail=()=>$('#email').value.trim();
 $('#save').onclick=async()=>{try{const d=await api('/api/report/settings',{email:mail(),weekly:$('#weekly').checked});msg(d.email?(d.weekly?'저장했어요. 매주 월요일 아침에 보내 드려요.':'저장했어요.'):'이메일을 지웠어요. 매주 받기도 꺼졌어요.')}catch(e){msg(e.message,1)}};
+const LOGIN=${JSON.stringify(String(user.login))},NOPW=${user.nopw ? 1 : 0};
+const stretch=async(login,pw)=>{const e=new TextEncoder();const k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('hero-game:'+login),iterations:150000},k,256);return [...new Uint8Array(b)].map((x)=>x.toString(16).padStart(2,'0')).join('')};
+$('#delgo').onclick=async()=>{const m=(t,b)=>{const el=$('#delmsg');el.textContent=t;el.className='msg'+(b?' bad':'')};const w=$('#delword').value.trim();if(w!=='삭제')return m('확인 칸에 "삭제"라고 적어 주세요.',1);const pw=NOPW?'':$('#delpw').value;if(!NOPW&&!pw)return m('계정 비밀번호를 적어 주세요.',1);if(!confirm('정말 계정을 지울까요? 되살릴 수 없어요.'))return;$('#delgo').disabled=true;m('지우는 중이에요…');try{await api('/api/account/delete',NOPW?{confirm:w}:{confirm:w,hash:await stretch(LOGIN,pw)});try{localStorage.clear()}catch(e){}document.querySelector('.sheet').innerHTML='<h1>계정을 지웠어요</h1><p>그동안 히어로 탐험대와 함께해 주셔서 고마워요.</p><div class="btns"><a class="btn" href="/">게임으로</a></div>'}catch(e){$('#delgo').disabled=false;m(e.message,1)}};
 document.querySelectorAll('[data-mail]').forEach((b)=>{b.onclick=async()=>{if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(mail())){$('#email').focus();return msg('보호자 이메일을 먼저 적어 주세요.',1)}b.disabled=true;msg('보내는 중이에요…');try{const d=await api('/api/report/mail',{hero:b.dataset.mail,email:mail(),weekly:$('#weekly').checked});msg(d.sent?mail()+' 로 보냈어요.':(d.message||'보내지 못했어요.'),!d.sent)}catch(e){msg(e.message,1)}b.disabled=false}});`;
   return page('보호자 페이지 · 히어로 탐험대', body, script, nonce);
 }
@@ -1313,6 +1565,8 @@ export default {
       if (path === '/api/admin/pay/grant' && m === 'POST') return await adminGrant(req, env);
       if (path === '/api/admin/pay/quote' && m === 'POST') return await adminQuote(req, env);
       if (path === '/api/admin/pay/refund' && m === 'POST') return await adminRefund(req, env);
+      // 메일의 수신 거부 링크·메일 앱의 원클릭 단추(POST). 서명으로 확인하므로 x-hero 확인보다 앞에 둔다.
+      if (path === '/api/mail/unsub' && (m === 'GET' || m === 'POST')) return await mailUnsub(req, env, url);
       if (m !== 'GET') { // 다른 사이트가 몰래 보내는 요청을 막는다
         const origin = req.headers.get('origin');
         if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
@@ -1328,6 +1582,7 @@ export default {
       const user = await whoami(req, env);
       if (path === '/api/me' && m === 'GET') return await me(env, user);
       if (!user) return fail(401, 'login', '로그인이 필요해요.');
+      if (path === '/api/account/delete' && m === 'POST') return await deleteAccount(req, env, user); // 본인인증 전이어도 지울 수 있다
       if (path === '/api/identity/verify' && m === 'POST') return await identityVerify(req, env, user);
       if (idvOf(env, user).must) return fail(403, 'identity', '본인인증을 먼저 해 주세요.'); // 스위치가 켜진 뒤 가입한 계정은 인증을 마쳐야 쓴다
       if (path === '/api/social/link' && m === 'POST') return await socialLink(req, env, user);
@@ -1342,6 +1597,9 @@ export default {
       if (path === '/api/pay/gate' && m === 'GET') return await payGate(env, user);
       if (path === '/api/pay/start' && m === 'POST') return await payStart(req, env, user);
       if (path === '/api/pay/history' && m === 'GET') return await payHistory(env, user);
+      if (path === '/api/pay/store/config' && m === 'GET') return storeConfig(env); // 앱 결제(구글 플레이 · 애플)
+      if (path === '/api/pay/store/start' && m === 'POST') return await storeStart(req, env, user);
+      if (path === '/api/pay/store/verify' && m === 'POST') return await storeVerify(req, env, user);
       if (path === '/api/pass/use' && m === 'POST') return await passUse(env, user);
       if (path === '/api/mail' && m === 'GET') return await mailList(env, user);
       if (path === '/api/mail/count' && m === 'GET') return json({ unread: await mailUnread(env, user.id), paid: await paidOf(env, user.id) });
@@ -1376,8 +1634,9 @@ export default {
       return fail(500, 'server', '잠시 문제가 생겼어요. 다시 해 주세요.');
     }
   },
-  // 매주 월요일 00:00 UTC(한국 09:00) — wrangler.jsonc 의 triggers.crons
+  // wrangler.jsonc 의 triggers.crons: 매주 월요일 00:00 UTC(한국 09:00) 보호자 기록 메일 / 매일 19:00 UTC(한국 04:00) 구글 환불 회수
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(weeklyMail(env).catch((e) => console.log('weekly', String(e && e.stack || e))));
+    if (event.cron === '0 19 * * *') ctx.waitUntil(storeVoided(env).catch((e) => console.log('store voided', String(e && e.stack || e))));
+    else ctx.waitUntil(weeklyMail(env).catch((e) => console.log('weekly', String(e && e.stack || e))));
   },
 };

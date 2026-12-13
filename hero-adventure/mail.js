@@ -62,7 +62,7 @@
   function payCard(m) {
     if (m.claimed) return `<div class="ml-card pay done"><span class="ml-ic">⭐</span><div class="ml-txt"><b>별 ${m.stars}개를 받았어요</b><small>${day(m.created)} · 결제한 별</small></div><button class="ml-mini" data-act="del" data-id="${m.id}" aria-label="지우기">🗑️</button></div>`;
     return `<div class="ml-card pay"><span class="ml-ic big">⭐</span><div class="ml-txt"><b>별 ${m.stars}개가 도착했어요!</b><small>${day(m.created)} · 결제한 별</small>
-        <p class="ml-law">우편을 <b>받으면 청약철회(결제 취소)를 할 수 없어요.</b>${m.withdraw ? ` 받기 전에는 ${day(m.until)}까지 보호자가 청약철회할 수 있어요.` : m.busy ? ' 지금 청약철회를 처리하고 있어요.' : ''}</p></div>
+        <p class="ml-law">우편을 <b>받으면 청약철회(결제 취소)를 할 수 없어요.</b>${m.withdraw ? ` 받기 전에는 ${day(m.until)}까지 보호자가 청약철회할 수 있어요.` : m.busy ? ' 지금 청약철회를 처리하고 있어요.' : m.store ? ` 앱에서 결제한 것은 ${m.store === 'apple' ? '앱스토어' : '구글 플레이'}에서 환불을 신청해요.` : ''}</p></div>
       <div class="ml-acts">${m.busy ? '' : `<button class="big-btn go small" data-act="claim" data-id="${m.id}">받기</button>`}${m.withdraw ? `<button class="big-btn ghost small ml-wd" data-act="withdraw" data-id="${m.id}">청약철회</button>` : ''}</div></div>`;
   }
   function msgCard(m) {

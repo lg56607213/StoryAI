@@ -1,4 +1,4 @@
--- 우편함 (hero-game). 적용: npx wrangler d1 execute hero-game --remote --file game-api/migrations/0007_mail.sql
+-- 우편함 (hero-game). 적용: npx wrangler d1 execute hero-game --remote --file game-api/migrations/0008_mail.sql
 -- ① 결제한 별은 장부에 바로 넣지 않고 우편으로 보낸다. 우편을 '받기' 하면 그때 장부(star_ledger)에 들어간다.
 --    받기 전(결제한 날부터 7일 안)에는 보호자가 우편함에서 청약철회(카드 취소)를 할 수 있고, 받은 뒤에는 청약철회가 안 된다.
 -- ② 친구끼리 주고받는 우편. 서로 친구로 추가한 사이(friends 두 줄)만 보낼 수 있다.

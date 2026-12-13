@@ -36,6 +36,8 @@ let SEC = 1; // 녹음 차례(pri): 0 기초 한글 소리 · 1 처음 듣는 �
 const add = (text, speaker) => { const t = clean(text); if (t && !out.has(t)) out.set(t, { text: t, speaker, pri: SEC }); };
 // 단짝 p 가 하는 말
 const addPal = (text, p) => { const t = clean(text), id = `${p}|${t}`; if (t && !out.has(id)) out.set(id, { text: t, speaker: p, key: vkey(id), pri: SEC }); };
+// 기초 공부(study.js)와 한글 모험의 글자 소리는 여자아이 목소리(speaker 'study')로 — 같은 글이 앞에서 다른 목소리로 들어갔어도 이 목소리로 바꾼다
+const addStudy = (text) => { const t = clean(text); if (!t) return; const o = out.get(t); if (o) { o.speaker = 'study'; o.pri = Math.min(o.pri, SEC); } else out.set(t, { text: t, speaker: 'study', pri: SEC }); };
 const MAPS = window.MAPS.maps;
 const entOf = (id) => Object.values(MAPS).flatMap((m) => m.ents).find((e) => e.id === id);
 const voiceOf = (who, s) => (who === 'npc' ? (s.npc && s.npc.voice) || 'npc' : who && who.npc ? who.voice || 'npc' : who || 'pal');
@@ -52,11 +54,10 @@ Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => a
 // 놀이 (play.js 의 lines) · 기초 공부 (study.js 의 lines)
 require('../hangul.js'); require('../play.js'); require('../places.js'); require('../study.js');
 const addEn = (text) => { const t = clean(text); if (t) out.set(t, { text: t, speaker: 'en', lang: 'en', pri: SEC }); }; // 영어 원어민 성우
-const own = (text, speaker) => { const t = clean(text); if (t) out.set(t, { text: t, speaker, pri: SEC }); }; // 같은 글이 앞에 있어도 이 목소리로
-SEC = 0; window.Study.sounds().forEach((t) => own(t, 'study')); // 기초 한글: 낱자 이름 · 글자 하나하나 소리 (태블릿에 한국어 목소리가 없어도 들리게)
+SEC = 0; window.Study.sounds().forEach(addStudy); // 기초 한글: 낱자 이름 · 글자 하나하나 소리 (태블릿에 한국어 목소리가 없어도 들리게)
 SEC = 3;
 window.Play.lines().forEach((t) => add(t, 'narr'));
-window.Study.lines().forEach((t) => own(t, 'study')); // 기초 공부: 밝은 친구 목소리
+window.Study.lines().forEach(addStudy); // 한글 쓰기: 반가운 인사·칭찬 — 밝은 친구 목소리
 require('../mail.js'); window.Mail.lines().forEach((t) => add(t, 'narr')); // 우편함 안내·고정 문구
 // 영어 (english.js 의 lines) — 영어 글은 speaker 'en' · lang 'en' 으로 적어 둔다(원어민 목소리로 따로 녹음할 것). 우리말 안내는 narr
 require('../english_data.js'); require('../english.js');
@@ -129,7 +130,7 @@ MATH_HINT.forEach((t) => add(t, 'narr'));
 });
 
 // 한글 모험에서 글자를 다 쓰면 그 글자 하나를 읽어 준다(game.js 의 letterDone → speak(ch)) — 기초 한글과 같은 차례로
-SEC = 0; window.CONTENT.modes.filter((m) => m.id === 'hangul').forEach((m) => m.worlds.forEach((w) => w.quests.forEach((q) => [...q.word].forEach((c) => add(c, 'narr')))));
+SEC = 0; window.CONTENT.modes.filter((m) => m.id === 'hangul').forEach((m) => m.worlds.forEach((w) => w.quests.forEach((q) => [...q.word].forEach(addStudy))));
 SEC = 3;
 if (ALL) {
   window.CONTENT.modes.forEach((m) => m.worlds.forEach((w) => w.quests.forEach((q) => {

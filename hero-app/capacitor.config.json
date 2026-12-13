@@ -1,0 +1,23 @@
+{
+  "appId": "kr.co.todayhero.game",
+  "appName": "히어로 탐험대",
+  "webDir": "www",
+  "appendUserAgent": "HeroApp/0.2",
+  "backgroundColor": "#fff7e6",
+  "server": {
+    "url": "https://game.todayhero.co.kr",
+    "androidScheme": "https",
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    },
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    }
+  }
+}

@@ -1,5 +1,5 @@
 /* 한글 (예전 이름: 기초 공부) — 글자를 처음 배우는 아이(4~5살)가 낱자부터 차례로 따라 쓴다.
-   자음 · 모음 · 알파벳 · 기초 한글(가갸거겨) · 기초 단어 · 받침 단어, 여섯 가지.
+   자음 · 모음 · 기초 한글(가나다라 · 갸냐댜랴 …) · 기초 단어 · 받침 단어 · 심화 단어(쌍자음·겹모음·겹받침). 알파벳은 영어 쪽.
    고르는 화면(#study)과 쓰는 화면(#swrite)이 있고, 하나를 다 쓰면 소리 내어 읽어 주고 별을 하나 준다.
    말은 모두 성우 녹음(밝은 친구 목소리 'study')으로 — 낱자 소리(sounds)와 반가운 인사·칭찬(lines) → tools/dump_lines.js. 알파벳은 영어 원어민 녹음. */
 (function () {
@@ -78,9 +78,10 @@
       }],
     },
     gana: {
-      name: '기초 한글', icon: '가', color: '#3fbf8f', desc: '가 갸 거 겨 … 히 까지', cols: 5,
-      groups: JAUM.map(([c]) => {
-        const row = MOUM.map(([v]) => String.fromCharCode(0xac00 + window.HANGUL.CHO.indexOf(c) * 588 + window.HANGUL.JUNG.indexOf(v) * 28));
+      name: '기초 한글', icon: '가', color: '#3fbf8f', desc: '가 나 다 라 … 갸 냐 댜 랴 …', cols: 7,
+      // 모음 하나에 자음을 차례로: 가 나 다 라 … 하 → 갸 냐 댜 랴 … 햐 → 거 너 더 러 …  (기록 key 는 글자 그대로라 예전에 쓴 글자도 남는다)
+      groups: MOUM.map(([v]) => {
+        const row = JAUM.map(([c]) => String.fromCharCode(0xac00 + window.HANGUL.CHO.indexOf(c) * 588 + window.HANGUL.JUNG.indexOf(v) * 28));
         return { tab: row[0], items: row.map((ch) => ({ key: `s:${ch}`, label: ch, say: ch, units: [syl(ch)] })) };
       }),
     },

@@ -20,6 +20,7 @@
     danceTip: '내려오는 동그라미가 고리에 닿을 때 같은 색 발판을 눌러요!', danceStart: '음악 시작! 몸을 흔들어요!', danceEnd: '춤이 끝났어요! 모두 손뼉!', songAsk: '어떤 노래로 춤출까요? 하나 골라요!',
     brickWord: '노란 벽돌 속에 글자가 숨어 있어요. 다 깨면 낱말이 돼요!', brickWordDone: '낱말을 다 모았어요!', brickStone: '회색 돌 벽돌은 두 번 맞혀야 깨져요.',
     cab: '기계에 티켓은 필요 없어요. 바로 놀아요!',
+    pianoAsk: '어떤 노래를 칠까요? 마음대로 쳐도 좋아요!', pianoSong: '위에 나온 계이름을 보고, 반짝이는 건반을 눌러요!', pianoFree: '건반을 눌러 봐요. 도레미파솔라시도!', pianoEnd: '와, 피아노 소리가 참 예뻐요!', pianoHalf: '반이나 쳤어요! 조금만 더!',
     wheel: '관람차예요! 친구 셋과 같이 타고 마을을 내려다봐요.', wheelTip: '관람차가 올라가요. 친구가 말하는 곳을 찾아 눌러요!', wheelTop: '꼭대기예요! 마을이 다 보여요!', wheelDown: '천천히 내려와요. 재미있었어요!', wheelFound: '찾았다!', wheelWrong: '거기가 아니에요. 다시 찾아봐요!', wheelAsk: '저기 보여! 어디 있을까?',
   };
   const FSAY = {
@@ -40,13 +41,22 @@
     sea: ['파도 노래', [62, 65, 69, 65, 67, 71, 74, 71, 69, 65, 62, 65, 67, 64, 62, 62]],
   };
   const HZ = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  // 피아노: 흰 건반 여덟 개(가운데 도 ~ 높은 도). [MIDI, 계이름, 색]
+  const PKEYS = [[60, '도', '#ff7f7f'], [62, '레', '#ffad5c'], [64, '미', '#f5c400'], [65, '파', '#5dbb5e'], [67, '솔', '#3fb0e8'], [69, '라', '#7d8cf0'], [71, '시', '#b97ff0'], [72, '도', '#ff6fa8']];
+  const PSONGS = { // 계이름 노래(모두 가운데 도 ~ 라 안에서)
+    school: ['학교종이 땡땡땡', [67, 67, 69, 69, 67, 67, 64, 67, 67, 64, 64, 62, 67, 67, 69, 69, 67, 67, 64, 67, 64, 62, 64, 60]],
+    nabi: ['나비야', [67, 64, 64, 65, 62, 62, 60, 62, 64, 65, 67, 67, 67, 67, 64, 64, 64, 65, 62, 62, 62, 60, 64, 67, 67, 64, 64, 64]],
+    plane: ['떴다떴다 비행기', [64, 62, 60, 62, 64, 64, 64, 62, 62, 62, 64, 67, 67, 64, 62, 60, 62, 64, 64, 64, 62, 62, 64, 62, 60]],
+    star: ['반짝반짝 작은 별', [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60]],
+  };
+  const pname = (m) => (PKEYS.find((k) => k[0] === m) || PKEYS[0])[1];
   const fs = (k, f) => FSAY[k][f] || Object.values(FSAY[k])[0];
   const PLUSH = [ // 인형 모음집 10종: 친구 다섯은 그 얼굴로, 나머지는 이모지
     { id: 'byeol', name: '별이 인형', pal: 'byeol' }, { id: 'buri', name: '부리 인형', pal: 'buri' }, { id: 'kkamnyang', name: '부기 인형', pal: 'kkamnyang' }, { id: 'pado', name: '파도 인형', pal: 'pado' }, { id: 'choco', name: '초코 인형', pal: 'choco' },
     { id: 'rabbit', name: '토끼 인형', em: '🐰' }, { id: 'bear', name: '곰 인형', em: '🧸' }, { id: 'panda', name: '판다 인형', em: '🐼' }, { id: 'fox', name: '여우 인형', em: '🦊' }, { id: 'penguin', name: '펭귄 인형', em: '🐧' },
   ];
   const CABS = { mole: ['두더지 잡기', '🔨'], race: ['자동차 경주', '🏁'], balloon: ['풍선 터뜨리기', '🎈'], pair: ['짝 맞추기', '🃏'], puzzle: ['퍼즐 맞추기', '🧩'], find: ['숨은 그림 찾기', '🔍'] };
-  const NEWG = { claw: ['인형뽑기', '🧸'], brick: ['벽돌깨기', '🧱'], dance: ['댄스 머신', '💃'] };
+  const NEWG = { claw: ['인형뽑기', '🧸'], brick: ['벽돌깨기', '🧱'], dance: ['댄스 머신', '💃'], piano: ['피아노', '🎹'] };
   const TK_BASE = 3, TK_MAX = 6;
 
   // ── 기록 ──
@@ -63,6 +73,7 @@
     if (g === 'claw') return claw();
     if (g === 'brick') return brick();
     if (g === 'dance') return dance();
+    if (g === 'piano') return piano();
     if (window.Play && window.Play.open) window.Play.open(g, () => C.api.go('town'));
   }
   function pipiSheet() {
@@ -279,6 +290,73 @@
     } });
   }
 
+  // ── 5. 피아노 ─────────────────────────────────────────────
+  // 집에 피아노가 없어도 치는 피아노. 흰 건반 여덟 개(도레미파솔라시도). 노래를 고르면 위에 계이름이 나오고
+  // 칠 차례인 건반이 반짝인다. 누른 건반은 눌린 모습 + 위에 큰 계이름. 틀려도 소리는 나고 벌은 없다. 컴퓨터는 A~K 키로도 친다
+  function piano(songId) {
+    if (songId === undefined) {
+      const last = ar().piano;
+      C.overlay(`<h2>🎹 피아노 치기</h2><div class="gy-list"><button class="gy-row${last === 'free' ? ' hot' : ''}" data-pn="free"><i>🎶</i><b>마음대로 치기</b><em>도 레 미 파 솔 라 시 도</em></button>${Object.keys(PSONGS).map((k) => `<button class="gy-row${k === last ? ' hot' : ''}" data-pn="${k}"><i>♪</i><b>${PSONGS[k][0]}</b><em>${PSONGS[k][1].slice(0, 4).map(pname).join(' ')} …</em></button>`).join('')}</div><button class="big-btn ghost" data-x>다음에</button>`, (e) => {
+        const b = e.target.closest('[data-pn]'); if (!b) return;
+        C.sfx('good'); C.closeOverlay(); ar().piano = b.dataset.pn; C.api.persist(); piano(b.dataset.pn);
+      });
+      C.say(SAY.pianoAsk);
+      return;
+    }
+    const song = PSONGS[songId] || null;
+    K().play({ id: 'piano', name: '피아노', icon: '🎹', bg: '#fff4dc', intro: song ? `같이 피아노 치자! 노래는 ${song[0]}!` : '같이 피아노 치자! 마음대로 쳐 봐!',
+      steps: song ? ['위에 나온 계이름을 봐요', '반짝이는 건반을 하나씩 눌러요', '끝까지 치면 노래 완성!'] : ['건반을 눌러 소리를 내요', '내가 친 계이름이 위에 나와요', '다 쳤으면 “다 쳤어요”를 눌러요'], run: (S) => {
+        const pals = S.friends.slice(0, 2), mel = song ? song[1] : null;
+        const st = { i: 0, hist: [], wrong: 0, n: 0, over: false }; S.dbg = st;
+        S.stage({ draw(ctx) { ctx.fillStyle = '#fff4dc'; ctx.fillRect(0, 0, VW, VH); } });
+        S.turns(['me'].concat(pals), 'me');
+        if (song) S.meter(`♪ ${song[0]}`);
+        const box = document.createElement('div'); box.className = 'pn-box';
+        box.innerHTML = `<div class="pn-sheet" aria-live="polite"></div>${song ? '' : '<button class="pn-done">다 쳤어요 ✔</button>'}<div class="pn-pop" hidden></div>
+          <div class="pn-keys">${PKEYS.map((k, j) => `<button class="pn-key" data-k="${j}" style="--c:${k[2]}" aria-label="${j === 7 ? '높은 ' : ''}${k[1]}"><b>${k[1]}</b>${j === 7 ? '<em>높은</em>' : ''}</button>`).join('')}</div>`;
+        S.el.appendChild(box);
+        const sheet = box.querySelector('.pn-sheet'), pop = box.querySelector('.pn-pop'), keys = [...box.querySelectorAll('.pn-key')];
+        const show = () => {
+          if (mel) sheet.innerHTML = mel.map((m, j) => `<span class="${j < st.i ? 'done' : j === st.i && !st.over ? 'now' : ''}">${pname(m)}</span>`).join('');
+          else sheet.innerHTML = st.hist.length ? st.hist.map((m, j) => `<span class="${j === st.hist.length - 1 ? 'now' : 'done'}">${pname(m)}</span>`).join('') : '<span class="hint">건반을 눌러 봐요!</span>';
+          keys.forEach((b, j) => b.classList.toggle('next', !!mel && !st.over && PKEYS[j][0] === mel[st.i]));
+        };
+        const finish = () => {
+          if (st.over) return;
+          st.over = true; show(); C.sfx('win'); played('piano');
+          const who = pals.map((f) => K().pal(f).name).join(', '), last = K().pal(pals[1] || pals[0]).name;
+          S.later(900, () => K().result(S, { icon: '🎹', title: song ? `${song[0]} 완성!` : '멋진 연주였어요!',
+            sub: song ? `계이름 ${mel.length}개를 끝까지 쳤어요${st.wrong ? '' : ' · 한 번도 안 틀렸어요!'}` : `건반을 ${st.n}번 눌렀어요`, say: SAY.pianoEnd, friends: pals,
+            scene: song ? `${who}${K().josa(last, '과', '와')} 게임월드에서 피아노로 '${song[0]}'${K().josa(song[0], '을', '를')} 끝까지 쳤어요!` : `${who}${K().josa(last, '과', '와')} 게임월드에서 피아노를 마음대로 쳤어요. 도레미파솔라시도!`,
+            again: () => piano() }));
+        };
+        const press = (j) => {
+          if (st.over || !S.alive) return;
+          const k = PKEYS[j], b = keys[j];
+          if (window.Sound) { window.Sound.tone(HZ(k[0]), 0.9, { type: 'triangle', vol: 0.2 }); window.Sound.tone(HZ(k[0] + 12), 0.4, { type: 'sine', vol: 0.05 }); }
+          b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(b.pnT); b.pnT = setTimeout(() => b.classList.remove('on'), 260);
+          pop.hidden = false; pop.textContent = `${j === 7 ? '높은 ' : ''}${k[1]}`; pop.style.color = k[2]; pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
+          st.n++;
+          if (mel) {
+            if (k[0] === mel[st.i]) {
+              st.i++;
+              if (st.i >= mel.length) return finish();
+              if (st.i === Math.floor(mel.length / 2) && pals[0]) S.say(pals[0], SAY.pianoHalf, { ms: 1400 });
+            } else { st.wrong++; b.classList.add('miss'); setTimeout(() => b.classList.remove('miss'), 320); }
+          } else { st.hist.push(k[0]); if (st.hist.length > 16) st.hist.shift(); }
+          show();
+        };
+        keys.forEach((b, j) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); press(j); }));
+        const done = box.querySelector('.pn-done');
+        if (done) done.addEventListener('click', () => { if (!st.n) { C.say(SAY.pianoFree); return; } finish(); });
+        const KB = 'asdfghjk';
+        const kd = (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const j = KB.indexOf((e.key || '').toLowerCase()); if (j >= 0) { e.preventDefault(); press(j); } };
+        window.addEventListener('keydown', kd);
+        const close0 = S.close; S.close = (silent) => { window.removeEventListener('keydown', kd); close0(silent); };
+        show(); C.say(song ? SAY.pianoSong : SAY.pianoFree);
+      } });
+  }
+
   // ── 4. 관람차(게임월드 옆, 바깥) ──────────────────────────
   // 친구 셋과 타고 한 바퀴. 올라갈수록 마을이 작아지고, 친구가 "저기 ○○이 보여!" 하면 그곳을 눌러 찾는다(세 번). 티켓 없음
   const MAP = [['우리 집', 'bld_house2', '🏠', 230, 540, 130], ['운동센터', 'bld_gym', '🏟️', 1060, 430, 160], ['게임월드', 'bld_arcade', '🕹️', 520, 420, 160], ['저금통 은행', 'bld_bank', '🐷', 790, 350, 140], ['빵집', 'bld_bakery', '🍞', 960, 560, 140], ['학교', 'bld_school', '🏫', 330, 330, 140], ['소방서', 'bld_fire', '🚒', 120, 410, 130], ['놀이터', 'pg_slide', '🛝', 700, 610, 110]];
@@ -339,7 +417,7 @@
 
   // ── 오락실(걸어 다니는 곳) ──────────────────────────────────
   const RW = 2200, RH = 1120, WALL = 330;
-  const ST = { claw: [700, 430, 'ar_claw', 280, '인형뽑기', '🧸'], brick: [1120, 430, 'ar_brick', 240, '벽돌깨기', '🧱'], dance: [1560, 430, 'ar_dance', 270, '댄스 머신', '💃'], mole: [500, 880, 'ar_cab', 200, '두더지 잡기', '🔨'], race: [800, 880, 'ar_cab', 200, '자동차 경주', '🏁'], balloon: [1100, 880, 'ar_cab', 200, '풍선 터뜨리기', '🎈'], pair: [1400, 880, 'ar_cab', 200, '짝 맞추기', '🃏'], puzzle: [1700, 880, 'ar_cab', 200, '퍼즐 맞추기', '🧩'], find: [2000, 880, 'ar_cab', 200, '숨은 그림 찾기', '🔍'] };
+  const ST = { claw: [700, 430, 'ar_claw', 280, '인형뽑기', '🧸'], brick: [1120, 430, 'ar_brick', 240, '벽돌깨기', '🧱'], dance: [1560, 430, 'ar_dance', 270, '댄스 머신', '💃'], piano: [1960, 430, 'ar_piano', 230, '피아노', '🎹'], mole: [500, 880, 'ar_cab', 200, '두더지 잡기', '🔨'], race: [800, 880, 'ar_cab', 200, '자동차 경주', '🏁'], balloon: [1100, 880, 'ar_cab', 200, '풍선 터뜨리기', '🎈'], pair: [1400, 880, 'ar_cab', 200, '짝 맞추기', '🃏'], puzzle: [1700, 880, 'ar_cab', 200, '퍼즐 맞추기', '🧩'], find: [2000, 880, 'ar_cab', 200, '숨은 그림 찾기', '🔍'] };
   function paint(x) {
     window.VWork.paintRoom(x, { wall: '#e8dcff', floor: ['#cfc4ee', '#c2b6e6'] });
     x.fillStyle = 'rgba(155,120,230,.35)'; for (let i = 0; i < 14; i++) { x.beginPath(); x.arc(120 + i * 150, 200 + (i % 2) * 40, 18, 0, TAU); x.fill(); }
@@ -386,7 +464,7 @@
     if (inv.p === 'arcade' && !inv.done && inv.g === 'wheel') C.later(2600, () => C.tell(`${K().pal(inv.f).name}: 관람차는 게임월드 밖, 오른쪽 옆에 있어!`, PIPI.name));
     else if (inv.p === 'arcade' && !inv.done && ST[inv.g]) C.later(2600, () => { const e = C.W().ent(`ar_${inv.g}`); if (e) C.W().float(e.x, e.y - 160, `${K().pal(inv.f).name}: 여기야!`, '#fff'); });
   }
-  const mapSpots = (a) => (a === 'arcade' ? [['ar_pipi', '🤖', '삐삐'], ['ar_claw', '🧸', '인형뽑기'], ['ar_brick', '🧱', '벽돌깨기'], ['ar_dance', '💃', '댄스 머신'], ['ar_book', '📒', '인형 모음집']] : a === 'village' ? [['bld_arcade', '🕹️', '게임월드'], ['ar_wheel', '🎡', '관람차']] : []);
+  const mapSpots = (a) => (a === 'arcade' ? [['ar_pipi', '🤖', '삐삐'], ['ar_claw', '🧸', '인형뽑기'], ['ar_brick', '🧱', '벽돌깨기'], ['ar_dance', '💃', '댄스 머신'], ['ar_piano', '🎹', '피아노'], ['ar_book', '📒', '인형 모음집']] : a === 'village' ? [['bld_arcade', '🕹️', '게임월드'], ['ar_wheel', '🎡', '관람차']] : []);
   const chips = (a) => (a === 'arcade' ? `<button class="vw-chip" data-wc="xartk">🎟️ 티켓 ${tkLeft()}</button>` : '');
   function chipTap(k) { if (k !== 'xartk') return false; C.sfx('tap'); C.tell(`놀이 티켓이 ${tkLeft()}장 남았어요. ${SAY.tkInfo}`, PIPI.name); return true; }
   const sig = () => `${tkLeft()}${Object.keys((C.T().ar || {}).plush || {}).length}`;
@@ -395,7 +473,7 @@
     return `<section><h3>게임월드</h3><dl class="vp-facts"><div><dt>온 날</dt><dd>${s.days || 0}일</dd></div><div><dt>오늘 놀이 티켓</dt><dd>${s.tk.used}장 씀 · ${tkLeft()}장 남음(하루 ${TK_BASE}장 + 친구와 논 만큼, ${TK_MAX}장까지)</dd></div><div><dt>친구와 한 놀이</dt><dd>${Object.keys(NEWG).filter((k) => s.n[k]).map((k) => `${NEWG[k][0]} ${s.n[k]}번`).join(' · ') || '아직 없음'}</dd></div><div><dt>인형 모음집</dt><dd>${got.length}/${PLUSH.length}${got.length ? ` · ${got.map((p) => p.name).join(', ')}` : ''}</dd></div></dl>
       <p class="vp-note">게임월드의 인형뽑기는 뽑기(확률)가 아니라 실력입니다. 집게 그림자가 인형 한가운데에 오면 반드시 잡히고, 빗나가면 잡히지 않습니다. 티켓은 날마다 ${TK_BASE}장이고 놀이터·운동센터에서 친구와 놀면 한 장씩 더 받습니다(하루 ${TK_MAX}장). 별이나 돈은 쓰지 않고, 놀이 화면에서 충전 화면으로 가는 길도 없습니다. 벽돌깨기는 공이 떨어져도 부기가 다시 던져 주어 목숨이 줄지 않고, 댄스 머신은 박자를 맞춘 횟수만 기록합니다. 다른 아이와 견주는 순위는 없습니다.</p></section>`;
   }
-  function lines() { return Object.values(SAY).concat(PLUSH.map((p) => `${p.name}${K() ? K().josa(p.name, '을', '를') : '을'} 뽑았어요!`), ['잡았다!', '아쉽다!', '음악 시작! 몸을 흔들어요!', '한 번 더!', '꼭대기!'], WORDS, Object.values(SONGS).map((s) => s[0]), MAP.map((m) => `${m[2]} ${m[0]} 찾기`)); }
+  function lines() { return Object.values(SAY).concat(PLUSH.map((p) => `${p.name}${K() ? K().josa(p.name, '을', '를') : '을'} 뽑았어요!`), ['잡았다!', '아쉽다!', '음악 시작! 몸을 흔들어요!', '한 번 더!', '꼭대기!'], WORDS, Object.values(SONGS).map((s) => s[0]), Object.values(PSONGS).map((s) => s[0]), MAP.map((m) => `${m[2]} ${m[0]} 찾기`)); }
   function palLines() {
     const out = []; Object.keys(FSAY).forEach((k) => Object.keys(FSAY[k]).forEach((f) => out.push([f, FSAY[k][f]])));
     ['byeol', 'buri', 'kkamnyang', 'pado', 'choco'].forEach((f) => { Object.values(SONGS).forEach((s) => out.push([f, `같이 춤추자! 노래는 ${s[0]}!`])); MAP.forEach((m) => out.push([f, `저기 ${m[0]}${(m[0].charCodeAt(m[0].length - 1) - 0xac00) % 28 > 0 ? '이' : '가'} 보여! 어디 있을까?`])); });
@@ -403,5 +481,5 @@
   }
   function init(c) { C = c; }
   (window.VillageExt = window.VillageExt || []).push({ key: 'arcade', init, areas, START, NAMES, ICONS, areaEnts, patchArea, patchEnts, areaOf, route, arrived, enter, mapSpots, chips, chipTap, sig, parentHtml, lines, palLines });
-  window.Arcade = { claw, brick, dance, wheel, SAY, FSAY, PLUSH, CABS, NEWG, WORDS, SONGS, MAP, tkLeft, tkMax, pipi: pipiSheet, book: bookSheet, data: () => ar() };
+  window.Arcade = { claw, brick, dance, piano, wheel, SAY, FSAY, PLUSH, CABS, NEWG, WORDS, SONGS, MAP, tkLeft, tkMax, pipi: pipiSheet, book: bookSheet, data: () => ar() };
 })();

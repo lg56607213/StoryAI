@@ -356,11 +356,41 @@
   const box = (e, kw, kd) => { e.col = { box: [Math.round(e.w * (kw || 0.74)), Math.round(e.h * (kd || 0.24))] }; return e; };
   const goIn = (v, arg) => { S().sfx('good'); show(v, arg); };
 
+  // 비 오는 날의 무지개 우산: 집 앞 우산꽂이에서 꺼내 쓰고, 다시 꽂아 둔다. T().umb = 우산을 꺼낸 날(비는 하루 내내 오므로 그날만 쓴다)
+  const umbOn = () => T().umb === today() && rainToday();
+  function umbTap() {
+    const t = T();
+    if (umbOn()) { delete t.umb; api.persist(); S().sfx('pop'); refreshWorld(); return tell(SAY.umbBack); }
+    if (!rainToday()) { S().sfx('tap'); return tell(SAY.umbDry); }
+    t.umb = today(); api.persist(); S().sfx('good'); refreshWorld(); tell(SAY.umbTake);
+  }
+  function umbStand(x, y) { // 우산꽂이: 파란 통에 접은 무지개 우산이 꽂혀 있다(하나를 꺼내 쓰면 하나가 빈다)
+    return { id: 'umbstand', x, y, h: 118, w: 64, col: { r: 18 }, label: umbOn() ? '☂️ 우산 꽂아 두기' : '🌂 무지개 우산 꺼내기', badge: rainToday() && !umbOn() ? '☂️' : null,
+      draw: (c, e) => {
+        const n = umbOn() ? 2 : 3, cols = [['#ff5b5b', '#ffd43b', '#4da8f5'], ['#ff9f40', '#55c96a', '#8d6bf0'], ['#ffd43b', '#4da8f5', '#ff5b5b']];
+        c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(e.x, e.y, 34, 10, 0, 0, 7); c.fill();
+        for (let i = 0; i < n; i++) { // 접은 우산: 손잡이가 위, 천은 통 안으로
+          const ux = e.x + (i - (n - 1) / 2) * 16, tl = (i - (n - 1) / 2) * 0.16, top = e.y - 118;
+          c.save(); c.translate(ux, e.y - 40); c.rotate(tl); c.translate(-ux, -(e.y - 40));
+          c.strokeStyle = '#7a5434'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(ux, top + 10); c.lineTo(ux, e.y - 88); c.stroke();
+          c.beginPath(); c.arc(ux - 7, top + 10, 7, 0, Math.PI, true); c.stroke();
+          cols[i].forEach((col, k) => { c.fillStyle = col; c.beginPath(); c.moveTo(ux, e.y - 92); c.lineTo(ux - 11 + k * 7.4, e.y - 36); c.lineTo(ux - 3.6 + k * 7.4, e.y - 36); c.closePath(); c.fill(); });
+          c.strokeStyle = 'rgba(70,40,60,.45)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ux, e.y - 92); c.lineTo(ux - 11, e.y - 36); c.lineTo(ux + 11.2, e.y - 36); c.closePath(); c.stroke();
+          c.restore();
+        }
+        c.fillStyle = '#3d8fd6'; c.strokeStyle = 'rgba(30,50,90,.55)'; c.lineWidth = 2.5; // 통
+        c.beginPath(); c.moveTo(e.x - 26, e.y - 44); c.lineTo(e.x + 26, e.y - 44); c.lineTo(e.x + 22, e.y - 2); c.quadraticCurveTo(e.x, e.y + 4, e.x - 22, e.y - 2); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#ffffff'; c.fillRect(e.x - 24, e.y - 30, 48, 7);
+        c.fillStyle = '#6fb6f0'; c.beginPath(); c.ellipse(e.x, e.y - 44, 26, 7, 0, 0, 7); c.fill(); c.stroke();
+      },
+      act: umbTap };
+  }
   function villageEnts() {
     const t = T(), L = WD.LOTS, lv = level(), out = [], st = reqState(), reqBy = {};
     todaysRequests().forEach((r) => { if (!st.done.includes(r.id) && !reqBy[r.npc]) reqBy[r.npc] = r; });
     // 우리 집: 처음에는 작은 초가집, 마을이 자라면 집도 커진다
     HM.villageEnts(L.house, Object.assign({ label: '🚪 집에 들어가기', act: () => { S().sfx('good'); travel('home'); } }, (T().home && T().home.ext && T().home.ext.chim) || partShown === 0 || partShown === 2 ? { fxk: 'smoke' } : null)).forEach((e) => out.push(e));
+    out.push(umbStand(L.house[0] + 104, L.house[1] + 78));
     out.push(art('prop_mailbox', L.house[0] + 176, L.house[1] + 30, 100, { id: 'mail', col: { r: 16 }, label: '📬 우편함 열기', badge: mailNew() ? '💌' : null, act: () => goIn('mail') }));
     out.push(box(art('bld_bank', L.bank[0], L.bank[1], 330, { id: 'bank', name: '저금통 은행', label: '🐷 저금하러 들어가기', act: () => goIn('bank'), glow: 200, glowY: 0.4 })));
     out.push(box(art('bld_market', L.market[0], L.market[1], 290, { id: 'market', name: '시장', label: '🧺 시장에서 팔기', badge: carryCount() ? '⭐' : null, act: () => goIn('market') }), 0.8, 0.2));
@@ -836,7 +866,7 @@
     if (!t.seen) { t.seen = 1; t.seenW = 1; t.pg.told = 1; api.persist(); later(600, () => tell(FIRST_HI, NPCS.gran.name)); }
     else if (!t.seenW) { t.seenW = 1; api.persist(); later(600, () => tell(['마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '화면을 누르면 그곳으로 걸어가요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.'])); }
     else if (!t.pg.told && area === 'village') { t.pg.told = 1; api.persist(); later(600, () => tell(PGM.SAYP.newPg)); }
-    else if (rainToday() && t.rainSaid !== today()) { t.rainSaid = today(); later(600, () => tell('오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.')); }
+    else if (rainToday() && t.rainSaid !== today()) { t.rainSaid = today(); later(600, () => tell(['오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.', SAY.umbHint])); }
     checkLevel();
   }
 
@@ -1423,6 +1453,7 @@
   const AREA_NAME = { trail: '숲길', street: '상점 거리', home: '우리 집', village: '마을', farm: '농장', forest: '숲', river: '강가', hill: '언덕', beach: '바닷가', playground: '놀이터' };
   const AREA_ICON = { trail: '🥾', street: '🛍️', home: '🏠', village: '🏡', farm: '🌱', forest: '🌲', river: '🎣', hill: '🌬️', beach: '🏖️', playground: '🛝' };
   const SAY = {
+    umbTake: '무지개 우산을 꺼내 썼어요! 이제 비를 맞지 않아요.', umbBack: '우산을 탈탈 털어서 우산꽂이에 꽂아 두었어요.', umbDry: '오늘은 비가 오지 않아요. 비 오는 날에 무지개 우산을 꺼내 써요.', umbHint: '집 앞 우산꽂이에서 무지개 우산을 꺼내 쓸 수 있어요.',
     forest: '숲에 왔어요. 곤충과 꽃을 찾아볼까요?', river: '강가에 왔어요. 나루터에서 낚시를 할 수 있어요.', hill: '언덕에 왔어요. 바람이 시원하게 불어요.', beach: '바닷가에 왔어요. 모래밭에서 조개를 찾아볼까요?',
     again: '또 만났어요. 도감에 벌써 있어요.', fishRest: '오늘은 물고기들이 쉬고 있어요. 내일 또 와요.', fishWait: '낚싯대를 드리우고 조용히 기다려요.',
     museum: '여기는 마을 박물관이에요. 친구가 찾은 것들이 전시되어 있어요.',
@@ -1955,6 +1986,7 @@
       pal: () => BD.pal(), hello: (e) => BD.hello(e), palTap: () => view === 'home' && BD.menu(), sky: () => (area === 'home' || (curArea && curArea.indoor) ? HM.sky() : sky()), sfx: (n) => S().sfx(n),
       guide: todo,
       speedK: () => ST.speedK(area),
+      umbrella: () => umbOn() && !(curArea && curArea.indoor) && area !== 'home',
       carry: () => (ST.isRiding(area) && !(errand && errand.hold) ? { src: vsrc('st_bicycle'), h: 104, dx: 36, dy: 2 } : errand && errand.hold ? { src: ART()[errand.hold] ? vsrc(errand.hold) : '' } : carryCount() ? { src: vsrc('tool_basket') } : null),
       typing: () => view !== 'home' || !!$('#town .vl-over'),
       act: (e) => { if (e.act) e.act(e); },

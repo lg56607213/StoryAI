@@ -9,6 +9,7 @@
       python hero-adventure/tools/gen_voices.py --redo       (옛 모델로 녹음한 것도 지금 세대(GEN)로 다시 — 기초 한글 소리(pri 0)는 그대로)
       python hero-adventure/tools/gen_voices.py --budget     (남은 글자 수를 일레븐랩스에 물어, 50자 남기고 그만큼만)
       python hero-adventure/tools/gen_voices.py --max-chars 9000
+      python hero-adventure/tools/gen_voices.py --speaker study --respeak   (목소리를 바꾼 캐릭터를 새 목소리로 다시 — 기초 공부는 여자아이 목소리 'study')
 녹음 차례: lines.json 의 pri (0 기초 한글 소리 → 1 처음 듣는 말·마을 핵심 → 2 이야기 모험 → 3 그 밖). 영어(lang en)는 --with-en 을 줄 때만.
 말투: 일레븐랩스 v4 는 글 앞에 [sad] 같은 표시를 붙이면 그 감정으로 읽는다. moods.json 의 감정을 TAG 로 바꿔 붙인다.
       5~10세가 듣는 소리이므로 기본은 또박또박·명랑하게(plain·happy), 슬픈 대사는 슬프게(sad), 무서운 대사는 조심스럽게(scared).
@@ -49,8 +50,9 @@ def kof(l):
 
 def env(name):
     if os.environ.get(name): return os.environ[name]
-    p = os.path.join(os.path.dirname(os.path.dirname(HERE)), '.env')
-    if os.path.exists(p):
+    root = os.path.dirname(os.path.dirname(HERE))  # 저장소 맨 위. 작업 폴더(worktree)에서 돌릴 때는 옆의 StoryAI/.env 도 본다
+    for p in (os.path.join(root, '.env'), os.path.join(os.path.dirname(root), 'StoryAI', '.env')):
+        if not os.path.exists(p): continue
         for line in open(p, encoding='utf-8'):
             if line.strip().startswith(name + '='):
                 v = line.split('=', 1)[1].strip().strip('"\'')
@@ -83,6 +85,7 @@ def main():
     ap.add_argument('--budget', action='store_true', help='남은 글자 수를 물어 50자를 남기고 그만큼만 녹음')
     ap.add_argument('--redo', action='store_true', help=f'지금 세대({GEN})가 아닌 녹음도 다시 만든다 (pri 0 은 빼고)')
     ap.add_argument('--with-en', action='store_true', help='영어 대사도 녹음(기본은 우리말만)')
+    ap.add_argument('--respeak', action='store_true', help='voices.json 에서 목소리를 바꾼 캐릭터의 녹음을 새 목소리로 다시 (예: --speaker study --respeak)')
     ap.add_argument('--dry', action='store_true', help='무엇을 녹음할지 보여 주기만')
     a = ap.parse_args()
     lines = json.load(open(os.path.join(VDIR, 'lines.json'), encoding='utf-8'))
@@ -93,7 +96,9 @@ def main():
     if not a.with_en: lines = [l for l in lines if l.get('lang') != 'en' and l['speaker'] != 'en']
     have = lambda l: os.path.exists(os.path.join(VDIR, kof(l) + '.mp3'))
     stale = lambda l: a.redo and l.get('pri', 3) > 0 and (made.get(kof(l)) or {}).get('g') != GEN
-    todo = [l for l in lines if not have(l) or stale(l)]
+    first = lambda sp: (lambda v: v[0] if isinstance(v, list) and v else v)(voices.get(sp) or voices.get('default'))
+    revoice = lambda l: a.respeak and (made.get(kof(l)) or {}).get('v') != first(l['speaker'])  # 지금 정한 목소리로 녹음한 것이 아니면
+    todo = [l for l in lines if not have(l) or stale(l) or revoice(l)]
     todo.sort(key=lambda l: l.get('pri', 3))  # 안정 정렬: 같은 차례 안에서는 목록 순서 그대로
     left_n, left_c = len(todo), sum(len(l['text']) for l in todo)
     if a.limit: todo = todo[:a.limit]

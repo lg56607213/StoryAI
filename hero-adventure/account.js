@@ -252,6 +252,8 @@
     onMe: null, // game.js 가 넣는다: 로그인 상태·서버의 캐릭터를 받았을 때
     signup: (login, pw, agree) => enter('/api/signup', login, pw, { agree }),
     login: (login, pw) => enter('/api/login', login, pw),
+    // 계정 삭제: 아이디 계정은 비밀번호를, 간편가입 계정은 방금 로그인했는지를 서버가 본다. confirm 은 "삭제" 그대로.
+    deleteAccount: async (pw, confirm) => { await api('POST', '/api/account/delete', st.user.nopw ? { confirm } : { confirm, hash: await stretch(st.user.login, pw) }); st.state = 'out'; st.user = null; st.quota = null; st.me = null; parts.clear(); },
     async logout() { await api('POST', '/api/logout').catch(() => {}); st.state = 'out'; st.user = null; st.quota = null; st.me = null; parts.clear(); },
     refresh: () => api('GET', '/api/me').then(set),
     // 충전한 별 쓰기. 같은 key 로 다시 보내면 서버가 또 빼지 않는다. 대답에 남은 충전 별이 온다.
@@ -282,6 +284,10 @@
     payGate: () => api('GET', '/api/pay/gate'),
     payStart: (item, gate, type, method) => api('POST', '/api/pay/start', { item, gate, type, method }),
     payHistory: () => api('GET', '/api/pay/history'),
+    // 앱 결제(구글 플레이 · 애플): 켜져 있는지 · 주문 시작(보호자 확인) · 스토어 결제 확인 → 지급
+    storeConfig: () => api('GET', '/api/pay/store/config'),
+    storeStart: (item, gate, store) => api('POST', '/api/pay/store/start', { item, gate, store }),
+    storeVerify: (store, product, token, order) => api('POST', '/api/pay/store/verify', { store, product, token, order }),
     // 이용권으로만 열리는 이야기에 들어갔다고 알린다 (환불 기준에 쓰인다). 실패해도 놀이는 그대로 한다.
     passUse: () => api('POST', '/api/pass/use').catch(() => null),
     // 우편함 (mail.js): 결제한 별 우편 받기·청약철회, 친구 우편. unread 를 user.mail 에 맞춰 둔다(상단 우편 단추의 숫자).

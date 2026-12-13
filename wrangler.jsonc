@@ -19,7 +19,7 @@
   "durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "Relay" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Relay"] }],
   // 매주 월요일 00:00 UTC(한국 월요일 09:00): 매주 받기를 켠 보호자에게 기록 이메일 (worker.js scheduled)
-  "triggers": { "crons": ["0 0 * * 1"] },
+  "triggers": { "crons": ["0 0 * * 1", "0 19 * * *"] }, // 매일 19:00 UTC(한국 04:00): 구글 플레이에서 환불·취소된 앱 결제 회수 (worker.js storeVoided)
   "vars": {
     "DAY_USER": "40",      // 계정 하나가 하루에 그릴 수 있는 그림 수
     "TOTAL_USER": "120",   // 계정 하나가 모두 그릴 수 있는 그림 수
@@ -28,6 +28,7 @@
     "RELAY_MODE": "auto",  // auto: 막혔을 때만 중계 / always: 늘 중계
     "IDENTITY_REQUIRED": "0", // "1" 이면 새로 가입하는 계정은 본인인증을 마쳐야 쓰고, 결제 전에도 본인인증을 묻는다. 홈페이지 서버의 IDENTITY_REQUIRED·포트원 값과 함께 켠다
     "PAY_ENABLED": "1",    // "1" 이면 별 충전·이용권 주문을 받는다. hero-adventure/flags.js 의 PAY_ENABLED 와 함께 켠다
+    "STORE_ENABLED": "0",  // "1" 이면 앱(hero-app) 안에서 구글 플레이·애플 결제를 받는다. 비밀 값 GOOGLE_PLAY_SA(구글) · APPLE_IAP_KEY/KEY_ID/ISSUER(애플)도 있어야 그 스토어가 켜진다
     "PAY_BACKEND": "https://api.todayhero.co.kr" // 결제창·승인 확인·취소를 맡는 홈페이지 결제 서버
   }
 }
