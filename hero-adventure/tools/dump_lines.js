@@ -51,13 +51,16 @@ Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
 Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => addPal(t, p)));
 // 놀이 (play.js 의 lines) · 기초 공부 (study.js 의 lines)
 require('../hangul.js'); require('../play.js'); require('../places.js'); require('../study.js');
-SEC = 0; window.Study.sounds().forEach((t) => add(t, 'narr')); // 기초 한글: 낱자 이름 · 글자 하나하나 소리 (태블릿에 한국어 목소리가 없어도 들리게)
+const addEn = (text) => { const t = clean(text); if (t) out.set(t, { text: t, speaker: 'en', lang: 'en', pri: SEC }); }; // 영어 원어민 성우
+const own = (text, speaker) => { const t = clean(text); if (t) out.set(t, { text: t, speaker, pri: SEC }); }; // 같은 글이 앞에 있어도 이 목소리로
+SEC = 0; window.Study.sounds().forEach((t) => own(t, 'study')); // 기초 한글: 낱자 이름 · 글자 하나하나 소리 (태블릿에 한국어 목소리가 없어도 들리게)
 SEC = 3;
 window.Play.lines().forEach((t) => add(t, 'narr'));
-window.Study.lines().forEach((t) => add(t, 'narr'));
+window.Study.lines().forEach((t) => own(t, 'study')); // 기초 공부: 밝은 친구 목소리
 require('../mail.js'); window.Mail.lines().forEach((t) => add(t, 'narr')); // 우편함 안내·고정 문구
 // 영어 (english.js 의 lines) — 영어 글은 speaker 'en' · lang 'en' 으로 적어 둔다(원어민 목소리로 따로 녹음할 것). 우리말 안내는 narr
 require('../english_data.js'); require('../english.js');
+window.Study.KINDS.abc.groups.forEach((g) => g.items.forEach((it) => { const c = clean(it.say); if (c && !out.has(`en|${c}`)) out.set(`en|${c}`, { text: c, speaker: 'en', lang: 'en' }); })); // 알파벳 글자 이름
 window.English.lines().forEach(([t, l]) => { if (l !== 'en') return add(t, 'narr'); const c = clean(t); if (c && !out.has(`en|${c}`)) out.set(`en|${c}`, { text: c, speaker: 'en', lang: 'en' }); });
 // 마을 (village.js 의 lines) — 부탁·마을 일·지혜 이야기·주민이 하는 말
 require('../village_data.js'); require('../grow_req.js'); require('../village_life.js'); require('../grow.js'); require('../world_data.js'); require('../street.js'); require('../playground.js'); require('../home.js'); require('../buddy.js'); require('../forest.js'); require('../work.js'); require('../school.js'); require('../transit.js'); require('../fishing.js'); require('../sea.js'); require('../mountain.js'); require('../heritage.js'); require('../civic.js'); require('../nbtown.js'); require('../friends.js'); require('../cook.js'); require('../fish.js'); require('../mart.js'); require('../playkit.js'); require('../pg_games.js'); require('../gym.js'); require('../arcade.js'); require('../village.js');
@@ -130,7 +133,7 @@ SEC = 0; window.CONTENT.modes.filter((m) => m.id === 'hangul').forEach((m) => m.
 SEC = 3;
 if (ALL) {
   window.CONTENT.modes.forEach((m) => m.worlds.forEach((w) => w.quests.forEach((q) => {
-    if (m.id === 'english') { add(q.ask.replace(/<b>.*<\/b>/, '').replace(/\(.*?\)/, ''), 'npc'); add(q.word, 'en'); [...q.word.toLowerCase()].forEach((c) => /[a-z]/.test(c) && add(c, 'en')); }
+    if (m.id === 'english') { add(q.ask.replace(/<b>.*<\/b>/, '').replace(/\(.*?\)/, ''), 'npc'); addEn(q.word); [...q.word.toLowerCase()].forEach((c) => /[a-z]/.test(c) && addEn(c)); }
     else if (q.greet && q.lang && !q.lang.startsWith('ko')) add(q.greet, 'npc');
     else add(q.ask, 'npc');
     if (q.thanks) add(q.thanks, 'npc');

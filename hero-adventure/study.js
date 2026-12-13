@@ -1,7 +1,7 @@
-/* 기초 공부 — 글자를 처음 배우는 아이(4~5살)가 낱자부터 차례로 따라 쓴다.
+/* 한글 (예전 이름: 기초 공부) — 글자를 처음 배우는 아이(4~5살)가 낱자부터 차례로 따라 쓴다.
    자음 · 모음 · 알파벳 · 기초 한글(가갸거겨) · 기초 단어 · 받침 단어, 여섯 가지.
    고르는 화면(#study)과 쓰는 화면(#swrite)이 있고, 하나를 다 쓰면 소리 내어 읽어 주고 별을 하나 준다.
-   낱자 이름과 두 글자 넘는 낱말은 성우 녹음으로(lines → tools/dump_lines.js), 한 글자 소리와 알파벳은 기기의 말하기(TTS)로 읽어 준다. */
+   말은 모두 성우 녹음(밝은 친구 목소리 'study')으로 — 낱자 소리(sounds)와 반가운 인사·칭찬(lines) → tools/dump_lines.js. 알파벳은 영어 원어민 녹음. */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -37,6 +37,21 @@
     ['ㅂ', '밥 🍚', '집 🏠', '입 👄', '컵 🥛'],
     ['ㅅ', '옷 👕', '붓 🖌️', '버섯 🍄', '로봇 🤖'],
     ['ㅇ', '공 ⚽', '빵 🍞', '종 🔔', '강아지 🐶'],
+  ];
+
+  // 심화 단어 — 쌍자음(ㄲㄸㅃㅆㅉ) · 겹모음(ㅐㅔㅘㅝㅚㅟㅢ) · 쌍받침 · 겹받침(ㄺㄳㄵㄼㅄㄻㅀ)이 들어간 어려운 낱말
+  const DEEP = [
+    ['ㄲ', '꼬리 🦊', '꽃 🌸', '까치 🐦', '토끼 🐰'],
+    ['ㄸ', '딸기 🍓', '뚜벅이 🚶', '떡 🍡', '땅콩 🥜'],
+    ['ㅃ', '빨대 🥤', '뽀뽀 😘', '뿔 🦏', '뼈 🦴'],
+    ['ㅆ', '쌀 🌾', '씨앗 🌱', '썰매 🛷', '쑥 🌿'],
+    ['ㅉ', '짜장면 🍜', '찌개 🍲', '쪽지 📝', '팔찌 📿'],
+    ['ㅐㅔ', '개 🐕', '게 🦀', '배 🍐', '세모 🔺'],
+    ['ㅘㅝ', '과자 🍪', '화가 🎨', '원숭이 🐒', '병원 🏥'],
+    ['ㅚㅟㅢ', '외계인 👽', '귀 👂', '쥐 🐭', '의자 🪑'],
+    ['ㄲ받침', '낚시 🎣', '볶음밥 🍳', '닦기 🧽', '밖 🏞️'],
+    ['ㄺ', '닭 🐔', '흙 🪴', '칡나무 🌳', '산기슭 ⛰️'],
+    ['겹받침', '값 🏷️', '여덟 8️⃣', '앉기 🧘', '옮기기 📦', '끓이기 ♨️'],
   ];
 
   const syl = (ch) => ({ ch, as: 'syl', say: ch });
@@ -77,8 +92,12 @@
       name: '받침 단어', icon: '곰', color: '#f0a020', desc: '국, 곰처럼 받침 있는 낱말', cols: 4,
       groups: BATCHIM.map(([tab, ...ws]) => ({ tab, items: ws.map((t) => wordItem('b', t)) })),
     },
+    deep: {
+      name: '심화 단어', icon: '닭', color: '#e0669a', desc: '꼬리, 칡나무처럼 어려운 낱말', cols: 4,
+      groups: DEEP.map(([tab, ...ws]) => ({ tab, items: ws.map((t) => wordItem('d', t)) })),
+    },
   };
-  const ORDER = ['jaum', 'moum', 'gana', 'word', 'batchim']; // 알파벳(abc)은 대기실의 영어 쪽으로 옮겼다 — 쓴 기록(done 의 a:글자)과 별 기록은 그대로 함께 쓴다
+  const ORDER = ['jaum', 'moum', 'gana', 'word', 'batchim', 'deep']; // 알파벳(abc)은 대기실의 영어 쪽으로 옮겼다 — 쓴 기록(done 의 a:글자)과 별 기록은 그대로 함께 쓴다
   const TILE = ['#ff8a5c', '#f0a020', '#3fbf8f', '#38b6e8', '#8a6fe8', '#ff6fa5', '#e0669a'];
 
   // ── 진행 ──────────────────────────────────────────────────
@@ -108,12 +127,24 @@
   }
 
   // ── 목소리 ────────────────────────────────────────────────
-  const DONE_SAY = '참 잘했어요!';
+  // 친구가 옆에서 말하듯 — 딱딱하게 낱자만 읽지 않고 "기역! 기역을 같이 써 볼까?" 처럼 반갑게 부르고, 다 쓰면 신나게 칭찬한다
+  const PRAISE = ['우와, 잘 썼다!', '멋지다! 진짜 잘 썼어!', '와아, 최고야!', '짝짝짝! 잘했어!', '예쁘게 잘 썼네!', '대단해! 손이 척척이야!'];
+  const DONE_SAYS = ['우와! 끝까지 다 썼어! 정말 멋져!', '다 해냈다! 너무너무 잘했어!'];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const josa = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
+  /** 글자를 쓰기 시작할 때 하는 말 */
+  const hello = (k, it) => {
+    if (it.lang) return it.say;
+    const w = it.say;
+    if (k === KINDS.gana || k === KINDS.moum) return `${w}! ${w}${josa(w)} 써 보자!`;
+    return `${w}! ${w}${josa(w)} 같이 써 볼까?`;
+  };
   const say = (text, lang = 'ko-KR') => api.speak([text], { lang, rate: 0.75 });
-  /** 성우가 읽을 말. 한 글자짜리는 녹음이 어색해질 수 있어 뺀다 */
+  const sayAll = (list) => api.speak(list, { lang: 'ko-KR', rate: 0.8 });
   /** 기초 공부에서 한 글자씩 읽어 주는 소리(모음 이름 · 기초 한글 글자 · 낱말의 글자 하나하나) — 성우 녹음 목록(tools/dump_lines.js)으로 보낸다. 녹음이 있으면 기기 음성 대신 녹음을 튼다 */
   const sounds = () => { const out = new Set(); Object.values(KINDS).forEach((k) => { if (k.en) return; k.groups.forEach((g) => g.items.forEach((it) => { if (!it.lang) { out.add(it.say); it.units.forEach((u) => out.add(u.say)); } })); }); return [...out].filter(Boolean); };
-  const lines = () => [DONE_SAY, ...JAUM.map(([, name]) => name), ...[...WORDS, ...BATCHIM].flatMap(([, ...ws]) => ws.map((t) => t.split(' ')[0])).filter((w) => w.length > 1)];
+  /** 성우가 읽을 말 — 반가운 인사와 칭찬 */
+  const lines = () => { const out = new Set([...PRAISE, ...DONE_SAYS]); Object.values(KINDS).forEach((k) => { if (k.en) return; k.groups.forEach((g) => g.items.forEach((it) => out.add(hello(k, it)))); }); return [...out]; };
 
   // ── 대기실 카드 ───────────────────────────────────────────
   function cards() {
@@ -125,12 +156,7 @@
         <span class="mc-prog"><i style="width:${(pr.done / pr.total) * 100}%"></i></span>
         <em>⭐ ${pr.done}/${pr.total}</em>
       </button>`;
-    }).join('') + `<button class="mode-card study-card moved" data-enmove="abc" style="--mc:${KINDS.abc.color}">
-        <span class="mc-icon en">Aa</span>
-        <b>알파벳</b><small>영어 쪽으로 이사했어요</small>
-        <span class="mc-prog"><i style="width:${(progress('abc').done / 26) * 100}%"></i></span>
-        <em>🔤 영어에서 이어 해요 ▶</em>
-      </button>`;
+    }).join(''); // 알파벳은 영어 쪽에서 한다
   }
   const summary = () => ORDER.map((id) => { const pr = progress(id); return `${KINDS[id].name} ${pr.done}/${pr.total}`; }).join(' · ');
 
@@ -157,7 +183,7 @@
     const tabs = $('#studyTabs');
     tabs.hidden = k.groups.length < 2;
     tabs.style.setProperty('--n', k.groups.length);
-    tabs.innerHTML = k.groups.map((gr, i) => `<button class="study-tab${i === cur.group ? ' on' : ''}${gr.items.every(isDone) ? ' full' : ''}" data-g="${i}">${gr.tab || gr.name || ''}</button>`).join('');
+    tabs.innerHTML = k.groups.map((gr, i) => `<button class="study-tab${i === cur.group ? ' on' : ''}${gr.items.every(isDone) ? ' full' : ''}${(gr.tab || '').length > 1 ? ' long' : ''}" data-g="${i}">${gr.tab || gr.name || ''}</button>`).join('');
     const grid = $('#studyGrid');
     grid.className = `study-grid${g.items[0].pic ? ' words' : ''}${k.en ? ' en' : ''}`;
     grid.style.setProperty('--cols', k.cols);
@@ -206,7 +232,7 @@
     $('#swSlots').innerHTML = it.units.length > 1 ? it.units.map((u) => `<i class="${k.en ? 'en' : ''}">${u.ch}</i>`).join('') : '';
     $('#swDots').innerHTML = list().map((x, i) => `<i class="${i === cur.idx ? 'now' : isDone(x) ? 'ok' : ''}"></i>`).join('');
     startUnit();
-    later(350, () => say(it.say, it.lang));
+    later(350, () => (it.lang ? say(it.say, it.lang) : sayAll([hello(k, it)])));
   }
   function startUnit() {
     const u = item().units[cur.unit];
@@ -221,26 +247,28 @@
     S().sfx('letter');
     board.classList.add('win');
     FX().burstAt(board, { n: 12, spread: 150 });
-    say(u.say, u.lang);
+    if (!last || it.lang) say(u.say, u.lang);
+    else if (!(it.word && it.units.length > 1)) sayAll([u.say, pick(PRAISE)]); // 한 글자짜리: 소리 + 칭찬
+    else say(u.say);
     const slot = $('#swSlots').children[cur.unit];
     if (slot) slot.className = `${kind().en ? 'en ' : ''}ok`;
     if (!last) { later(1000, () => { cur.unit++; startUnit(); }); return; }
     // 낱말은 글자를 다 쓰고 나서 한 번 더 통째로 읽어 준다
     const whole = it.word && it.units.length > 1;
-    if (whole) later(900, () => say(it.say, it.lang));
+    if (whole) later(900, () => sayAll([it.say, pick(PRAISE)]));
     const dot = $('#swDots').children[cur.idx];
     if (dot) dot.className = 'ok';
     if (reward(it)) {
       FX().starsTo(board, $('#swrite .star-pill'), 1, () => S().sfx('coin')).then(() => { $('#swStars').textContent = api.stars(); });
     } else FX().floatAt(board, '참 잘했어요!', 'praise');
-    later(whole ? 2300 : 1600, nextItem);
+    later(whole ? 3200 : 2600, nextItem);
   }
   function nextItem() {
     if (cur.idx < list().length - 1) { cur.idx++; startItem(); return; }
     // 한 묶음을 끝까지 썼다 → 칭찬하고 고르는 화면으로
     S().sfx('win'); api.confetti(30);
-    say(DONE_SAY);
-    later(1700, () => api.go('study'));
+    sayAll([pick(DONE_SAYS)]);
+    later(2600, () => api.go('study'));
   }
 
   function init(a) {

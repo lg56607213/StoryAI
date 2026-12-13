@@ -1485,6 +1485,7 @@ p { margin: 0; }
 }
 .study-tab.on { background: var(--kc); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--kc) 65%, #000); }
 .study-tab:active { transform: translateY(3px); }
+.study-tab.long { font-size: clamp(12px, 1.9vw, 20px); white-space: nowrap; padding: 0 2px; letter-spacing: -.5px; } /* 심화 단어의 'ㅚㅟㅢ' · '겹받침' 같은 긴 칸 */
 .study-tab.full::after { content: '⭐'; position: absolute; right: -4px; top: -9px; font-size: 15px; }
 .study-grid {
   flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; padding: 2px 2px 8px;

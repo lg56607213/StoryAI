@@ -410,9 +410,10 @@
     const next = () => {
       if (my !== seq) return;
       if (i >= parts.length) { if (on) (skipped ? on.fail : on.end)(); return; } // 못 읽은 마디가 있으면 읽는 시간만큼 기다린다
-      const p = parts[i++], mixed = Array.isArray(p), t = mixed ? p[0] : p, lg0 = mixed ? p[1] : lang, lg = typeof lg0 === 'string' && /^[a-z]{2}/i.test(lg0) ? lg0 : 'ko-KR', ko = lg.startsWith('ko'), clip = ko && VO[vkey(t)];
+      const p = parts[i++], mixed = Array.isArray(p), t = mixed ? p[0] : p, lg0 = mixed ? p[1] : lang, lg = typeof lg0 === 'string' && /^[a-z]{2}/i.test(lg0) ? lg0 : 'ko-KR', ko = lg.startsWith('ko'), clip = VO[vkey(t)]; // 우리말·영어 모두 녹음이 있으면 녹음을(영어는 원어민 성우)
       if (clip) {
         voiceAudio = new Audio(clip);
+        if (!ko) { voiceAudio.playbackRate = 0.9; voiceAudio.preservesPitch = true; } // 영어는 배우는 아이에게 조금 천천히
         voiceAudio.onended = next; if (on) voiceAudio.onplaying = on.start;
         voiceAudio.play().catch(() => { if (on) on.fail(); });
         return;
@@ -2861,7 +2862,7 @@
     openModal(`
       <h2>보호자 화면</h2>
       <h3>📚 학습 요약</h3>
-      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 기초 공부 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
+      <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 한글 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
       ${window.Places && Places.weekHtml ? Places.weekHtml() : ''}
       ${window.Mail && inAcc ? `<h3>📮 친구 우편</h3><p class="store-note">서로 친구로 추가한 아이끼리 스티커와 짧은 글을 주고받아요(우편 이름으로 찾음). 전화번호·주소·링크·욕은 보낼 수 없고 하루 30통까지예요.</p><div class="btns"><button class="big-btn ghost small" data-act="mailoff">${AC.user.mailOff ? '🔒 친구 우편이 꺼져 있어요 · 켜기' : '✅ 친구 우편이 켜져 있어요 · 끄기'}</button></div>` : ''}
       <h3>🧾 결제 내역</h3>
@@ -2939,7 +2940,7 @@
     const town = await Village.report().catch(() => '');
     return `<h1>${esc(heroName())}의 모험 기록</h1><p class="vp-when">${when} 기준 · Lv.${save.lv} · ⭐ ${starN()}</p>
       <section><h3>모험</h3><dl class="vp-facts">${rows}</dl></section>
-      <section><h3>✏️ 기초 공부 (쓴 글자·낱말)</h3><p>${esc(Study.summary())}</p></section>
+      <section><h3>✏️ 한글 (쓴 글자·낱말)</h3><p>${esc(Study.summary())}</p></section>
       <section><h3>🔤 영어 (단원·낱말·복습)</h3><p>${esc(EN.summary())}</p></section>
       ${town}`;
   }
@@ -3139,7 +3140,7 @@
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  EN.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, voice: voiceState, S, FX, confetti, go, today, name: heroName, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src),
+  EN.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, voice: voiceState, clip: (t) => !!VO[vkey(t)], S, FX, confetti, go, today, name: heroName, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src),
     lobby: () => { if (screen === 'modes') renderModes(); }, villageRefresh: () => { if (screen === 'town' && Village._refresh) Village._refresh(); },
     study: { done: (k) => Study.doneKey(k), reward: (k) => Study.rewardKey(k) },
     story: () => { save.mode = 'storyen'; persist(); go('map'); } }); // 읽기 쪽에서 예전 영어 이야기로 건너간다(따로 잠그지 않는다)

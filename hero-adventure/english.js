@@ -29,7 +29,8 @@
   // ── 말하기 ────────────────────────────────────────────────
   // 한 번에 [글, 말] 여러 마디를 이어 말한다. 영어 목소리가 없는 기기에서는 영어 마디를 빼고 글자를 보여 준다.
   let muteShown = false;
-  const noVoice = () => api.voice('en-US') === 'none';
+  const rec = (t) => !!(api.clip && api.clip(t)); // 원어민 성우 녹음이 있는 말
+  const noVoice = () => api.voice('en-US') === 'none' && !rec('dog'); // 녹음이 실려 있으면 기기에 영어 목소리가 없어도 들린다
   function muteCheck() {
     const m = noVoice();
     const el = $('#english'); if (el) el.classList.toggle('en-mute', m);
@@ -38,7 +39,7 @@
   }
   function sayMix(parts, rate, on) {
     const m = muteCheck();
-    const list = parts.filter((p) => p && p[0] && !(m && p[1] === 'en')).map(([t, l]) => [t, l === 'en' ? 'en-US' : 'ko-KR']);
+    const list = parts.filter((p) => p && p[0] && !(m && p[1] === 'en' && !rec(p[0]))).map(([t, l]) => [t, l === 'en' ? 'en-US' : 'ko-KR']);
     if (list.length) api.speak(list, { rate: rate || 0.82, strict: 1, on }); else api.hush();
   }
   const sayEn = (t, rate) => sayMix([[t, 'en']], rate);

@@ -144,7 +144,7 @@ def main():
         tag = TAG.get(mood, '')
         text = f'{tag} {l["text"]}' if tag else l['text']
         body = {'text': text, 'model_id': a.model, 'voice_settings': settings_for(a.model)}
-        if v4 and l.get('lang') != 'en': body['language_code'] = 'ko'
+        if v4 and l.get('lang') != 'en' and l['speaker'] != 'en': body['language_code'] = 'ko'  # 영어 성우의 말은 영어로
         err = ''
         for vid in vids:
             for t in range(5):
