@@ -74,4 +74,6 @@
 4. 코인 서버는 그 말을 믿지 않고 `GET /api/coin/pay/status?orderNo=` 로 직접 확인(상태·금액·상품)한 뒤 한 번만 지급한다.
 5. 관리자: `GET /api/admin/coin-payments`, 전액 취소 `POST /api/admin/coin-payments/{id}/refund`. 취소 뒤 코인 서버 관리자 페이지에서 기간·충전금을 직접 뺀다.
 
+6. 충전금 환불 요청: 코인 서버가 서명한 `POST /api/coin/refund-request {reqNo(CR…), login, amount, ts, signature, detail}` → `storyai.coin.refund-mail`(기본 jdgp@jdgp.co.kr)로 메일(EmailNotifier: Resend 또는 SMTP). 같은 요청번호는 한 번만 보낸다. 메일 수단이 없으면 503 을 돌려 코인 서버가 요청을 되돌린다.
+
 표 `coin_payment`(JPA 자동 생성). Railway 환경변수는 바꾸지 않아도 된다(기본값 사용).

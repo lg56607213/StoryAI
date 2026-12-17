@@ -119,6 +119,7 @@ storyai:
     base-url: ${COIN_BASE_URL:https://www.coininvest.co.kr}
     # 코인 서버가 결제 요청에 하는 서명의 공개키(Ed25519, X.509 DER base64). 비밀 값이 아니다. 비우면 코인 결제 요청을 모두 거절한다.
     sign-public-key: ${COIN_SIGN_PUBLIC_KEY:MCowBQYDK2VwAyEAyYL8AEYGboc4kbg7slm72YFY2QDW0JmjZjlhJB7MCTQ=}
+    refund-mail: ${COIN_REFUND_MAIL:jdgp@jdgp.co.kr}   # 코인레이더 충전금 환불 요청을 받을 담당자 메일
   game:
     base-url: ${GAME_BASE_URL:https://game.todayhero.co.kr}
     admin-token: ${GAME_ADMIN_TOKEN:}

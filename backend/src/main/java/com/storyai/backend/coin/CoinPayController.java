@@ -28,6 +28,7 @@ import java.util.Map;
  * 코인레이더 결제 주소.
  * - POST /api/coin/pay/prepare : 코인 서버만 부른다(코인 서버 키로 한 서명). 서명이 틀리면 없는 주소처럼 404.
  * - GET  /api/coin/pay/status  : 코인 서버가 지급 전에 승인 여부·금액을 확인한다.
+ * - POST /api/coin/refund-request : 코인 서버가 서명해 보낸 충전금 환불 요청 → 담당자 메일(storyai.coin.refund-mail).
  * - /api/admin/coin-payments…  : 관리자용 결제 목록 · 전액 환불.
  */
 @RestController
@@ -39,6 +40,7 @@ public class CoinPayController {
     private final CoinPayService service;
     private final CoinPaymentRepository repo;
     private final AdminGuard adminGuard;
+    private final CoinRefundMail refundMail;
 
     public record PrepareRequest(String orderNo, String login, String product, Integer amount, String type, String method,
                                  Long ts, String signature) {
@@ -58,6 +60,22 @@ public class CoinPayController {
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", "off", "message", e.getMessage()));
         }
+    }
+
+    public record RefundRequest(String reqNo, String login, Integer amount, Long ts, String signature, String detail) {
+    }
+
+    /** 코인 서버가 회원의 충전금 환불 요청을 알린다 → 담당자 메일. 서명이 틀리면 없는 주소처럼 404. */
+    @PostMapping("/api/coin/refund-request")
+    public ResponseEntity<Map<String, Object>> refundRequest(@RequestBody RefundRequest req) {
+        String r = refundMail.send(req.reqNo(), req.login(), req.amount() == null ? -1 : req.amount(),
+                req.ts() == null ? 0 : req.ts(), req.signature(), req.detail());
+        return switch (r) {
+            case "sent", "dup" -> ResponseEntity.ok(Map.of("ok", true));
+            case "bad-sign" -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "none"));
+            case "bad" -> ResponseEntity.badRequest().body(Map.of("error", "bad"));
+            default -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", r));
+        };
     }
 
     @GetMapping("/api/coin/pay/status")
