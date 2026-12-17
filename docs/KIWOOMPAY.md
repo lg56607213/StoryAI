@@ -64,3 +64,14 @@
 - `backend/.../game/GamePayService.java` — 게임 결제·통지·환불.
 - `frontend/src/PaymentCheckout.tsx` — 결제수단 고르기·결제창 열기. `App.tsx` — 돌아온 뒤 처리(가상계좌 안내 포함).
 - 게임: `game-api/worker.js` `payStart`, `hero-adventure/game.js` `askPin`·`payReturn`.
+
+## 코인레이더(www.coininvest.co.kr) 결제 — 같은 상점(CPID) 공유 (2026-12-17)
+같은 사업자(제이디엔드)가 운영하는 코인레이더의 이용권·AI 충전금도 이 서버가 키움페이와 주고받는다. 통지 주소는 상점당 하나라서 주문번호 앞 글자로 나눈다: `CW…` 7일 이용권, `CC…` AI 충전.
+
+1. 코인 서버가 주문을 만들고 Ed25519 로 서명해 `POST /api/coin/pay/prepare` 로 보낸다(서명 대상 `orderNo|login|product|amount|ts`, ±300초). 공개키는 `storyai.coin.sign-public-key`(환경변수 `COIN_SIGN_PUBLIC_KEY`로 바꿀 수 있음), 서명이 틀리면 404.
+2. 금액은 이 서버의 상품표(`CoinProduct`)와 맞아야 한다. 가상계좌는 받지 않는다. 돌아갈 주소는 `{storyai.coin.base-url}/subscribe?pay=done|fail|cancel`.
+3. 키움페이 통지가 오면 `PaymentService.handleNotify` 가 `CoinPayService` 로 넘기고, PAID 로 기록한 뒤 코인 서버 `POST /api/billing/notify {orderNo}` 를 부른다(비밀값 없음).
+4. 코인 서버는 그 말을 믿지 않고 `GET /api/coin/pay/status?orderNo=` 로 직접 확인(상태·금액·상품)한 뒤 한 번만 지급한다.
+5. 관리자: `GET /api/admin/coin-payments`, 전액 취소 `POST /api/admin/coin-payments/{id}/refund`. 취소 뒤 코인 서버 관리자 페이지에서 기간·충전금을 직접 뺀다.
+
+표 `coin_payment`(JPA 자동 생성). Railway 환경변수는 바꾸지 않아도 된다(기본값 사용).

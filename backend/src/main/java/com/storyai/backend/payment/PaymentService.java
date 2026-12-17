@@ -39,6 +39,7 @@ public class PaymentService {
     private final WorkflowEngine workflowEngine;
     private final CouponService couponService;
     private final com.storyai.backend.game.GamePayService gamePayService;
+    private final com.storyai.backend.coin.CoinPayService coinPayService;
 
     /** 결제 성공 후 고객이 돌아올 프론트 주소(성공/실패/취소). */
     @Value("${storyai.frontend-url:http://localhost:5173}")
@@ -155,6 +156,10 @@ public class PaymentService {
         // 게임 결제(별 충전 GS… · 이야기 이용권 GP…)는 같은 통지 주소로 오므로 주문번호로 갈라 넘긴다.
         if (com.storyai.backend.game.GamePayService.isGameOrder(orderNo)) {
             return gamePayService.handleNotify(params);
+        }
+        // 코인레이더 결제(이용권 CW… · AI 충전 CC…)도 같은 통지 주소로 온다.
+        if (com.storyai.backend.coin.CoinPayService.isCoinOrder(orderNo)) {
+            return coinPayService.handleNotify(params);
         }
         Payment payment = paymentRepository.findByOrderNo(orderNo).orElse(null);
         if (payment == null) {
