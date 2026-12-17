@@ -1,0 +1,116 @@
+/* ============================================================
+   히어로 탐험대 · 장소형 놀이 세계 — 공통 디자인 토큰 & 컴포넌트
+   기준 화면: 1280 × 720 (가로, 모바일 웹앱). 모든 수치는 이 기준 px.
+   ============================================================ */
+@font-face { font-family: "Jua"; src: url(assets/jua.woff2) format("woff2"); }
+@font-face { font-family: "Jua"; src: url(assets/jua-latin.woff2) format("woff2"); unicode-range: U+0000-00FF; }
+
+:root {
+  /* 바탕 */
+  --cream: #FFF8E7;      /* 패널·알약 바탕 */
+  --cream-2: #FFEFC9;    /* 패널 안쪽 칸 */
+  --line: #F0CF8A;       /* 알약 테두리(노란 크림) */
+  --line-2: #E2B865;     /* 패널 테두리 */
+  /* 글자 */
+  --ink: #4A3426;        /* 본문 갈색 */
+  --ink-2: #8A6A4F;      /* 보조 글자 */
+  /* 강조 */
+  --navy: #2F3B6E;       /* 별 카운터 바탕 */
+  --star: #FFC83D;       /* 별 노랑 */
+  --green: #5DBB5E;  --green-d: #3F9142;   /* 진행·확인 버튼 */
+  --orange: #FF8A3D; --orange-d: #D9661C;  /* 메인 행동 버튼(누르기 등) */
+  --pink: #FF7FA8;   --pink-d: #D9557F;    /* 우정 하트 */
+  --sky: #63B8F0;    --sky-d: #3A8CC9;     /* 운동센터 테마 */
+  --purple: #9B78E6; --purple-d: #7351C2;  /* 게임월드 테마 */
+  /* 장소 테마 */
+  --grass: #A6DB7F; --grass-d: #86C460; --sand: #F3DDA8; --sand-d: #E2C47E;
+  /* 형태 */
+  --r-pill: 22px; --r-card: 20px; --r-panel: 28px;
+  --sh-pill: 0 3px 0 rgba(150,105,40,.25), 0 6px 14px rgba(80,50,20,.12);
+  --sh-btn: 0 5px 0 var(--btn-d, #3F9142);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { word-break: keep-all; font-family: "Jua", sans-serif; color: var(--ink); position: relative; background: #CDEBFF; }
+.screen { position: absolute; inset: 0; overflow: hidden; }
+.abs { position: absolute; }
+
+/* ── HUD 알약 (높이 44, 반경 22, 크림 바탕 + 노란 테두리 3px) ── */
+.pill { position: absolute; height: 44px; padding: 0 16px; border-radius: var(--r-pill);
+  background: var(--cream); border: 3px solid var(--line); box-shadow: var(--sh-pill);
+  display: flex; align-items: center; gap: 8px; font-size: 19px; white-space: nowrap; }
+.pill .ico { font-size: 20px; }
+.pill .tag { background: #FFE07A; border-radius: 12px; padding: 1px 9px; font-size: 16px; }
+.round { position: absolute; width: 52px; height: 52px; border-radius: 50%; background: var(--cream);
+  border: 3px solid var(--line); box-shadow: var(--sh-pill); display: flex; align-items: center;
+  justify-content: center; font-size: 24px; }
+.stars { position: absolute; height: 48px; padding: 0 18px 0 12px; border-radius: 24px;
+  background: var(--navy); border: 3px solid #1E2750; color: #FFE38A; font-size: 22px;
+  display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 0 #141B3D; }
+.stars b { font-weight: normal; color: #FFE9A8; }
+
+/* ── 3D 버튼 (아래 5px 진한 그림자 = 눌리는 두께) ── */
+.btn { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; color: #fff; font-size: 22px; text-shadow: 0 2px 0 rgba(0,0,0,.18);
+  background: var(--btn, var(--green)); box-shadow: 0 5px 0 var(--btn-d, var(--green-d)), 0 10px 18px rgba(0,0,0,.12);
+  border: 3px solid rgba(255,255,255,.55); }
+.btn.orange { --btn: var(--orange); --btn-d: var(--orange-d); }
+.btn.sky { --btn: var(--sky); --btn-d: var(--sky-d); }
+.btn.purple { --btn: var(--purple); --btn-d: var(--purple-d); }
+.btn.pink { --btn: var(--pink); --btn-d: var(--pink-d); }
+.btn.ghost { background: var(--cream); color: var(--ink); text-shadow: none; border: 3px solid var(--line); box-shadow: 0 5px 0 #E0BE78; }
+
+/* ── 패널 ── */
+.panel { position: absolute; background: var(--cream); border: 4px solid var(--line-2); border-radius: var(--r-panel);
+  box-shadow: 0 8px 0 rgba(170,120,50,.25), 0 18px 40px rgba(60,40,20,.25); }
+.dim { position: absolute; inset: 0; background: rgba(40,30,20,.45); }
+
+/* ── 캐릭터 ── */
+.friend { position: absolute; width: 76px; text-align: center; }
+.friend .face { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.12), 0 8px 14px rgba(0,0,0,.15);
+  background-size: 118%; background-position: 50% 38%; }
+.friend .nm { display: inline-block; margin-top: 4px; background: rgba(255,255,255,.92); border-radius: 12px; padding: 1px 10px; font-size: 16px; }
+.friend.s .face { width: 58px; height: 58px; }
+.friend.s { width: 58px; }
+.f-byeol { background-image: url(assets/byeol.jpg); }
+.f-buri { background-image: url(assets/buri.jpg); }
+.f-boogi { background-image: url(assets/kkamnyang.jpg); }
+.f-pado { background-image: url(assets/pado.jpg); }
+.f-choco { background-image: url(assets/choco.jpg); }
+.hero { position: absolute; }
+.hero img { width: 100%; display: block; filter: drop-shadow(0 6px 4px rgba(0,0,0,.18)); }
+.shadow { position: absolute; border-radius: 50%; background: rgba(40,60,20,.22); }
+.me-tag { position: absolute; background: #fff; border-radius: 12px; padding: 1px 12px; font-size: 16px; box-shadow: 0 2px 0 rgba(0,0,0,.1); }
+
+/* ── 말풍선 / 대화창 ── */
+.bubble { position: absolute; background: #fff; border-radius: 18px; padding: 8px 14px; font-size: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.08); white-space: nowrap; }
+.bubble::after { content: ""; position: absolute; left: 22px; bottom: -10px; border: 6px solid transparent; border-top: 8px solid #fff; border-left-width: 8px; }
+.dialog { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; width: 760px; min-height: 120px;
+  background: #fff; border-radius: 26px; padding: 30px 34px 22px; font-size: 21px; line-height: 1.5; text-align: center;
+  box-shadow: 0 6px 0 rgba(0,0,0,.08), 0 14px 30px rgba(0,0,0,.18); }
+.dialog .who { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); background: var(--orange); color: #fff;
+  border-radius: 14px; padding: 3px 16px; font-size: 18px; }
+
+/* ── 장소 마커 (스테이션) ── */
+.station { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.station .ring { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 4px solid var(--orange);
+  display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+.station .lb { background: rgba(255,255,255,.95); border-radius: 13px; padding: 2px 12px; font-size: 18px; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+.station.done .ring { border-color: var(--green); }
+.station.new .ring::after { content: "!"; position: absolute; margin: -44px 0 0 44px; width: 24px; height: 24px; border-radius: 50%;
+  background: #FF5A4E; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+
+/* ── 게이지 ── */
+.gauge { position: absolute; border-radius: 999px; background: #fff; border: 4px solid var(--line-2); overflow: hidden; }
+.gauge i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+
+/* ── 순서 띠 (5친구 + 나) ── */
+.turns { position: absolute; display: flex; gap: 10px; padding: 8px 14px; background: rgba(255,248,231,.95); border: 3px solid var(--line); border-radius: 40px; box-shadow: var(--sh-pill); align-items: center; }
+.turns .t { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; background-size: 118%; background-position: 50% 38%; position: relative; }
+.turns .t.now { width: 58px; height: 58px; border: 4px solid var(--orange); box-shadow: 0 0 0 4px rgba(255,138,61,.25); }
+.turns .t.me { background: #4A8BE0 url(assets/hero.webp) 50% 12%/150% no-repeat; }
+.turns .score { font-size: 15px; position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--ink-2); }
+
+/* ── 주석 번호 (디자인 문서용, 실제 화면에는 없음) ── */
+.note { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: #E5484D; color: #fff; font-size: 19px;
+  display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 50; font-family: Arial, sans-serif; font-weight: bold; }

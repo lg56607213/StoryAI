@@ -1,0 +1,83 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.side-turns { position:absolute; right:22px; top:96px; width:190px; background:rgba(255,248,231,.96); border:3px solid var(--line); border-radius:24px; padding:12px; box-shadow:var(--sh-pill); }
+.side-turns h4 { font-weight:normal; font-size:18px; color:var(--ink-2); text-align:center; margin-bottom:8px; }
+.row { display:flex; align-items:center; gap:10px; padding:5px 6px; border-radius:16px; font-size:18px; }
+.row .t { width:42px; height:42px; border-radius:50%; border:3px solid #fff; background-size:118%; background-position:50% 38%; flex:none; }
+.row .t.me { background:#4A8BE0 url(assets/hero.webp) 50% 12%/150% no-repeat; }
+.row.now { background:#FFE3C9; outline:3px solid var(--orange); }
+.row .m { margin-left:auto; display:flex; align-items:center; gap:4px; }
+.row .m i { width:14px; height:14px; border-radius:50%; background:#63B8F0; display:block; }
+.power-arc { position:absolute; left:40px; bottom:40px; width:250px; height:176px; background:rgba(255,248,231,.96); border:3px solid var(--line); border-radius:24px; box-shadow:var(--sh-pill); }
+.power-arc p { position:absolute; left:0; right:0; bottom:12px; text-align:center; font-size:19px; }
+.hint { position:absolute; left:50%; transform:translateX(-50%); top:80px; background:#fff; border-radius:22px; padding:10px 22px; font-size:20px; box-shadow:0 4px 0 rgba(0,0,0,.08); }
+.hint b { font-weight:normal; color:var(--orange-d); }
+</style></head><body><div class="screen" style="background:#A6DB7F">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs><radialGradient id="mb" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <pattern id="sand" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#F3DDA8"/><circle cx="8" cy="10" r="1.6" fill="#E2C47E"/><circle cx="28" cy="30" r="1.4" fill="#E2C47E"/><circle cx="30" cy="8" r="1.2" fill="#D9B870"/></pattern></defs>
+  <ellipse cx="560" cy="400" rx="560" ry="330" fill="url(#sand)"/>
+  <!-- 원 -->
+  <ellipse cx="560" cy="380" rx="250" ry="170" fill="none" stroke="#B48A4A" stroke-width="6" stroke-dasharray="14 10"/>
+  <!-- 구슬들 -->
+  <g>
+    <circle cx="520" cy="350" r="17" fill="#63B8F0"/><circle cx="560" cy="330" r="17" fill="#FF7FA8"/><circle cx="600" cy="360" r="17" fill="#5DBB5E"/>
+    <circle cx="545" cy="390" r="17" fill="#FFC83D"/><circle cx="590" cy="405" r="17" fill="#9B78E6"/><circle cx="500" cy="395" r="17" fill="#FF8A3D"/>
+    <circle cx="630" cy="320" r="17" fill="#63B8F0"/><circle cx="470" cy="340" r="17" fill="#5DBB5E"/>
+    <g fill="url(#mb)"><circle cx="520" cy="350" r="17"/><circle cx="560" cy="330" r="17"/><circle cx="600" cy="360" r="17"/><circle cx="545" cy="390" r="17"/><circle cx="590" cy="405" r="17"/><circle cx="500" cy="395" r="17"/><circle cx="630" cy="320" r="17"/><circle cx="470" cy="340" r="17"/></g>
+  </g>
+  <!-- 예상 경로 -->
+  <path d="M600 610 L560 420" stroke="#fff" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round"/>
+  <path d="M552 432 l8 -22 l10 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 당기기 고무줄 -->
+  <line x1="600" y1="610" x2="628" y2="690" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+  <circle cx="628" cy="692" r="20" fill="none" stroke="#FF8A3D" stroke-width="5"/>
+  <!-- 내 쇠구슬 -->
+  <circle cx="600" cy="610" r="24" fill="#8C99AE"/><circle cx="600" cy="610" r="24" fill="url(#mb)"/><circle cx="600" cy="610" r="24" fill="none" stroke="#fff" stroke-width="4"/>
+  <!-- 밖으로 나간 구슬 -->
+  <circle cx="300" cy="230" r="15" fill="#FF7FA8"/><circle cx="300" cy="230" r="15" fill="url(#mb)"/>
+  <path d="M360 250 Q330 236 316 234" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3 8"/>
+</svg>
+<!-- 손가락 -->
+<svg class="abs" style="left:612px;top:660px" width="70" height="60" viewBox="0 0 70 60"><path d="M18 4 v30 l8 -6 l6 14 l6 -3 l-6 -13 h10 z" fill="#fff" stroke="#4A3426" stroke-width="3" stroke-linejoin="round"/></svg>
+
+<!-- 친구들 원 둘레 -->
+<div class="friend s" style="left:250px;top:330px"><div class="face f-choco"></div><div class="nm">초코</div></div>
+<div class="friend s" style="left:420px;top:150px"><div class="face f-buri"></div><div class="nm">부리</div></div>
+<div class="friend s" style="left:780px;top:170px"><div class="face f-byeol"></div><div class="nm">별이</div></div>
+<div class="friend s" style="left:850px;top:430px"><div class="face f-boogi"></div><div class="nm">부기</div></div>
+<div class="bubble" style="left:150px;top:290px">꼭 맞혀 줘!</div>
+<div class="bubble" style="left:210px;top:178px;font-size:17px">+1 원 밖으로! ✨</div>
+
+<div class="power-arc">
+  <svg class="abs" style="left:25px;top:14px" width="200" height="110" viewBox="0 0 200 110">
+    <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#EADBB9" stroke-width="22" stroke-linecap="round"/>
+    <path d="M20 100 A80 80 0 0 1 72 26" fill="none" stroke="#FFC83D" stroke-width="22" stroke-linecap="round"/>
+    <path d="M72 26 A80 80 0 0 1 128 26" fill="none" stroke="#5DBB5E" stroke-width="22"/>
+    <path d="M128 26 A80 80 0 0 1 180 100" fill="none" stroke="#E5484D" stroke-width="22" stroke-linecap="round" opacity=".85"/>
+    <line x1="100" y1="100" x2="86" y2="30" stroke="#4A3426" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="100" r="10" fill="#4A3426"/>
+  </svg>
+  <p>약 · <span style="color:var(--green-d)">알맞음</span> · 강</p>
+</div>
+<div class="hint">손가락으로 <b>뒤로 당기면</b> 방향과 세기, <b>놓으면 탁!</b></div>
+
+<div class="side-turns"><h4>모은 구슬</h4>
+  <div class="row now"><div class="t me"></div>나<div class="m"><i></i><i style="background:#FF7FA8"></i> 2</div></div>
+  <div class="row"><div class="t f-buri"></div>부리<div class="m"><i></i> 1</div></div>
+  <div class="row"><div class="t f-byeol"></div>별이<div class="m"><i style="background:#5DBB5E"></i> 1</div></div>
+  <div class="row"><div class="t f-boogi"></div>부기<div class="m">0</div></div>
+  <div class="row"><div class="t f-choco"></div>초코<div class="m">0</div></div>
+</div>
+
+<!-- HUD -->
+<div class="round" style="left:18px;top:14px">⏸</div>
+<div class="pill" style="left:82px;top:18px"><span class="ico">🔵</span>구슬치기</div>
+<div class="pill" style="left:250px;top:18px"><span class="ico">💛</span>초코에게 구슬 돌려주기 <span class="tag">2 / 5</span></div>
+<div class="stars" style="right:18px;top:16px">⭐ <b>530</b></div>
+
+<div class="note" style="left:230px;top:10px">1</div>
+<div class="note" style="left:640px;top:600px">2</div>
+<div class="note" style="left:22px;top:540px">3</div>
+<div class="note" style="left:1060px;top:90px">4</div>
+<div class="note" style="left:290px;top:250px">5</div>
+</div></body></html>

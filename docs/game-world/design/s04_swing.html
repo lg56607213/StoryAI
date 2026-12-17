@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.meter { position:absolute; right:30px; top:96px; width:96px; height:420px; }
+.meter .bar { position:absolute; left:38px; top:0; width:22px; height:420px; border-radius:11px; background:#fff; border:3px solid var(--line-2); overflow:hidden; }
+.meter .bar i { position:absolute; left:0; right:0; bottom:0; height:62%; background:linear-gradient(#FF8A3D,#FFC83D); }
+.meter .lv { position:absolute; left:-90px; width:120px; text-align:right; font-size:17px; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.25); }
+.meter .best { position:absolute; left:30px; width:40px; border-top:4px dashed #fff; }
+.feedback { position:absolute; left:250px; top:250px; font-size:44px; color:#fff; text-shadow:0 4px 0 #D9661C, 0 0 20px rgba(255,200,61,.8); transform:rotate(-8deg); }
+.rhythm { position:absolute; left:40px; bottom:40px; width:520px; height:78px; background:rgba(255,248,231,.96); border:3px solid var(--line); border-radius:39px; box-shadow:var(--sh-pill); }
+.rhythm .track { position:absolute; left:28px; right:28px; top:31px; height:16px; border-radius:8px; background:#EADBB9; }
+.rhythm .zone { position:absolute; left:0; width:90px; top:-6px; height:28px; border-radius:14px; background:var(--green); opacity:.9; }
+.rhythm .zone.r { left:auto; right:0; background:#C9E9C9; }
+.rhythm .dot { position:absolute; left:46px; top:-12px; width:40px; height:40px; border-radius:50%; background:#4A8BE0; border:4px solid #fff; box-shadow:0 3px 0 rgba(0,0,0,.2); }
+.rhythm .lb { position:absolute; left:28px; top:-30px; font-size:17px; color:var(--ink-2); background:var(--cream); padding:0 8px; border-radius:8px; }
+.push { position:absolute; right:40px; bottom:34px; width:190px; height:190px; border-radius:50%; font-size:40px; flex-direction:column; gap:0; }
+.push small { font-size:17px; opacity:.9; }
+.ring-pulse { position:absolute; right:22px; bottom:16px; width:226px; height:226px; border-radius:50%; border:6px solid rgba(255,255,255,.75); }
+</style></head><body><div class="screen" style="background:linear-gradient(#7EC8F5 0%,#BDE6FF 60%,#E6F6FF 75%)">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+  <!-- 구름 & 무지개 -->
+  <path d="M760 210 A220 220 0 0 1 1180 210" fill="none" stroke="#FF9AA8" stroke-width="14" opacity=".55"/>
+  <path d="M774 210 A206 206 0 0 1 1166 210" fill="none" stroke="#FFD36B" stroke-width="14" opacity=".55"/>
+  <path d="M788 210 A192 192 0 0 1 1152 210" fill="none" stroke="#9BD77A" stroke-width="14" opacity=".55"/>
+  <g fill="#fff"><circle cx="180" cy="150" r="34"/><circle cx="220" cy="140" r="42"/><circle cx="262" cy="156" r="30"/><circle cx="900" cy="110" r="28"/><circle cx="934" cy="100" r="36"/><circle cx="968" cy="114" r="26"/></g>
+  <!-- 언덕·땅 -->
+  <ellipse cx="300" cy="640" rx="520" ry="120" fill="#9BD77A"/><ellipse cx="1050" cy="660" rx="520" ry="120" fill="#8CCB6B"/>
+  <rect x="0" y="620" width="1280" height="100" fill="#A6DB7F"/>
+  <ellipse cx="640" cy="640" rx="260" ry="34" fill="#F3DDA8"/>
+  <!-- 그네 틀 -->
+  <path d="M330 640 L470 110 M950 640 L810 110" stroke="#C9483A" stroke-width="20" stroke-linecap="round"/>
+  <rect x="440" y="96" width="400" height="28" rx="14" fill="#E0644B"/>
+  <!-- 궤적 -->
+  <path d="M332 395 A360 360 0 0 0 948 395" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="6 12" opacity=".9"/>
+  <path d="M352 338 A360 360 0 0 0 420 452" fill="none" stroke="#5DBB5E" stroke-width="18" stroke-linecap="round" opacity=".85"/>
+  <!-- 줄 + 의자 (θ = -40°) -->
+  <line x1="640" y1="122" x2="400" y2="390" stroke="#7a5a3a" stroke-width="6"/>
+  <line x1="640" y1="122" x2="440" y2="410" stroke="#7a5a3a" stroke-width="6"/>
+  <!-- 옆 그네: 부리 -->
+  <line x1="760" y1="122" x2="790" y2="470" stroke="#7a5a3a" stroke-width="5"/><line x1="800" y1="122" x2="840" y2="466" stroke="#7a5a3a" stroke-width="5"/>
+  <rect x="776" y="462" width="76" height="12" rx="5" fill="#5DBB5E"/>
+  <!-- 바람 선 -->
+  <g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"><line x1="470" y1="330" x2="520" y2="350"/><line x1="480" y1="370" x2="540" y2="390"/></g>
+</svg>
+<!-- 나 (의자에 앉은 모습, 회전) -->
+<div class="hero" style="left:350px;top:300px;width:110px;transform:rotate(38deg)"><img src="assets/hero.webp"></div>
+<div class="friend" style="left:776px;top:390px"><div class="face f-buri"></div></div>
+<div class="bubble" style="left:820px;top:350px">우와, 높다!</div>
+<div class="friend s" style="left:120px;top:430px"><div class="face f-byeol"></div><div class="nm">별이</div></div>
+<div class="bubble" style="left:150px;top:390px">하늘이 화이팅!</div>
+<div class="feedback">딱 좋아! ✨</div>
+
+<!-- 높이 미터 -->
+<div class="meter">
+  <div class="bar"><i></i></div>
+  <div class="lv" style="top:0">🌈 무지개</div>
+  <div class="lv" style="top:100px">☁️ 구름</div>
+  <div class="lv" style="top:200px">🏠 지붕</div>
+  <div class="lv" style="top:300px">🌳 나무</div>
+  <div class="lv" style="top:396px">🌱 땅</div>
+  <div class="best" style="top:128px"></div>
+</div>
+
+<div class="rhythm"><div class="lb">초록에 오면 톡!</div><div class="track"><div class="zone"></div><div class="zone r"></div><div class="dot"></div></div></div>
+<div class="ring-pulse"></div>
+<div class="btn orange push">누르기!<small>뒤로 갔을 때</small></div>
+
+<!-- HUD -->
+<div class="round" style="left:18px;top:14px">⏸</div>
+<div class="pill" style="left:82px;top:18px"><span class="ico">🎐</span>그네 타기 · 부리와 시합</div>
+<div class="pill" style="left:360px;top:18px"><span class="ico">⏱</span>0:42</div>
+<div class="pill" style="left:470px;top:18px"><span class="ico">🎯</span>딱 좋아 <span class="tag">3 연속</span></div>
+<div class="stars" style="right:18px;top:16px">⭐ <b>530</b></div>
+
+<div class="note" style="left:330px;top:320px">1</div>
+<div class="note" style="left:1220px;top:84px">2</div>
+<div class="note" style="left:22px;top:600px">3</div>
+<div class="note" style="left:1060px;top:500px">4</div>
+<div class="note" style="left:240px;top:240px">5</div>
+</div></body></html>
