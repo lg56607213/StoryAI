@@ -124,9 +124,9 @@ export default function PaymentCheckout({
       const form = document.createElement('form')
       form.method = 'POST'
       form.action = action
-      // 통합결제 LINK(/pay/linkEnc: 네이버페이·삼성페이·애플페이)는 받은 값을 EUC-KR 로 읽는다.
-      // UTF-8 로 보내면 결제창 상품명이 "蹂? 100媛?" 처럼 깨지므로 그 주소로 갈 때만 EUC-KR 로 보낸다.
-      form.acceptCharset = /\/pay\/linkEnc/.test(action) ? 'EUC-KR' : 'UTF-8'
+      // 키움페이 결제창은 받은 값을 EUC-KR 로 읽는다(카드·카카오페이·계좌이체 .jsp 와 통합결제 /pay/linkEnc 모두).
+      // UTF-8 로 보내면 결제창 상품명이 "肄??몃..." 처럼 깨진다(2026-12-17 카드 결제창에서 실제 확인).
+      form.acceptCharset = 'EUC-KR'
       form.target = payType === 'P' ? 'KIWOOMPAY' : '_self' // P: 팝업창으로 / M: 현재창으로
       Object.entries(fields).forEach(([k, v]) => {
         const input = document.createElement('input')
