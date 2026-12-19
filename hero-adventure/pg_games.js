@@ -19,6 +19,8 @@
     jumpTip: '단추를 누르고 있으면 달려요. 발판 위에서 손을 떼요!', jumpFoul: '발판을 지나쳤어요. 한 번 더!', jumpGood: '멋지게 뛰었어요!', jumpFriends: '친구들도 차례로 뛰어요.',
     marTip: '내 구슬을 끌었다가 놓으면 튕겨 나가요. 가운데 구슬을 밖으로 밀어내요!', marGot: '구슬을 땄어요!', marFriends: '이번엔 친구들 차례예요.', marShare: '초코가 구슬을 하나도 못 땄어요. 어떻게 할까요?', marShared: '초코에게 구슬을 나눠 줬어요. 초코가 활짝 웃어요!', marLater: '괜찮아요. 다음에 나눠 줘도 돼요.',
     myTurn: '내 차례예요!', ready: '준비!', go: '시작!',
+    stickTip: '가운데 막대가 쓰러지지 않게, 모래를 손가락으로 내 쪽으로 끌어와요!', stickMine: '내 차례예요! 모래를 끌어와요.', stickCareful: '막대가 흔들흔들해요. 아주 조금만 살살 가져와요!', stickPull: '모래를 아래로 쭉 끌어와요.',
+    stickGood: '살살 잘 가져왔어요!', stickWobble: '막대가 흔들흔들해요!', stickFallMe: '앗, 막대가 쓰러졌어요!', stickFallMe2: '막대가 쓰러졌어요! 괜찮아요, 다음엔 조금씩 가져와요.', stickSafe: '끝까지 막대를 지켰어요! 조심조심 정말 잘했어요.', stickAsk: '모래성 다 만들었으면 같이 막대 쓰러뜨리기 할래?',
   };
   const FSAY = { // 친구마다 하는 말(그 친구 목소리로 읽는다)
     found: { byeol: '어머, 들켰다! 반짝 숨었는데!', buri: '으앗, 찾았네! 떨려서 들켰나 봐.', kkamnyang: '부엉! 나무 뒤에 있었는데 어떻게 알았어?', pado: '첨벙! 들켰다! 눈이 참 밝네!', choco: '헤헤, 들켰다! 다음엔 더 잘 숨을 거야!' },
@@ -28,12 +30,13 @@
     noMarble: { choco: '으응… 나는 하나도 못 땄어.' },
     swingMine: { byeol: '내 차례! 반짝반짝 높이 가자!', buri: '내 차례… 조금만 높이 탈래.', kkamnyang: '내 차례! 뒤로 갔을 때 발을 굴러야 해, 부엉!', pado: '내 차례! 하늘까지 간다!', choco: '내 차례! 헤헤, 구름 잡으러 간다!' },
     jumpMine: { byeol: '내 차례! 반짝 뛰어 볼게!', buri: '내 차례… 떨리지만 뛰어 볼게!', kkamnyang: '내 차례! 발판을 잘 보고, 부엉!', pado: '내 차례! 멀리멀리!', choco: '내 차례! 원숭이는 점프 대장!' },
+    stickMine: { byeol: '내 차례! 살살 가져갈게.', buri: '으, 떨린다… 아주 조금만!', kkamnyang: '부엉, 막대를 잘 보면서 가져가야 해!', pado: '내 차례! 듬뿍 가져가자!', choco: '헤헤, 요만큼만 쏙!' },
     marMine: { byeol: '내 차례! 살살 튕길게!', buri: '내 차례! 세게 치면 되나?', kkamnyang: '내 차례! 똑바로 겨눠서, 부엉!', pado: '내 차례! 첨벙 튕긴다!', choco: '내 차례! 헤헤, 구슬아 나와라!' },
   };
   const fs = (k, f) => FSAY[k][f] || Object.values(FSAY[k])[0];
 
   // ── 놀이터에 세우는 놀이 자리 ──
-  const SPOTS = { swing2: [1010, 735], tag: [1900, 1480], longjump: [560, 1445], marbles: [2420, 1330] };
+  const SPOTS = { swing2: [1010, 735], tag: [1900, 1480], longjump: [560, 1445], marbles: [2420, 1330], stick: [1360, 1390] };
   function patchEnts(a, out) {
     if (a !== 'playground' || !K()) return out;
     const h = new Date().getHours();
@@ -42,9 +45,10 @@
     K().station(out, { id: 'tag', name: '술래잡기', icon: '🏃', x: SPOTS.tag[0], y: SPOTS.tag[1], art: 'pgg_tag_post', h: 190, start: () => tag() });
     K().station(out, { id: 'longjump', name: '멀리뛰기', icon: '🦘', x: SPOTS.longjump[0], y: SPOTS.longjump[1], art: 'pgg_jump_board', h: 120, col: { box: [150, 40] }, start: () => longjump() });
     K().station(out, { id: 'marbles', name: '구슬치기', icon: '🔮', x: SPOTS.marbles[0], y: SPOTS.marbles[1], art: 'pgg_marble_ring', h: 90, col: { r: 60 }, start: () => marbles() });
+    K().station(out, { id: 'stick', name: '막대 쓰러뜨리기', icon: '🪵', x: SPOTS.stick[0], y: SPOTS.stick[1], h: 110, col: { r: 50 }, start: () => stick() });
     return out;
   }
-  const mapSpots = (a) => (a === 'playground' ? [['pk_tag', '🏃', '술래잡기'], ['pk_longjump', '🦘', '멀리뛰기'], ['pk_marbles', '🔮', '구슬치기'], ['pk_swing2', '🪢', '그네 높이']] : []);
+  const mapSpots = (a) => (a === 'playground' ? [['pk_tag', '🏃', '술래잡기'], ['pk_longjump', '🦘', '멀리뛰기'], ['pk_marbles', '🔮', '구슬치기'], ['pk_swing2', '🪢', '그네 높이'], ['pk_stick', '🪵', '막대 쓰러뜨리기']] : []);
   const areaOf = (id) => (typeof id === 'string' && id.startsWith('pk_') && SPOTS[id.slice(3)] ? 'playground' : null);
   function enter(a) { if (a !== 'playground' || !window.Places) return; const inv = window.Places.invite(); if (inv.p === 'pg' && !inv.done && SPOTS[inv.g]) C.later(2600, () => { const e = C.W().ent(`pk_${inv.g}`); if (e) C.W().float(e.x, e.y - 160, `${K().pal(inv.f).name}: 여기야!`, '#fff'); }); }
 
@@ -386,15 +390,113 @@
     } });
   }
 
-  function lines() { return Object.values(SAY).concat(LEVELS.map((l) => `${l[1]}까지 올라갔어요!`), ['파울!', '딱 맞았다!', '찾았다!', '눈 감고 열까지!', '구슬 나누기', '내 구슬 하나를 나눠 줘요', '다음에 나눠 줘요'], KINDS.map((k) => `${k[1]} 구슬!`)); }
-  function palLines() { const out = []; Object.keys(FSAY).forEach((k) => Object.keys(FSAY[k]).forEach((f) => out.push([f, FSAY[k][f]]))); return out; }
+  // ── 5. 막대 쓰러뜨리기(모래 뺏기) ─────────────────────────────
+  // 모래 더미 가운데에 막대를 꽂고, 차례대로 모래를 내 쪽으로 끌어온다. 막대를 쓰러뜨린 사람이 진다(벌은 없다).
+  // 많이 가져올수록 막대가 흔들린다 — 흔들림을 보고 조금씩 가져오는 조절을 익힌다. 친구 차례는 성격대로 저절로(겁 많은 부리는 아주 조금, 파도는 듬뿍).
+  const GREED = { byeol: 7, buri: 4, kkamnyang: 6, pado: 11, choco: 8 };
+  function stick() {
+    K().play({ id: 'stick', name: '막대 쓰러뜨리기', icon: '🪵', bg: '#f3dfa6', intro: '모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!', steps: ['모래 더미 가운데에 막대가 꽂혀 있어요', '내 차례에 모래를 손가락으로 내 쪽으로 끌어와요', '막대를 쓰러뜨린 사람이 져요. 흔들흔들하면 조금만!'], run: (S) => {
+      const CX = 640, BASE = 520, ORDER = ['me'].concat(S.friends.slice(0, 3));
+      const SEAT = { me: [640, 712, 150], 0: [190, 640, 140], 1: [1090, 640, 140], 2: [1060, 330, 120] }; // 친구 자리(차례 순서대로)
+      const st = { sand: 100, fallAt: 24 + Math.floor(Math.random() * 14), who: 0, turn: 'me', drag: null, piles: {}, fall: 0, fallDir: 1, loser: null, takes: 0, myTakes: 0, busy: false, grains: [] };
+      ORDER.forEach((f) => { st.piles[f] = 0; }); S.dbg = st;
+      const seat = (f) => (f === 'me' ? SEAT.me : SEAT[ORDER.indexOf(f) - 1]);
+      const danger = () => clamp(1 - (st.sand - st.fallAt) / 34, 0, 1);
+      const mound = () => ({ rx: 110 + st.sand * 2.3, h: 24 + st.sand * 1.35 });
+      const sc = () => Object.fromEntries(ORDER.map((f) => [f, f === 'me' ? '나' : K().pal(f).name]));
+      let tipT = 0; const tip = (t, o) => { S.tip(t, o); clearTimeout(tipT); tipT = S.later(4800, () => S.tip(null)); }; // 알림 띠가 모래 더미를 가리지 않게 잠깐만
+      S.turns(ORDER, 'me', sc()); tip(SAY.stickTip);
+      /** 모래를 가져간다: 막대가 버티면 다음 차례, 못 버티면 쓰러진다 */
+      async function take(f, a) {
+        a = Math.max(2, Math.round(a));
+        const greedy = a > st.sand * 0.5; // 한 번에 너무 많이 가져가면 바로 쓰러진다
+        st.sand = Math.max(0, st.sand - a); st.piles[f] += a; st.takes++;
+        const [sx, sy] = seat(f);
+        for (let i = 0; i < Math.min(26, 6 + a); i++) st.grains.push({ x: CX + rnd(-60, 60), y: BASE - mound().h * 0.5 + rnd(-20, 20), tx: sx + rnd(-50, 50), ty: sy - 40 + rnd(-14, 14), t: -i * 0.02 });
+        C.sfx('pop');
+        if (st.sand < st.fallAt || greedy) { st.loser = f; st.fallDir = sx < CX ? -1 : 1; st.fall = 0.001; C.sfx('nope'); await S.wait(1300); if (!S.alive) return; return over(); }
+        if (f === 'me') { st.myTakes++; K().flash(S, danger() > 0.55 ? SAY.stickWobble : SAY.stickGood, danger() > 0.55 ? '#d9661c' : '#3f9142'); if (danger() > 0.55) C.say(SAY.stickWobble); }
+        await S.wait(900); if (!S.alive) return;
+        next();
+      }
+      async function next() {
+        st.who = (st.who + 1) % ORDER.length; st.turn = ORDER[st.who]; S.turns(ORDER, st.turn, sc());
+        if (st.turn === 'me') { tip(danger() > 0.55 ? SAY.stickCareful : SAY.stickMine, { silent: danger() <= 0.55 && st.myTakes > 1 }); st.busy = false; return; }
+        st.busy = true;
+        S.say(st.turn, fs('stickMine', st.turn)); await S.wait(1300); if (!S.alive) return;
+        const sk = K().skillOf(st.turn, st.takes), d = danger();
+        let a = (GREED[st.turn] || 7) * (1 - d * 0.75 * sk) + rnd(-2, 2);
+        if (d > 0.85 && sk > 0.6) a = Math.min(a, 3);
+        await take(st.turn, a);
+      }
+      function over() {
+        const me = st.loser === 'me', who = me ? null : K().pal(st.loser);
+        if (me) S.narr(SAY.stickFallMe); else { S.say(st.loser, who.lose); }
+        S.later(2400, () => {
+          const names = ORDER.slice(1).map((f) => K().pal(f).name);
+          K().result(S, { icon: '🪵', title: me ? '막대가 쓰러졌어요!' : '끝까지 막대를 지켰어요!', sub: me ? '괜찮아요! 다음엔 흔들흔들할 때 조금씩 가져와요.' : `${who.name}${K().josa(who.name, '이', '가')} 막대를 쓰러뜨렸어요. 모래를 ${st.myTakes}번 살살 가져왔어요.`, say: me ? SAY.stickFallMe2 : SAY.stickSafe, friends: ORDER.slice(1),
+            scene: `${names.join(', ')}${K().josa(names[names.length - 1], '과', '와')} 모래 더미에 막대를 꽂고 막대 쓰러뜨리기를 했어요. ${me ? '내가 막대를 쓰러뜨렸지만 다 같이 깔깔 웃었어요.' : `${who.name}${K().josa(who.name, '이', '가')} 막대를 쓰러뜨렸고, 나는 끝까지 조심조심 모래를 가져왔어요.`}`, again: () => stick() });
+        });
+      }
+      S.stage({
+        update(dt) {
+          if (st.fall && st.fall < 1) st.fall = Math.min(1, st.fall + dt * 1.6);
+          st.grains.forEach((g) => { g.t += dt; });
+          st.grains = st.grains.filter((g) => g.t < 0.7);
+        },
+        draw(ctx) {
+          ctx.fillStyle = '#f3dfa6'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = '#ead08a'; for (let i = 0; i < 60; i++) { const x = (i * 331) % VW, y = (i * 211) % VH; ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill(); }
+          const m = mound(), top = BASE - m.h;
+          // 친구들과 각자 모은 모래
+          ORDER.forEach((f) => {
+            const [x, y, h] = seat(f), p = st.piles[f];
+            if (p) { ctx.fillStyle = '#e2c271'; ctx.beginPath(); ctx.ellipse(x + (x < CX ? 80 : -80) * (f === 'me' ? 0 : 1) + (f === 'me' ? 130 : 0), y - (f === 'me' ? 30 : 10), 24 + p * 1.4, 10 + p * 0.6, 0, 0, TAU); ctx.fill(); }
+            if (f === 'me') return;
+            K().shadow(ctx, x, y, 34); K().draw(ctx, K().palImg(f), x, y, st.turn === f ? h + 16 : h, { emoji: '🐥', flip: x > CX });
+            if (st.turn === f && !st.loser) K().text(ctx, '차례!', x, y - h - 30, 20, '#d9661c', 'center', '#fff');
+          });
+          // 모래 더미
+          K().shadow(ctx, CX, BASE + 6, m.rx * 0.95, 0.16);
+          const g = ctx.createLinearGradient(0, top, 0, BASE); g.addColorStop(0, '#f6dc94'); g.addColorStop(1, '#d9b462'); ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(CX - m.rx, BASE); ctx.bezierCurveTo(CX - m.rx * 0.55, BASE, CX - m.rx * 0.35, top, CX, top); ctx.bezierCurveTo(CX + m.rx * 0.35, top, CX + m.rx * 0.55, BASE, CX + m.rx, BASE); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(CX - m.rx * 0.18, top + m.h * 0.3, m.rx * 0.16, m.h * 0.12, -0.3, 0, TAU); ctx.fill();
+          // 막대: 흔들림은 위험할수록 크게, 쓰러지면 바닥까지
+          const d = danger(), wob = st.fall ? 0 : Math.sin(S.t * (4 + d * 5)) * d * 0.14, ang = wob + (st.fall ? st.fallDir * 1.45 * (st.fall * st.fall) : 0);
+          ctx.save(); ctx.translate(CX, top + 14); ctx.rotate(ang); ctx.fillStyle = '#8a5a2b'; K().rr(ctx, -9, -190, 18, 200, 8); ctx.fill(); ctx.fillStyle = '#e8584f'; ctx.beginPath(); ctx.moveTo(9, -188); ctx.lineTo(60, -170); ctx.lineTo(9, -150); ctx.closePath(); ctx.fill(); ctx.restore();
+          if (d > 0.55 && !st.fall) K().text(ctx, '흔들흔들!', CX + 120, top - 150, 24, '#d9661c', 'center', 'rgba(255,255,255,.9)');
+          // 날아가는 모래 알갱이
+          st.grains.forEach((q) => { if (q.t < 0) return; const k = Math.min(1, q.t / 0.6); ctx.fillStyle = '#d9b462'; ctx.beginPath(); ctx.arc(q.x + (q.tx - q.x) * k, q.y + (q.ty - q.y) * k - Math.sin(k * PI) * 60, 6, 0, TAU); ctx.fill(); });
+          // 끌고 있는 모래(손에 쥔 만큼)
+          if (st.drag) { const a = st.drag.a; ctx.fillStyle = '#d9b462'; ctx.beginPath(); ctx.ellipse(st.drag.x, st.drag.y, 16 + a * 2.2, 9 + a, 0, 0, TAU); ctx.fill(); K().powerBar(ctx, 390, 40, 500, 30, a / 24, { label: a < 6 ? '살살 조금' : a < 14 ? '알맞게' : '많이!', zone: [0, 0.3] }); }
+          // 나
+          K().shadow(ctx, SEAT.me[0], SEAT.me[1], 40); K().draw(ctx, K().heroImg(), SEAT.me[0] - 10, SEAT.me[1] + 40, SEAT.me[2], { emoji: '🧒' });
+          if (st.turn === 'me' && !st.loser && !st.drag) { const bob = Math.sin(S.t * 4) * 8; K().text(ctx, '👆 모래를 아래로 끌어와요', CX, BASE + 60 + bob, 24, '#4a3826', 'center', 'rgba(255,255,255,.9)'); }
+          K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
+        },
+        down(p) {
+          if (st.turn !== 'me' || st.busy || st.loser) return;
+          const m = mound(); if (Math.abs(p.x - CX) > m.rx || p.y < BASE - m.h - 40 || p.y > BASE + 40) return;
+          st.drag = { x0: p.x, y0: p.y, x: p.x, y: p.y, a: 0 };
+        },
+        move(p) { if (!st.drag) return; st.drag.x = p.x; st.drag.y = p.y; st.drag.a = clamp(Math.hypot(p.x - st.drag.x0, Math.max(0, p.y - st.drag.y0) * 1.2) / 11, 0, 24); },
+        up() {
+          if (!st.drag) return; const a = st.drag.a; st.drag = null;
+          if (a < 2) { tip(SAY.stickPull); return; }
+          st.busy = true; take('me', a);
+        },
+      });
+    } });
+  }
+
+  function lines() { return Object.values(SAY).concat(LEVELS.map((l) => `${l[1]}까지 올라갔어요!`), ['파울!', '딱 맞았다!', '찾았다!', '눈 감고 열까지!', '모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!', '모래 더미 가운데에 막대가 꽂혀 있어요 내 차례에 모래를 손가락으로 내 쪽으로 끌어와요 막대를 쓰러뜨린 사람이 져요. 흔들흔들하면 조금만!', '구슬 나누기', '내 구슬 하나를 나눠 줘요', '다음에 나눠 줘요'], KINDS.map((k) => `${k[1]} 구슬!`)); }
+  function palLines() { const out = []; Object.keys(FSAY).forEach((k) => Object.keys(FSAY[k]).forEach((f) => out.push([f, FSAY[k][f]]))); Object.keys(GREED).forEach((f) => out.push([f, '모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!'])); return out; }
   function parentHtml() {
     if (!C || !window.Places) return '';
     const d = window.Places.D(), n = (id) => d.n[id] || 0;
-    if (!['swing2', 'tag', 'longjump', 'marbles'].some(n)) return '';
-    return `<section><h3>놀이터 친구 놀이</h3><dl class="vp-facts"><div><dt>그네 높이 타기</dt><dd>${n('swing2')}번${d.best.swing2 ? ` · 최고 ${['', '지붕', '나무', '구름', '무지개'][d.best.swing2]}` : ''}</dd></div><div><dt>술래잡기</dt><dd>${n('tag')}번</dd></div><div><dt>멀리뛰기</dt><dd>${n('longjump')}번${d.best.longjump ? ` · 최고 ${d.best.longjump}m` : ''}</dd></div><div><dt>구슬치기</dt><dd>${n('marbles')}번 · 도감 ${Object.keys(d.marbles || {}).length}/${KINDS.length}</dd></div></dl><p class="vp-note">때맞추기(그네), 찾기와 숨기(술래잡기), 힘 조절과 때맞추기(멀리뛰기), 세기와 방향(구슬치기)을 익힙니다. 구슬치기에서 하나도 못 딴 친구에게 나눠 주는 선택은 나눔 기록에 적힙니다.</p></section>`;
+    if (!['swing2', 'tag', 'longjump', 'marbles', 'stick'].some(n)) return '';
+    return `<section><h3>놀이터 친구 놀이</h3><dl class="vp-facts"><div><dt>그네 높이 타기</dt><dd>${n('swing2')}번${d.best.swing2 ? ` · 최고 ${['', '지붕', '나무', '구름', '무지개'][d.best.swing2]}` : ''}</dd></div><div><dt>술래잡기</dt><dd>${n('tag')}번</dd></div><div><dt>멀리뛰기</dt><dd>${n('longjump')}번${d.best.longjump ? ` · 최고 ${d.best.longjump}m` : ''}</dd></div><div><dt>구슬치기</dt><dd>${n('marbles')}번 · 도감 ${Object.keys(d.marbles || {}).length}/${KINDS.length}</dd></div><div><dt>막대 쓰러뜨리기</dt><dd>${n('stick')}번</dd></div></dl><p class="vp-note">때맞추기(그네), 찾기와 숨기(술래잡기), 힘 조절과 때맞추기(멀리뛰기), 세기와 방향(구슬치기), 조금씩 가져오는 조절(막대 쓰러뜨리기)을 익힙니다. 구슬치기에서 하나도 못 딴 친구에게 나눠 주는 선택은 나눔 기록에 적힙니다.</p></section>`;
   }
   function init(c) { C = c; }
-  window.PgGames = { swing, tag, longjump, marbles, SAY, FSAY, KINDS, LEVELS };
+  window.PgGames = { swing, tag, longjump, marbles, stick, SAY, FSAY, KINDS, LEVELS };
   (window.VillageExt = window.VillageExt || []).push({ key: 'pgg', init, patchEnts, areaOf, mapSpots, enter, parentHtml, lines, palLines, sig: () => (new Date().getHours() >= 20 || new Date().getHours() < 7 ? 'n' : 'd') });
 })();

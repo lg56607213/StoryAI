@@ -22,7 +22,7 @@
   // ── 장소 ──
   // games: 그곳에서 하는 놀이. play.js 에 있는 것은 그 id, 장소 안에서 친구들과 하는 새 놀이(pg_games.js · gym.js · arcade.js)는 NEW 에 이름을 둔다
   const PLACES = [
-    { id: 'pg', name: '놀이터', icon: '🛝', color: '#86c460', area: 'playground', at: [230, 790], desc: '그네 · 술래잡기 · 멀리뛰기 · 구슬치기', games: ['swing2', 'tag', 'longjump', 'marbles', 'rope'], hi: '친구들이 놀이터에서 기다려요!' },
+    { id: 'pg', name: '놀이터', icon: '🛝', color: '#86c460', area: 'playground', at: [230, 790], desc: '그네 · 술래잡기 · 멀리뛰기 · 구슬치기 · 막대 쓰러뜨리기', games: ['swing2', 'tag', 'longjump', 'marbles', 'stick', 'rope'], hi: '친구들이 놀이터에서 기다려요!' },
     { id: 'gym', name: '운동센터', icon: '🏟️', color: '#63b8f0', area: 'gym', desc: '볼링 · 탁구 · 골넣기 · 농구 · 달리기 · 줄다리기', games: ['hoop', 'run', 'tug', 'bowl', 'pong', 'kick'], hi: '곰 코치님이 운동센터에서 기다려요!' },
     { id: 'arcade', name: '게임월드', icon: '🕹️', color: '#9b78e6', area: 'arcade', desc: '인형뽑기 · 벽돌깨기 · 댄스 · 관람차 · 두더지 …', games: ['claw', 'brick', 'dance', 'wheel', 'mole', 'race', 'balloon', 'pair', 'puzzle', 'find'], hi: '삐삐가 게임월드에서 기다려요!' },
     { id: 'river', name: '강가', icon: '🎣', color: '#4fa8d8', area: 'river', gate: 'river', desc: '낚시', games: ['fish'], hi: '강가에서 낚시를 해요.' },
@@ -30,7 +30,7 @@
     { id: 'street', name: '학원 거리', icon: '🏫', color: '#f07d9a', area: 'street', desc: '요리 · 운전 · 색칠 · 퍼즐 · 미로', games: ['cook', 'drive', 'color', 'puzzle', 'maze'], hi: '학원 거리에서 배우며 놀아요.' },
   ];
   const NEW = { // 장소 안에서 친구들과 하는 놀이(play.js 카드가 아니다)
-    swing2: { name: '그네 높이 타기', icon: '🪢', p: 'pg' }, tag: { name: '술래잡기', icon: '🏃', p: 'pg' }, longjump: { name: '멀리뛰기', icon: '🦘', p: 'pg' }, marbles: { name: '구슬치기', icon: '🔮', p: 'pg' },
+    swing2: { name: '그네 높이 타기', icon: '🪢', p: 'pg' }, tag: { name: '술래잡기', icon: '🏃', p: 'pg' }, longjump: { name: '멀리뛰기', icon: '🦘', p: 'pg' }, marbles: { name: '구슬치기', icon: '🔮', p: 'pg' }, stick: { name: '막대 쓰러뜨리기', icon: '🪵', p: 'pg' },
     hoop: { name: '농구 자유투', icon: '🏀', p: 'gym' }, run: { name: '50m 달리기', icon: '🏃‍♀️', p: 'gym' }, tug: { name: '줄다리기', icon: '🪢', p: 'gym' },
     claw: { name: '인형뽑기', icon: '🧸', p: 'arcade' }, brick: { name: '벽돌깨기', icon: '🧱', p: 'arcade' }, dance: { name: '댄스 머신', icon: '💃', p: 'arcade' }, wheel: { name: '관람차', icon: '🎡', p: 'arcade' },
   };

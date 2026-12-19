@@ -659,6 +659,7 @@
     if (d.coin !== C.today()) { d.coin = C.today(); C.addCoins(5); coin = true; }
     C.api.persist(); C.refresh();
     if (coin) C.later(900, () => { C.sfx('coin'); C.tell(SAYP.coin); });
+    if (s.after === 'stick' && window.PgGames && window.PgGames.stick) C.later(coin ? 3600 : 1400, () => { if (!sess && on) window.PgGames.stick(); });
     // 다음 차례를 기다리던 친구
     const q = Object.values(kids).find((k) => k.st === 'queue' && k.eq === s.id);
     if (q) C.W().float(q.x, q.y - 150, '이제 내 차례!', '#fff');
@@ -827,7 +828,7 @@
           if (k && !d.day.ev.share) { d.day.ev.share = 1; if (k.st !== 'ride') seat(k, 'sand'); s.partner = k; C.tell(SAYP.sandAsk, k.def.name); await sleep(s, 1900); await ask('share'); live(s); }
         }
       }
-      C.sfx('fanfare'); C.api.confetti(16); C.tell(SAYP.sandDone);
+      C.sfx('fanfare'); C.api.confetti(16); C.tell(SAYP.sandDone); s.after = 'stick'; // 다 만들면 친구들과 막대 쓰러뜨리기(pg_games.js)
       await sleep(s, 2300);
       if (!d.day.ev.tidy) { d.day.ev.tidy = 1; const r = await ask('tidy'); live(s); if (!r.skip) { C.tell(SAYP.sandTidy); await sleep(s, 1500); } }
     },
