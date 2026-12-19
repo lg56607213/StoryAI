@@ -86,14 +86,31 @@
   const carry = (on) => { hero.carry = on; hero.hand = false; const q = me(); if (!q) return; q.classList.toggle('carried', on); if (on) H.slide(hero.x + 6 * hero.face, 300, 1); };
   const hand = (on) => { hero.hand = on; hero.carry = false; const q = me(); if (q) q.classList.remove('carried'); };
   const sit = (b) => { const q = me(); if (q) q.style.bottom = b ? `${3 + b}%` : ''; };
-  function lay(x, b) { const q = me(), p = P(); if (!q) return; H.slide(x, 400, 1); const s = vsrc(`pal_${p.kind}_${Math.max(1, p.stage)}_sleep`); q.classList.add('laid'); if (s) q.querySelector('img').src = s; q.style.bottom = `${3 + b}%`; }
-  function unlay() { const q = me(); if (!q) return; q.classList.remove('laid', 'carried'); q.style.bottom = ''; q.querySelector('img').src = H.art(); }
-  /** 자는 동안 방 모습: 침대 · 이불 · 자는 단짝 */
+  /** 방 그림(pet_room 1600×893, 화면 아래 가운데에 맞춰 덮는다)의 왼쪽 바구니 침대가 이 방 어디에 보이는지 — x·b 는 방의 %, h 는 누울 키(%)
+   *  화면 비율이 달라도 그림 속 바구니 자리를 그대로 따라간다(2026-12-20: 재우면 그 바구니에 눕는다) */
+  function nest() {
+    const bg = $('#petBg'), st = stage();
+    const r = bg && bg.getBoundingClientRect(), s = st && st.getBoundingClientRect();
+    if (!r || !s || !s.width || !s.height || !r.width) return { x: 16, b: 24, w: 26, h: 26 };
+    const k = Math.max(r.width / 1600, r.height / 893), ox = r.left + (r.width - 1600 * k) / 2, oy = r.bottom - 893 * k;
+    const w = (415 * k) / s.width * 100;
+    return { x: (ox + 248 * k - s.left) / s.width * 100, b: (s.bottom - (oy + 628 * k)) / s.height * 100, w, h: (415 * k * 0.62) / s.height * 100 };
+  }
+  function lay(x, b) {
+    const q = me(), p = P(); if (!q) return;
+    const n = nest();
+    H.slide(n.x, 400, 1);
+    const st = window.Pet && window.Pet.lookStage ? window.Pet.lookStage(p) : Math.max(1, p.stage); // 유아는 깨어 있을 때처럼 껍데기 없는 모습으로 잔다
+    const s = vsrc(`pal_${p.kind}_${Math.max(1, st)}_sleep`) || vsrc(`pal_${p.kind}_${Math.max(1, p.stage)}_sleep`);
+    q.classList.add('laid'); if (s) q.querySelector('img').src = s;
+    q.style.bottom = `${n.b}%`; q.style.height = `${n.h}%`;
+  }
+  function unlay() { const q = me(); if (!q) return; q.classList.remove('laid', 'carried'); q.style.bottom = ''; q.style.height = ''; q.querySelector('img').src = H.art(); }
+  const cover = () => { const n = nest(); return prop({ id: 'bd_blanket', x: n.x + 4, b: n.b - 5, h: n.h * 0.5, z: 4, keep: 1 }); };
+  /** 자는 동안 방 모습: 바구니 침대에 누운 단짝 · 이불 */
   function bedScene() {
-    const l = lv();
-    prop({ id: l === 0 ? 'bd_cradle' : l <= 2 ? 'bd_kidbed' : 'furn_bed', x: X.bed, b: 3, h: l === 0 ? 44 : 50, z: 1, keep: 1 });
-    lay(X.bed, l === 0 ? 14 : 18);
-    prop({ id: 'bd_blanket', x: X.bed, b: l === 0 ? 14 : 12, h: 18, z: 4, keep: 1 });
+    lay();
+    cover();
   }
   /** 방 안의 물건. 자유롭게 놓거나(x: 왼쪽 %, b: 바닥에서 %, h: 방 높이의 %) 내 캐릭터·단짝에게 붙인다(on: 'hero'|'pet', dx·dy: 그 몸의 %) */
   function prop(o) {
@@ -267,31 +284,29 @@
     if (p.asleep) return H.wake();
     if (p.st.rest >= 95 && new Date().getHours() < 18) { S().sfx('pop'); return say(L().notSleepy); }
     return scene(async () => {
-      const q = me();
-      const bed = prop({ id: l === 0 ? 'bd_cradle' : l <= 2 ? 'bd_kidbed' : 'furn_bed', x: X.bed, b: 3, h: l === 0 ? 44 : 50, z: 1, keep: 1 });
-      const cover = () => prop({ id: 'bd_blanket', x: X.bed, b: l === 0 ? 14 : 12, h: 18, z: 4, keep: 1 });
+      const q = me(), n = nest(), side = n.x + n.w / 2 + 9; // 바구니 침대 오른쪽 곁에 선다
       if (l === 0) {
         await toPet(); carry(true); hearts(q); say(L().sl0a);
-        await heroTo(X.bed - 15); carry(false); setFace(1); lay(X.bed, 14); await wait(0.5); cover(); say(L().sl0b);
-        await tapN('🎵 요람 흔들어 주기', 4, async (i) => { S().sfx('letter'); float(q, ['자장', '자장', '우리', '아기'][i]); bed.rot(4); await wait(0.25); bed.rot(-4); await wait(0.45); bed.rot(0); await wait(0.25); });
+        await heroTo(side); carry(false); setFace(-1); lay(); await wait(0.5); cover(); say(L().sl0b);
+        await tapN('🎵 살살 흔들어 재우기', 4, async (i) => { S().sfx('letter'); float(q, ['자장', '자장', '우리', '아기'][i]); q.style.rotate = '4deg'; await wait(0.25); q.style.rotate = '-4deg'; await wait(0.45); q.style.rotate = ''; await wait(0.25); });
       } else if (l === 1) {
         await toPet(); hand(true); float(q, '♥'); say(L().sl1a);
-        await heroTo(X.bed - 15); hand(false); setFace(1); lay(X.bed, 16); await wait(0.5); say(L().sl1b);
+        await heroTo(side); hand(false); setFace(-1); lay(); await wait(0.5); say(L().sl1b);
         await tapN('🛏️ 이불 덮어 주기', 1, async () => { cover(); S().sfx('good'); await wait(0.4); });
         await tapN('🤲 토닥토닥 재워 주기', 3, async (i) => { S().sfx('letter'); float(q, ['토닥', '토닥토닥', '자장자장'][i]); hop(el(), 1); await wait(0.4); });
       } else if (l <= 3) {
         say(l === 2 ? L().sl2a : L().sl3a);
-        await Promise.all([petTo(X.bed, false, true).then(() => { lay(X.bed, 18); return wait(0.4); }), heroTo(X.bed - 15)]); setFace(1); cover();
+        await Promise.all([petTo(n.x, false, true).then(() => { lay(); return wait(0.4); }), heroTo(side)]); setFace(-1); cover();
         const wd = WORDS.slice().sort(() => Math.random() - 0.5).slice(0, 3), book = prop({ id: 'bd_book', emo: '📖', on: 'hero', dx: 82, dy: 36, h: 30 });
         await tapN(l === 2 ? '📖 한 장 읽어 주기' : '📖 한 장씩 번갈아 읽기', 3, async (i) => { const who = l === 3 && i % 2 ? q : el(); float(who, wd[i], 'good'); api.speak(wd[i]); book.rot(-12); await wait(0.2); book.rot(0); await wait(0.8); });
         book.drop(); B().album('book');
       } else {
         say(L().sl4a);
-        await Promise.all([petTo(X.bed, false, true).then(() => { lay(X.bed, 18); return wait(0.4); }), heroTo(X.bed - 15)]); setFace(1); cover();
+        await Promise.all([petTo(n.x, false, true).then(() => { lay(); return wait(0.4); }), heroTo(side)]); setFace(-1); cover();
         await tapN('👋 잘 자! 인사하기', 1, async () => { float(el(), '잘 자!', 'good'); hop(el()); petSay(PT().night); await wait(1.4); });
       }
       if (l >= 2) { // 어린이부터는 불도 끈다
-        const lamp = prop({ id: 'furn_lamp', x: X.bed - 22, b: 3, h: 52, z: 1 });
+        const lamp = prop({ id: 'furn_lamp', x: side + 10, b: 3, h: 52, z: 1 });
         say(R.lamp);
         await tapN('💡 불 끄기', 1, async () => { lamp.el.classList.add('off'); S().sfx('pop'); await wait(0.5); });
         lamp.drop();
@@ -299,7 +314,7 @@
       float(q, 'z z'); S().sfx('magic');
       H.sleep(); B().did('sleep');
       await wait(0.9); say(L().slDone);
-      await heroTo(X.idle - 4); await wait(0.2);
+      await heroTo(Math.max(side + 4, X.idle)); await wait(0.2);
     });
   }
 

@@ -16,10 +16,13 @@
   const eul = (w) => w + (bat(w) ? '을' : '를');
   const ga = (w) => w + (bat(w) ? '이' : '가');
   let C = null, K = null, run = 0, panel = null;
+  let pal = false; // 단짝과 같이 요리하기(단짝 방에서 왔다): 재료는 모두 있는 것으로 하고 꺼내지도 되돌리지도 않는다. 요리 판에 단짝이 같이 선다
   const HM = () => window.HomeLife;
+  const palInfo = () => (window.Pet && window.Pet.info ? window.Pet.info() : { src: '', name: '' });
+  const palName = () => palInfo().name || '단짝';
   const T = () => C.T();
   const tier = () => (window.Grow ? window.Grow.tier() : 0);
-  const VER = '2';
+  const VER = '3';
   const FIRST_STAR = 3; // 처음 만든 요리에만. 바꾸면 SAY.first 도 고친다
 
   // ── 살 수 있는 재료(별 5~10개). farm 인 것은 농장·숲에서 모은 것을 먼저 쓰고, 없을 때만 산다. 산 것은 부엌 선반(pantry)에만 두고 팔 수는 없다 ──
@@ -166,7 +169,9 @@
   const ORD = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째', '열한째', '열두째', '열셋째', '열넷째'];
 
   const SAY = {
-    ask: '무엇을 만들까요? 재료가 모자라면 그 자리에서 살 수 있어요.', fridge: '냉장고와 선반이에요. 농장에서 거둔 것과 산 재료가 있어요.',
+    ask: '무엇을 만들까요? 재료가 모자라면 그 자리에서 살 수 있어요.',
+    palAsk: '단짝이랑 같이 요리해요! 재료는 다 있어요. 무엇을 만들까요?', palStop: '요리를 멈췄어요. 다음에 단짝이랑 또 해요.',
+    palCheer: ['잘한다!', '나도 해 볼래!', '냄새 좋다!', '우와, 맛있겠다!', '같이 하니까 재밌어!'], fridge: '냉장고와 선반이에요. 농장에서 거둔 것과 산 재료가 있어요.',
     short: '별이 조금 모자라요. 조금 더 모아서 다시 와요.', where: (w) => `이건 살 수 없어요. ${w}.`, need: '꼭 필요한 것만 사요. 농장에서 거둔 것은 공짜예요.',
     bought: (n) => `${n}${bat(n) ? '을' : '를'} 샀어요. 선반에 두었어요.`, fetch: '냉장고에서 재료를 꺼내 와요.', got: '재료를 다 꺼냈어요! 가스레인지 앞으로 가요.',
     start: (m) => `${m.name} 만들기를 시작해요. 차례대로 해 봐요.`, step: (i, s) => `${ORD[i] || `${i + 1}번째`}, ${s.say}.`, press: '단추를 여러 번 눌러요.',
@@ -213,7 +218,7 @@
     return it ? { id, name: it.name, icon: it.icon, art: it.art || `item_${id}` } : { id, name: id, icon: '🍽️' };
   }
   const pic = (id) => { const g = good(id); return C.pic(g.art, g.icon); };
-  const missing = (m) => Object.keys(m.need).filter((k) => stock(k) < m.need[k]).map((k) => ({ id: k, n: m.need[k] - stock(k) }));
+  const missing = (m) => (pal ? [] : Object.keys(m.need).filter((k) => stock(k) < m.need[k]).map((k) => ({ id: k, n: m.need[k] - stock(k) })));
   const canBuy = (id) => !!GOOD[id];
   const cost = (list) => list.reduce((s, x) => s + (GOOD[x.id] ? GOOD[x.id].price * x.n : 0), 0);
   const madeN = (id) => ck().made[id] || 0;
@@ -259,8 +264,11 @@
   function menu() {
     C.sfx('tap');
     const tr = tier(), list = RECIPES.filter((m) => !m.min || tr >= m.min).slice().sort((a, b) => a.lv - b.lv);
-    const cards = list.map((m) => { const miss = missing(m), ok = !miss.length; return `<button class="vl-rec ck-rec${ok ? ' can' : ''}" data-ckm="${m.id}"><span class="vl-rec-pic">${C.pic(m.art, m.icon)}</span><b>${m.name}${m.fest ? ` <small class="ck-fest">${m.fest}</small>` : ''}</b><div class="vl-needs">${Object.keys(m.need).map((k) => `<span class="${stock(k) >= m.need[k] ? 'ok' : 'no'}">${pic(k)} ${Math.min(stock(k), m.need[k])}/${m.need[k]}</span>`).join('')}</div>${madeN(m.id) ? `<i class="ck-made">${madeN(m.id)}번</i>` : ''}<u class="ck-lv">${'★'.repeat(m.lv)}</u></button>`; }).join('');
-    C.overlay(`<h2>🍳 무엇을 만들까요?</h2><div class="vl-recs ck-recs">${cards}</div><div class="vl-row center"><button class="big-btn" data-ckpan>🧊 냉장고 보기</button><button class="big-btn go" data-ckshop>🛒 재료 사기</button></div><p class="vl-sub">★ 은 어려운 정도예요. 어느 것이든 해 볼 수 있어요. 재료가 모자라면 눌러서 살 수 있어요.</p>`, (e) => {
+    const cards = list.map((m) => { const miss = missing(m), ok = !miss.length; return `<button class="vl-rec ck-rec${ok ? ' can' : ''}" data-ckm="${m.id}"><span class="vl-rec-pic">${C.pic(m.art, m.icon)}</span><b>${m.name}${m.fest ? ` <small class="ck-fest">${m.fest}</small>` : ''}</b><div class="vl-needs">${Object.keys(m.need).map((k) => (pal ? `<span class="ok">${pic(k)} ${m.need[k]}</span>` : `<span class="${stock(k) >= m.need[k] ? 'ok' : 'no'}">${pic(k)} ${Math.min(stock(k), m.need[k])}/${m.need[k]}</span>`)).join('')}</div>${madeN(m.id) ? `<i class="ck-made">${madeN(m.id)}번</i>` : ''}<u class="ck-lv">${'★'.repeat(m.lv)}</u></button>`; }).join('');
+    const head = pal ? `<h2>🐾 ${esc(palName())}${bat(palName()) ? '이' : ''}랑 무엇을 만들까요?</h2>` : '<h2>🍳 무엇을 만들까요?</h2>';
+    const foot = pal ? `<p class="vl-sub">★ 은 어려운 정도예요. 단짝과 같이 할 때는 재료가 모두 있어요. 마음에 드는 요리를 골라요!</p>`
+      : '<div class="vl-row center"><button class="big-btn" data-ckpan>🧊 냉장고 보기</button><button class="big-btn go" data-ckshop>🛒 재료 사기</button></div><p class="vl-sub">★ 은 어려운 정도예요. 어느 것이든 해 볼 수 있어요. 재료가 모자라면 눌러서 살 수 있어요.</p>';
+    C.overlay(`${head}<div class="vl-recs ck-recs">${cards}</div>${foot}`, (e) => {
       if (e.target.closest('[data-ckpan]')) { C.sfx('tap'); return pantrySheet('cook'); }
       if (e.target.closest('[data-ckshop]')) { C.sfx('tap'); return shopSheet(null, menu); }
       const b = e.target.closest('[data-ckm]'); if (!b) return;
@@ -268,7 +276,7 @@
       if (miss.length) { C.sfx('pop'); if (miss.some((x) => x.id === 'fish') && !canBuy('fish')) C.say(SAY.noFish); return shopSheet(m, () => menu()); }
       C.sfx('good'); begin(m);
     });
-    C.later(300, () => C.say(SAY.ask));
+    C.later(300, () => C.say(pal ? SAY.palAsk : SAY.ask));
   }
   /** 걸어서 그것 앞에 가는 것을 기다린다 */
   const wait = (ms) => new Promise((r) => C.later(ms, r));
@@ -291,7 +299,7 @@
     C.tell(SAY.fetch);
     await arrive('hm_fridge');
     if (my !== run) return;
-    Object.keys(m.need).forEach((k) => take(k, m.need[k]));
+    if (!pal) Object.keys(m.need).forEach((k) => take(k, m.need[k]));
     C.api.persist();
     const p = C.W().hero(); C.W().burst(p.x, p.y - 120, 10, ['#ffe08a', '#fff', '#bfe8ff']); C.W().float(p.x, p.y - 170, Object.keys(m.need).map((k) => good(k).icon).join(' '), '#fff');
     C.sfx('pop'); C.tell(SAY.got);
@@ -322,7 +330,7 @@
       <div class="ck-kitchen ckh-kit">
         <div class="ck-steps"><b class="ck-name">${esc(d.name)}</b>${steps.map((s, i) => `<span class="ck-step"><i>${i + 1}</i>${s.t === 'add' ? `${IG[s.k].e} ${IG[s.k].n}` : `${s.icon} ${s.short}`}</span>`).join('')}</div>
         <div class="ck-main">
-          <div class="ck-left"><div class="ckh-hero"><img src="${heroSrc()}" alt="" draggable="false"><svg class="ckh-hat" viewBox="0 0 60 44"><path d="M9 30Q0 12 18 12Q21 2 30 6Q39 2 42 12Q60 12 51 30Z" fill="#fff" stroke="#d9d2c6" stroke-width="2.5"/><rect x="11" y="28" width="38" height="12" rx="4" fill="#fff" stroke="#d9d2c6" stroke-width="2.5"/></svg><svg class="ckh-apron" viewBox="0 0 100 160"><path d="M30 40Q50 32 70 40L74 150Q50 158 26 150Z" fill="#ff9fc0" stroke="#e46f98" stroke-width="3"/><path d="M38 40V18H62V40" fill="none" stroke="#e46f98" stroke-width="3"/><circle cx="50" cy="100" r="9" fill="#fff" fill-opacity=".7"/></svg></div>
+          <div class="ck-left">${pal && palInfo().src ? `<div class="ckh-pal"><img src="${palInfo().src}" alt="" draggable="false"><span class="ckh-pal-say" hidden></span></div>` : ''}<div class="ckh-hero"><img src="${heroSrc()}" alt="" draggable="false"><svg class="ckh-hat" viewBox="0 0 60 44"><path d="M9 30Q0 12 18 12Q21 2 30 6Q39 2 42 12Q60 12 51 30Z" fill="#fff" stroke="#d9d2c6" stroke-width="2.5"/><rect x="11" y="28" width="38" height="12" rx="4" fill="#fff" stroke="#d9d2c6" stroke-width="2.5"/></svg><svg class="ckh-apron" viewBox="0 0 100 160"><path d="M30 40Q50 32 70 40L74 150Q50 158 26 150Z" fill="#ff9fc0" stroke="#e46f98" stroke-width="3"/><path d="M38 40V18H62V40" fill="none" stroke="#e46f98" stroke-width="3"/><circle cx="50" cy="100" r="9" fill="#fff" fill-opacity=".7"/></svg></div>
             <div class="ck-spot"><div class="ck-pot ${d.pot}"><div class="ck-fire">🔥🔥🔥</div><svg class="ck-scene" viewBox="-100 -100 200 200"></svg><div class="ck-steam"><i></i><i></i><i></i></div>${C.pic(d.art, d.icon).replace('<img ', '<img class="ck-final" hidden ').replace('<span ', '<span class="ck-final" hidden ')}</div></div></div>
           <div class="ck-right">
             <button class="ck-say"><i class="ck-num"></i><span></span><em>🔊</em></button>
@@ -343,7 +351,11 @@
     const gauge = (k) => { const g = $('.ck-gauge i', act); if (g) g.style.width = `${Math.max(0, Math.min(1, k)) * 100}%`; };
     const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
     const bob = () => { heroEl.classList.remove('go'); heroEl.getBoundingClientRect(); heroEl.classList.add('go'); };
-    box.addEventListener('click', (e) => { if (e.target.closest('[data-ckx]')) { C.sfx('tap'); closePanel(); C.tell('요리를 멈췄어요. 꺼낸 재료는 냉장고에 다시 넣었어요.'); Object.keys(d.need).forEach((k) => { if (k !== 'fish') ck().pantry[k] = (ck().pantry[k] || 0) + d.need[k]; else ck().pantry.fish = (ck().pantry.fish || 0) + d.need[k]; }); C.api.persist(); } });
+    const palEl = $('.ckh-pal', box);
+    let palT = 0;
+    /** 단짝이 옆에서 폴짝 뛰며 한마디 한다(글로만 — 해설과 겹치지 않게) */
+    const palCheer = (t) => { if (!palEl) return; const b = $('.ckh-pal-say', palEl); b.textContent = t || SAY.palCheer[Math.floor(Math.random() * SAY.palCheer.length)]; b.hidden = false; palEl.classList.remove('go'); palEl.getBoundingClientRect(); palEl.classList.add('go'); clearTimeout(palT); palT = setTimeout(() => { b.hidden = true; }, 1800); };
+    box.addEventListener('click', (e) => { if (e.target.closest('[data-ckx]')) { C.sfx('tap'); closePanel(); if (pal) return C.tell(SAY.palStop); C.tell('요리를 멈췄어요. 꺼낸 재료는 냉장고에 다시 넣었어요.'); Object.keys(d.need).forEach((k) => { if (k !== 'fish') ck().pantry[k] = (ck().pantry[k] || 0) + d.need[k]; else ck().pantry.fish = (ck().pantry.fish || 0) + d.need[k]; }); C.api.persist(); } });
 
     function show() {
       const s = step();
@@ -372,6 +384,7 @@
     function next() {
       if (!alive()) return;
       C.sfx('good'); sc.cool(); si++;
+      if (pal && si < steps.length && si % 2 === 0) palCheer();
       if (si < steps.length) { show(); return; }
       busy = true; chips.forEach((c) => { c.classList.add('done'); c.classList.remove('on'); });
       after(600, finish);
@@ -471,6 +484,7 @@
       qmiss++; o.classList.add('no'); C.sfx('nope'); C.FX().shake(o); say(`${s.why} ${SAY.qTry}`);
     }
     function finish() {
+      palUntil = 0;
       const s = ck(), h = hm(), first = !s.first[d.id];
       s.made[d.id] = (s.made[d.id] || 0) + 1; s.first[d.id] = 1; s.day.n = (s.day.n || 0) + 1;
       h.meals[d.id] = (h.meals[d.id] || 0) + 1;
@@ -481,9 +495,10 @@
       C.api.persist(); C.hud(); C.refresh();
       C.sfx('fanfare'); C.api.confetti(40);
       say([SAY.done(d), d.fact].concat(first ? [SAY.first] : []));
-      const pal = window.Buddy && window.Buddy.has();
+      const hasPal = window.Buddy && window.Buddy.has();
+    if (pal) palCheer('맛있겠다! 같이 먹자!');
       $('.ck-right', box).innerHTML = `<div class="ckh-fin"><h2>${esc(d.name)} 완성!</h2><span class="ckh-dish">${C.pic(d.art, d.icon)}</span><p>${miss ? '차례대로 끝까지 잘 만들었어요.' : '한 번도 안 틀리고 만들었어요! 👑'}</p><p class="ckh-fact">${esc(d.fact)}</p>${first ? `<p class="play-prize">⭐ 처음 만든 요리! 별 ${FIRST_STAR}개</p>` : ''}
-        <div class="play-btns ckh-btns"><button class="big-btn go" data-ckf="eat">🍽️ 식탁에서 먹기</button>${pal ? '<button class="big-btn" data-ckf="share">🐾 단짝과 나눠 먹기</button>' : ''}<button class="big-btn ghost" data-ckf="keep">🧊 넣어 두기</button></div></div>`;
+        <div class="play-btns ckh-btns">${pal && hasPal ? '<button class="big-btn go" data-ckf="share">🐾 단짝과 나눠 먹기</button><button class="big-btn" data-ckf="eat">🍽️ 식탁에서 먹기</button>' : `<button class="big-btn go" data-ckf="eat">🍽️ 식탁에서 먹기</button>${hasPal ? '<button class="big-btn" data-ckf="share">🐾 단짝과 나눠 먹기</button>' : ''}`}<button class="big-btn ghost" data-ckf="keep">🧊 넣어 두기</button></div></div>`;
       $('.ck-left', box).classList.add('fin');
       box.querySelectorAll('[data-ckf]').forEach((b) => b.addEventListener('click', () => {
         const k = b.dataset.ckf; C.sfx('tap'); closePanel();
@@ -510,8 +525,10 @@
 
   // ── 바깥에서 부르는 것 ──
   /** home.js 의 요리하기 — 집 안을 걸어 다니는 그곳(C)을 받는다 */
-  function open(c) { init(c); menu(); }
-  function pantry(c) { init(c); pantrySheet('fridge'); }
+  // 단짝과 요리하러 왔다가 손부터 씻으러 갔으면, 다시 가스레인지를 눌러도 단짝과 같이 하는 요리로 이어진다(10분)
+  let palUntil = 0;
+  function open(c, o) { init(c); if (o && o.pal) palUntil = Date.now() + 600000; pal = Date.now() < palUntil && !!(window.Buddy && window.Buddy.has()); menu(); }
+  function pantry(c) { init(c); pal = false; pantrySheet('fridge'); }
   function init(c) {
     if (C) return;
     C = c;

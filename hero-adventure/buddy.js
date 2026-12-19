@@ -1149,7 +1149,7 @@
     if (k === 'bdinv') return C.tell(`${PLACE[b.day.inv.to]}에서 단짝이 기다리고 있어요.`);
     if (k === 'bdover') return C.tell(L.overAsk);
   }
-  const NEEDS_HOME = ['feed', 'sleep', 'wash', 'potty'];
+  const NEEDS_HOME = ['feed', 'sleep', 'wash', 'potty', 'cook'];
   /** 단짝과 할 수 있는 일(단짝을 누르거나 위쪽 단추를 누르면 열린다) */
   function menu() {
     const p = P(), l = lv(), b = bd();
@@ -1167,7 +1167,9 @@
     C.later(300, () => C.say(p.asleep ? L.asleep : L.menu));
     return true;
   }
-  const START = { feed: feedStart, sleep: sleepStart, wash: washStart, play: playMenu, potty: pottyStart, sick: sickStart, album: albumOpen, wear: () => wardrobe(false), move: () => moveOffer(true), stay: stayToggle };
+  /** 단짝과 같이 요리하기 — 집 부엌의 요리 판(cook.js)을 단짝과 함께, 재료는 다 있는 것으로 연다 */
+  function cookStart() { const H = window.HomeLife; if (H && H._do && H._do.cookPal) H._do.cookPal(); }
+  const START = { cook: cookStart, feed: feedStart, sleep: sleepStart, wash: washStart, play: playMenu, potty: pottyStart, sick: sickStart, album: albumOpen, wear: () => wardrobe(false), move: () => moveOffer(true), stay: stayToggle };
   /** 단짝을 집에서 쉬게 하거나 다시 데리고 다닌다(따라다니는 게 불편할 때) */
   function stayToggle() { const b = bd(); b.stay = !b.stay; C.api.persist(); C.sfx(b.stay ? 'pop' : 'good'); stayFix(); C.refresh(); C.tell(b.stay ? L.stayOn : L.stayOff); }
   /** 집 욕실 변기를 눌렀을 때(home.js): 유아 단짝이 쉬가 마려우면 같이 간다. 했으면 true */
@@ -1182,7 +1184,19 @@
     START[k]();
   }
   /** 다른 화면(단짝 방)에서 넘어왔다: 마을이 열리면 이어서 한다 */
-  function ask(k) { want = k; C.later(900, () => { const w = want; want = null; if (w) care(w); }); }
+  // 마을을 처음 열 때는 늦게 받는 파일을 내려받느라 C.later 예약이 모두 취소된다 → 마을이 다 열릴 때까지 직접 기다렸다가 한다(최대 15초)
+  function ask(k) {
+    want = k;
+    const t0 = Date.now();
+    const go = () => {
+      if (want !== k) return;
+      const town = document.querySelector('#town.active'), world = document.querySelector('#townWorld');
+      if (!town) { want = null; return; } // 마을을 떠났다
+      if (!C || !world || world.hidden || !C.area()) { if (Date.now() - t0 < 15000) setTimeout(go, 300); else want = null; return; }
+      want = null; care(k);
+    };
+    setTimeout(go, 900);
+  }
   /** 그곳에 들어섰다(village.js 의 loadArea) */
   function enter(area) {
     if (!C) return;

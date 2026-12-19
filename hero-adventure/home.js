@@ -525,9 +525,11 @@
   }
   /** 부엌 요리(cook.js: 재료를 꺼내 손수 만들고, 모자란 재료는 별로 산다)는 처음 쓸 때 받아 온다. 못 받으면 예전의 간단한 요리로 */
   let ckLoad = null;
-  function cookJs() { if (window.Cook) return Promise.resolve(true); if (!ckLoad) ckLoad = new Promise((res) => { const s = document.createElement('script'); s.src = 'cook.js?v=1'; s.onload = () => res(!!window.Cook); s.onerror = () => res(false); document.head.appendChild(s); }); return ckLoad; }
+  function cookJs() { if (window.Cook) return Promise.resolve(true); if (!ckLoad) ckLoad = new Promise((res) => { const s = document.createElement('script'); s.src = 'cook.js?v=2'; s.onload = () => res(!!window.Cook); s.onerror = () => res(false); document.head.appendChild(s); }); return ckLoad; }
   function fridge() { cookJs().then((ok) => (ok ? window.Cook.pantry(C) : fridge0())); }
   function cook() { cookJs().then((ok) => (ok ? window.Cook.open(C) : cook0())); }
+  /** 단짝과 같이 요리하기(단짝 방의 단추 → buddy.js): 재료는 모두 있는 것으로 하고 요리 판에 단짝이 같이 선다 */
+  function cookPal() { cookJs().then((ok) => (ok ? window.Cook.open(C, { pal: 1 }) : cook0())); }
   function fridge0() {
     C.sfx('tap');
     const t = C.T(), ids = C.ITEMS.map((c) => c.id).filter((id) => stock(id)), h = hm();
@@ -1051,6 +1053,6 @@
     init, area, ents, sky, enter, leave, arrived, chips, chipTap, mapSpots, back, lines, parentHtml, parentDraw, villageEnts, yardClear, extSheet, rev, editStart, editEnd,
     ROOMS, PAPER, FLOOR, CURT, NEW_FURN, MEALS, SAFE, FORMS, EXT, YARD, SAYH, catalog,
     get editing() { return editing; },
-    _hm: hm, _ask: ask, _place: place, _shop: shop, _houseCanvas: houseCanvas, _drawInside: drawInside, _drawOutside: drawOutside, _sel: (k) => { sel = k; }, _do: { wash, teeth, bath, eat, cook, tidy, water, read, feed, invite, photos, sleep, basin, fridge, guestPlay },
+    _hm: hm, _ask: ask, _place: place, _shop: shop, _houseCanvas: houseCanvas, _drawInside: drawInside, _drawOutside: drawOutside, _sel: (k) => { sel = k; }, _do: { wash, teeth, bath, eat, cook, cookPal, tidy, water, read, feed, invite, photos, sleep, basin, fridge, guestPlay },
   };
 })();

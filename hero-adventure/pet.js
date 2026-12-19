@@ -18,6 +18,9 @@
   // 밥이 모자라도 GROW_LATE 일이 지나면 자란다 (늦어도 한 달).
   const GROW_DAY = 7, GROW_LATE = 10;
   const MEALS = [0, 12, 16, 20]; // 이 단계에서 먹어야 하는 밥 (유아·어린이·청소년)
+  // 2026-12-20 사용자 지시: 단짝은 유아까지만 자란다(어린이·청소년·성인으로 크지 않는다). 예전에 더 자란 단짝도 유아로 돌아온다.
+  // 위의 단계 규칙·그림·대사는 그대로 두었다 — MAX_STAGE 를 4 로 되돌리면 예전처럼 자라 독립한다.
+  const MAX_STAGE = 1;
   const LEAVE_DAY = 3; // 성인이 되고 이만큼(날) 지나면 독립한다
   const GONE_MAX = 30; // 독립한 단짝을 이만큼까지 기억한다
   const TALL = [0.56, 0.5, 0.62, 0.76, 0.92]; // 방 높이에 견준 키
@@ -66,6 +69,8 @@
   ];
   const SAY = {
     pick: '어떤 알을 키워 볼까요? 마음에 드는 알을 골라 보세요!',
+    swap: '어떤 단짝과 지내 볼까요? 지금 단짝은 쉬고 있다가 다시 만날 수 있어요.',
+    swapped: '다시 만났어요! 단짝이 반가워해요.',
     tap: '알을 톡톡 두드려서 아기를 깨워 주세요!',
     born: '우와, 알에서 아기가 태어났어요! 밥도 주고 놀아 주면서 잘 돌봐 주세요.',
     mosq: '앗, 모기가 나타났어요! 손으로 탁 눌러서 모기채로 잡아 주세요!',
@@ -135,9 +140,10 @@
   const lookStage = (p) => (p && p.stage === 1 ? 2 : p ? p.stage : 0);
   const stageDays = (p, now = Date.now()) => (now - (p.stageAt || p.born)) / DAY; // 이 단계가 된 지 며칠
   const mealsLeft = (p) => Math.max(0, MEALS[p.stage] - (p.meals || 0)); // 자라려면 더 먹어야 하는 밥
-  const canGrow = (p, now = Date.now()) => p.stage >= 1 && p.stage < 4 && (stageDays(p, now) >= GROW_LATE || (stageDays(p, now) >= GROW_DAY && !mealsLeft(p)));
+  const canGrow = (p, now = Date.now()) => p.stage >= 1 && p.stage < MAX_STAGE && (stageDays(p, now) >= GROW_LATE || (stageDays(p, now) >= GROW_DAY && !mealsLeft(p)));
   /** 다음 단계까지 얼마나 왔는지(0~1). 지난 날과 먹은 밥 가운데 덜 찬 쪽을 따른다. 성인은 독립하는 날까지 */
   const growRate = (p, now = Date.now()) => {
+    if (p.stage >= MAX_STAGE && MAX_STAGE < 4) return 1;
     if (p.stage >= 4) return clamp((now - (p.adultAt || now)) / (LEAVE_DAY * DAY), 0, 1);
     if (canGrow(p, now)) return 1;
     return clamp(Math.min(stageDays(p, now) / GROW_DAY, (p.meals || 0) / MEALS[p.stage]), 0, 1);
@@ -175,6 +181,8 @@
       STATS.forEach((s) => { p.st[s.id] = Math.max(p.st[s.id], 45); });
       if (p.asleep) { p.asleep = 0; p.st.rest = 100; }
     }
+    // 유아보다 더 자란 단짝(예전 저장)은 유아로 돌아온다. 걸음마는 뗀 것으로 둔다
+    if (p.born && p.stage > MAX_STAGE) { p.stage = MAX_STAGE; p.stageAt = now; p.adultAt = 0; p.meals = 0; if (!p.walked) p.walked = now; api.persist(); }
     // 예전 저장: 다 자란 단짝은 오늘부터 독립할 날을, 유아는 태어난 날부터·더 자란 단짝은 오늘부터 한 주를 센다 (다음에 와도 이어 세게 바로 적어 둔다)
     if ((p.stage === 4 && !p.adultAt) || !p.stageAt) {
       if (p.stage === 4 && !p.adultAt) p.adultAt = now;
@@ -238,6 +246,7 @@
     $('#pet').classList.toggle('night', !!(p && p.asleep));
     $('#pet').classList.toggle('picking', !p);
     $('#petChip').hidden = !(p && p.born);
+    $('#petSwap').hidden = !p;
     $('#petStats').hidden = !(p && p.born);
     if (!p) return renderEggs();
     if (!p.born) return renderEgg();
@@ -359,7 +368,7 @@
       // 돌보기는 이 방에서 내 캐릭터가 단짝과 같이 한다(petroom.js)
       const l = window.Buddy ? window.Buddy.lvOf(p) : 1;
       setBar((needIcon ? barBtn('care:need', needIcon, window.PetNeeds.name(p), 'glow') : '') + barBtn('care:feed', l ? '🍚' : '🍼', l >= 2 ? '같이 밥 먹기' : '밥 주기', low.id === 'food' && sad ? 'glow' : '') + barBtn('care:play', '🧸', '놀아 주기', low.id === 'fun' && sad ? 'glow' : '')
-        + barBtn('care:wash', '🛁', l >= 2 ? '같이 씻기' : '씻기기', low.id === 'clean' && sad ? 'glow' : '') + barBtn('care:sleep', '🌙', l >= 4 ? '잘 자 인사' : '재우기', low.id === 'rest' && sad ? 'glow' : '') + barBtn('shop', '🎁', '선물 가게'));
+        + barBtn('care:wash', '🛁', l >= 2 ? '같이 씻기' : '씻기기', low.id === 'clean' && sad ? 'glow' : '') + barBtn('care:sleep', '🌙', l >= 4 ? '잘 자 인사' : '재우기', low.id === 'rest' && sad ? 'glow' : '') + barBtn('home:cook', '🍳', '같이 요리하기') + barBtn('shop', '🎁', '선물 가게'));
       if (p.missed) { p.missed = 0; api.persist(); said = ''; caption('back'); joy('보고 싶었어!', 14); }
       else if (p.poop) caption('poop');
       else if (p.found) caption('found');
@@ -476,6 +485,55 @@
     inp.addEventListener('focus', () => inp.select());
     inp.addEventListener('input', () => inp.classList.remove('need'));
     api.speak(SAY.name);
+  }
+
+  // ── 단짝 바꾸기 ────────────────────────────────────────────
+  // 다섯 단짝 가운데 다른 단짝과 지낼 수 있다. 지금 단짝은 save.petBox[종류] 에 그대로(이름·자란 날·배부름까지) 쉬고 있다가,
+  // 다시 고르면 그대로 돌아온다. 처음 고르는 단짝은 새 알에서 시작한다. 방 선물(gifts)은 방에 남아 누구와 지내든 같이 쓴다.
+  function openSwap() {
+    const p = P(), sv = api.save(), box = sv.petBox || {};
+    if (job || mode !== 'idle' || (window.PetRoom && window.PetRoom.busy)) { S().sfx('pop'); return; }
+    const cards = Object.keys(api.MASCOTS).map((k) => {
+      const cur = p && p.kind === k, kept = box[k], q = cur ? p : kept;
+      const born = q && q.born;
+      const name = q ? (born ? petName(q) : nameOf(k)) : nameOf(k);
+      const tag = cur ? '<em class="on">지금 단짝</em>' : kept ? `<em class="price">${born ? `${STAGES[Math.min(q.stage, MAX_STAGE)]} · 다시 만나기` : '알 · 다시 만나기'}</em>` : '<em class="price">🥚 새 알</em>';
+      return `<button class="hat-card pet-swap-card${cur ? ' on' : ''}" data-swap="${k}"${cur ? ' disabled' : ''}><span class="gift-pic"><img src="${artOf(k, born ? lookStage(q) : 0)}" alt="" draggable="false"></span><b>${esc(name)}</b>${tag}</button>`;
+    }).join('');
+    api.openModal(`<h2>🔄 단짝 바꾸기</h2>
+      <p class="sub">다른 단짝과 지내 볼까요? 지금 단짝은 쉬고 있다가, 다시 고르면 그대로 돌아와요.</p>
+      <div class="hat-grid gift-grid pet-swap">${cards}</div>
+      <div class="btns"><button class="big-btn" data-act="close">그대로 지낼래</button></div>`, { close: () => { api.closeModal(); api.hush(); } }, 'wide has-back');
+    api.speak(SAY.swap);
+    $('#sheet .pet-swap').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-swap]');
+      if (!b || b.disabled) return;
+      swapTo(b.dataset.swap);
+    });
+  }
+  function swapTo(kind) {
+    const sv = api.save(), cur = P(), now = Date.now();
+    const box = sv.petBox = sv.petBox || {};
+    const gifts = cur ? cur.gifts.slice() : (sv.petGifts || []).slice();
+    if (cur) { cur.asleep = 0; cur.woke = false; box[cur.kind] = cur; }
+    const back = box[kind];
+    delete box[kind];
+    if (back) {
+      // 쉬는 동안은 배고프거나 지치지 않는다: 지금부터 다시 센다
+      Object.assign(back, { gifts, last: now, seen: now, asleep: 0, woke: false, ev: null, evAt: now + 90000, missed: 0 });
+      sv.pet = back;
+    } else {
+      sv.petGifts = gifts;
+      sv.pet = null;
+    }
+    api.persist();
+    api.closeModal(); api.hush();
+    if (!back) { pickEgg(kind); } // 새 알(pickEgg 가 저장·다시 그리기까지 한다)
+    if (window.PetRoom) window.PetRoom.cancel();
+    leave(); enter();
+    S().sfx('good');
+    const p = P();
+    setTimeout(() => { if (active) caption(p && p.born ? 'swapped' : 'tap'); }, 600);
   }
 
   // ── 방 안에서 하는 짓 ──────────────────────────────────────
@@ -683,7 +741,8 @@
   /** 이름표 옆: 단계·며칠째·먹은 밥. 한 주가 지났는데 밥이 모자라면 몇 번 더 먹어야 하는지 알려 준다 */
   function refreshGrow() {
     const p = P();
-    $('#petStageName').textContent = p.stage >= 4 ? `${stageName(p)} · ${dayOf(p)}일째`
+    $('#petGrow').parentNode.hidden = p.stage >= MAX_STAGE;
+    $('#petStageName').textContent = p.stage >= MAX_STAGE ? `${stageName(p)} · ${dayOf(p)}일째`
       : stageDays(p) >= GROW_DAY && mealsLeft(p) ? `🍚 ${mealsLeft(p)}번 더 먹으면 ${STAGES[p.stage + 1]}`
         : `${stageName(p)} · ${dayOf(p)}일째 · 🍚 ${Math.min(p.meals || 0, MEALS[p.stage])}/${MEALS[p.stage]}`;
     $('#petGrow').style.width = `${growRate(p) * 100}%`;
@@ -905,6 +964,7 @@
     if (t.closest('[data-find]')) return collect(t.closest('[data-find]'));
     if (t.closest('[data-toy]')) return playToy(t.closest('[data-toy]'));
     if (t.closest('#petChip')) { S().sfx('tap'); return askName(); }
+    if (t.closest('#petSwap')) { S().sfx('tap'); return openSwap(); }
     if (t.id === 'petStage') return come(e);
     if (!btn) return;
     const act = btn.dataset.pet;

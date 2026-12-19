@@ -1266,6 +1266,10 @@ p { margin: 0; }
 .pet-itch.hit { animation: pet-scratch .22s ease-out; }
 @keyframes pet-scratch { 50% { transform: scale(1.35) rotate(12deg); } }
 .pet-chip { cursor: pointer; }
+.pet-swap-btn { min-height: 46px; padding: 2px 14px; border: 3px solid #fff; border-radius: 18px; background: linear-gradient(#fffdf6, #f6ead0); box-shadow: var(--shadow); font: inherit; font-size: 17px; color: #6b4a2f; cursor: pointer; white-space: nowrap; }
+.pet-swap-btn:active { translate: 0 1px; }
+.pet-swap .gift-pic img { height: 74px; width: auto; }
+.pet-swap-card[disabled] { opacity: 1; cursor: default; }
 .pet-chip:active { transform: translateY(2px); }
 .pet-pen { font-style: normal; font-size: 15px; margin-left: -4px; opacity: .8; }
 .pet-grown.naming { height: min(26vh, 150px); }
