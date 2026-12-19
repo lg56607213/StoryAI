@@ -621,6 +621,7 @@
       await PLAY[id]();
       Pet().played(); did('play'); bd().day.did[`p_${id}`] = 1; count(`p_${id}`);
       C.sfx('fanfare'); hearts(q); bg(hop(q, 24, 0.4)); C.tell(L.playDone); await wait(0.7);
+      if (window.PalQuiz) { const p = P(), info = Pet().info(); const shown = await window.PalQuiz.maybe({ store: bd(), persist: () => C.api.persist(), speak: (t) => C.api.speakBy(t, p.kind), sfx: (n) => C.sfx(n), src: info.src, name: info.name }); if (shown) { C.api.hush(); hearts(q); bg(hop(q, 24, 0.4)); } } // 가끔 단짝이 퀴즈를 낸다(palquiz.js)
     });
   }
   const PLAY = {

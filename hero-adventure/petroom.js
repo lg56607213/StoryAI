@@ -374,7 +374,15 @@
       await PLAY[x.id](q, ENG);
       H.played(); B().did('play'); B()._bd().day.did[`p_${x.id}`] = 1; B().count(`p_${x.id}`); api.persist();
       S().sfx('fanfare'); hearts(q); H.joy(''); say(L().playDone); await wait(0.7);
+      await quiz(); // 가끔 단짝이 퀴즈를 낸다(palquiz.js)
     });
+  }
+  /** 놀고 나서 가끔 단짝이 내는 퀴즈 — 맞히면 단짝이 폴짝 뛴다 */
+  async function quiz() {
+    if (!window.PalQuiz || !B()) return;
+    const p = P(), info = window.Pet.info();
+    const shown = await window.PalQuiz.maybe({ store: B()._bd(), persist: () => api.persist(), speak: (t) => api.speak(t, 'ko-KR', p.kind), sfx: (n) => S().sfx(n), src: info.src, name: info.name });
+    if (shown) { api.hush(); hop(me()); hearts(me()); await wait(0.4); }
   }
   const PLAY = {
     async peek(q) {

@@ -47,7 +47,7 @@ add('누가 모험을 떠날까요? 내 얼굴을 눌러 보세요!', 'narr');
 add('오늘도 와 줘서 고마워요! 출석 선물로 별 열 개를 받았어요.', 'narr'); // game.js 의 ATTEND
 add('별을 더 모으면 이 옷을 입을 수 있어요!', 'narr'); // game.js 의 SUIT_WANT
 // 단짝 키우기 (pet.js 의 SAY)
-require('../pet.js');
+require('../palquiz.js'); require('../pet.js');
 Object.values(window.Pet.SAY).forEach((t) => add(t, 'narr'));
 // 단짝이 방에서 직접 하는 말 (pet.js 의 TALK) — 단짝마다 자기 목소리로
 Object.keys(PALS).forEach((p) => Object.values(window.Pet.TALK).forEach((t) => addPal(t, p)));
@@ -71,6 +71,7 @@ SEC = 3; window.Village.lines().forEach((t) => add(t, 'narr'));
 window.Friends.palLines().forEach(([p, t]) => addPal(t, p));
 (window.VillageExt || []).forEach((m) => { if (m.palLines) m.palLines().forEach(([p, t]) => addPal(t, p)); }); // 친구 놀이(playkit · pg_games · gym · arcade · places)에서 친구 목소리로 읽는 말
 if (window.Places) window.Places.palLines().forEach(([p, t]) => addPal(t, p));
+if (window.PalQuiz) window.PalQuiz.palLines(Object.keys(PALS)).forEach(([p, t]) => addPal(t, p)); // 단짝 퀴즈(palquiz.js)
 // 단짝을 고를 때
 add('함께 모험할 단짝 친구를 골라 보세요! 친구를 누르면 자기소개를 해 줘요.', 'narr');
 Object.keys(PALS).forEach((p) => addPal(PALS[p].intro, p));
