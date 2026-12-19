@@ -20,6 +20,16 @@
   "pri": 1
  },
  {
+  "text": "어떤 단짝과 지내 볼까요? 지금 단짝은 쉬고 있다가 다시 만날 수 있어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다시 만났어요! 단짝이 반가워해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
   "text": "알을 톡톡 두드려서 아기를 깨워 주세요!",
   "speaker": "narr",
   "pri": 1
@@ -10230,6 +10240,16 @@
   "pri": 1
  },
  {
+  "text": "단짝이랑 같이 요리해요! 재료는 다 있어요. 무엇을 만들까요?",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "요리를 멈췄어요. 다음에 단짝이랑 또 해요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
   "text": "냉장고와 선반이에요. 농장에서 거둔 것과 산 재료가 있어요.",
   "speaker": "narr",
   "pri": 1
@@ -19805,7 +19825,7 @@
   "pri": 3
  },
  {
-  "text": "그네가 뒤로 갔을 때 발을 굴러요!",
+  "text": "주황 공이 초록색에 오면 발을 굴러요! 한가운데면 더 높이 올라가요.",
   "speaker": "narr",
   "pri": 3
  },
@@ -19820,7 +19840,7 @@
   "pri": 3
  },
  {
-  "text": "친구 뒤에서 살살 밀어 줘요. 그네가 돌아왔을 때 밀어요!",
+  "text": "친구 뒤에서 살살 밀어 줘요. 주황 공이 초록색에 오면 밀어요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -19971,6 +19991,21 @@
  },
  {
   "text": "이랴! 신나게 달렸어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "잘했어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "좋아요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "초록색에 왔을 때 눌러요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -36220,6 +36255,56 @@
   "pri": 3
  },
  {
+  "text": "가운데 막대가 쓰러지지 않게, 모래를 손가락으로 내 쪽으로 끌어와요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "내 차례예요! 모래를 끌어와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "막대가 흔들흔들해요. 아주 조금만 살살 가져와요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "모래를 아래로 쭉 끌어와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "살살 잘 가져왔어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "막대가 흔들흔들해요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "앗, 막대가 쓰러졌어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "막대가 쓰러졌어요! 괜찮아요, 다음엔 조금씩 가져와요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "끝까지 막대를 지켰어요! 조심조심 정말 잘했어요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "모래성 다 만들었으면 같이 막대 쓰러뜨리기 할래?",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
   "text": "지붕까지 올라갔어요!",
   "speaker": "narr",
   "pri": 3
@@ -36246,6 +36331,16 @@
  },
  {
   "text": "눈 감고 열까지!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "모래 더미 가운데에 막대가 꽂혀 있어요 내 차례에 모래를 손가락으로 내 쪽으로 끌어와요 막대를 쓰러뜨린 사람이 져요. 흔들흔들하면 조금만!",
   "speaker": "narr",
   "pri": 3
  },
@@ -37372,6 +37467,36 @@
   "pri": 3
  },
  {
+  "text": "내 차례! 살살 가져갈게.",
+  "speaker": "byeol",
+  "key": "o9mtvv",
+  "pri": 3
+ },
+ {
+  "text": "으, 떨린다… 아주 조금만!",
+  "speaker": "buri",
+  "key": "1b13lyq",
+  "pri": 3
+ },
+ {
+  "text": "부엉, 막대를 잘 보면서 가져가야 해!",
+  "speaker": "kkamnyang",
+  "key": "c5wfpr",
+  "pri": 3
+ },
+ {
+  "text": "내 차례! 듬뿍 가져가자!",
+  "speaker": "pado",
+  "key": "674eae",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 요만큼만 쏙!",
+  "speaker": "choco",
+  "key": "1m855xp",
+  "pri": 3
+ },
+ {
   "text": "내 차례! 살살 튕길게!",
   "speaker": "byeol",
   "key": "71nrmh",
@@ -37399,6 +37524,36 @@
   "text": "내 차례! 헤헤, 구슬아 나와라!",
   "speaker": "choco",
   "key": "o28wch",
+  "pri": 3
+ },
+ {
+  "text": "모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!",
+  "speaker": "byeol",
+  "key": "1ec29yp",
+  "pri": 3
+ },
+ {
+  "text": "모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!",
+  "speaker": "buri",
+  "key": "16601s0",
+  "pri": 3
+ },
+ {
+  "text": "모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!",
+  "speaker": "kkamnyang",
+  "key": "1r6qean",
+  "pri": 3
+ },
+ {
+  "text": "모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!",
+  "speaker": "pado",
+  "key": "18a56ja",
+  "pri": 3
+ },
+ {
+  "text": "모래성 막대 놀이 하자! 막대를 쓰러뜨리면 지는 거야!",
+  "speaker": "choco",
+  "key": "ijvtr8",
   "pri": 3
  },
  {
@@ -38116,6 +38271,12 @@
   "pri": 3
  },
  {
+  "text": "오늘 놀이터에서 막대 쓰러뜨리기 하자!",
+  "speaker": "byeol",
+  "key": "uvvj3s",
+  "pri": 3
+ },
+ {
   "text": "오늘 운동센터에서 농구 자유투 하자!",
   "speaker": "byeol",
   "key": "1cgi481",
@@ -38179,6 +38340,12 @@
   "text": "오늘 놀이터에서 구슬치기 하자!",
   "speaker": "buri",
   "key": "jmt140",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 막대 쓰러뜨리기 하자!",
+  "speaker": "buri",
+  "key": "1e1h1d5",
   "pri": 3
  },
  {
@@ -38248,6 +38415,12 @@
   "pri": 3
  },
  {
+  "text": "오늘 놀이터에서 막대 쓰러뜨리기 하자!",
+  "speaker": "kkamnyang",
+  "key": "1wniw5y",
+  "pri": 3
+ },
+ {
   "text": "오늘 운동센터에서 농구 자유투 하자!",
   "speaker": "kkamnyang",
   "key": "j4itov",
@@ -38311,6 +38484,12 @@
   "text": "오늘 놀이터에서 구슬치기 하자!",
   "speaker": "pado",
   "key": "1u0xnjq",
+  "pri": 3
+ },
+ {
+  "text": "오늘 놀이터에서 막대 쓰러뜨리기 하자!",
+  "speaker": "pado",
+  "key": "1885dj3",
   "pri": 3
  },
  {
@@ -38380,6 +38559,12 @@
   "pri": 3
  },
  {
+  "text": "오늘 놀이터에서 막대 쓰러뜨리기 하자!",
+  "speaker": "choco",
+  "key": "phqxql",
+  "pri": 3
+ },
+ {
   "text": "오늘 운동센터에서 농구 자유투 하자!",
   "speaker": "choco",
   "key": "1gc3n5g",
@@ -38419,6 +38604,2886 @@
   "text": "오늘 게임월드에서 관람차 하자!",
   "speaker": "choco",
   "key": "1d5ozws",
+  "pri": 3
+ },
+ {
+  "text": "사과가 두 개, 또 하나 더 생겼어. 모두 몇 개일까?",
+  "speaker": "byeol",
+  "key": "1gutdk7",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 두 개에 하나를 더하면? 손가락으로 세어 봐!",
+  "speaker": "byeol",
+  "key": "1mhm829",
+  "pri": 3
+ },
+ {
+  "text": "사탕이 다섯 개 있었는데 두 개를 먹었어. 몇 개 남았을까?",
+  "speaker": "byeol",
+  "key": "156vsf1",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯에서 둘을 빼 봐. 손가락 다섯 개 중에 두 개를 접어 봐!",
+  "speaker": "byeol",
+  "key": "9d2w0w",
+  "pri": 3
+ },
+ {
+  "text": "내 다리는 두 개, 친구 다리도 두 개! 모두 몇 개일까?",
+  "speaker": "byeol",
+  "key": "ryq8dt",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 둘 더하기 둘이야. 하나, 둘, 셋…",
+  "speaker": "byeol",
+  "key": "s9muh",
+  "pri": 3
+ },
+ {
+  "text": "강아지 다리는 몇 개일까?",
+  "speaker": "byeol",
+  "key": "1xig5p9",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞다리 두 개, 뒷다리 두 개!",
+  "speaker": "byeol",
+  "key": "1mhxbmq",
+  "pri": 3
+ },
+ {
+  "text": "거미 다리는 몇 개일까?",
+  "speaker": "byeol",
+  "key": "1k84fz8",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 강아지 다리보다 두 배나 많아!",
+  "speaker": "byeol",
+  "key": "1sk0cgs",
+  "pri": 3
+ },
+ {
+  "text": "손가락은 한 손에 몇 개일까?",
+  "speaker": "byeol",
+  "key": "25460x",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 한 손을 쫙 펴고 세어 봐!",
+  "speaker": "byeol",
+  "key": "1ys8lku",
+  "pri": 3
+ },
+ {
+  "text": "일, 이, 삼, 다음에 오는 숫자는 뭘까?",
+  "speaker": "byeol",
+  "key": "p6qttc",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일, 이, 삼, 그다음은?",
+  "speaker": "byeol",
+  "key": "xsk8wh",
+  "pri": 3
+ },
+ {
+  "text": "세 개와 다섯 개 중에 어느 쪽이 더 많을까?",
+  "speaker": "byeol",
+  "key": "1mwy45y",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯은 셋보다 뒤에 세는 수야.",
+  "speaker": "byeol",
+  "key": "1i3mztw",
+  "pri": 3
+ },
+ {
+  "text": "쿠키 네 개를 친구랑 똑같이 나누면 한 사람에 몇 개일까?",
+  "speaker": "byeol",
+  "key": "wfq7zd",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하나씩 번갈아 나눠 봐. 너 하나, 나 하나…",
+  "speaker": "byeol",
+  "key": "1iw2tzr",
+  "pri": 3
+ },
+ {
+  "text": "자동차 바퀴는 몇 개일까?",
+  "speaker": "byeol",
+  "key": "6bu4px",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞에 두 개, 뒤에 두 개!",
+  "speaker": "byeol",
+  "key": "1rksfpt",
+  "pri": 3
+ },
+ {
+  "text": "\"나비\"는 어떤 글자로 시작할까?",
+  "speaker": "byeol",
+  "key": "4vq3qm",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 나, 비! 처음 소리를 잘 들어 봐.",
+  "speaker": "byeol",
+  "key": "7mjrrd",
+  "pri": 3
+ },
+ {
+  "text": "\"기차\"의 첫 글자는 뭘까?",
+  "speaker": "byeol",
+  "key": "up6sg0",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 기, 차! 맨 앞 소리를 골라 봐.",
+  "speaker": "byeol",
+  "key": "sr0no3",
+  "pri": 3
+ },
+ {
+  "text": "\"사\"로 시작하는 것은 뭘까?",
+  "speaker": "byeol",
+  "key": "uqpva5",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 사아-과! 사로 시작하지?",
+  "speaker": "byeol",
+  "key": "1hc6hlw",
+  "pri": 3
+ },
+ {
+  "text": "크다의 반대말은 뭘까?",
+  "speaker": "byeol",
+  "key": "1kh8g5z",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코끼리는 크고, 개미는…?",
+  "speaker": "byeol",
+  "key": "1cbvfkv",
+  "pri": 3
+ },
+ {
+  "text": "뜨겁다의 반대말은 뭘까?",
+  "speaker": "byeol",
+  "key": "11dmkky",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 얼음을 만지면 어떤 느낌이야?",
+  "speaker": "byeol",
+  "key": "9pz9t",
+  "pri": 3
+ },
+ {
+  "text": "낮의 반대말은 뭘까?",
+  "speaker": "byeol",
+  "key": "cl98mp",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 해가 지면 찾아오는 때야.",
+  "speaker": "byeol",
+  "key": "1so9m5u",
+  "pri": 3
+ },
+ {
+  "text": "\"고마워\"라는 말은 언제 할까?",
+  "speaker": "byeol",
+  "key": "3raran",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 친구가 나에게 좋은 걸 해 줬을 때 하는 말이야.",
+  "speaker": "byeol",
+  "key": "ddcqwb",
+  "pri": 3
+ },
+ {
+  "text": "친구와 부딪혔을 때는 뭐라고 할까?",
+  "speaker": "byeol",
+  "key": "vdge09",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 내가 실수했을 때 하는 고운 말이야.",
+  "speaker": "byeol",
+  "key": "2o0pvk",
+  "pri": 3
+ },
+ {
+  "text": "바나나는 무슨 색일까?",
+  "speaker": "byeol",
+  "key": "12442u6",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 잘 익은 바나나를 떠올려 봐!",
+  "speaker": "byeol",
+  "key": "1m2yjui",
+  "pri": 3
+ },
+ {
+  "text": "하늘은 무슨 색일까?",
+  "speaker": "byeol",
+  "key": "1eshgf2",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 맑은 날 위를 올려다봐!",
+  "speaker": "byeol",
+  "key": "avi7jm",
+  "pri": 3
+ },
+ {
+  "text": "빨간색과 노란색을 섞으면 무슨 색이 될까?",
+  "speaker": "byeol",
+  "key": "1ygfemk",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 귤 같은 색이 돼!",
+  "speaker": "byeol",
+  "key": "1t886l7",
+  "pri": 3
+ },
+ {
+  "text": "세모는 꼭짓점이 몇 개일까?",
+  "speaker": "byeol",
+  "key": "1nwzuxa",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 세모, 이름에 숫자가 숨어 있어!",
+  "speaker": "byeol",
+  "key": "4cfha8",
+  "pri": 3
+ },
+ {
+  "text": "바퀴처럼 동글동글한 모양은 뭘까?",
+  "speaker": "byeol",
+  "key": "18cflv2",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 굴러가는 모양이야!",
+  "speaker": "byeol",
+  "key": "12ok5cq",
+  "pri": 3
+ },
+ {
+  "text": "창문이나 책은 어떤 모양일까?",
+  "speaker": "byeol",
+  "key": "3ph7m6",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모서리가 네 개 있어!",
+  "speaker": "byeol",
+  "key": "8sr997",
+  "pri": 3
+ },
+ {
+  "text": "\"음매\" 하고 우는 동물은 누구일까?",
+  "speaker": "byeol",
+  "key": "67oac2",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 우유를 주는 동물이야.",
+  "speaker": "byeol",
+  "key": "1f5y535",
+  "pri": 3
+ },
+ {
+  "text": "\"꿀꿀\" 하고 우는 동물은 누구일까?",
+  "speaker": "byeol",
+  "key": "17pnui",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코가 동그랗고 분홍색이야.",
+  "speaker": "byeol",
+  "key": "16bnx4y",
+  "pri": 3
+ },
+ {
+  "text": "알을 낳는 동물은 누구일까?",
+  "speaker": "byeol",
+  "key": "2yokw9",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 아침마다 꼬끼오 하고 울어!",
+  "speaker": "byeol",
+  "key": "68rudj",
+  "pri": 3
+ },
+ {
+  "text": "바다에 사는 동물은 누구일까?",
+  "speaker": "byeol",
+  "key": "1aenv32",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 헤엄을 아주 잘 쳐!",
+  "speaker": "byeol",
+  "key": "hf6dhv",
+  "pri": 3
+ },
+ {
+  "text": "하늘을 날 수 있는 동물은 누구일까?",
+  "speaker": "byeol",
+  "key": "bd2tra",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 날개가 있는 친구야!",
+  "speaker": "byeol",
+  "key": "1oat57",
+  "pri": 3
+ },
+ {
+  "text": "토끼가 좋아하는 먹이는 뭘까?",
+  "speaker": "byeol",
+  "key": "ok0wzt",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 주황색이고 길쭉한 채소야.",
+  "speaker": "byeol",
+  "key": "116uuvt",
+  "pri": 3
+ },
+ {
+  "text": "애벌레가 자라면 무엇이 될까?",
+  "speaker": "byeol",
+  "key": "10i0mh8",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 예쁜 날개가 생겨!",
+  "speaker": "byeol",
+  "key": "dfmpm",
+  "pri": 3
+ },
+ {
+  "text": "올챙이가 자라면 무엇이 될까?",
+  "speaker": "byeol",
+  "key": "1rpmlrd",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 개굴개굴 우는 친구야.",
+  "speaker": "byeol",
+  "key": "c9zxvk",
+  "pri": 3
+ },
+ {
+  "text": "눈이 펑펑 오는 계절은 언제일까?",
+  "speaker": "byeol",
+  "key": "1dkj57z",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 눈사람을 만들 수 있는 때야!",
+  "speaker": "byeol",
+  "key": "85k6zb",
+  "pri": 3
+ },
+ {
+  "text": "꽃이 활짝 피는 계절은 언제일까?",
+  "speaker": "byeol",
+  "key": "910q71",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 겨울이 지나고 따뜻해지면 와!",
+  "speaker": "byeol",
+  "key": "1bwveog",
+  "pri": 3
+ },
+ {
+  "text": "비가 그치고 하늘에 생기는 일곱 색깔은 뭘까?",
+  "speaker": "byeol",
+  "key": "16i2ocy",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 빨주노초파남보!",
+  "speaker": "byeol",
+  "key": "idfq8j",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹기 전에는 무엇을 할까?",
+  "speaker": "byeol",
+  "key": "14yaeks",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 손에 있는 세균을 없애야 해!",
+  "speaker": "byeol",
+  "key": "1v05u1",
+  "pri": 3
+ },
+ {
+  "text": "자기 전에 꼭 하는 것은 뭘까?",
+  "speaker": "byeol",
+  "key": "gcu715",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 이를 깨끗하게 해야 튼튼해!",
+  "speaker": "byeol",
+  "key": "1jyw80o",
+  "pri": 3
+ },
+ {
+  "text": "횡단보도는 신호등이 무슨 색일 때 건널까?",
+  "speaker": "byeol",
+  "key": "m2ul1i",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 초록 사람이 걸어가는 그림이 보일 때야.",
+  "speaker": "byeol",
+  "key": "1q8j3dl",
+  "pri": 3
+ },
+ {
+  "text": "모르는 사람이 같이 가자고 하면 어떻게 할까?",
+  "speaker": "byeol",
+  "key": "rk21yx",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모르는 사람은 따라가지 않아. 꼭 엄마 아빠께 말해!",
+  "speaker": "byeol",
+  "key": "1pki2vu",
+  "pri": 3
+ },
+ {
+  "text": "차에 타면 제일 먼저 무엇을 할까?",
+  "speaker": "byeol",
+  "key": "17fzor4",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 꽉 잡아 주는 띠가 있지?",
+  "speaker": "byeol",
+  "key": "i3ucb9",
+  "pri": 3
+ },
+ {
+  "text": "불이 나면 어떻게 할까?",
+  "speaker": "byeol",
+  "key": "1jttntw",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 연기를 마시지 않게, 얼른 밖으로!",
+  "speaker": "byeol",
+  "key": "1od56zb",
+  "pri": 3
+ },
+ {
+  "text": "이를 튼튼하게 하는 음식은 뭘까?",
+  "speaker": "byeol",
+  "key": "1bzvvla",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하얀 음료야. 뼈도 튼튼해져!",
+  "speaker": "byeol",
+  "key": "1xv8eh9",
+  "pri": 3
+ },
+ {
+  "text": "하루 중 해가 뜨는 때는 언제일까?",
+  "speaker": "byeol",
+  "key": "1l0nd6m",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일어나서 세수하는 때야!",
+  "speaker": "byeol",
+  "key": "b0mt3",
+  "pri": 3
+ },
+ {
+  "text": "아플 때는 어디에 갈까?",
+  "speaker": "byeol",
+  "key": "gpzau7",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 의사 선생님이 계신 곳이야.",
+  "speaker": "byeol",
+  "key": "fjgmhe",
+  "pri": 3
+ },
+ {
+  "text": "맞았어! 정말 똑똑하다!",
+  "speaker": "byeol",
+  "key": "11yfjm7",
+  "pri": 3
+ },
+ {
+  "text": "딩동댕! 최고야!",
+  "speaker": "byeol",
+  "key": "czxep",
+  "pri": 3
+ },
+ {
+  "text": "우와, 다 알고 있었구나!",
+  "speaker": "byeol",
+  "key": "1gndvyd",
+  "pri": 3
+ },
+ {
+  "text": "정답! 나랑 또 하자!",
+  "speaker": "byeol",
+  "key": "4ypa2d",
+  "pri": 3
+ },
+ {
+  "text": "우리 퀴즈 놀이 할래? 내가 문제 낼게!",
+  "speaker": "byeol",
+  "key": "h73uly",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 문제 하나 낼게! 맞혀 봐!",
+  "speaker": "byeol",
+  "key": "elrb5e",
+  "pri": 3
+ },
+ {
+  "text": "갑자기 퀴즈! 준비됐어?",
+  "speaker": "byeol",
+  "key": "foo4lz",
+  "pri": 3
+ },
+ {
+  "text": "정답은 반짝이는 거야! 다음엔 꼭 맞힐 수 있어!",
+  "speaker": "byeol",
+  "key": "11w8m9i",
+  "pri": 3
+ },
+ {
+  "text": "사과가 두 개, 또 하나 더 생겼어. 모두 몇 개일까?",
+  "speaker": "buri",
+  "key": "kcewly",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 두 개에 하나를 더하면? 손가락으로 세어 봐!",
+  "speaker": "buri",
+  "key": "1hrjj4",
+  "pri": 3
+ },
+ {
+  "text": "사탕이 다섯 개 있었는데 두 개를 먹었어. 몇 개 남았을까?",
+  "speaker": "buri",
+  "key": "se5158",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯에서 둘을 빼 봐. 손가락 다섯 개 중에 두 개를 접어 봐!",
+  "speaker": "buri",
+  "key": "yvnryp",
+  "pri": 3
+ },
+ {
+  "text": "내 다리는 두 개, 친구 다리도 두 개! 모두 몇 개일까?",
+  "speaker": "buri",
+  "key": "mk7iww",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 둘 더하기 둘이야. 하나, 둘, 셋…",
+  "speaker": "buri",
+  "key": "9u83g8",
+  "pri": 3
+ },
+ {
+  "text": "강아지 다리는 몇 개일까?",
+  "speaker": "buri",
+  "key": "vdz770",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞다리 두 개, 뒷다리 두 개!",
+  "speaker": "buri",
+  "key": "1765pcj",
+  "pri": 3
+ },
+ {
+  "text": "거미 다리는 몇 개일까?",
+  "speaker": "buri",
+  "key": "1ww4stx",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 강아지 다리보다 두 배나 많아!",
+  "speaker": "buri",
+  "key": "ulhxpp",
+  "pri": 3
+ },
+ {
+  "text": "손가락은 한 손에 몇 개일까?",
+  "speaker": "buri",
+  "key": "zgopps",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 한 손을 쫙 펴고 세어 봐!",
+  "speaker": "buri",
+  "key": "1190c0f",
+  "pri": 3
+ },
+ {
+  "text": "일, 이, 삼, 다음에 오는 숫자는 뭘까?",
+  "speaker": "buri",
+  "key": "wk9zvl",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일, 이, 삼, 그다음은?",
+  "speaker": "buri",
+  "key": "1xaifgg",
+  "pri": 3
+ },
+ {
+  "text": "세 개와 다섯 개 중에 어느 쪽이 더 많을까?",
+  "speaker": "buri",
+  "key": "1yosdmv",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯은 셋보다 뒤에 세는 수야.",
+  "speaker": "buri",
+  "key": "10759jp",
+  "pri": 3
+ },
+ {
+  "text": "쿠키 네 개를 친구랑 똑같이 나누면 한 사람에 몇 개일까?",
+  "speaker": "buri",
+  "key": "169ukew",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하나씩 번갈아 나눠 봐. 너 하나, 나 하나…",
+  "speaker": "buri",
+  "key": "122d0rq",
+  "pri": 3
+ },
+ {
+  "text": "자동차 바퀴는 몇 개일까?",
+  "speaker": "buri",
+  "key": "h05qfo",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞에 두 개, 뒤에 두 개!",
+  "speaker": "buri",
+  "key": "dfoqw0",
+  "pri": 3
+ },
+ {
+  "text": "\"나비\"는 어떤 글자로 시작할까?",
+  "speaker": "buri",
+  "key": "1vxs2jj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 나, 비! 처음 소리를 잘 들어 봐.",
+  "speaker": "buri",
+  "key": "13vvwm0",
+  "pri": 3
+ },
+ {
+  "text": "\"기차\"의 첫 글자는 뭘까?",
+  "speaker": "buri",
+  "key": "wo1qp",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 기, 차! 맨 앞 소리를 골라 봐.",
+  "speaker": "buri",
+  "key": "1pmbdsy",
+  "pri": 3
+ },
+ {
+  "text": "\"사\"로 시작하는 것은 뭘까?",
+  "speaker": "buri",
+  "key": "xw7gto",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 사아-과! 사로 시작하지?",
+  "speaker": "buri",
+  "key": "e415o5",
+  "pri": 3
+ },
+ {
+  "text": "크다의 반대말은 뭘까?",
+  "speaker": "buri",
+  "key": "3qmjdy",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코끼리는 크고, 개미는…?",
+  "speaker": "buri",
+  "key": "flj5u6",
+  "pri": 3
+ },
+ {
+  "text": "뜨겁다의 반대말은 뭘까?",
+  "speaker": "buri",
+  "key": "xli603",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 얼음을 만지면 어떤 느낌이야?",
+  "speaker": "buri",
+  "key": "zrhojk",
+  "pri": 3
+ },
+ {
+  "text": "낮의 반대말은 뭘까?",
+  "speaker": "buri",
+  "key": "qi4dcw",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 해가 지면 찾아오는 때야.",
+  "speaker": "buri",
+  "key": "17la6ar",
+  "pri": 3
+ },
+ {
+  "text": "\"고마워\"라는 말은 언제 할까?",
+  "speaker": "buri",
+  "key": "1gw4vni",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 친구가 나에게 좋은 걸 해 줬을 때 하는 말이야.",
+  "speaker": "buri",
+  "key": "133128q",
+  "pri": 3
+ },
+ {
+  "text": "친구와 부딪혔을 때는 뭐라고 할까?",
+  "speaker": "buri",
+  "key": "z4n2pk",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 내가 실수했을 때 하는 고운 말이야.",
+  "speaker": "buri",
+  "key": "vsofgx",
+  "pri": 3
+ },
+ {
+  "text": "바나나는 무슨 색일까?",
+  "speaker": "buri",
+  "key": "167q88f",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 잘 익은 바나나를 떠올려 봐!",
+  "speaker": "buri",
+  "key": "102n7jf",
+  "pri": 3
+ },
+ {
+  "text": "하늘은 무슨 색일까?",
+  "speaker": "buri",
+  "key": "1o6utn3",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 맑은 날 위를 올려다봐!",
+  "speaker": "buri",
+  "key": "12qwqir",
+  "pri": 3
+ },
+ {
+  "text": "빨간색과 노란색을 섞으면 무슨 색이 될까?",
+  "speaker": "buri",
+  "key": "1dev5wd",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 귤 같은 색이 돼!",
+  "speaker": "buri",
+  "key": "1wzzzka",
+  "pri": 3
+ },
+ {
+  "text": "세모는 꼭짓점이 몇 개일까?",
+  "speaker": "buri",
+  "key": "1wc9t0f",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 세모, 이름에 숫자가 숨어 있어!",
+  "speaker": "buri",
+  "key": "ktz3ip",
+  "pri": 3
+ },
+ {
+  "text": "바퀴처럼 동글동글한 모양은 뭘까?",
+  "speaker": "buri",
+  "key": "amuyov",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 굴러가는 모양이야!",
+  "speaker": "buri",
+  "key": "qd1jd7",
+  "pri": 3
+ },
+ {
+  "text": "창문이나 책은 어떤 모양일까?",
+  "speaker": "buri",
+  "key": "k419xb",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모서리가 네 개 있어!",
+  "speaker": "buri",
+  "key": "1dhv8ne",
+  "pri": 3
+ },
+ {
+  "text": "\"음매\" 하고 우는 동물은 누구일까?",
+  "speaker": "buri",
+  "key": "15g9i77",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 우유를 주는 동물이야.",
+  "speaker": "buri",
+  "key": "1giqk0g",
+  "pri": 3
+ },
+ {
+  "text": "\"꿀꿀\" 하고 우는 동물은 누구일까?",
+  "speaker": "buri",
+  "key": "1v532mj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코가 동그랗고 분홍색이야.",
+  "speaker": "buri",
+  "key": "1epu4yb",
+  "pri": 3
+ },
+ {
+  "text": "알을 낳는 동물은 누구일까?",
+  "speaker": "buri",
+  "key": "sk317c",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 아침마다 꼬끼오 하고 울어!",
+  "speaker": "buri",
+  "key": "i1wr5i",
+  "pri": 3
+ },
+ {
+  "text": "바다에 사는 동물은 누구일까?",
+  "speaker": "buri",
+  "key": "1suaban",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 헤엄을 아주 잘 쳐!",
+  "speaker": "buri",
+  "key": "13bw8wy",
+  "pri": 3
+ },
+ {
+  "text": "하늘을 날 수 있는 동물은 누구일까?",
+  "speaker": "buri",
+  "key": "140gas7",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 날개가 있는 친구야!",
+  "speaker": "buri",
+  "key": "1mlmewq",
+  "pri": 3
+ },
+ {
+  "text": "토끼가 좋아하는 먹이는 뭘까?",
+  "speaker": "buri",
+  "key": "eq17qw",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 주황색이고 길쭉한 채소야.",
+  "speaker": "buri",
+  "key": "e16uyw",
+  "pri": 3
+ },
+ {
+  "text": "애벌레가 자라면 무엇이 될까?",
+  "speaker": "buri",
+  "key": "v41jst",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 예쁜 날개가 생겨!",
+  "speaker": "buri",
+  "key": "ry8kdn",
+  "pri": 3
+ },
+ {
+  "text": "올챙이가 자라면 무엇이 될까?",
+  "speaker": "buri",
+  "key": "trhejc",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 개굴개굴 우는 친구야.",
+  "speaker": "buri",
+  "key": "1264s0h",
+  "pri": 3
+ },
+ {
+  "text": "눈이 펑펑 오는 계절은 언제일까?",
+  "speaker": "buri",
+  "key": "1nfcuqm",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 눈사람을 만들 수 있는 때야!",
+  "speaker": "buri",
+  "key": "1pzuo92",
+  "pri": 3
+ },
+ {
+  "text": "꽃이 활짝 피는 계절은 언제일까?",
+  "speaker": "buri",
+  "key": "1sx823w",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 겨울이 지나고 따뜻해지면 와!",
+  "speaker": "buri",
+  "key": "1l4fta9",
+  "pri": 3
+ },
+ {
+  "text": "비가 그치고 하늘에 생기는 일곱 색깔은 뭘까?",
+  "speaker": "buri",
+  "key": "1f4fgqr",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 빨주노초파남보!",
+  "speaker": "buri",
+  "key": "c56fk2",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹기 전에는 무엇을 할까?",
+  "speaker": "buri",
+  "key": "3nqu4d",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 손에 있는 세균을 없애야 해!",
+  "speaker": "buri",
+  "key": "1igxiqg",
+  "pri": 3
+ },
+ {
+  "text": "자기 전에 꼭 하는 것은 뭘까?",
+  "speaker": "buri",
+  "key": "1i0tk7c",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 이를 깨끗하게 해야 튼튼해!",
+  "speaker": "buri",
+  "key": "k13je1",
+  "pri": 3
+ },
+ {
+  "text": "횡단보도는 신호등이 무슨 색일 때 건널까?",
+  "speaker": "buri",
+  "key": "1e4fpnb",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 초록 사람이 걸어가는 그림이 보일 때야.",
+  "speaker": "buri",
+  "key": "85hd3c",
+  "pri": 3
+ },
+ {
+  "text": "모르는 사람이 같이 가자고 하면 어떻게 할까?",
+  "speaker": "buri",
+  "key": "5shgbs",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모르는 사람은 따라가지 않아. 꼭 엄마 아빠께 말해!",
+  "speaker": "buri",
+  "key": "19ogvqj",
+  "pri": 3
+ },
+ {
+  "text": "차에 타면 제일 먼저 무엇을 할까?",
+  "speaker": "buri",
+  "key": "t2v91d",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 꽉 잡아 주는 띠가 있지?",
+  "speaker": "buri",
+  "key": "jcih38",
+  "pri": 3
+ },
+ {
+  "text": "불이 나면 어떻게 할까?",
+  "speaker": "buri",
+  "key": "1859drp",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 연기를 마시지 않게, 얼른 밖으로!",
+  "speaker": "buri",
+  "key": "xfrg6e",
+  "pri": 3
+ },
+ {
+  "text": "이를 튼튼하게 하는 음식은 뭘까?",
+  "speaker": "buri",
+  "key": "159g19b",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하얀 음료야. 뼈도 튼튼해져!",
+  "speaker": "buri",
+  "key": "b8r2cc",
+  "pri": 3
+ },
+ {
+  "text": "하루 중 해가 뜨는 때는 언제일까?",
+  "speaker": "buri",
+  "key": "hg10vj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일어나서 세수하는 때야!",
+  "speaker": "buri",
+  "key": "9rwkzq",
+  "pri": 3
+ },
+ {
+  "text": "아플 때는 어디에 갈까?",
+  "speaker": "buri",
+  "key": "nxp5qm",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 의사 선생님이 계신 곳이야.",
+  "speaker": "buri",
+  "key": "1p9bzc3",
+  "pri": 3
+ },
+ {
+  "text": "맞았어! 정말 똑똑하다!",
+  "speaker": "buri",
+  "key": "5nglwe",
+  "pri": 3
+ },
+ {
+  "text": "딩동댕! 최고야!",
+  "speaker": "buri",
+  "key": "bcbq5s",
+  "pri": 3
+ },
+ {
+  "text": "우와, 다 알고 있었구나!",
+  "speaker": "buri",
+  "key": "1e2ipf8",
+  "pri": 3
+ },
+ {
+  "text": "정답! 나랑 또 하자!",
+  "speaker": "buri",
+  "key": "fu8as",
+  "pri": 3
+ },
+ {
+  "text": "우리 퀴즈 놀이 할래? 내가 문제 낼게!",
+  "speaker": "buri",
+  "key": "1g3qsxz",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 문제 하나 낼게! 맞혀 봐!",
+  "speaker": "buri",
+  "key": "f2ss9v",
+  "pri": 3
+ },
+ {
+  "text": "갑자기 퀴즈! 준비됐어?",
+  "speaker": "buri",
+  "key": "7l5ozq",
+  "pri": 3
+ },
+ {
+  "text": "정답은 반짝이는 거야! 다음엔 꼭 맞힐 수 있어!",
+  "speaker": "buri",
+  "key": "1jfty3r",
+  "pri": 3
+ },
+ {
+  "text": "사과가 두 개, 또 하나 더 생겼어. 모두 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "1iq6d6x",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 두 개에 하나를 더하면? 손가락으로 세어 봐!",
+  "speaker": "kkamnyang",
+  "key": "17qrnr3",
+  "pri": 3
+ },
+ {
+  "text": "사탕이 다섯 개 있었는데 두 개를 먹었어. 몇 개 남았을까?",
+  "speaker": "kkamnyang",
+  "key": "1eo01wz",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯에서 둘을 빼 봐. 손가락 다섯 개 중에 두 개를 접어 봐!",
+  "speaker": "kkamnyang",
+  "key": "k09lla",
+  "pri": 3
+ },
+ {
+  "text": "내 다리는 두 개, 친구 다리도 두 개! 모두 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "r4ef4v",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 둘 더하기 둘이야. 하나, 둘, 셋…",
+  "speaker": "kkamnyang",
+  "key": "c7s0g7",
+  "pri": 3
+ },
+ {
+  "text": "강아지 다리는 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "eswi9f",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞다리 두 개, 뒷다리 두 개!",
+  "speaker": "kkamnyang",
+  "key": "f2f0zw",
+  "pri": 3
+ },
+ {
+  "text": "거미 다리는 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "1pr82mi",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 강아지 다리보다 두 배나 많아!",
+  "speaker": "kkamnyang",
+  "key": "15930he",
+  "pri": 3
+ },
+ {
+  "text": "손가락은 한 손에 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "11xyo8f",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 한 손을 쫙 펴고 세어 봐!",
+  "speaker": "kkamnyang",
+  "key": "1q1ldn4",
+  "pri": 3
+ },
+ {
+  "text": "일, 이, 삼, 다음에 오는 숫자는 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "1aef9jy",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일, 이, 삼, 그다음은?",
+  "speaker": "kkamnyang",
+  "key": "o1cccf",
+  "pri": 3
+ },
+ {
+  "text": "세 개와 다섯 개 중에 어느 쪽이 더 많을까?",
+  "speaker": "kkamnyang",
+  "key": "34if3s",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯은 셋보다 뒤에 세는 수야.",
+  "speaker": "kkamnyang",
+  "key": "1j34etm",
+  "pri": 3
+ },
+ {
+  "text": "쿠키 네 개를 친구랑 똑같이 나누면 한 사람에 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "1aife9z",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하나씩 번갈아 나눠 봐. 너 하나, 나 하나…",
+  "speaker": "kkamnyang",
+  "key": "o9wy9l",
+  "pri": 3
+ },
+ {
+  "text": "자동차 바퀴는 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "1iy7rij",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞에 두 개, 뒤에 두 개!",
+  "speaker": "kkamnyang",
+  "key": "1n7jcu7",
+  "pri": 3
+ },
+ {
+  "text": "\"나비\"는 어떤 글자로 시작할까?",
+  "speaker": "kkamnyang",
+  "key": "9g2ha8",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 나, 비! 처음 소리를 잘 들어 봐.",
+  "speaker": "kkamnyang",
+  "key": "li9q3r",
+  "pri": 3
+ },
+ {
+  "text": "\"기차\"의 첫 글자는 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "16fs1ke",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 기, 차! 맨 앞 소리를 골라 봐.",
+  "speaker": "kkamnyang",
+  "key": "kd45q5",
+  "pri": 3
+ },
+ {
+  "text": "\"사\"로 시작하는 것은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "1ox1w37",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 사아-과! 사로 시작하지?",
+  "speaker": "kkamnyang",
+  "key": "125zcp6",
+  "pri": 3
+ },
+ {
+  "text": "크다의 반대말은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "1q3dczd",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코끼리는 크고, 개미는…?",
+  "speaker": "kkamnyang",
+  "key": "16sqiup",
+  "pri": 3
+ },
+ {
+  "text": "뜨겁다의 반대말은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "1vt4fmk",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 얼음을 만지면 어떤 느낌이야?",
+  "speaker": "kkamnyang",
+  "key": "1n9dbz",
+  "pri": 3
+ },
+ {
+  "text": "낮의 반대말은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "afdxjz",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 해가 지면 찾아오는 때야.",
+  "speaker": "kkamnyang",
+  "key": "1incwm4",
+  "pri": 3
+ },
+ {
+  "text": "\"고마워\"라는 말은 언제 할까?",
+  "speaker": "kkamnyang",
+  "key": "1tkf5q9",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 친구가 나에게 좋은 걸 해 줬을 때 하는 말이야.",
+  "speaker": "kkamnyang",
+  "key": "1gyn479",
+  "pri": 3
+ },
+ {
+  "text": "친구와 부딪혔을 때는 뭐라고 할까?",
+  "speaker": "kkamnyang",
+  "key": "pnzi87",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 내가 실수했을 때 하는 고운 말이야.",
+  "speaker": "kkamnyang",
+  "key": "50o4q6",
+  "pri": 3
+ },
+ {
+  "text": "바나나는 무슨 색일까?",
+  "speaker": "kkamnyang",
+  "key": "awkzhs",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 잘 익은 바나나를 떠올려 봐!",
+  "speaker": "kkamnyang",
+  "key": "y3uxg",
+  "pri": 3
+ },
+ {
+  "text": "하늘은 무슨 색일까?",
+  "speaker": "kkamnyang",
+  "key": "d3hzlc",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 맑은 날 위를 올려다봐!",
+  "speaker": "kkamnyang",
+  "key": "193921o",
+  "pri": 3
+ },
+ {
+  "text": "빨간색과 노란색을 섞으면 무슨 색이 될까?",
+  "speaker": "kkamnyang",
+  "key": "15cr3mq",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 귤 같은 색이 돼!",
+  "speaker": "kkamnyang",
+  "key": "crov79",
+  "pri": 3
+ },
+ {
+  "text": "세모는 꼭짓점이 몇 개일까?",
+  "speaker": "kkamnyang",
+  "key": "1v5wi3k",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 세모, 이름에 숫자가 숨어 있어!",
+  "speaker": "kkamnyang",
+  "key": "1qch8fi",
+  "pri": 3
+ },
+ {
+  "text": "바퀴처럼 동글동글한 모양은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "fbaosg",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 굴러가는 모양이야!",
+  "speaker": "kkamnyang",
+  "key": "1lx60qc",
+  "pri": 3
+ },
+ {
+  "text": "창문이나 책은 어떤 모양일까?",
+  "speaker": "kkamnyang",
+  "key": "ucr080",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모서리가 네 개 있어!",
+  "speaker": "kkamnyang",
+  "key": "qtuvat",
+  "pri": 3
+ },
+ {
+  "text": "\"음매\" 하고 우는 동물은 누구일까?",
+  "speaker": "kkamnyang",
+  "key": "1flz6nw",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 우유를 주는 동물이야.",
+  "speaker": "kkamnyang",
+  "key": "1a65ovj",
+  "pri": 3
+ },
+ {
+  "text": "\"꿀꿀\" 하고 우는 동물은 누구일까?",
+  "speaker": "kkamnyang",
+  "key": "ffib4k",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코가 동그랗고 분홍색이야.",
+  "speaker": "kkamnyang",
+  "key": "15jq7xo",
+  "pri": 3
+ },
+ {
+  "text": "알을 낳는 동물은 누구일까?",
+  "speaker": "kkamnyang",
+  "key": "1cgj42v",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 아침마다 꼬끼오 하고 울어!",
+  "speaker": "kkamnyang",
+  "key": "22szzd",
+  "pri": 3
+ },
+ {
+  "text": "바다에 사는 동물은 누구일까?",
+  "speaker": "kkamnyang",
+  "key": "1mhmipc",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 헤엄을 아주 잘 쳐!",
+  "speaker": "kkamnyang",
+  "key": "14x930d",
+  "pri": 3
+ },
+ {
+  "text": "하늘을 날 수 있는 동물은 누구일까?",
+  "speaker": "kkamnyang",
+  "key": "1pf8fpk",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 날개가 있는 친구야!",
+  "speaker": "kkamnyang",
+  "key": "1porpr9",
+  "pri": 3
+ },
+ {
+  "text": "토끼가 좋아하는 먹이는 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "iqpp7r",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 주황색이고 길쭉한 채소야.",
+  "speaker": "kkamnyang",
+  "key": "v4ffnb",
+  "pri": 3
+ },
+ {
+  "text": "애벌레가 자라면 무엇이 될까?",
+  "speaker": "kkamnyang",
+  "key": "l8frj6",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 예쁜 날개가 생겨!",
+  "speaker": "kkamnyang",
+  "key": "1unga8k",
+  "pri": 3
+ },
+ {
+  "text": "올챙이가 자라면 무엇이 될까?",
+  "speaker": "kkamnyang",
+  "key": "1302guf",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 개굴개굴 우는 친구야.",
+  "speaker": "kkamnyang",
+  "key": "jgb8ry",
+  "pri": 3
+ },
+ {
+  "text": "눈이 펑펑 오는 계절은 언제일까?",
+  "speaker": "kkamnyang",
+  "key": "1jv3jy9",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 눈사람을 만들 수 있는 때야!",
+  "speaker": "kkamnyang",
+  "key": "24jll",
+  "pri": 3
+ },
+ {
+  "text": "꽃이 활짝 피는 계절은 언제일까?",
+  "speaker": "kkamnyang",
+  "key": "1alhh2r",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 겨울이 지나고 따뜻해지면 와!",
+  "speaker": "kkamnyang",
+  "key": "z61apq",
+  "pri": 3
+ },
+ {
+  "text": "비가 그치고 하늘에 생기는 일곱 색깔은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "lk3abg",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 빨주노초파남보!",
+  "speaker": "kkamnyang",
+  "key": "m1wpkt",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹기 전에는 무엇을 할까?",
+  "speaker": "kkamnyang",
+  "key": "53z4pu",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 손에 있는 세균을 없애야 해!",
+  "speaker": "kkamnyang",
+  "key": "1b57k6f",
+  "pri": 3
+ },
+ {
+  "text": "자기 전에 꼭 하는 것은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "16cf8zb",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 이를 깨끗하게 해야 튼튼해!",
+  "speaker": "kkamnyang",
+  "key": "mqb8hi",
+  "pri": 3
+ },
+ {
+  "text": "횡단보도는 신호등이 무슨 색일 때 건널까?",
+  "speaker": "kkamnyang",
+  "key": "17v7wtk",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 초록 사람이 걸어가는 그림이 보일 때야.",
+  "speaker": "kkamnyang",
+  "key": "150dxyv",
+  "pri": 3
+ },
+ {
+  "text": "모르는 사람이 같이 가자고 하면 어떻게 할까?",
+  "speaker": "kkamnyang",
+  "key": "16nx9p3",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모르는 사람은 따라가지 않아. 꼭 엄마 아빠께 말해!",
+  "speaker": "kkamnyang",
+  "key": "z7wo38",
+  "pri": 3
+ },
+ {
+  "text": "차에 타면 제일 먼저 무엇을 할까?",
+  "speaker": "kkamnyang",
+  "key": "1nvvltq",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 꽉 잡아 주는 띠가 있지?",
+  "speaker": "kkamnyang",
+  "key": "1i9a057",
+  "pri": 3
+ },
+ {
+  "text": "불이 나면 어떻게 할까?",
+  "speaker": "kkamnyang",
+  "key": "8bdrre",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 연기를 마시지 않게, 얼른 밖으로!",
+  "speaker": "kkamnyang",
+  "key": "1u35g3d",
+  "pri": 3
+ },
+ {
+  "text": "이를 튼튼하게 하는 음식은 뭘까?",
+  "speaker": "kkamnyang",
+  "key": "9iug1s",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하얀 음료야. 뼈도 튼튼해져!",
+  "speaker": "kkamnyang",
+  "key": "x2eper",
+  "pri": 3
+ },
+ {
+  "text": "하루 중 해가 뜨는 때는 언제일까?",
+  "speaker": "kkamnyang",
+  "key": "1ora6hc",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일어나서 세수하는 때야!",
+  "speaker": "kkamnyang",
+  "key": "1mwav2x",
+  "pri": 3
+ },
+ {
+  "text": "아플 때는 어디에 갈까?",
+  "speaker": "kkamnyang",
+  "key": "c39cvl",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 의사 선생님이 계신 곳이야.",
+  "speaker": "kkamnyang",
+  "key": "1xhpdbw",
+  "pri": 3
+ },
+ {
+  "text": "맞았어! 정말 똑똑하다!",
+  "speaker": "kkamnyang",
+  "key": "3fednl",
+  "pri": 3
+ },
+ {
+  "text": "딩동댕! 최고야!",
+  "speaker": "kkamnyang",
+  "key": "xjaky7",
+  "pri": 3
+ },
+ {
+  "text": "우와, 다 알고 있었구나!",
+  "speaker": "kkamnyang",
+  "key": "jhqmuj",
+  "pri": 3
+ },
+ {
+  "text": "정답! 나랑 또 하자!",
+  "speaker": "kkamnyang",
+  "key": "duyoij",
+  "pri": 3
+ },
+ {
+  "text": "우리 퀴즈 놀이 할래? 내가 문제 낼게!",
+  "speaker": "kkamnyang",
+  "key": "1fbmxeg",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 문제 하나 낼게! 맞혀 봐!",
+  "speaker": "kkamnyang",
+  "key": "12hnl5o",
+  "pri": 3
+ },
+ {
+  "text": "갑자기 퀴즈! 준비됐어?",
+  "speaker": "kkamnyang",
+  "key": "161creh",
+  "pri": 3
+ },
+ {
+  "text": "정답은 반짝이는 거야! 다음엔 꼭 맞힐 수 있어!",
+  "speaker": "kkamnyang",
+  "key": "1ho4zx4",
+  "pri": 3
+ },
+ {
+  "text": "사과가 두 개, 또 하나 더 생겼어. 모두 몇 개일까?",
+  "speaker": "pado",
+  "key": "ar8se8",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 두 개에 하나를 더하면? 손가락으로 세어 봐!",
+  "speaker": "pado",
+  "key": "g89qpi",
+  "pri": 3
+ },
+ {
+  "text": "사탕이 다섯 개 있었는데 두 개를 먹었어. 몇 개 남았을까?",
+  "speaker": "pado",
+  "key": "6b8w7u",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯에서 둘을 빼 봐. 손가락 다섯 개 중에 두 개를 접어 봐!",
+  "speaker": "pado",
+  "key": "1j7mqkn",
+  "pri": 3
+ },
+ {
+  "text": "내 다리는 두 개, 친구 다리도 두 개! 모두 몇 개일까?",
+  "speaker": "pado",
+  "key": "5po2ja",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 둘 더하기 둘이야. 하나, 둘, 셋…",
+  "speaker": "pado",
+  "key": "w1rh7y",
+  "pri": 3
+ },
+ {
+  "text": "강아지 다리는 몇 개일까?",
+  "speaker": "pado",
+  "key": "di18my",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞다리 두 개, 뒷다리 두 개!",
+  "speaker": "pado",
+  "key": "1g00klh",
+  "pri": 3
+ },
+ {
+  "text": "거미 다리는 몇 개일까?",
+  "speaker": "pado",
+  "key": "6obrdv",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 강아지 다리보다 두 배나 많아!",
+  "speaker": "pado",
+  "key": "fjolob",
+  "pri": 3
+ },
+ {
+  "text": "손가락은 한 손에 몇 개일까?",
+  "speaker": "pado",
+  "key": "c1m486",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 한 손을 쫙 펴고 세어 봐!",
+  "speaker": "pado",
+  "key": "1td4cux",
+  "pri": 3
+ },
+ {
+  "text": "일, 이, 삼, 다음에 오는 숫자는 뭘까?",
+  "speaker": "pado",
+  "key": "k9umlz",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일, 이, 삼, 그다음은?",
+  "speaker": "pado",
+  "key": "585jdi",
+  "pri": 3
+ },
+ {
+  "text": "세 개와 다섯 개 중에 어느 쪽이 더 많을까?",
+  "speaker": "pado",
+  "key": "11wwuj5",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯은 셋보다 뒤에 세는 수야.",
+  "speaker": "pado",
+  "key": "1xmj2yr",
+  "pri": 3
+ },
+ {
+  "text": "쿠키 네 개를 친구랑 똑같이 나누면 한 사람에 몇 개일까?",
+  "speaker": "pado",
+  "key": "1gy8cum",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하나씩 번갈아 나눠 봐. 너 하나, 나 하나…",
+  "speaker": "pado",
+  "key": "n7fbow",
+  "pri": 3
+ },
+ {
+  "text": "자동차 바퀴는 몇 개일까?",
+  "speaker": "pado",
+  "key": "2hx4g2",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞에 두 개, 뒤에 두 개!",
+  "speaker": "pado",
+  "key": "w9f0fq",
+  "pri": 3
+ },
+ {
+  "text": "\"나비\"는 어떤 글자로 시작할까?",
+  "speaker": "pado",
+  "key": "gpuyh5",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 나, 비! 처음 소리를 잘 들어 봐.",
+  "speaker": "pado",
+  "key": "tix6q6",
+  "pri": 3
+ },
+ {
+  "text": "\"기차\"의 첫 글자는 뭘까?",
+  "speaker": "pado",
+  "key": "4uuu9z",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 기, 차! 맨 앞 소리를 골라 봐.",
+  "speaker": "pado",
+  "key": "1c29khg",
+  "pri": 3
+ },
+ {
+  "text": "\"사\"로 시작하는 것은 뭘까?",
+  "speaker": "pado",
+  "key": "cwijsq",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 사아-과! 사로 시작하지?",
+  "speaker": "pado",
+  "key": "15sx46b",
+  "pri": 3
+ },
+ {
+  "text": "크다의 반대말은 뭘까?",
+  "speaker": "pado",
+  "key": "1a4iz8w",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코끼리는 크고, 개미는…?",
+  "speaker": "pado",
+  "key": "155t26w",
+  "pri": 3
+ },
+ {
+  "text": "뜨겁다의 반대말은 뭘까?",
+  "speaker": "pado",
+  "key": "1jjqm0l",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 얼음을 만지면 어떤 느낌이야?",
+  "speaker": "pado",
+  "key": "1u7s4k6",
+  "pri": 3
+ },
+ {
+  "text": "낮의 반대말은 뭘까?",
+  "speaker": "pado",
+  "key": "d8xgza",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 해가 지면 찾아오는 때야.",
+  "speaker": "pado",
+  "key": "yprhx1",
+  "pri": 3
+ },
+ {
+  "text": "\"고마워\"라는 말은 언제 할까?",
+  "speaker": "pado",
+  "key": "1z0fqy0",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 친구가 나에게 좋은 걸 해 줬을 때 하는 말이야.",
+  "speaker": "pado",
+  "key": "tlqq8c",
+  "pri": 3
+ },
+ {
+  "text": "친구와 부딪혔을 때는 뭐라고 할까?",
+  "speaker": "pado",
+  "key": "1qio3n2",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 내가 실수했을 때 하는 고운 말이야.",
+  "speaker": "pado",
+  "key": "15kukp3",
+  "pri": 3
+ },
+ {
+  "text": "바나나는 무슨 색일까?",
+  "speaker": "pado",
+  "key": "ek292x",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 잘 익은 바나나를 떠올려 봐!",
+  "speaker": "pado",
+  "key": "qsojul",
+  "pri": 3
+ },
+ {
+  "text": "하늘은 무슨 색일까?",
+  "speaker": "pado",
+  "key": "nwx02h",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 맑은 날 위를 올려다봐!",
+  "speaker": "pado",
+  "key": "eizzbp",
+  "pri": 3
+ },
+ {
+  "text": "빨간색과 노란색을 섞으면 무슨 색이 될까?",
+  "speaker": "pado",
+  "key": "1ylmq6j",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 귤 같은 색이 돼!",
+  "speaker": "pado",
+  "key": "1b5mxcs",
+  "pri": 3
+ },
+ {
+  "text": "세모는 꼭짓점이 몇 개일까?",
+  "speaker": "pado",
+  "key": "1qpkio9",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 세모, 이름에 숫자가 숨어 있어!",
+  "speaker": "pado",
+  "key": "1xk8j5z",
+  "pri": 3
+ },
+ {
+  "text": "바퀴처럼 동글동글한 모양은 뭘까?",
+  "speaker": "pado",
+  "key": "1pizsqx",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 굴러가는 모양이야!",
+  "speaker": "pado",
+  "key": "dhs02l",
+  "pri": 3
+ },
+ {
+  "text": "창문이나 책은 어떤 모양일까?",
+  "speaker": "pado",
+  "key": "1wyse21",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모서리가 네 개 있어!",
+  "speaker": "pado",
+  "key": "upbn6k",
+  "pri": 3
+ },
+ {
+  "text": "\"음매\" 하고 우는 동물은 누구일까?",
+  "speaker": "pado",
+  "key": "1k7qcdx",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 우유를 주는 동물이야.",
+  "speaker": "pado",
+  "key": "lme85i",
+  "pri": 3
+ },
+ {
+  "text": "\"꿀꿀\" 하고 우는 동물은 누구일까?",
+  "speaker": "pado",
+  "key": "38d68t",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코가 동그랗고 분홍색이야.",
+  "speaker": "pado",
+  "key": "1hk6zgl",
+  "pri": 3
+ },
+ {
+  "text": "알을 낳는 동물은 누구일까?",
+  "speaker": "pado",
+  "key": "a3jvm6",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 아침마다 꼬끼오 하고 울어!",
+  "speaker": "pado",
+  "key": "i3q1eo",
+  "pri": 3
+ },
+ {
+  "text": "바다에 사는 동물은 누구일까?",
+  "speaker": "pado",
+  "key": "13cukxl",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 헤엄을 아주 잘 쳐!",
+  "speaker": "pado",
+  "key": "ncp2pg",
+  "pri": 3
+ },
+ {
+  "text": "하늘을 날 수 있는 동물은 누구일까?",
+  "speaker": "pado",
+  "key": "kf1eip",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 날개가 있는 친구야!",
+  "speaker": "pado",
+  "key": "lext8",
+  "pri": 3
+ },
+ {
+  "text": "토끼가 좋아하는 먹이는 뭘까?",
+  "speaker": "pado",
+  "key": "k8wsvi",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 주황색이고 길쭉한 채소야.",
+  "speaker": "pado",
+  "key": "154kpr2",
+  "pri": 3
+ },
+ {
+  "text": "애벌레가 자라면 무엇이 될까?",
+  "speaker": "pado",
+  "key": "1ycpui3",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 예쁜 날개가 생겨!",
+  "speaker": "pado",
+  "key": "1t7kmd9",
+  "pri": 3
+ },
+ {
+  "text": "올챙이가 자라면 무엇이 될까?",
+  "speaker": "pado",
+  "key": "arlz7y",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 개굴개굴 우는 친구야.",
+  "speaker": "pado",
+  "key": "1jxffif",
+  "pri": 3
+ },
+ {
+  "text": "눈이 펑펑 오는 계절은 언제일까?",
+  "speaker": "pado",
+  "key": "1v5nljc",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 눈사람을 만들 수 있는 때야!",
+  "speaker": "pado",
+  "key": "1qrm768",
+  "pri": 3
+ },
+ {
+  "text": "꽃이 활짝 피는 계절은 언제일까?",
+  "speaker": "pado",
+  "key": "wz3116",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 겨울이 지나고 따뜻해지면 와!",
+  "speaker": "pado",
+  "key": "djtb4n",
+  "pri": 3
+ },
+ {
+  "text": "비가 그치고 하늘에 생기는 일곱 색깔은 뭘까?",
+  "speaker": "pado",
+  "key": "1gr7w2d",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 빨주노초파남보!",
+  "speaker": "pado",
+  "key": "14wrf4k",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹기 전에는 무엇을 할까?",
+  "speaker": "pado",
+  "key": "1yvc5kb",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 손에 있는 세균을 없애야 해!",
+  "speaker": "pado",
+  "key": "13m43ym",
+  "pri": 3
+ },
+ {
+  "text": "자기 전에 꼭 하는 것은 뭘까?",
+  "speaker": "pado",
+  "key": "1qvhtem",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 이를 깨끗하게 해야 튼튼해!",
+  "speaker": "pado",
+  "key": "1ho6qpr",
+  "pri": 3
+ },
+ {
+  "text": "횡단보도는 신호등이 무슨 색일 때 건널까?",
+  "speaker": "pado",
+  "key": "znfxfl",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 초록 사람이 걸어가는 그림이 보일 때야.",
+  "speaker": "pado",
+  "key": "19nj4im",
+  "pri": 3
+ },
+ {
+  "text": "모르는 사람이 같이 가자고 하면 어떻게 할까?",
+  "speaker": "pado",
+  "key": "xr8fy",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모르는 사람은 따라가지 않아. 꼭 엄마 아빠께 말해!",
+  "speaker": "pado",
+  "key": "uxhsvx",
+  "pri": 3
+ },
+ {
+  "text": "차에 타면 제일 먼저 무엇을 할까?",
+  "speaker": "pado",
+  "key": "1v6yv13",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 꽉 잡아 주는 띠가 있지?",
+  "speaker": "pado",
+  "key": "1mayb2q",
+  "pri": 3
+ },
+ {
+  "text": "불이 나면 어떻게 할까?",
+  "speaker": "pado",
+  "key": "1qt15gj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 연기를 마시지 않게, 얼른 밖으로!",
+  "speaker": "pado",
+  "key": "17l5cs0",
+  "pri": 3
+ },
+ {
+  "text": "이를 튼튼하게 하는 음식은 뭘까?",
+  "speaker": "pado",
+  "key": "s1lurt",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하얀 음료야. 뼈도 튼튼해져!",
+  "speaker": "pado",
+  "key": "pxts3u",
+  "pri": 3
+ },
+ {
+  "text": "하루 중 해가 뜨는 때는 언제일까?",
+  "speaker": "pado",
+  "key": "y46ym1",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일어나서 세수하는 때야!",
+  "speaker": "pado",
+  "key": "1j9vi8g",
+  "pri": 3
+ },
+ {
+  "text": "아플 때는 어디에 갈까?",
+  "speaker": "pado",
+  "key": "c9od7c",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 의사 선생님이 계신 곳이야.",
+  "speaker": "pado",
+  "key": "opjgmt",
+  "pri": 3
+ },
+ {
+  "text": "맞았어! 정말 똑똑하다!",
+  "speaker": "pado",
+  "key": "lyu1xk",
+  "pri": 3
+ },
+ {
+  "text": "딩동댕! 최고야!",
+  "speaker": "pado",
+  "key": "mdqp7q",
+  "pri": 3
+ },
+ {
+  "text": "우와, 다 알고 있었구나!",
+  "speaker": "pado",
+  "key": "1sdcrtu",
+  "pri": 3
+ },
+ {
+  "text": "정답! 나랑 또 하자!",
+  "speaker": "pado",
+  "key": "2cpwsy",
+  "pri": 3
+ },
+ {
+  "text": "우리 퀴즈 놀이 할래? 내가 문제 낼게!",
+  "speaker": "pado",
+  "key": "1gp4fv5",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 문제 하나 낼게! 맞혀 봐!",
+  "speaker": "pado",
+  "key": "mpr60l",
+  "pri": 3
+ },
+ {
+  "text": "갑자기 퀴즈! 준비됐어?",
+  "speaker": "pado",
+  "key": "161cmog",
+  "pri": 3
+ },
+ {
+  "text": "정답은 반짝이는 거야! 다음엔 꼭 맞힐 수 있어!",
+  "speaker": "pado",
+  "key": "1oaixdd",
+  "pri": 3
+ },
+ {
+  "text": "사과가 두 개, 또 하나 더 생겼어. 모두 몇 개일까?",
+  "speaker": "choco",
+  "key": "n2eooi",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 두 개에 하나를 더하면? 손가락으로 세어 봐!",
+  "speaker": "choco",
+  "key": "yg8ock",
+  "pri": 3
+ },
+ {
+  "text": "사탕이 다섯 개 있었는데 두 개를 먹었어. 몇 개 남았을까?",
+  "speaker": "choco",
+  "key": "1yoxyw8",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯에서 둘을 빼 봐. 손가락 다섯 개 중에 두 개를 접어 봐!",
+  "speaker": "choco",
+  "key": "1o1p2yd",
+  "pri": 3
+ },
+ {
+  "text": "내 다리는 두 개, 친구 다리도 두 개! 모두 몇 개일까?",
+  "speaker": "choco",
+  "key": "fj2kkk",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 둘 더하기 둘이야. 하나, 둘, 셋…",
+  "speaker": "choco",
+  "key": "lxt63g",
+  "pri": 3
+ },
+ {
+  "text": "강아지 다리는 몇 개일까?",
+  "speaker": "choco",
+  "key": "hdc7d4",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞다리 두 개, 뒷다리 두 개!",
+  "speaker": "choco",
+  "key": "1aq5a9j",
+  "pri": 3
+ },
+ {
+  "text": "거미 다리는 몇 개일까?",
+  "speaker": "choco",
+  "key": "qvtgk1",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 강아지 다리보다 두 배나 많아!",
+  "speaker": "choco",
+  "key": "19faft5",
+  "pri": 3
+ },
+ {
+  "text": "손가락은 한 손에 몇 개일까?",
+  "speaker": "choco",
+  "key": "1c2wqc4",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 한 손을 쫙 펴고 세어 봐!",
+  "speaker": "choco",
+  "key": "1tvsaqz",
+  "pri": 3
+ },
+ {
+  "text": "일, 이, 삼, 다음에 오는 숫자는 뭘까?",
+  "speaker": "choco",
+  "key": "dkdwzp",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일, 이, 삼, 그다음은?",
+  "speaker": "choco",
+  "key": "1awamas",
+  "pri": 3
+ },
+ {
+  "text": "세 개와 다섯 개 중에 어느 쪽이 더 많을까?",
+  "speaker": "choco",
+  "key": "8q8y77",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 다섯은 셋보다 뒤에 세는 수야.",
+  "speaker": "choco",
+  "key": "1ln1ws1",
+  "pri": 3
+ },
+ {
+  "text": "쿠키 네 개를 친구랑 똑같이 나누면 한 사람에 몇 개일까?",
+  "speaker": "choco",
+  "key": "193wtbw",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하나씩 번갈아 나눠 봐. 너 하나, 나 하나…",
+  "speaker": "choco",
+  "key": "xw4c76",
+  "pri": 3
+ },
+ {
+  "text": "자동차 바퀴는 몇 개일까?",
+  "speaker": "choco",
+  "key": "492ptc",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 앞에 두 개, 뒤에 두 개!",
+  "speaker": "choco",
+  "key": "wwdolg",
+  "pri": 3
+ },
+ {
+  "text": "\"나비\"는 어떤 글자로 시작할까?",
+  "speaker": "choco",
+  "key": "1yfupvf",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 나, 비! 처음 소리를 잘 들어 봐.",
+  "speaker": "choco",
+  "key": "qft5x8",
+  "pri": 3
+ },
+ {
+  "text": "\"기차\"의 첫 글자는 뭘까?",
+  "speaker": "choco",
+  "key": "5n8j9",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 기, 차! 맨 앞 소리를 골라 봐.",
+  "speaker": "choco",
+  "key": "1q34see",
+  "pri": 3
+ },
+ {
+  "text": "\"사\"로 시작하는 것은 뭘까?",
+  "speaker": "choco",
+  "key": "66hczs",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 사아-과! 사로 시작하지?",
+  "speaker": "choco",
+  "key": "1o8r0nl",
+  "pri": 3
+ },
+ {
+  "text": "크다의 반대말은 뭘까?",
+  "speaker": "choco",
+  "key": "523sy",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코끼리는 크고, 개미는…?",
+  "speaker": "choco",
+  "key": "1ttwzje",
+  "pri": 3
+ },
+ {
+  "text": "뜨겁다의 반대말은 뭘까?",
+  "speaker": "choco",
+  "key": "e25h8n",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 얼음을 만지면 어떤 느낌이야?",
+  "speaker": "choco",
+  "key": "16xb7dw",
+  "pri": 3
+ },
+ {
+  "text": "낮의 반대말은 뭘까?",
+  "speaker": "choco",
+  "key": "1rdpkas",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 해가 지면 찾아오는 때야.",
+  "speaker": "choco",
+  "key": "upb0hz",
+  "pri": 3
+ },
+ {
+  "text": "\"고마워\"라는 말은 언제 할까?",
+  "speaker": "choco",
+  "key": "c09d3u",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 친구가 나에게 좋은 걸 해 줬을 때 하는 말이야.",
+  "speaker": "choco",
+  "key": "19clxxa",
+  "pri": 3
+ },
+ {
+  "text": "친구와 부딪혔을 때는 뭐라고 할까?",
+  "speaker": "choco",
+  "key": "10igz8c",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 내가 실수했을 때 하는 고운 말이야.",
+  "speaker": "choco",
+  "key": "aeqt85",
+  "pri": 3
+ },
+ {
+  "text": "바나나는 무슨 색일까?",
+  "speaker": "choco",
+  "key": "1diatqj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 잘 익은 바나나를 떠올려 봐!",
+  "speaker": "choco",
+  "key": "1sppjwv",
+  "pri": 3
+ },
+ {
+  "text": "하늘은 무슨 색일까?",
+  "speaker": "choco",
+  "key": "1u1qxyj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 맑은 날 위를 올려다봐!",
+  "speaker": "choco",
+  "key": "br5quf",
+  "pri": 3
+ },
+ {
+  "text": "빨간색과 노란색을 섞으면 무슨 색이 될까?",
+  "speaker": "choco",
+  "key": "1arlgvt",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 귤 같은 색이 돼!",
+  "speaker": "choco",
+  "key": "e7noku",
+  "pri": 3
+ },
+ {
+  "text": "세모는 꼭짓점이 몇 개일까?",
+  "speaker": "choco",
+  "key": "hjvjnf",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 세모, 이름에 숫자가 숨어 있어!",
+  "speaker": "choco",
+  "key": "t2r14l",
+  "pri": 3
+ },
+ {
+  "text": "바퀴처럼 동글동글한 모양은 뭘까?",
+  "speaker": "choco",
+  "key": "5ogpmj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 굴러가는 모양이야!",
+  "speaker": "choco",
+  "key": "1ljc27j",
+  "pri": 3
+ },
+ {
+  "text": "창문이나 책은 어떤 모양일까?",
+  "speaker": "choco",
+  "key": "lrve3f",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모서리가 네 개 있어!",
+  "speaker": "choco",
+  "key": "1gfb166",
+  "pri": 3
+ },
+ {
+  "text": "\"음매\" 하고 우는 동물은 누구일까?",
+  "speaker": "choco",
+  "key": "16a4brb",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 우유를 주는 동물이야.",
+  "speaker": "choco",
+  "key": "vqcqus",
+  "pri": 3
+ },
+ {
+  "text": "\"꿀꿀\" 하고 우는 동물은 누구일까?",
+  "speaker": "choco",
+  "key": "q5t23z",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 코가 동그랗고 분홍색이야.",
+  "speaker": "choco",
+  "key": "u0dt6f",
+  "pri": 3
+ },
+ {
+  "text": "알을 낳는 동물은 누구일까?",
+  "speaker": "choco",
+  "key": "1bskbp8",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 아침마다 꼬끼오 하고 울어!",
+  "speaker": "choco",
+  "key": "n5ql8y",
+  "pri": 3
+ },
+ {
+  "text": "바다에 사는 동물은 누구일까?",
+  "speaker": "choco",
+  "key": "ujl0zv",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 헤엄을 아주 잘 쳐!",
+  "speaker": "choco",
+  "key": "2iy79i",
+  "pri": 3
+ },
+ {
+  "text": "하늘을 날 수 있는 동물은 누구일까?",
+  "speaker": "choco",
+  "key": "nh50qb",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 날개가 있는 친구야!",
+  "speaker": "choco",
+  "key": "w9bztq",
+  "pri": 3
+ },
+ {
+  "text": "토끼가 좋아하는 먹이는 뭘까?",
+  "speaker": "choco",
+  "key": "1q5aqjg",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 주황색이고 길쭉한 채소야.",
+  "speaker": "choco",
+  "key": "1d130a4",
+  "pri": 3
+ },
+ {
+  "text": "애벌레가 자라면 무엇이 될까?",
+  "speaker": "choco",
+  "key": "17vn6xl",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 예쁜 날개가 생겨!",
+  "speaker": "choco",
+  "key": "5ygwf",
+  "pri": 3
+ },
+ {
+  "text": "올챙이가 자라면 무엇이 될까?",
+  "speaker": "choco",
+  "key": "181psvw",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 개굴개굴 우는 친구야.",
+  "speaker": "choco",
+  "key": "1uiilth",
+  "pri": 3
+ },
+ {
+  "text": "눈이 펑펑 오는 계절은 언제일까?",
+  "speaker": "choco",
+  "key": "8hwx4q",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 눈사람을 만들 수 있는 때야!",
+  "speaker": "choco",
+  "key": "d2q99e",
+  "pri": 3
+ },
+ {
+  "text": "꽃이 활짝 피는 계절은 언제일까?",
+  "speaker": "choco",
+  "key": "1vrz6mg",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 겨울이 지나고 따뜻해지면 와!",
+  "speaker": "choco",
+  "key": "141b5ph",
+  "pri": 3
+ },
+ {
+  "text": "비가 그치고 하늘에 생기는 일곱 색깔은 뭘까?",
+  "speaker": "choco",
+  "key": "1pvbjdz",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 빨주노초파남보!",
+  "speaker": "choco",
+  "key": "93vlgm",
+  "pri": 3
+ },
+ {
+  "text": "밥 먹기 전에는 무엇을 할까?",
+  "speaker": "choco",
+  "key": "1e7rm55",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 손에 있는 세균을 없애야 해!",
+  "speaker": "choco",
+  "key": "1b5ni2k",
+  "pri": 3
+ },
+ {
+  "text": "자기 전에 꼭 하는 것은 뭘까?",
+  "speaker": "choco",
+  "key": "7e3gx8",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 이를 깨끗하게 해야 튼튼해!",
+  "speaker": "choco",
+  "key": "1yuq07h",
+  "pri": 3
+ },
+ {
+  "text": "횡단보도는 신호등이 무슨 색일 때 건널까?",
+  "speaker": "choco",
+  "key": "1sug377",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 초록 사람이 걸어가는 그림이 보일 때야.",
+  "speaker": "choco",
+  "key": "432wmk",
+  "pri": 3
+ },
+ {
+  "text": "모르는 사람이 같이 가자고 하면 어떻게 할까?",
+  "speaker": "choco",
+  "key": "1ubhong",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 모르는 사람은 따라가지 않아. 꼭 엄마 아빠께 말해!",
+  "speaker": "choco",
+  "key": "1o7orkf",
+  "pri": 3
+ },
+ {
+  "text": "차에 타면 제일 먼저 무엇을 할까?",
+  "speaker": "choco",
+  "key": "1f5sfdx",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 꽉 잡아 주는 띠가 있지?",
+  "speaker": "choco",
+  "key": "1xkn9cw",
+  "pri": 3
+ },
+ {
+  "text": "불이 나면 어떻게 할까?",
+  "speaker": "choco",
+  "key": "1t0osup",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 연기를 마시지 않게, 얼른 밖으로!",
+  "speaker": "choco",
+  "key": "1cvifk2",
+  "pri": 3
+ },
+ {
+  "text": "이를 튼튼하게 하는 음식은 뭘까?",
+  "speaker": "choco",
+  "key": "1xfxbv",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 하얀 음료야. 뼈도 튼튼해져!",
+  "speaker": "choco",
+  "key": "qztyd4",
+  "pri": 3
+ },
+ {
+  "text": "하루 중 해가 뜨는 때는 언제일까?",
+  "speaker": "choco",
+  "key": "1f8lhaj",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 일어나서 세수하는 때야!",
+  "speaker": "choco",
+  "key": "d6n50i",
+  "pri": 3
+ },
+ {
+  "text": "아플 때는 어디에 갈까?",
+  "speaker": "choco",
+  "key": "1jbaup6",
+  "pri": 3
+ },
+ {
+  "text": "음, 다시 생각해 볼까? 힌트 줄게! 의사 선생님이 계신 곳이야.",
+  "speaker": "choco",
+  "key": "2zkbyf",
+  "pri": 3
+ },
+ {
+  "text": "맞았어! 정말 똑똑하다!",
+  "speaker": "choco",
+  "key": "fxo4ze",
+  "pri": 3
+ },
+ {
+  "text": "딩동댕! 최고야!",
+  "speaker": "choco",
+  "key": "21nfro",
+  "pri": 3
+ },
+ {
+  "text": "우와, 다 알고 있었구나!",
+  "speaker": "choco",
+  "key": "11a65ow",
+  "pri": 3
+ },
+ {
+  "text": "정답! 나랑 또 하자!",
+  "speaker": "choco",
+  "key": "dqxf1c",
+  "pri": 3
+ },
+ {
+  "text": "우리 퀴즈 놀이 할래? 내가 문제 낼게!",
+  "speaker": "choco",
+  "key": "1h6oaqr",
+  "pri": 3
+ },
+ {
+  "text": "헤헤, 문제 하나 낼게! 맞혀 봐!",
+  "speaker": "choco",
+  "key": "c2xa13",
+  "pri": 3
+ },
+ {
+  "text": "갑자기 퀴즈! 준비됐어?",
+  "speaker": "choco",
+  "key": "a8w34y",
+  "pri": 3
+ },
+ {
+  "text": "정답은 반짝이는 거야! 다음엔 꼭 맞힐 수 있어!",
+  "speaker": "choco",
+  "key": "1i1e4ar",
   "pri": 3
  },
  {
