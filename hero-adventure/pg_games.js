@@ -119,7 +119,7 @@
           K().draw(ctx, im, 0, 4, 150, { emoji: st.rider === 'me' ? '🧒' : '🐥', flip: ang < 0 }); ctx.restore();
           // 응원하는 친구들(오른쪽)
           ORDER.slice(1).concat(S.friends.slice(2, 4)).forEach((f, i) => { if (f === st.rider) return; const x = 1000 + i * 70, y = 560 + (i % 2) * 20, hop = f === S.friends[0] && Math.sin(S.t * 6) > 0.6 ? 8 : 0; K().shadow(ctx, x, y, 28); K().draw(ctx, K().palImg(f), x, y - hop, 110, { emoji: '🐥', flip: true }); });
-          if (st.stage === 'me' && st.n < 8) K().timingBar(ctx, 340, 560, 600, pos(), zone, '초록 구역에서 눌러요');
+          if (st.stage === 'me' && st.n < 8) K().timingBar(ctx, 340, 64, 600, pos(), zone, '초록 구역에서 눌러요');
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
         down() { pump(); },

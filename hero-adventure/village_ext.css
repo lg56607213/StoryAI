@@ -209,16 +209,18 @@ div.sc-cand { cursor: default; }
 .fg .fg-power { position: absolute; left: 4%; top: 7%; width: clamp(110px, 24vw, 170px); height: 16px; border: 3px solid #fff; border-radius: 10px; background: rgba(255, 255, 255, .6); opacity: 0; transition: opacity .15s; z-index: 4; pointer-events: none; }
 .fg .fg-power i { display: block; height: 100%; width: 0; border-radius: 7px; background: linear-gradient(90deg, #9be38b, #ffd23b 60%, #ff8a3d); transition: width .05s linear; }
 .fg.pull .fg-power { opacity: 1; }
-.fg .fg-bob { position: absolute; left: var(--bx, 66%); top: var(--by, 64%); font-size: 26px; line-height: 1; transform: translate(-50%, -50%); opacity: 0; transition: opacity .3s; z-index: 2; pointer-events: none; }
+.fg .fg-bob { position: absolute; left: var(--bx, 66%); top: var(--by, 64%); width: 14px; height: clamp(26px, 7vh, 38px); transform: translate(-50%, -100%); overflow: hidden; opacity: 0; transition: opacity .3s; z-index: 2; pointer-events: none; } /* 막대찌: 물 위로 윗부분만 나온다 */
+.fg .fg-bob i { position: absolute; left: 4px; top: 0; width: 6px; height: 170%; border-radius: 3px 3px 2px 2px; background: linear-gradient(#ff3b30 0 22%, #fff 22% 27%, #ffcc00 27% 40%, #fff 40% 45%, #ff3b30 45% 56%, #20304f 56% 100%); box-shadow: 0 0 0 1.5px rgba(30, 30, 40, .35); transform-origin: 50% 100%; }
+.fg.fly .fg-bob { overflow: visible; }
 .fg.fly .fg-bob { opacity: 1; transition: none; }
-.fg.wait .fg-bob { opacity: 1; animation: fg-float 1.4s ease-in-out infinite alternate; }
-.fg.nibble .fg-bob { opacity: 1; animation: fg-nib .4s ease-in-out infinite alternate; }
-.fg.bite .fg-bob, .fg.reel .fg-bob { opacity: 1; animation: fg-dip .16s linear infinite alternate; }
-.fg.run .fg-bob { animation: fg-run .12s linear infinite alternate; }
-@keyframes fg-float { from { transform: translate(-50%, -50%) rotate(-6deg); } to { transform: translate(-50%, -40%) rotate(6deg); } }
-@keyframes fg-nib { from { transform: translate(-50%, -50%) rotate(-10deg); } to { transform: translate(-50%, -30%) rotate(10deg) scale(.95); } }
-@keyframes fg-dip { from { transform: translate(-50%, -20%) scale(.8); } to { transform: translate(-50%, 10%) scale(.6); } }
-@keyframes fg-run { from { transform: translate(-70%, 0) scale(.6); } to { transform: translate(-30%, 10%) scale(.6); } }
+.fg.wait .fg-bob { opacity: 1; } .fg.wait .fg-bob i { animation: fg-float 1.4s ease-in-out infinite alternate; }
+.fg.nibble .fg-bob { opacity: 1; } .fg.nibble .fg-bob i { animation: fg-nib .4s ease-in-out infinite alternate; }
+.fg.bite .fg-bob, .fg.reel .fg-bob { opacity: 1; } .fg.bite .fg-bob i, .fg.reel .fg-bob i { animation: fg-dip .16s linear infinite alternate; }
+.fg.run .fg-bob i { animation: fg-run .12s linear infinite alternate; }
+@keyframes fg-float { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(7%) rotate(3deg); } }
+@keyframes fg-nib { from { transform: translateY(2%) rotate(-7deg); } to { transform: translateY(20%) rotate(7deg); } }
+@keyframes fg-dip { from { transform: translateY(38%) rotate(-4deg); } to { transform: translateY(52%) rotate(4deg); } } /* 쏙 들어가 꼭지만 보인다 */
+@keyframes fg-run { from { transform: translateY(46%) rotate(-22deg); } to { transform: translateY(52%) rotate(22deg); } }
 .fg .fg-ring { position: absolute; left: var(--bx, 66%); top: var(--by, 64%); width: 20px; height: 20px; border: 2px solid rgba(255, 255, 255, .8); border-radius: 50%; transform: translate(-50%, -50%) scaleY(.5); opacity: 0; pointer-events: none; }
 .fg.wait .fg-ring, .fg.nibble .fg-ring, .fg.bite .fg-ring, .fg.reel .fg-ring { animation: fg-ring 2.2s ease-out infinite; }
 .fg .fg-ring.r2 { animation-delay: 1.1s !important; }
@@ -238,6 +240,10 @@ div.sc-cand { cursor: default; }
 .fg.run .fg-shadow { opacity: 1; animation: fg-dash .3s ease-in-out infinite alternate; }
 @keyframes fg-shadow { from { transform: translate(-60%, -50%) scaleX(1); } to { transform: translate(-40%, -50%) scaleX(1.2); } }
 @keyframes fg-dash { from { transform: translate(-90%, -50%) scaleX(1.3); } to { transform: translate(-10%, -50%) scaleX(1.3); } }
+.fg .fg-yank { position: absolute; left: var(--bx, 66%); top: calc(var(--by, 64%) - 22%); transform: translateX(-50%); z-index: 4; font-size: clamp(24px, 5.5vh, 36px); font-weight: 700; color: #ff6a1a; text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 -2px 0 #fff, 0 3px 6px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; white-space: nowrap; }
+.fg .fg-yank.on { animation: fg-yank .7s ease-out; }
+@keyframes fg-yank { 0% { opacity: 1; transform: translateX(-50%) scale(.5); } 30% { opacity: 1; transform: translateX(-50%) scale(1.2); } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(1); } }
+.fg.reel .fg-rod .line { stroke: #fff; }
 .fg .fg-jump { position: absolute; left: var(--bx, 66%); top: var(--by, 64%); transform: translate(-50%, -50%); z-index: 4; display: none; pointer-events: none; }
 .fg.got .fg-jump { display: block; animation: fg-jump .9s cubic-bezier(.3, 1.4, .5, 1) forwards; }
 .fg .fg-jump .vl-art { height: clamp(60px, 14vh, 100px); width: auto; } .fg .fg-jump .vl-emo { font-size: 64px; }

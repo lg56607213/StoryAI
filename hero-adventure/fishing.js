@@ -32,21 +32,23 @@
     const base = o.base || (o.cls && /sea/.test(o.cls) ? [15, 36] : [17, 60]); // 낚싯대 손잡이 자리(%)
     let state = 'idle', tok = 0, timers = [], loop = null, cur = null, power = 0, bx = 66, by = 64, ang = 22;
     let prog = 0, ten = 0, warn = 0, run = 0, runAt = 0, runs = 0, lastTap = 0, lastEarly = 0, grab = null, raf = 0;
+    let bend = 0, shake = 0; const fx = { f: 0, kick: 0, sway: 0, dir: 1, next: 0, last: 0, home: null }; // 힘겨루기: 물고기 힘 · 내가 당긴 힘 · 옆으로 끌려간 정도
     const box = () => $('#town .fg');
     const alive = () => { const b = box(); return !!(b && b.isConnected); };
     const later = (ms, fn) => { const my = tok; const t = setTimeout(() => { if (my !== tok || !alive()) return; fn(); }, ms); timers.push(t); };
     const clear = () => { timers.forEach(clearTimeout); timers = []; if (loop) { clearInterval(loop); loop = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } };
-    const stop = () => { clear(); tok++; run = 0; const b = box(); if (b) b.classList.remove('run'); };
+    const stop = () => { clear(); tok++; run = 0; bend = 0; shake = 0; const b = box(); if (b) b.classList.remove('run'); const fig = $('#town .fg-figure'); if (fig) fig.style.transform = ''; };
     const hint = (t) => { const h = $('#town .fg-hint'); if (h) h.textContent = t; };
     const setState = (st) => { const b = box(); if (b) { b.classList.remove(state); b.classList.add(st); } state = st; };
     const tip = (a) => { const r = (a * Math.PI) / 180; return [base[0] + L * Math.sin(r), base[1] - L * Math.cos(r)]; };
     const draw = (lineTo) => { // 낚싯대(각도 ang)와 낚싯줄(끝 → 찌)
       const rod = $('#town .fg-rod .rod'), ln = $('#town .fg-rod .line'); if (!rod || !ln) return;
-      const [tx, ty] = tip(ang);
-      rod.setAttribute('d', `M${base[0]} ${base[1]} L${tx.toFixed(1)} ${ty.toFixed(1)}`);
+      const [tx, ty] = tip(ang + bend * 30);
+      if (bend > 0.02) { const [sx, sy] = tip(ang), cx = base[0] + (sx - base[0]) * 0.6, cy = base[1] + (sy - base[1]) * 0.6; rod.setAttribute('d', `M${base[0]} ${base[1]} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`); }
+      else rod.setAttribute('d', `M${base[0]} ${base[1]} L${tx.toFixed(1)} ${ty.toFixed(1)}`);
       if (!lineTo) { ln.setAttribute('d', `M${tx.toFixed(1)} ${ty.toFixed(1)} Q${tx + 2} ${ty + 16} ${tx + 1} ${Math.min(base[1] + 8, ty + 24)}`); return; }
-      const [x, y] = lineTo, sag = state === 'reel' || state === 'run' ? 2 : 14;
-      ln.setAttribute('d', `M${tx.toFixed(1)} ${ty.toFixed(1)} Q${((tx + x) / 2).toFixed(1)} ${(Math.max(ty, y) + sag).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`);
+      const [x, y] = lineTo, taut = state === 'reel' || state === 'run', sag = taut ? 1 - bend : 14, jit = taut ? Math.sin(performance.now() / 18) * shake * 1.6 : 0; // 팽팽한 줄이 부르르 떤다
+      ln.setAttribute('d', `M${tx.toFixed(1)} ${ty.toFixed(1)} Q${((tx + x) / 2 + jit).toFixed(1)} ${(Math.max(ty, y) + sag + jit).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`);
     };
     const bobAt = (x, y) => { const b = box(); if (b) { b.style.setProperty('--bx', `${x}%`); b.style.setProperty('--by', `${y}%`); } };
     const ctlReel = () => `<button class="fg-reel" data-fgreel><i>🎣</i>당겨요!</button><div class="fg-bars"><div class="fg-bar prog"><i></i><b>물고기 올라와요</b></div>${o.tier && o.tier() ? '<div class="fg-bar ten"><i></i><u></u><b>줄 팽팽함</b></div>' : ''}</div>`;
@@ -60,7 +62,7 @@
           <span class="fg-figure">${o.figure || ''}</span>
           <span class="fg-grab" style="left:${gx}%;top:${gy}%" aria-label="낚싯대">🎣</span>
           <div class="fg-power"><i></i></div>
-          <i class="fg-ring"></i><i class="fg-ring r2"></i><i class="fg-shadow"></i><span class="fg-bob">🔴</span><span class="fg-splash">💦</span><b class="fg-bang">!</b><span class="fg-jump"></span>
+          <i class="fg-ring"></i><i class="fg-ring r2"></i><i class="fg-shadow"></i><span class="fg-bob"><i></i></span><b class="fg-yank"></b><span class="fg-splash">💦</span><b class="fg-bang">!</b><span class="fg-jump"></span>
           ${o.basket ? `<span class="fg-basket">${o.basket()}</span>` : ''}<span class="fg-hint">${h}</span></div>
         <div class="fg-ctl">${ctl}</div>`, onTap);
       const b = box();
@@ -151,7 +153,7 @@
     // ── 3. 잡는 중: 톡톡 연타 ──
     function bindReel() { const r = $('#town .fg-reel'); if (r) r.addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'bite') return reelStart(); if (state === 'reel') return tap(true); early(); }); }
     function reelStart() {
-      if (state !== 'reel') { clear(); setState('reel'); prog = 0.1; ten = 0; warn = 0; run = 0; runs = 0; runAt = Date.now() + 900 + Math.random() * 800; hint(say.reelHint); C.say(say.reel); C.sfx('coin'); startLoop(); bars(); }
+      if (state !== 'reel') { clear(); setState('reel'); prog = 0.1; ten = 0; warn = 0; run = 0; runs = 0; runAt = Date.now() + 900 + Math.random() * 800; hint(say.reelHint); C.say(say.reel); C.sfx('coin'); startLoop(); bars(); fightStart(); }
     }
     function tap(btn) {
       if (state !== 'reel') return;
@@ -160,9 +162,37 @@
       prog = Math.min(1, prog + 0.1 / Math.max(0.6, pull * 0.8)); // 열 번 남짓 톡톡
       if (tr) ten = Math.min(1.3, ten + (gap < 150 ? 0.2 : 0.1) * pull); // 8세부터: 너무 빨리 연타하면 줄이 팽팽해진다
       const fig = $('#town .fg-figure'); if (fig) { fig.classList.remove('tug'); void fig.offsetWidth; fig.classList.add('tug'); }
-      ang = 10 + Math.random() * 10; draw([bx, by]);
+      fx.kick = 1; buzz(12); // 내가 당기면 낚싯대가 뒤로 들리고 물고기가 끌려온다
       C.sfx(btn ? 'tap' : 'step'); bars();
       if (prog >= 1) caught();
+    }
+    // ── 힘겨루기(손맛): 물고기가 이리저리 힘을 쓰면 낚싯대가 휘고, 줄이 떨리고, 몸이 물 쪽으로 끌린다. 톡톡 당기면 다시 버티며 조금씩 끌려온다 ──
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 진동이 없는 기기 */ } };
+    function yank(t) { const y = $('#town .fg-yank'); if (!y) return; y.textContent = t; y.classList.remove('on'); void y.offsetWidth; y.classList.add('on'); }
+    function fightStart() {
+      fx.f = 0.6; fx.kick = 0; fx.sway = 0; fx.dir = Math.random() < 0.5 ? -1 : 1; fx.last = performance.now(); fx.next = fx.last + 700; fx.home = [bx, by];
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fight);
+    }
+    function fight(now) {
+      raf = 0;
+      if ((state !== 'reel') || !alive()) return;
+      const dt = Math.min(0.05, (now - fx.last) / 1000), pull = Math.max(0.3, (cur && cur.pull) || 1); fx.last = now;
+      if (run) { fx.f = 1; } // 달아나는 중: 있는 힘껏 당긴다
+      else if (now >= fx.next) { // 물고기가 휙! 힘을 쓴다
+        fx.f = 1; fx.dir = Math.random() < 0.5 ? -1 : 1; fx.next = now + (700 + Math.random() * 1100) / Math.min(1.6, 0.7 + pull * 0.4);
+        yank(Math.random() < 0.5 ? '휙!' : '꿈틀!'); buzz(pull > 1.2 ? [30, 40, 30] : 35);
+        const b = box(); if (b && window.FX) { const r = b.getBoundingClientRect(); window.FX.burst(r.left + (r.width * (fx.home[0] + fx.sway)) / 100, r.top + (r.height * fx.home[1]) / 100, { n: 5, bits: ['💧', '💦'], spread: 50, size: 14, lift: 30, dur: 0.5 }); }
+      }
+      fx.f = Math.max(0.28, fx.f - dt * 1.4); fx.kick = Math.max(0, fx.kick - dt * 3.5);
+      fx.sway = clamp(fx.sway + fx.dir * fx.f * dt * (run ? 26 : 16) - fx.sway * dt * 0.6, -12, 12); // 옆으로 끌고 다닌다
+      if (Math.abs(fx.sway) >= 12) fx.dir = -fx.dir;
+      const shore = base[0] + L * 0.9, x = fx.home[0] - prog * (fx.home[0] - shore) * 0.55 + fx.sway * (1 - prog * 0.5), y = fx.home[1] + Math.sin(now / 160) * fx.f * 1.2 - prog * 4;
+      bend = clamp(0.25 + fx.f * 0.7 - fx.kick * 0.35, 0.1, 1); shake = fx.f;
+      ang = 16 + fx.f * 6 - fx.kick * 14;
+      bobAt(x, y); draw([x, y]);
+      const fig = $('#town .fg-figure'); if (fig && !fig.classList.contains('tug')) fig.style.transform = `rotate(${(fx.f * 7 - fx.kick * 6).toFixed(1)}deg)`; // 물 쪽으로 끌려가다 뒤로 버틴다
+      raf = requestAnimationFrame(fight);
     }
     function startLoop() {
       if (loop) clearInterval(loop);

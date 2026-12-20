@@ -17,7 +17,7 @@
     coachHi: '어서 와요! 몸을 쭉쭉 풀고 신나게 운동해 봐요.', coachTask: '오늘의 운동이에요. 다 하면 운동 메달을 줄게요!', coachDone: '오늘의 운동을 다 했네요! 운동 메달을 받아요. 내일도 또 해요!', coachMeet: '오늘은 마을 운동회 날이에요! 내 기록을 넘으면 메달이에요. 친구와 겨루는 게 아니라 어제의 나와 겨뤄요.',
     board: '기록판이에요. 친구와 순위를 매기지 않아요. 어제의 나보다 조금 더 잘하면 돼요!', noRec: '아직 기록이 없어요. 한 번 해 보면 여기 붙어요.',
     hoopTip: '단추를 꾹 누르면 힘이 차요. 초록 구역에서 손을 떼요!', hoopIn: '골인! 멋져요!', hoopRim: '림을 맞고 들어갔어요!', hoopMiss: '아쉽다! 조금 빗나갔어요.', hoopFriends: '이번엔 친구들 차례예요. 응원해 줘요!',
-    runReady: '제자리에… 준비…', runGo: '땅!', runTip: '표시가 초록 구역에 올 때 달려! 를 눌러요. 박자를 맞추면 더 빨라요!', runStumble: '어이쿠, 발이 꼬였어요. 다시 박자를 맞춰요!', runGoal: '골인! 50m를 다 달렸어요!', runAll: '다 같이 골인! 모두 끝까지 달렸어요!',
+    runReady: '제자리에… 준비…', runGo: '땅!', runTip: '달려! 를 톡톡톡 빠르게 계속 눌러요. 많이 누를수록 빨라져요!', runStumble: '어이쿠, 발이 꼬였어요. 다시 박자를 맞춰요!', runGoal: '골인! 50m를 다 달렸어요!', runAll: '다 같이 골인! 모두 끝까지 달렸어요!',
     tugTip: '표시가 초록 구역에 올 때 당겨요! 를 눌러요. 친구들과 박자를 맞추면 힘이 세져요!', tugWin: '영차! 줄을 우리 쪽으로 끌어왔어요!', tugLose: '저쪽이 끌어갔어요. 그래도 끝까지 힘을 모았어요!', tugDraw: '시간 끝! 비겼어요. 둘 다 힘이 세네요!', tugPull: '영차! 영차!',
     medal: '운동 메달을 받았어요!', newBest: '내 기록을 넘었어요!',
     // 로비 의식: 준비운동 · 운동복 · 물 마시기 · 땀 닦기(생활 습관 — 점수 보너스 없음, 기록만)
@@ -256,38 +256,32 @@
   // ── 2. 50m 달리기 ─────────────────────────────────────────
   // 표시가 초록 구역에 올 때 '달려!' 를 누르면 빨라진다. 친구 넷도 같이 달린다(성격만큼). 기록은 초(어제의 나와 견준다). 등수는 매기지 않는다
   function run() {
-    K().play({ id: 'run', name: '50m 달리기', icon: '🏃‍♀️', bg: '#f3dda8', steps: ['제자리에, 준비, 땅! 소리에 출발해요', '표시가 초록 구역에 올 때 달려! 를 눌러요. 박자를 맞추면 더 빨라요', '친구 넷도 같이 달려요. 다 같이 골인하면 끝!'], run: (S) => {
+    K().play({ id: 'run', name: '50m 달리기', icon: '🏃‍♀️', bg: '#f3dda8', steps: ['제자리에, 준비, 땅! 소리에 출발해요', '달려! 를 톡톡톡 빠르게 계속 눌러요. 많이 누를수록 빨라져요', '친구 넷도 같이 달려요. 다 같이 골인하면 끝!'], run: (S) => {
       const pals = S.friends.slice(0, 4), lanes = { me: 500 }; pals.forEach((f, i) => { lanes[f] = [380, 440, 560, 620][i]; });
       const st = { phase: 'ready', t: 0, x: { me: 120 }, v: 0, ph: 0, taps: 0, good: 0, fin: {}, time: 0, stumble: 0 }; pals.forEach((f) => { st.x[f] = 120; }); S.dbg = st;
-      const START = 120, GOAL = 1150, zone = [0.4, 0.62], PERIOD = 1.1;
-      const pos = () => st.ph % 1;
+      const START = 120, GOAL = 1150, VMAX = 330;
       S.turns(['me'].concat(pals), 'me');
       S.tip(SAY.runReady, { silent: true }); C.say(SAY.runReady);
       S.later(2600, () => { if (!S.alive) return; st.phase = 'run'; S.tip(SAY.runGo, { silent: true }); C.sfx('win'); C.say(SAY.runGo); S.later(1200, () => S.tip(SAY.runTip, { silent: true })); S.button('🏃 달려!', tap); pals.forEach((f, i) => S.later(300 + i * 500, () => S.say(f, fs('runMine', f), { ms: 1500 }))); });
       function tap() {
         if (st.phase !== 'run' || st.fin.me) return;
-        const j = K().judge(pos(), zone); st.taps++;
-        // 박자가 맞으면 쑥, 안 맞아도 조금은 간다. 너무 빨리 마구 누르면(0.18초 안에 또) 발이 꼬인다
-        const fast = st.lastTap != null && st.time - st.lastTap < 0.18; st.lastTap = st.time;
-        if (fast) { st.v = Math.max(40, st.v - 60); st.stumble = 0.5; C.sfx('nope'); K().flash(S, '어이쿠!', '#9b876f'); if (!st.told) { st.told = 1; S.tip(SAY.runStumble, { silent: true }); } }
-        else if (j === 2) { st.v = Math.min(st.v + 130, 320); st.good++; C.sfx('good'); K().flash(S, '딱 좋아!', '#ff8a3d'); }
-        else if (j === 1) { st.v = Math.min(st.v + 85, 320); C.sfx('pop'); K().flash(S, '좋아!', '#3f9142'); }
-        else { st.v = Math.min(st.v + 25, 320); C.sfx('tap'); K().flash(S, '아쉬워', '#9b876f'); }
-        if (st.taps === 2) S.tip(null);
+        st.taps++; st.v = Math.min(st.v + 38, VMAX); // 누를 때마다 빨라진다 — 많이 누를수록 빨리 달린다
+        C.sfx('tap');
+        if (st.taps % 8 === 0) K().flash(S, st.v > VMAX * 0.8 ? '쌩쌩!' : '영차!', '#ff8a3d');
+        if (st.taps === 6) S.tip(null);
       }
       function finish() {
         const secs = Math.round(st.time * 10) / 10;
         taskDone('run');
-        K().result(S, { icon: '🏃‍♀️', title: `50m를 ${secs}초에 달렸어요!`, sub: `딱 좋아 ${st.good}번 · 친구 넷과 다 같이 골인`, say: SAY.runAll, record: { key: 'run', val: secs, unit: '초', lower: true }, friends: pals,
-          scene: `${pals.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(pals[pals.length - 1]).name, '과', '와')} 50m 달리기를 했어요. 박자를 맞춰 달려서 ${secs}초에 골인했어요!`, again: () => run() });
+        K().result(S, { icon: '🏃‍♀️', title: `50m를 ${secs}초에 달렸어요!`, sub: `${st.taps}번 힘껏 눌렀어요 · 친구 넷과 다 같이 골인`, say: SAY.runAll, record: { key: 'run', val: secs, unit: '초', lower: true }, friends: pals,
+          scene: `${pals.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(pals[pals.length - 1]).name, '과', '와')} 50m 달리기를 했어요. 힘껏 달려서 ${secs}초에 골인했어요!`, again: () => run() });
       }
       S.stage({
         update(dt) {
           if (st.phase !== 'run') return;
-          st.ph += dt / PERIOD;
           if (!st.fin.me) {
-            st.time += dt; st.stumble = Math.max(0, st.stumble - dt);
-            st.v = Math.max(60, st.v - dt * 80); st.x.me += (st.stumble ? st.v * 0.3 : st.v) * dt; // 박자를 맞추면 6초쯤, 마구 누르면 느리다
+            st.time += dt;
+            st.v = Math.max(40, st.v - dt * 150); st.x.me += st.v * dt; // 손을 멈추면 점점 느려진다. 1초에 여섯 번쯤 누르면 4~5초에 골인
             if (st.x.me >= GOAL) { st.x.me = GOAL; st.fin.me = st.time; C.sfx('win'); S.bar(''); S.tip(SAY.runGoal); K().burst(S, GOAL, 500, 14); }
             if (st.time > 40 && !st.fin.me) { st.x.me = GOAL; st.fin.me = st.time; S.bar(''); } // 손을 놓고 있어도 끝난다
           }
@@ -307,7 +301,7 @@
           all.forEach(([f, y]) => { const x = st.x[f], moving = st.phase === 'run' && !st.fin[f], hop = moving ? Math.abs(Math.sin(S.t * (f === 'me' ? 12 : 9))) * 10 : 0; K().shadow(ctx, x, y + 8, 30); K().draw(ctx, f === 'me' ? K().heroImg() : K().palImg(f), x, y + 8 - hop, f === 'me' ? 130 : 105, { emoji: f === 'me' ? '🧒' : '🐥', rot: f === 'me' && st.stumble ? 0.3 : 0 }); });
           if (st.phase === 'run') K().text(ctx, `⏱️ ${(st.fin.me || st.time).toFixed(1)}초`, 1180, 70, 28, '#4a3826', 'center', 'rgba(255,255,255,.9)');
           if (st.phase === 'ready') K().text(ctx, '제자리에… 준비…', 640, 200, 48, '#fff', 'center', 'rgba(0,0,0,.25)');
-          if (st.phase === 'run' && !st.fin.me) K().timingBar(ctx, 340, 560 + 40, 600, pos(), zone, '초록 구역에서 달려!');
+          if (st.phase === 'run' && !st.fin.me) K().powerBar(ctx, 340, 200, 600, 34, st.v / VMAX, { label: '톡톡톡! 빠르게 누를수록 빨라져요' });
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
         down() { tap(); },
@@ -364,7 +358,7 @@
           const cim = K().artImg('npc_coach'), x3 = cx + 130 + 2 * 110; K().shadow(ctx, x3, 584, 40); if (cim) K().draw(ctx, cim, x3, 584, 170, { flip: true, rot: 0.12 }); else K().draw(ctx, null, x3, 584, 150, { emoji: '🐻', flip: true });
           // 남은 친구는 응원
           S.friends.slice(4).forEach((f, i) => K().draw(ctx, K().palImg(f), 1180 - i * 80, 690, 90, { emoji: '🐥' }));
-          if (st.started && !st.over) { K().text(ctx, `⏱️ ${Math.max(0, Math.ceil(st.limit - st.t))}`, 1180, 70, 28, '#4a3826', 'center', 'rgba(255,255,255,.9)'); K().timingBar(ctx, 340, 640 + 20, 600, pos(), zone, '초록 구역에서 당겨요!'); }
+          if (st.started && !st.over) { K().text(ctx, `⏱️ ${Math.max(0, Math.ceil(st.limit - st.t))}`, 1180, 70, 28, '#4a3826', 'center', 'rgba(255,255,255,.9)'); K().timingBar(ctx, 340, 300, 600, pos(), zone, '초록 구역에서 당겨요!'); }
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
         down() { tap(); },
