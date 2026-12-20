@@ -246,7 +246,7 @@
           // 공
           if (st.ball) { const b = st.ball, k = b.t / b.dur, x = b.x0 + (b.x1 - b.x0) * k, y = b.y0 + (b.y1 - b.y0) * k - Math.sin(k * PI) * 300; ctx.fillStyle = '#ff8a3d'; ctx.strokeStyle = '#8a3a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x + 22, y); ctx.moveTo(x, y - 22); ctx.lineTo(x, y + 22); ctx.stroke(); }
           else if (who === 'me') { ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(FROM.x + 40, FROM.y - 120, 22, 0, TAU); ctx.fill(); }
-          if (st.stage === 'me' && st.n < 5) K().powerBar(ctx, 340, 560, 600, 36, st.power, { zone, label: `슛 ${st.n + 1}/5 · 초록 구역에서 손을 떼요` });
+          if (st.stage === 'me' && st.n < 5) K().powerBar(ctx, 340, 170, 600, 36, st.power, { zone, label: `슛 ${st.n + 1}/5 · 초록 구역에서 손을 떼요` });
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
       });
@@ -301,7 +301,7 @@
           all.forEach(([f, y]) => { const x = st.x[f], moving = st.phase === 'run' && !st.fin[f], hop = moving ? Math.abs(Math.sin(S.t * (f === 'me' ? 12 : 9))) * 10 : 0; K().shadow(ctx, x, y + 8, 30); K().draw(ctx, f === 'me' ? K().heroImg() : K().palImg(f), x, y + 8 - hop, f === 'me' ? 130 : 105, { emoji: f === 'me' ? '🧒' : '🐥', rot: f === 'me' && st.stumble ? 0.3 : 0 }); });
           if (st.phase === 'run') K().text(ctx, `⏱️ ${(st.fin.me || st.time).toFixed(1)}초`, 1180, 70, 28, '#4a3826', 'center', 'rgba(255,255,255,.9)');
           if (st.phase === 'ready') K().text(ctx, '제자리에… 준비…', 640, 200, 48, '#fff', 'center', 'rgba(0,0,0,.25)');
-          if (st.phase === 'run' && !st.fin.me) K().powerBar(ctx, 340, 200, 600, 34, st.v / VMAX, { label: '톡톡톡! 빠르게 누를수록 빨라져요' });
+          if (st.phase === 'run' && !st.fin.me) K().powerBar(ctx, 340, 240, 600, 34, st.v / VMAX, { label: '톡톡톡! 빠르게 누를수록 빨라져요' });
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
         down() { tap(); },

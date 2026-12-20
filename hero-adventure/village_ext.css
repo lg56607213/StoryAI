@@ -240,7 +240,7 @@ div.sc-cand { cursor: default; }
 .fg.run .fg-shadow { opacity: 1; animation: fg-dash .3s ease-in-out infinite alternate; }
 @keyframes fg-shadow { from { transform: translate(-60%, -50%) scaleX(1); } to { transform: translate(-40%, -50%) scaleX(1.2); } }
 @keyframes fg-dash { from { transform: translate(-90%, -50%) scaleX(1.3); } to { transform: translate(-10%, -50%) scaleX(1.3); } }
-.fg .fg-yank { position: absolute; left: var(--bx, 66%); top: calc(var(--by, 64%) - 22%); transform: translateX(-50%); z-index: 4; font-size: clamp(24px, 5.5vh, 36px); font-weight: 700; color: #ff6a1a; text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 -2px 0 #fff, 0 3px 6px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; white-space: nowrap; }
+.fg .fg-yank { position: absolute; left: calc(var(--bx, 66%) + 7%); top: calc(var(--by, 64%) - 30%); transform: translateX(-50%); z-index: 4; font-size: clamp(24px, 5.5vh, 36px); font-weight: 700; color: #ff6a1a; text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 -2px 0 #fff, 0 3px 6px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; white-space: nowrap; }
 .fg .fg-yank.on { animation: fg-yank .7s ease-out; }
 @keyframes fg-yank { 0% { opacity: 1; transform: translateX(-50%) scale(.5); } 30% { opacity: 1; transform: translateX(-50%) scale(1.2); } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(1); } }
 .fg.reel .fg-rod .line { stroke: #fff; }

@@ -134,7 +134,10 @@
     S.stage = (g) => { S.g = g; if (g.layout) g.layout(S); };
     S.later = (ms, fn) => { const t = setTimeout(() => { if (S.alive) fn(); }, ms); S.timers.push(t); return t; };
     S.wait = (ms) => new Promise((res) => S.later(ms, res));
-    S.tip = (t, o) => { const q = el.querySelector('.pk-tip'); if (!t) { q.hidden = true; return; } q.hidden = false; q.textContent = t; if (!(o && o.silent)) C.say(t); };
+    S.tip = (t, o) => { // 안내 띠: 몇 초 뒤 저절로 접힌다(놀이 화면·막대·내 캐릭터를 오래 가리지 않게). o.stay 면 그대로 둔다
+      const q = el.querySelector('.pk-tip'); clearTimeout(S.tipT); if (!t) { q.hidden = true; return; } q.hidden = false; q.textContent = t; if (!(o && o.silent)) C.say(t);
+      if (!(o && o.stay)) S.tipT = setTimeout(() => { if (q.textContent === t) q.hidden = true; }, Math.max(4500, t.length * 120));
+    };
     S.meter = (html) => { const m = el.querySelector('.pk-meter'); m.hidden = !html; m.innerHTML = html || ''; };
     /** 차례 띠: 친구 얼굴들과 나. now 는 지금 차례인 사람(id 또는 'me'), score: {id: 글} */
     S.turns = (list, now, score) => { el.querySelector('.pk-turns').innerHTML = list.map((f) => `<span class="pk-turn${f === now ? ' now' : ''}">${face(f)}<em>${score && score[f] != null ? esc(score[f]) : (f === 'me' ? '나' : BY[f].name)}</em></span>`).join(''); };
