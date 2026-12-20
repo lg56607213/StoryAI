@@ -356,18 +356,70 @@
   const box = (e, kw, kd) => { e.col = { box: [Math.round(e.w * (kw || 0.74)), Math.round(e.h * (kd || 0.24))] }; return e; };
   const goIn = (v, arg) => { S().sfx('good'); show(v, arg); };
 
-  // 비 오는 날의 무지개 우산: 집 앞 우산꽂이에서 꺼내 쓰고, 다시 꽂아 둔다. T().umb = 우산을 꺼낸 날(비는 하루 내내 오므로 그날만 쓴다)
+  // 비 오는 날의 우산: 집 앞 우산꽂이에서 골라 꺼내 쓰고, 다시 꽂아 둔다. T().umb = 우산을 꺼낸 날(비는 하루 내내 오므로 그날만 쓴다)
+  // 무지개 우산은 처음부터 있고, 나머지는 별 100개로 산다. T().umbs = 산 우산, T().umbK = 고른 우산
+  const UMB_COST = 100;
+  const UMBS = [
+    { id: 'rainbow', name: '무지개 우산', col: ['#ff5b5b', '#ffd43b', '#4da8f5'], take: '무지개 우산을 꺼내 썼어요! 이제 비를 맞지 않아요.' },
+    { id: 'turtle', name: '거북이 우산', col: ['#5cb85c', '#7fd27a', '#e8c75a'], take: '거북이 우산을 꺼내 썼어요! 거북이처럼 느긋하게 걸어 볼까요?', buy: '거북이 우산을 샀어요! 비 오는 날 꺼내 써요.' },
+    { id: 'frog', name: '개구리 우산', col: ['#6cc04a', '#ff9fb0', '#6cc04a'], take: '개구리 우산을 꺼내 썼어요! 개굴개굴, 비가 오면 개구리가 신나요.', buy: '개구리 우산을 샀어요! 비 오는 날 꺼내 써요.' },
+    { id: 'ladybug', name: '무당벌레 우산', col: ['#e8383d', '#222222', '#e8383d'], take: '무당벌레 우산을 꺼내 썼어요! 빨간 우산에 까만 점이 콕콕.', buy: '무당벌레 우산을 샀어요! 비 오는 날 꺼내 써요.' },
+    { id: 'strawberry', name: '딸기 우산', col: ['#ff4d6d', '#ffe066', '#3fae49'], take: '딸기 우산을 꺼내 썼어요! 새콤달콤 딸기가 비를 막아 줘요.', buy: '딸기 우산을 샀어요! 비 오는 날 꺼내 써요.' },
+    { id: 'melon', name: '수박 우산', col: ['#ff5a6e', '#3f9e3a', '#ff5a6e'], take: '수박 우산을 꺼내 썼어요! 시원한 수박 아래는 비가 안 와요.', buy: '수박 우산을 샀어요! 비 오는 날 꺼내 써요.' },
+    { id: 'night', name: '별밤 우산', col: ['#26337a', '#ffe066', '#26337a'], take: '별밤 우산을 꺼내 썼어요! 우산 안에 별이 반짝반짝.', buy: '별밤 우산을 샀어요! 비 오는 날 꺼내 써요.' },
+    { id: 'bee', name: '꿀벌 우산', col: ['#ffd43b', '#2b2b2b', '#ffd43b'], take: '꿀벌 우산을 꺼내 썼어요! 붕붕, 꿀벌처럼 날아갈 것 같아요.', buy: '꿀벌 우산을 샀어요! 비 오는 날 꺼내 써요.' },
+  ];
+  const umbHas = (id) => id === 'rainbow' || (T().umbs || []).includes(id);
+  const umbKind = () => { const k = T().umbK; return k && umbHas(k) ? k : 'rainbow'; };
   const umbOn = () => T().umb === today() && rainToday();
+  const umbDraw = (cv, id, big) => { if (cv && window.World && World.umbrella) World.umbrella(cv.getContext('2d'), cv.width / 2, cv.height * 0.52, cv.width * (big ? 0.39 : 0.38), cv.height * 0.42, 0, id); };
   function umbTap() {
     const t = T();
     if (umbOn()) { delete t.umb; api.persist(); S().sfx('pop'); refreshWorld(); return tell(SAY.umbBack); }
-    if (!rainToday()) { S().sfx('tap'); return tell(SAY.umbDry); }
-    t.umb = today(); api.persist(); S().sfx('good'); refreshWorld(); tell(SAY.umbTake);
+    S().sfx('tap'); umbPick();
   }
-  function umbStand(x, y) { // 우산꽂이: 파란 통에 접은 무지개 우산이 꽂혀 있다(하나를 꺼내 쓰면 하나가 빈다)
-    return { id: 'umbstand', x, y, h: 118, w: 64, col: { r: 18 }, label: umbOn() ? '☂️ 우산 꽂아 두기' : '🌂 무지개 우산 꺼내기', badge: rainToday() && !umbOn() ? '☂️' : null,
+  /** 우산 고르기 창: 가진 우산은 눌러서 꺼내 쓰고(맑은 날에는 골라만 둔다), 없는 우산은 별 100개로 산다 */
+  function umbPick(msg) {
+    const wet = rainToday(), cur = umbKind();
+    overlay(`<h2>☂️ 우산 고르기</h2><p class="vl-sub">${msg || (wet ? SAY.umbAsk : SAY.umbDry)}</p>
+      <div class="vl-umbs">${UMBS.map((u) => `<button class="vl-umb${u.id === cur ? ' on' : ''}${umbHas(u.id) ? '' : ' shop'}" data-umb="${u.id}"><canvas width="120" height="104"></canvas><b>${u.name}</b><i>${umbHas(u.id) ? (u.id === cur && !wet ? '✔️ 고른 우산' : wet ? '꺼내 쓰기' : '고르기') : `⭐ ${UMB_COST}`}</i></button>`).join('')}</div>`, (e) => {
+      const b = e.target.closest('[data-umb]');
+      if (!b) return;
+      const u = UMBS.find((x) => x.id === b.dataset.umb);
+      if (!umbHas(u.id)) { S().sfx('tap'); return umbBuy(u); }
+      umbUse(u);
+    });
+    document.querySelectorAll('#town .vl-umb canvas').forEach((cv) => umbDraw(cv, cv.parentNode.dataset.umb));
+  }
+  function umbUse(u) {
+    const t = T();
+    t.umbK = u.id;
+    if (!rainToday()) { api.persist(); S().sfx('good'); closeOverlay(); refreshWorld(); return tell(SAY.umbChose); }
+    t.umb = today(); api.persist(); S().sfx('good'); closeOverlay(); refreshWorld(); tell(u.take);
+  }
+  function umbBuy(u) {
+    overlay(`<h2>⭐ ${u.name}</h2><canvas class="vl-umb-big" width="220" height="190"></canvas><p>${SAY.umbBuyAsk}</p><p class="vl-sub">⭐ ${UMB_COST} · 지금 가진 별 ${coins()}</p>
+      <div class="vl-opts"><button class="vl-opt" data-ub="yes"><i>⭐</i><b>살래요</b></button><button class="vl-opt" data-ub="no"><i>🙅</i><b>다음에 살래요</b></button></div>`, (e) => {
+      const b = e.target.closest('[data-ub]');
+      if (!b || b.disabled) return;
+      if (b.dataset.ub === 'no') { S().sfx('tap'); return umbPick(); }
+      if (coins() < UMB_COST) { S().sfx('nope'); FX().shake(b); return say(SAY.umbPoor); }
+      b.disabled = true;
+      pay(UMB_COST, `umb:${u.id}`, (ok) => {
+        if (!ok) { b.disabled = false; return payFail(b); }
+        const t = T(); t.umbs = (t.umbs || []).filter((x) => x !== u.id).concat(u.id); t.umbK = u.id; api.persist(); hud(); refreshWorld();
+        S().sfx('letter'); umbPick(u.buy); say(u.buy);
+      });
+    });
+    umbDraw(document.querySelector('#town .vl-umb-big'), u.id, true);
+  }
+  function umbStand(x, y) { // 우산꽂이: 파란 통에 접은 우산이 꽂혀 있다(고른 우산·가진 우산 무늬로, 하나를 꺼내 쓰면 하나가 빈다)
+    const k = umbKind(), mine = UMBS.filter((u) => umbHas(u.id));
+    let show = [UMBS.find((u) => u.id === k)].concat(mine, UMBS.slice(0, 3)).filter((u, i, arr) => arr.indexOf(u) === i).slice(0, 3);
+    if (umbOn()) show = show.slice(1);
+    return { id: 'umbstand', x, y, h: 118, w: 64, col: { r: 18 }, label: umbOn() ? '☂️ 우산 꽂아 두기' : '🌂 우산 꺼내기', badge: rainToday() && !umbOn() ? '☂️' : null,
       draw: (c, e) => {
-        const n = umbOn() ? 2 : 3, cols = [['#ff5b5b', '#ffd43b', '#4da8f5'], ['#ff9f40', '#55c96a', '#8d6bf0'], ['#ffd43b', '#4da8f5', '#ff5b5b']];
+        const n = show.length, cols = show.map((u) => u.col);
         c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(e.x, e.y, 34, 10, 0, 0, 7); c.fill();
         for (let i = 0; i < n; i++) { // 접은 우산: 손잡이가 위, 천은 통 안으로
           const ux = e.x + (i - (n - 1) / 2) * 16, tl = (i - (n - 1) / 2) * 0.16, top = e.y - 118;
@@ -1453,7 +1505,8 @@
   const AREA_NAME = { trail: '숲길', street: '상점 거리', home: '우리 집', village: '마을', farm: '농장', forest: '숲', river: '강가', hill: '언덕', beach: '바닷가', playground: '놀이터' };
   const AREA_ICON = { trail: '🥾', street: '🛍️', home: '🏠', village: '🏡', farm: '🌱', forest: '🌲', river: '🎣', hill: '🌬️', beach: '🏖️', playground: '🛝' };
   const SAY = {
-    umbTake: '무지개 우산을 꺼내 썼어요! 이제 비를 맞지 않아요.', umbBack: '우산을 탈탈 털어서 우산꽂이에 꽂아 두었어요.', umbDry: '오늘은 비가 오지 않아요. 비 오는 날에 무지개 우산을 꺼내 써요.', umbHint: '집 앞 우산꽂이에서 무지개 우산을 꺼내 쓸 수 있어요.',
+    umbTake: '무지개 우산을 꺼내 썼어요! 이제 비를 맞지 않아요.', umbBack: '우산을 탈탈 털어서 우산꽂이에 꽂아 두었어요.', umbDry: '오늘은 비가 오지 않아요. 우산을 골라 두면 비 오는 날 그 우산을 꺼내 써요.', umbHint: '집 앞 우산꽂이에서 우산을 골라 꺼내 쓸 수 있어요.',
+    umbAsk: '어떤 우산을 쓸까요? 하나를 골라요.', umbChose: '우산을 골라 두었어요. 비 오는 날 꺼내 써요.', umbBuyAsk: '별 100개로 이 우산을 살까요?', umbPoor: '별이 조금 모자라요. 별을 더 모아서 다시 와요.',
     forest: '숲에 왔어요. 곤충과 꽃을 찾아볼까요?', river: '강가에 왔어요. 나루터에서 낚시를 할 수 있어요.', hill: '언덕에 왔어요. 바람이 시원하게 불어요.', beach: '바닷가에 왔어요. 모래밭에서 조개를 찾아볼까요?',
     again: '또 만났어요. 도감에 벌써 있어요.', fishRest: '오늘은 물고기들이 쉬고 있어요. 내일 또 와요.', fishWait: '낚싯대를 드리우고 조용히 기다려요.',
     museum: '여기는 마을 박물관이에요. 친구가 찾은 것들이 전시되어 있어요.',
@@ -1914,7 +1967,7 @@
     JOBS.concat(STORIES).forEach((d) => { add(d.intro); add(d.done); d.stages.forEach((st) => { add(st.say); if (st.step) steps([st.step]); }); });
     [MEETING.ask, MEETING.heard, MEETING.same, MEETING.diff, '별표가 뜬 곳으로 가요.', '학교에서는 글자와 숫자를 배워요. 공부하러 가 볼까요?'].forEach(add);
     Object.values(SITE_LOOK).forEach((k) => add(k.say));
-    Object.values(SAY).forEach(add); steps([POWER_STEP]);
+    Object.values(SAY).forEach(add); steps([POWER_STEP]); UMBS.forEach((u) => { add(u.take); add(u.buy); });
     FIRMS.forEach((f) => add(f.say)); SEASONS.forEach((x) => add(x.say)); FESTIVALS.forEach((x) => add(x.say)); EXHIBITS.forEach((x) => add(x.say));
     Object.values(COLLECT).forEach((C) => { add(C.free); C.list.forEach((x) => add(x[1])); });
     WORK_WORDS.forEach((l) => l.forEach(add)); WORK_ABOUT.forEach(add); GOODS.forEach((x) => add(x.name));
@@ -1986,7 +2039,7 @@
       pal: () => BD.pal(), hello: (e) => BD.hello(e), palTap: () => view === 'home' && BD.menu(), sky: () => (area === 'home' || (curArea && curArea.indoor) ? HM.sky() : sky()), sfx: (n) => S().sfx(n),
       guide: todo,
       speedK: () => ST.speedK(area),
-      umbrella: () => umbOn() && !(curArea && curArea.indoor) && area !== 'home',
+      umbrella: () => (umbOn() && !(curArea && curArea.indoor) && area !== 'home' ? umbKind() : null),
       carry: () => (ST.isRiding(area) && !(errand && errand.hold) ? { src: vsrc('st_bicycle'), h: 104, dx: 36, dy: 2 } : errand && errand.hold ? { src: ART()[errand.hold] ? vsrc(errand.hold) : '' } : carryCount() ? { src: vsrc('tool_basket') } : null),
       typing: () => view !== 'home' || !!$('#town .vl-over'),
       act: (e) => { if (e.act) e.act(e); },

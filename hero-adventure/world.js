@@ -580,22 +580,67 @@
       if (h.dir !== 'up') { if (cim) sprite(cim, h.x + side * (carry.dx == null ? 44 : carry.dx), y - (carry.dy == null ? 30 : carry.dy), carry.h || 46, false); else emoji('🧺', h.x + side * 44, y - 30, 44); }
     }
     // 비 오는 날 쓴 무지개 우산: 머리 위를 덮고, 자루는 손까지 내려온다
-    if (S.wet && hooks.umbrella && hooks.umbrella()) { const side = h.dir === 'left' ? 1 : -1; umbrella(c, h.x + side * 24, y - HERO_H - 2, 74, HERO_H * 0.62, side * -0.1 + Math.sin(T * 2.2) * 0.03); }
+    const uk = S.wet && hooks.umbrella && hooks.umbrella();
+    if (uk) { const side = h.dir === 'left' ? 1 : -1; umbrella(c, h.x + side * 24, y - HERO_H - 2, 74, HERO_H * 0.62, side * -0.1 + Math.sin(T * 2.2) * 0.03, uk); }
   }
-  /** 무지개 우산. (x, y) = 펼친 우산 아래 테두리의 가운데, r = 반지름, L = 자루 길이 */
+  /** 우산. (x, y) = 펼친 우산 아래 테두리의 가운데, r = 반지름, L = 자루 길이, kind = 무늬(rainbow·turtle·frog·ladybug·strawberry·melon·night·bee) */
   const RAINBOW = ['#ff5b5b', '#ff9f40', '#ffd43b', '#55c96a', '#4da8f5', '#8d6bf0'];
-  function umbrella(cx, x, y, r, L, tilt) {
+  const dot = (cx, x, y, rr, col) => { cx.fillStyle = col; cx.beginPath(); cx.arc(x, y, rr, 0, 7); cx.fill(); };
+  function star5(cx, x, y, rr, col) { cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? rr * 0.45 : rr; cx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } cx.closePath(); cx.fill(); }
+  // 무늬: 우산 천(둥근 지붕) 안쪽만 칠한다. top = 지붕 꼭대기(음수)
+  const UMB_SKIN = {
+    rainbow: (cx, r, top, xs) => RAINBOW.forEach((col, i) => { cx.beginPath(); cx.moveTo(0, top * 1.05); cx.lineTo(xs(i) - 1, 2); cx.lineTo(xs(i + 1) + 1, 2); cx.closePath(); cx.fillStyle = col; cx.fill(); }),
+    turtle: (cx, r, top) => { // 거북이 등딱지: 초록 바탕에 육각형 무늬
+      cx.fillStyle = '#5cb85c'; cx.fillRect(-r, top - 4, r * 2, -top + 6);
+      cx.strokeStyle = '#2f7a34'; cx.lineWidth = 3; cx.fillStyle = '#7fd27a';
+      const hex = (x, y, s) => { cx.beginPath(); for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i; cx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } cx.closePath(); cx.fill(); cx.stroke(); };
+      hex(0, top * 0.5, r * 0.24); [-1, 1].forEach((k) => { hex(k * r * 0.5, top * 0.3, r * 0.2); hex(k * r * 0.86, top * 0.08, r * 0.15); });
+      cx.fillStyle = '#e8c75a'; cx.fillRect(-r, -r * 0.1, r * 2, r * 0.14); },
+    frog: (cx, r, top) => { // 개구리: 초록 바탕에 웃는 입과 발그레한 볼
+      cx.fillStyle = '#6cc04a'; cx.fillRect(-r, top - 4, r * 2, -top + 6);
+      dot(cx, -r * 0.5, top * 0.32, r * 0.12, '#ff9fb0'); dot(cx, r * 0.5, top * 0.32, r * 0.12, '#ff9fb0');
+      cx.strokeStyle = '#2f6b25'; cx.lineWidth = 3; cx.beginPath(); cx.arc(0, top * 0.5, r * 0.3, 0.25, Math.PI - 0.25); cx.stroke(); },
+    ladybug: (cx, r, top) => { // 무당벌레: 빨간 바탕에 검은 점
+      cx.fillStyle = '#e8383d'; cx.fillRect(-r, top - 4, r * 2, -top + 6);
+      cx.fillStyle = '#222'; cx.fillRect(-2, top - 4, 4, -top + 6);
+      [[-0.55, 0.55], [0.55, 0.55], [-0.3, 0.25], [0.3, 0.25], [-0.78, 0.15], [0.78, 0.15]].forEach(([dx, dy]) => dot(cx, dx * r, top * dy, r * 0.11, '#222')); },
+    strawberry: (cx, r, top) => { // 딸기: 빨간 바탕에 노란 씨, 위에 초록 잎
+      cx.fillStyle = '#ff4d6d'; cx.fillRect(-r, top - 4, r * 2, -top + 6);
+      for (let i = 0; i < 14; i++) { const a = Math.PI + (Math.PI * (i + 0.5)) / 14, q = i % 2 ? 0.45 : 0.75; cx.fillStyle = '#ffe066'; cx.beginPath(); cx.ellipse(Math.cos(a) * r * q, Math.sin(a) * -top * q, 2.6, 4, 0, 0, 7); cx.fill(); }
+      cx.fillStyle = '#3fae49'; [-0.2, 0, 0.2].forEach((k) => { cx.beginPath(); cx.ellipse(k * r, top + 5, r * 0.14, 6, k * 3, 0, 7); cx.fill(); }); },
+    melon: (cx, r, top) => { // 수박: 빨간 속살·까만 씨·초록 껍질 띠
+      cx.fillStyle = '#ff5a6e'; cx.fillRect(-r, top - 4, r * 2, -top + 6);
+      [[-0.5, 0.45], [0, 0.6], [0.5, 0.45], [-0.25, 0.22], [0.25, 0.22], [-0.75, 0.15], [0.75, 0.15]].forEach(([dx, dy]) => { cx.fillStyle = '#2a2a2a'; cx.beginPath(); cx.ellipse(dx * r, top * dy, 2.6, 4.4, dx * 0.6, 0, 7); cx.fill(); });
+      cx.fillStyle = '#f4fff0'; cx.fillRect(-r, -r * 0.16, r * 2, r * 0.07); cx.fillStyle = '#3f9e3a'; cx.fillRect(-r, -r * 0.09, r * 2, r * 0.14); },
+    night: (cx, r, top) => { // 별밤: 남색 하늘에 노란 별과 달
+      cx.fillStyle = '#26337a'; cx.fillRect(-r, top - 4, r * 2, -top + 6);
+      [[-0.55, 0.4, 0.1], [0.15, 0.62, 0.08], [0.6, 0.3, 0.09], [-0.2, 0.2, 0.06], [0.8, 0.1, 0.05], [-0.82, 0.1, 0.05]].forEach(([dx, dy, s]) => star5(cx, dx * r, top * dy, r * s, '#ffe066'));
+      dot(cx, -r * 0.08, top * 0.45, r * 0.14, '#fff1a8'); dot(cx, -r * 0.02, top * 0.5, r * 0.13, '#26337a'); },
+    bee: (cx, r, top) => { // 꿀벌: 노랑·검정 줄무늬
+      cx.fillStyle = '#ffd43b'; cx.fillRect(-r, top - 4, r * 2, -top + 6);
+      cx.fillStyle = '#2b2b2b'; [0.72, 0.42, 0.14].forEach((q) => cx.fillRect(-r, top * q - r * 0.06, r * 2, r * 0.12)); },
+  };
+  // 꼭지 장식: 거북이 머리 · 개구리 눈 · 무당벌레 머리 · 꿀벌 날개
+  const UMB_TOP = {
+    turtle: (cx, r, top) => { dot(cx, 0, top - 8, 9, '#8ad06a'); dot(cx, -3.5, top - 10, 1.8, '#222'); dot(cx, 3.5, top - 10, 1.8, '#222'); },
+    frog: (cx, r, top) => [-1, 1].forEach((k) => { const x = k * r * 0.34, y = top * 0.82 - 6; dot(cx, x, y, r * 0.16, '#6cc04a'); dot(cx, x, y, r * 0.1, '#fff'); dot(cx, x + 1, y + 1, r * 0.05, '#222'); }),
+    ladybug: (cx, r, top) => { dot(cx, 0, top - 5, 9, '#222'); cx.strokeStyle = '#222'; cx.lineWidth = 2; [-1, 1].forEach((k) => { cx.beginPath(); cx.moveTo(k * 3, top - 12); cx.lineTo(k * 9, top - 20); cx.stroke(); dot(cx, k * 9, top - 20, 2.5, '#222'); }); },
+    bee: (cx, r, top) => [-1, 1].forEach((k) => { cx.fillStyle = 'rgba(220,240,255,.9)'; cx.strokeStyle = 'rgba(80,110,150,.6)'; cx.lineWidth = 1.5; cx.beginPath(); cx.ellipse(k * 11, top - 9, 10, 6, k * -0.5, 0, 7); cx.fill(); cx.stroke(); }),
+  };
+  function umbrella(cx, x, y, r, L, tilt, kind) {
     const n = RAINBOW.length, top = -r * 0.66, xs = (i) => -r + (2 * r * i) / n;
     cx.save(); cx.translate(x, y); cx.rotate(tilt || 0);
     cx.lineCap = 'round'; cx.strokeStyle = '#7a5434'; cx.lineWidth = 5; // 자루 · 손잡이
     cx.beginPath(); cx.moveTo(0, top); cx.lineTo(0, L); cx.arc(-9, L, 9, 0, Math.PI); cx.stroke();
     const dome = () => { cx.beginPath(); cx.moveTo(-r, 0); cx.ellipse(0, 0, r, -top, 0, Math.PI, Math.PI * 2); for (let i = n; i > 0; i--) cx.quadraticCurveTo((xs(i) + xs(i - 1)) / 2, -r * 0.16, xs(i - 1), 0); cx.closePath(); };
     cx.save(); dome(); cx.clip();
-    RAINBOW.forEach((col, i) => { cx.beginPath(); cx.moveTo(0, top * 1.05); cx.lineTo(xs(i) - 1, 2); cx.lineTo(xs(i + 1) + 1, 2); cx.closePath(); cx.fillStyle = col; cx.fill(); });
+    (UMB_SKIN[kind] || UMB_SKIN.rainbow)(cx, r, top, xs);
+    cx.strokeStyle = 'rgba(0,0,0,.12)'; cx.lineWidth = 1.5; for (let i = 1; i < n; i++) { cx.beginPath(); cx.moveTo(0, top); cx.lineTo(xs(i), 0); cx.stroke(); } // 살
     cx.fillStyle = 'rgba(255,255,255,.28)'; cx.beginPath(); cx.ellipse(-r * 0.32, top * 0.62, r * 0.26, -top * 0.2, -0.5, 0, 7); cx.fill(); // 반짝이는 빛
     cx.restore();
     dome(); cx.lineWidth = 3; cx.strokeStyle = 'rgba(70,40,60,.55)'; cx.stroke();
-    cx.fillStyle = '#7a5434'; cx.beginPath(); cx.arc(0, top - 4, 5, 0, 7); cx.fill(); // 꼭지
+    if (UMB_TOP[kind]) UMB_TOP[kind](cx, r, top);
+    else { cx.fillStyle = '#7a5434'; cx.beginPath(); cx.arc(0, top - 4, 5, 0, 7); cx.fill(); } // 꼭지
     cx.restore();
   }
   // 단짝 옷·장신구: 단짝 그림의 머리·목 위에, 등(망토·가방·날개)은 그림 뒤에 덧그린다. list = [{ slot, src, emoji, dy }]
@@ -821,6 +866,7 @@
   function walkTo(id, look) { const e = ent(id); if (e && !S.busy) { S.hero.chase = 0; goTo(e, look); return true; } return false; } // look: 가기만 하고 누르지는 않는다
 
   window.World = {
+    umbrella: (cx, x, y, r, L, tilt, kind) => umbrella(cx, x, y, r, L, tilt, kind),
     init, load, setEnts, jump: (x, y, dir) => { S.hero.x = x; S.hero.y = y; S.path = null; S.goal = null; if (dir) S.hero.dir = dir; S.pal.x = x - 60; S.pal.y = y + 10; centerCam(true); S.fade = 1; S.fadeTo = 0; }, active, act, tool, fadeOut, walkTo, ent, fit, warm, ride, off, pal: () => S.pal, now: () => T, blocked: (x, y) => blocked(x, y), path: (x, y, from) => findPath(x, y, from),
     burst: (x, y, n, colors) => burst(x, y, n, colors), float: floatText,
     cheer: (t) => { S.hero.cheer = t || 1.2; },

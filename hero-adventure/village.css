@@ -858,3 +858,20 @@ div.vl-ani { cursor: default; }
   .pg-fx-cv { max-height: calc(100dvh - 150px); }
   .pg-fx-tip { font-size: 15px; } .pg-fx-btn { min-height: 48px; font-size: 20px; min-width: 190px; }
 }
+/* 우산 고르기(우산꽂이): 가진 우산은 꺼내 쓰고, 없는 우산은 별로 산다 */
+.vl-umbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.vl-umb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 8px; border-radius: 18px; border: 4px solid #38b6e8; background: #fff; box-shadow: 0 5px 0 #2a8ab4; transition: transform .1s; }
+.vl-umb:active { transform: translateY(3px); }
+.vl-umb canvas { width: 100%; max-width: 110px; height: auto; }
+.vl-umb b { font-weight: 400; font-size: clamp(14px, 2vw, 18px); }
+.vl-umb i { font-style: normal; font-size: clamp(13px, 1.8vw, 16px); color: #2a8ab4; }
+.vl-umb.on { border-color: #3fbf8f; background: #dff7ea; box-shadow: 0 5px 0 #2b9a70; }
+.vl-umb.on i { color: #2b9a70; }
+.vl-umb.shop { background: #fffbe8; border-color: #f2b632; box-shadow: 0 5px 0 #c98d12; }
+.vl-umb.shop i { color: #b07800; }
+.vl-umb-big { width: min(220px, 50vw); height: auto; display: block; margin: 0 auto; }
+@media (max-width: 640px), (max-height: 520px) {
+  .vl-umbs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .vl-umb canvas { max-width: 72px; }
+  .vl-umb-big { width: min(120px, 28vw); }
+}
