@@ -56,7 +56,11 @@ async function openSession(env, userId) {
 }
 // 사진으로 그리는 캐릭터(기준 그림)는 한 명까지 무료, 그 뒤로는 결제 회원(users.premium)만. 잘못 그려질 때를 생각해 몇 번은 다시 그려 볼 수 있다.
 const FREE_SHEETS = 1, FREE_SHEET_TRIES = 4;
-const limits = (env, user) => ({ day: num(env.DAY_USER, 40), total: user && user.premium ? num(env.TOTAL_PREMIUM, 600) : num(env.TOTAL_USER, 120), all: num(env.DAY_GLOBAL, 200) });
+const limits = (env, user) => ({ day: num(env.DAY_USER, 40), total: user && user.premium ? num(env.TOTAL_PREMIUM, 600) : num(env.TOTAL_USER, 50), all: num(env.DAY_GLOBAL, 200) });
+// 그림 원가를 조절하는 두 스위치 (wrangler.jsonc). 둘 다 기본은 "지금처럼 누구나".
+//   PHOTO_FREE "0": 사진 캐릭터(기준 그림)는 결제 회원·이용권이 있는 계정만 / KEY_CUTS "paid": 1화의 핵심 장면 그림도 그 계정만(다른 계정은 합성 장면으로 본다)
+const photoFree = (env) => env.PHOTO_FREE !== '0', cutsFree = (env) => env.KEY_CUTS !== 'paid';
+async function paidUser(env, user) { return !!user.premium || ((await payRow(env, user.id)).premium_until || 0) > Date.now(); }
 async function quota(env, user) {
   const L = limits(env, user), d = dayKey();
   const [mine, all] = await count(env, [`g:${user.id}:${d}`, `g:all:${d}`]);
@@ -72,7 +76,7 @@ async function me(env, user, headers) {
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
   const pay = await payRow(env, user.id);
-  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0},"mail":${await mailUnread(env, user.id)},"mailOff":${await mailOffOf(env, user.id)}},"time":${JSON.stringify(await timeInfo(env, user.id))},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"cuts":${cutsFree(env) || !!user.premium || (pay.premium_until || 0) > Date.now()},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0},"mail":${await mailUnread(env, user.id)},"mailOff":${await mailOffOf(env, user.id)}},"time":${JSON.stringify(await timeInfo(env, user.id))},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
 }
 
 // ── 충전한 별 (star_ledger) ──
@@ -1230,6 +1234,14 @@ async function clearArt(env, user, hero) {
 
 // ── 그림 주문서 (tools/ep1_art.py 의 글을 아이 누구에게나 맞게 고친 것) ──
 const PRO = 'gemini-3-pro-image';
+// 그림마다 모델을 나눠 쓴다 (2026-12-21 원가 절감. 장당 약 190원 · 95원 · 48원).
+//   PRO  : 기준 그림(sheet)과 이야기 핵심 장면 — 아이를 닮게 그리는 곳
+//   MID  : 옷 입은 앞모습 — 얼굴이 크게 보인다
+//   LITE : 걷는 모습 · 응원 · 옷의 옆·뒷모습 — 기준 그림을 그대로 옮겨 그리면 되는 작은 그림
+// 아래 모델이 사라지거나 막히면(400·404) PRO 로 한 번 더 그린다.
+const MID = 'gemini-3.1-flash-image', LITE = 'gemini-3.1-flash-lite-image';
+const modelOf = (env, kind) => (kind === 'sheet' || kind.startsWith('cut_') ? env.IMAGE_MODEL || PRO
+  : kind === 'suit' ? env.IMAGE_MODEL_MID || MID : env.IMAGE_MODEL_LITE || LITE);
 const STYLE = 'Polished 2D casual online MMORPG game art, the look of a top-tier cute Korean side-scrolling online RPG: '
   + 'adorable chibi characters with big heads and big sparkling eyes, clean confident dark-brown outlines, '
   + 'vivid saturated colors, smooth cel shading with soft gradients and crisp highlights, professional game-studio finish. '
@@ -1301,6 +1313,14 @@ function order(kind, b) {
   }
   if (walk) {
     const v = VIEWS[walk[1]];
+    if (walk[1] === 'up') { // 뒷모습은 비스듬히 그려지기 쉬워서 따로 꼼꼼히 적는다
+      return { n: 2, aspect: '3:2', size: '1K', prompt: `${STYLE} Game character sprite sheet of ${HERO}. Exactly two full-body drawings of the same character, both in a straight BACK view: `
+        + 'the camera is directly behind the character, so we see only the back of the head (no face, no eye, no nose, no cheek), both shoulders at the same width, '
+        + 'and the plain red cape (no emblem on it) hanging down the middle of the back. The character walks straight AWAY from the camera, into the picture - not towards the left and not towards the right. '
+        + 'LEFT drawing: the LEFT foot is lifted behind so that the sole of the left boot shows, the right arm swung slightly out. '
+        + 'RIGHT drawing: the RIGHT foot is lifted behind so that the sole of the right boot shows, the left arm swung slightly out. The body stays upright and symmetrical in both drawings. '
+        + `Same size and same look as the standing drawing in the second reference image. ${ROW('two')}${refs(SHEET_REF, 'the same character standing still in this view')}` };
+    }
     return { n: 2, aspect: '3:2', size: '1K', prompt: `${STYLE} Game character sprite sheet of ${HERO}. Exactly two full-body drawings of the same character, both in the same ${v}, `
       + 'walking. LEFT drawing: mid-stride walking pose with the LEFT leg stepping forward and lifted, the right arm swinging forward, cape fluttering. '
       + 'RIGHT drawing: mid-stride walking pose with the RIGHT leg stepping forward and lifted, the left arm swinging forward, cape fluttering. '
@@ -1326,27 +1346,12 @@ function order(kind, b) {
       + 'Anything worn on the head (hood, hat, helmet, crown) stays on the head exactly as in the front view; a hood is pulled up and covers the hair, also from behind. '
       + `${ROW('two', s[1])}${refs(SHEET_REF, 'the same character wearing this costume, seen from the front')}` };
   }
+  // 1화 장면은 핵심 두 장면만 그린다(2026-12-21). 나머지 일곱 장면은 게임이 배경 위에 캐릭터를 세워 보여 준다(story.js 의 bg · actors) — 옛 화면이 주문해도 그리지 않는다.
   const cut = {
     cut_wake1: [1, `Morning in ${ROOM}. ${PJS}, is fast asleep in bed under a blue star blanket, smiling while sleeping. Golden morning sunlight streams through the window. `
       + 'A round red alarm clock on the bedside table is ringing and bouncing with motion lines.', [SHEET_REF]],
-    cut_wake2: [2, `Morning in ${ROOM} - the same room as in the second reference image. ${PJS}, sits up in bed and stretches both arms high above the head with a big happy yawn, eyes closed, hair a little messy. `
-      + 'Bright sunlight, little birds outside the window.', [SHEET_REF, 'an earlier illustration of the same bedroom']],
-    cut_dress: [2, `In ${ROOM} - the same room as in the second reference image. ${HERO}, stands proudly with hands on hips in a heroic pose, cape fluttering, big confident grin, sparkles all around. `
-      + 'The pajamas lie folded on the bed behind.', [SHEET_REF, 'an earlier illustration of the same bedroom']],
-    cut_portal: [3, `In ${ROOM} - the same room as in the third reference image. A big magical portal - a swirling oval vortex of glowing blue and purple light with sparkles - has opened in the corner of the room on the right. `
-      + `${PAL} ${palOut}, waving happily. On the left, ${HERO}, looks at it with wide amazed eyes and an open mouth, lit by the blue glow.`, [SHEET_REF, 'the animal friend', 'an earlier illustration of the same bedroom']],
-    cut_jump: [2, `${HERO}, and ${PAL} leap together into a huge swirling blue and purple magic portal, seen from behind and slightly to the side, cape flying, `
-      + 'streaks of light and stars rushing past, the bedroom fading away behind them. Exciting, joyful, full of motion.', [SHEET_REF, 'the animal friend']],
-    cut_rabbit_hurt: [3, `In ${FOREST}. Behind a parted green bush, a tiny baby rabbit with cream-white fur (the rabbit in the second reference image) sits crying with big teary eyes, holding its hurt hind leg with a small red scrape. `
-      + `${HERO}, kneels beside it with a worried, caring face, reaching out gently. ${PAL} ${palBy}, looking concerned.`, [SHEET_REF, 'the hurt baby rabbit', 'the animal friend']],
-    cut_pharmacy: [3, 'In front of a traditional Korean herbal medicine shop in a fairy-tale old Korean village: wooden shelves of medicine jars, bundles of dried herbs. '
-      + 'A kind old grandmother turtle with round glasses and a hanbok apron (the turtle in the second reference image) smiles warmly and holds out a small wooden medicine box. '
-      + `${HERO}, stands in front of her, looking up eagerly, wearing a small red backpack. ${PAL} ${palBy}.`, [SHEET_REF, 'the grandmother turtle', 'the animal friend']],
     cut_rabbit_happy: [3, `In ${FOREST}. The tiny baby rabbit with cream-white fur (the rabbit in the second reference image), now with a small beige bandage on its hind leg, jumps joyfully into the arms of ${HERO}, `
       + `who laughs with delight. ${PAL} ${palCheer}. Hearts, sparkles and flower petals in the air.`, [SHEET_REF, 'the baby rabbit', 'the animal friend']],
-    cut_night: [3, `Night in ${ROOM} - the same room as in the third reference image, lit by soft blue moonlight and a warm star night-light, a crescent moon and stars in the window. `
-      + `${PJS}, sleeps peacefully in bed with a gentle smile, hugging the tiny cream-white baby rabbit (the rabbit in the second reference image) which is also asleep. `
-      + 'Above them floats a soft dream bubble showing a red backpack, a jar of ointment and a bandage.', [SHEET_REF, 'the baby rabbit', 'an earlier illustration of the same bedroom']],
   }[kind];
   if (!cut) return null;
   return { n: cut[0], aspect: '16:9', size: '1K', prompt: CUT + cut[1] + refs(...cut[2]) };
@@ -1375,6 +1380,9 @@ async function draw(req, env, ctx, user) {
     return fail(400, 'images', '참조 그림이 맞지 않아요.');
   }
   const sheet = b.kind === 'sheet' ? 1 : 0;
+  if ((sheet && !photoFree(env)) || (b.kind.startsWith('cut_') && !cutsFree(env))) {
+    if (!(await paidUser(env, user))) return fail(402, 'premium', sheet ? '사진으로 우리 아이 캐릭터를 만드는 것은 이용권 회원만 할 수 있어요.' : '이야기 핵심 장면 그림은 이용권 회원에게 그려 드려요.');
+  }
   if (sheet && !user.premium) {
     if (user.sheets >= FREE_SHEETS) return fail(402, 'premium', '사진 캐릭터는 첫 1명까지 무료예요. 새 사진으로 다시 그리려면 결제 회원이 되어야 해요.');
     if (user.sheet_tries >= FREE_SHEET_TRIES) return fail(402, 'premium', '무료로 그려 볼 수 있는 횟수를 모두 썼어요. 다시 그리려면 결제 회원이 되어야 해요.');
@@ -1398,16 +1406,25 @@ async function draw(req, env, ctx, user) {
     contents: [{ parts: imgs.map((im) => ({ inlineData: { mimeType: im.mime, data: im.data } })).concat({ text: o.prompt }) }],
     generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: o.aspect, imageSize: o.size } },
   });
-  const model = env.IMAGE_MODEL || PRO;
-  let r, via = 'direct';
-  try {
-    r = env.RELAY_MODE === 'always' ? null : await gemini(env, model, body);
-    if (r && !r.ok && r.status !== 429) {
-      const text = await r.text();
-      if (/location is not supported/i.test(text)) r = null;
-      else r = new Response(text, { status: r.status });
+  let model = modelOf(env, b.kind), r, via = 'direct';
+  const ask = async () => {
+    let x = env.RELAY_MODE === 'always' ? null : await gemini(env, model, body);
+    via = 'direct';
+    if (x && !x.ok && x.status !== 429) {
+      const text = await x.text();
+      if (/location is not supported/i.test(text)) x = null;
+      else x = new Response(text, { status: x.status });
     }
-    if (!r) { via = 'relay'; r = await relay(env, model, body); }
+    if (!x) { via = 'relay'; x = await relay(env, model, body); }
+    return x;
+  };
+  try {
+    r = await ask();
+    const top = env.IMAGE_MODEL || PRO;
+    if (!r.ok && (r.status === 400 || r.status === 404) && model !== top) { // 싼 모델이 없어졌거나 이 주문을 못 받는다 → 고급 모델로 한 번 더
+      console.log('gemini fallback', model, r.status, (await r.text()).slice(0, 200));
+      model = top; r = await ask();
+    }
   } catch (e) {
     ctx.waitUntil(refund());
     return fail(502, 'net', '그림 그리는 곳과 연결이 안 돼요. 잠시 뒤에 다시 해 주세요.');
@@ -1415,13 +1432,13 @@ async function draw(req, env, ctx, user) {
   if (!r.ok) {
     ctx.waitUntil(refund());
     const text = (await r.text()).slice(0, 300);
-    console.log('gemini', r.status, via, text);
+    console.log('gemini', model, r.status, via, text);
     // 선불 충전금이 떨어졌을 때: 다시 해도 안 되니, 게임이 계속 주문하지 않게 'off' 로 알린다
     if (r.status === 402 || /credit|billing|prepa/i.test(text)) return fail(503, 'off', '지금은 그림을 그릴 수 없어요. 나중에 다시 그려요.');
     return r.status === 429 ? fail(429, 'slow', '지금 그림 주문이 밀려 있어요. 잠시 뒤에 다시 그려요.') : fail(502, 'draw', '그림을 그리지 못했어요. 다시 해 주세요.');
   }
   // 그림(큰 JSON)은 뜯어 보지 않고 그대로 흘려보낸다. 배경 지우기·줄이기는 브라우저가 한다.
-  return new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-via': via } });
+  return new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-via': via, 'x-model': model } });
 }
 
 // 홈페이지 관리자 화면(todayhero.co.kr/admin)이 서버끼리 읽어 가는 집계.

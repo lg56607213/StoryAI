@@ -1063,6 +1063,14 @@ p { margin: 0; }
 @keyframes actor-float { 50% { transform: translate(-50%, -6%); } }
 @keyframes actor-hop { to { transform: translate(-50%, -9%); } }
 @keyframes actor-shiver { from { transform: translateX(-50%) rotate(-3deg); } to { transform: translateX(-50%) rotate(3deg); } }
+/* 1화 합성 장면: 짠 하고 나타남(변신) · 포탈로 빨려 듦 · 스르르 잠드는 밤 */
+.cut-set img.cut-actor.pop { animation: actor-pop 1s ease-out both, actor-float 2.4s 1s ease-in-out infinite; }
+@keyframes actor-pop { 0% { transform: translateX(-50%) scale(.5); filter: brightness(2.4) drop-shadow(0 0 3cqh #fff3a0); } 55% { transform: translateX(-50%) scale(1.1); filter: brightness(1.3) drop-shadow(0 0 2.4cqh #fff3a0); } 100% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 .8cqh .7cqh rgba(0, 0, 0, .3)); } }
+.cut-set img.cut-actor.dive { animation: actor-dive 1.8s ease-in infinite; transform-origin: 50% 50%; }
+@keyframes actor-dive { 0%, 12% { transform: translateX(-50%) scale(1) rotate(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -22%) scale(.22) rotate(24deg); opacity: 0; left: 84%; } }
+.cut-set .cut-frame.lull { animation: cut-lull 4s ease-in forwards; }
+.cut-set .cut-frame.lull::after { content: '💤'; position: absolute; left: 52%; top: 30%; font-size: 9cqh; animation: actor-float 2.4s ease-in-out infinite; }
+@keyframes cut-lull { to { filter: brightness(.55) saturate(.8); } }
 /* 하늘길 지도: 점선 길 · 나라 이름표 · 길을 따라 나는 비행기 */
 .cut-set .fly-route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .fly-route path { fill: none; stroke: #fff; stroke-width: .8; stroke-linecap: round; stroke-dasharray: 1.4 1.7; }

@@ -456,6 +456,7 @@
     if (name === 'modes' && !save.hero) name = 'title';
     if (name === 'heroes' && !roster.ids.length) name = 'title';
     if (name === 'heroes' && screen !== 'setup' && screen !== 'heroes') heroesFrom = screen === 'modes' ? 'modes' : 'title';
+    if ((name === 'map' || name === 'pals') && !save.artGo && save.mode === 'story' && AC.state === 'in' && custom(save)) { save.artGo = 1; persist(); setTimeout(pumpArt, 0); } // 이야기 모험에 처음 들어왔다 → 핵심 장면 그림을 그리기 시작한다
     if (name === 'map' && taleMode() && (!save.pal || (myPet() && !save.petAsked))) name = 'pals'; // 이야기 모험은 단짝을 먼저 고른다 (키우는 단짝이 생기면 한 번 더 묻는다)
     if (screen === 'write' && name !== 'write') tracer.stop();
     if (screen === 'rpg' && name !== 'rpg') saveRpgPos();
@@ -1035,19 +1036,20 @@
     const add = (key, kind, more) => { if (!s.art[key]) jobs.push(Object.assign({ key, kind, ids: [key] }, more)); };
     const walk = (d) => add(`hero_${d}_1`, `walk_${d}`, { ids: [`hero_${d}_1`, `hero_${d}_2`] });
     const palCut = (c, more) => { if (s.pal) add(cutId(c, p), c, Object.assign({ pal: p }, more)); }; // 단짝을 고른 뒤에 그린다
-    (s.suits || []).forEach((id) => { // 옷마다 앞모습 한 장, 그리고 옆·뒷모습을 한 장에 함께
-      if (id === 'hero' || !STOCK[`hero_suit_${id}`]) return;
-      add(`hero_suit_${id}`, 'suit', { suit: id });
-      add(`hero_suit_${id}_side`, 'suit_turn', { suit: id, ids: [`hero_suit_${id}_side`, `hero_suit_${id}_up`], need: `hero_suit_${id}` });
-    });
-    add('cut_wake1', 'cut_wake1');
-    add('cut_wake2', 'cut_wake2', { need: 'cut_wake1' });
-    add('cut_dress', 'cut_dress', { need: 'cut_wake1' });
-    palCut('cut_portal', { need: 'cut_wake1' });
-    palCut('cut_jump');
+    // 2026-12-21 원가 절감: 캐릭터 하나에 기준 그림 1 + 걷기 3 + 응원 1 + 핵심 장면 2 = 7장만 그린다(전에는 14장).
+    //   · 1화 장면은 핵심 두 장면(아침에 눈뜨기 · 토끼를 구함)만 — 나머지 일곱 장면은 배경 위에 캐릭터를 세운다(story.js 의 bg · actors)
+    //   · 핵심 장면은 이야기 모험에 처음 들어갈 때부터 그린다(s.artGo) — 이야기를 안 하는 아이에게는 그리지 않는다
+    //   · 옷은 가진 옷 모두가 아니라 지금 입은 옷만 · 단짝을 바꾸면 핵심 장면 한 장만 다시
     walk('down'); walk('side');
-    ['cut_rabbit_hurt', 'cut_pharmacy', 'cut_rabbit_happy'].forEach((c) => palCut(c));
-    add('cut_night', 'cut_night', { need: 'cut_wake1' });
+    const worn = s.suit;
+    if (worn && worn !== 'hero' && STOCK[`hero_suit_${worn}`]) { // 옷은 앞모습 한 장, 그리고 옆·뒷모습을 한 장에 함께
+      add(`hero_suit_${worn}`, 'suit', { suit: worn });
+      add(`hero_suit_${worn}_side`, 'suit_turn', { suit: worn, ids: [`hero_suit_${worn}_side`, `hero_suit_${worn}_up`], need: `hero_suit_${worn}` });
+    }
+    if (s.artGo && !(AC.user && AC.user.cuts === false)) {
+      add('cut_wake1', 'cut_wake1');
+      palCut('cut_rabbit_happy');
+    }
     walk('up');
     add('hero_cheer', 'cheer');
     return jobs;
@@ -2229,18 +2231,24 @@
       pumpArt();
       return;
     }
-    storyState.cut = { s, k: 0 };
+    // 이 캐릭터의 완성 그림(내 캐릭터면 내가 받은 그림, 기본 주인공이면 게임에 든 그림)이 있으면 그것을, 없으면 배경 위에 캐릭터를 세운다.
+    // 사진 캐릭터는 EP 에 자기 그림만 있으므로(applyArt), 그림이 없는 장면에 기본 주인공의 얼굴이 나오지 않는다.
+    const full = EP[id] || EP[s.art], bg = s.bg && artSrc(s.bg), set = !!bg && !(s.art && full);
+    const art = full || STOCK[id] || STOCK[s.art];
+    storyState.cut = { s, k: 0, set };
     go('cut');
-    const art = EP[id] || EP[s.art] || STOCK[id] || STOCK[s.art], bg = s.bg && artSrc(s.bg);
-    $('#cutStage').innerHTML = bg ? `<div class="cut-art cut-set" style="background-image:url('${bg}')"><div class="cut-frame"><img class="cut-bg" src="${bg}" alt="" draggable="false">${s.fly ? flyTag(s.fly) : ''}${(s.actors || []).map(actorTag).join('')}</div></div>`
+    $('#cutStage').innerHTML = set ? cutSet(s, s.bg, s.actors)
       : art ? `<div class="cut-art" style="background-image:url('${art.src}')"><img src="${art.src}" alt="" draggable="false"></div>` : (STAGES[s.scene] || STAGES['room-morning'])(s);
     $('#cutStage').querySelectorAll('[data-pal]').forEach((el) => setAvatar(el, el.dataset.pal));
-    if (bg && s.fly) flyPlane(s.fly);
+    if (set && s.fly) flyPlane(s.fly);
     cutLine();
   }
+  const cutSet = (s, bgId, actors) => { const bg = artSrc(bgId); return `<div class="cut-art cut-set" style="background-image:url('${bg}')"><div class="cut-frame"><img class="cut-bg" src="${bg}" alt="" draggable="false">${s.fly ? flyTag(s.fly) : ''}${(actors || []).map(actorTag).join('')}</div></div>`; };
   function cutLine() {
-    const { s, k } = storyState.cut, [who, text] = s.lines[k];
+    const { s, k, set } = storyState.cut, [who, text] = s.lines[k];
     const last = k === s.lines.length - 1;
+    if (set && s.swap && k === s.swap[0]) $('#cutStage').innerHTML = cutSet(s, s.swap[1], s.swap[2]); // 이 대사부터 장면이 바뀐다 (1화 마지막: 낮의 방 → 밤의 방)
+    if (set && s.lull && last) { const f = $('#cutStage .cut-frame'); if (f) f.classList.add('lull'); }
     const btns = last && s.choice ? [{ label: s.choice, cls: 'go', fn: () => storyNext() }] : [];
     // 고를 것이 없는 대사는 다 읽으면 저절로 넘어간다. 눌러도 바로 넘어간다
     const on = btns.length ? (AutoNext.cancel('line'), null) : AutoNext.arm(() => { const T = typers.cut; if (T && T.finish) T.finish(); cutNext(true); }, withName(text));

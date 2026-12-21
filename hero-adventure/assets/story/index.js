@@ -5,6 +5,21 @@ Object.assign(window.EP1_ART = window.EP1_ART || {}, {
 "w": 1600,
 "h": 893
 },
+"bg_room": {
+"src": "assets/story/bg_room.webp",
+"w": 1600,
+"h": 893
+},
+"bg_room_night": {
+"src": "assets/story/bg_room_night.webp",
+"w": 1600,
+"h": 893
+},
+"bg_pharmacy": {
+"src": "assets/story/bg_pharmacy.webp",
+"w": 1600,
+"h": 893
+},
 "bg_forest": {
 "src": "assets/story/bg_forest.webp",
 "w": 1600,

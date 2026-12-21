@@ -4,7 +4,10 @@
                lines 는 [말하는 이, 대사]. {name} 은 주인공 이름, {pal} 은 아이가 고른 단짝 이름.
                그림에 단짝이 나오면 단짝마다 '<art>_<단짝>' 그림을 따로 둔다 (없으면 art 그대로).
                2화부터는 아이 얼굴을 새로 그리지 않는다: bg(주인공이 없는 배경, assets/story) 위에 actors 를 세운다.
-               actors 는 [누구, 가로 %, 발 높이 %, 키 %, 움직임]. 누구 = hero · pal · 그림 이름, 움직임 = shiver · hop · float.
+               actors 는 [누구, 가로 %, 발 높이 %, 키 %, 움직임]. 누구 = hero · pal · 그림 이름, 움직임 = shiver · hop · float · pop(짠 하고 나타남) · dive(포탈로 빨려 듦).
+               art 와 bg 가 함께 있으면(1화): 그 캐릭터의 완성 그림(art)이 있으면 그것을, 없으면 bg 위에 actors 를 세운다.
+               사진 캐릭터에게 새로 그려 주는 완성 그림은 핵심 두 장면(cut_wake1 · cut_rabbit_happy)뿐이다 — 나머지는 합성이라 그림 값이 들지 않는다.
+               swap 은 [몇째 대사부터, bg, actors] — 그 대사부터 합성 장면을 바꾼다. lull 은 마지막 대사에서 화면이 스르르 어두워진다.
                fly 가 있으면 bg 는 지도이고, 비행기가 from 에서 to 로(자리는 %) 날아간다. toName 은 닿는 나라 이름.
      explore : 지도(maps.js)를 상하좌우로 걸어 다니며 target 을 찾아가면 다음으로.
                map·at 은 시작하는 지도와 자리, show 는 이 장면에만 나타나는 것, follow 는 따라오는 친구,
@@ -65,32 +68,32 @@
       id: 's1', step: 1, name: '토끼를 구해라!', focus: '가방 · 약 · 밴드 쓰기', theme: 'forest', guide: 'byeol', free: true, icon: '🐰',
       reward: { item: '🐰', label: '토끼 친구', stars: 20 },
       steps: [
-        { type: 'cut', art: 'cut_wake1', scene: 'room-morning', lines: [
+        { type: 'cut', art: 'cut_wake1', scene: 'room-morning', bg: 'bg_room', actors: [['hero', 40, 82, 46]], lines: [
           ['narr', '따르릉! 따르릉! 아침이 밝았어요.'],
         ] },
-        { type: 'cut', art: 'cut_wake2', scene: 'room-morning', lines: [
+        { type: 'cut', art: 'cut_wake2', scene: 'room-morning', bg: 'bg_room', actors: [['hero', 40, 82, 46, 'hop']], lines: [
           ['narr', '{name}가 기지개를 쭉 켜며 일어났어요.'],
           ['hero', '음~ 잘 잤다! 오늘은 무슨 일이 생길까?'],
         ] },
-        { type: 'cut', art: 'cut_dress', scene: 'room-ready', lines: [
+        { type: 'cut', art: 'cut_dress', scene: 'room-ready', bg: 'bg_room', actors: [['hero', 50, 80, 50, 'pop']], lines: [
           ['narr', '{name}는 멋진 변신 옷으로 갈아입었어요.'],
           ['hero', '짜잔! 변신, 준비 끝!'],
         ] },
         { type: 'explore', map: 'room', at: [300, 570], goal: '장난감 상자까지 걸어가기', icon: '🧸', target: 'toybox',
           intro: ['narr', '화면을 누르면 {name}가 걸어가요. 반짝이는 <b>장난감 상자</b>까지 가 볼까요?'] },
-        { type: 'cut', art: 'cut_portal', scene: 'room-portal', lines: [
+        { type: 'cut', art: 'cut_portal', scene: 'room-portal', bg: 'bg_room_portal', actors: ROOM, lines: [
           ['narr', '그때, 방 한쪽에서 반짝반짝 빛이 났어요!'],
           ['pal', '짜잔! {name}야, 나야 나, {pal}! 이건 옛날 세계로 가는 포탈이야.'],
           ['pal', '옛날 세계에서 누가 도움을 기다리고 있대. 같이 가 볼래?'],
         ], choice: '응, 가자!' },
         { type: 'explore', map: 'room', goal: '포탈 안으로 들어가기', icon: '🌀', target: 'room_portal', show: { room_portal: true }, follow: ['pal'],
           intro: ['pal', '좋아! 저기 빙글빙글 도는 <b>포탈</b> 안으로 쏙 들어가자!'] },
-        { type: 'cut', art: 'cut_jump', scene: 'room-portal', lines: [
+        { type: 'cut', art: 'cut_jump', scene: 'room-portal', bg: 'bg_room_portal', actors: [['hero', 50, 80, 42, 'dive'], ['pal', 62, 58, 22, 'dive']], lines: [
           ['narr', '슈우웅~! {name}와 {pal}는 빛나는 포탈 속으로 날아갔어요.'],
         ] },
         { type: 'explore', map: 'village', at: [330, 830], goal: '숲속에서 나는 소리 찾기', icon: '👂', target: 'bush', follow: ['pal'],
           intro: ['pal', '여기가 옛날 세계 마을이야! 숲속에서 우는 소리가 들려. <b>오른쪽 숲</b>으로 가 보자!'] },
-        { type: 'cut', art: 'cut_rabbit_hurt', scene: 'rabbit-hurt', npc: RABBIT, lines: [
+        { type: 'cut', art: 'cut_rabbit_hurt', scene: 'rabbit-hurt', npc: RABBIT, bg: 'bg_forest', actors: [ME, PAL, A('npc_rabbit_hurt', 24, 64, 80, 'shiver')], lines: [
           ['narr', '수풀 속에 아기 토끼가 웅크리고 있었어요.'],
           ['npc', '아야… 뛰다가 넘어져서 다리를 다쳤어. 너무 아파.'],
           ['hero', '저런! 내가 꼭 고쳐 줄게!'],
@@ -99,7 +102,7 @@
         { type: 'write', word: '가방', item: '🎒', npc: 'pal', line: '글자를 써서 <b>가방</b>을 만들어 보자!' },
         { type: 'explore', map: 'forest', at: [1790, 700], goal: '마을 약방 할머니 찾아가기', icon: '🐢', target: 'turtle', show: { rabbit: 'hurt' }, follow: ['pal'],
           intro: ['pal', '가방이 생겼어! 마을 <b>약방</b>에 거북이 할머니가 계셔. 마을로 돌아가자!'] },
-        { type: 'cut', art: 'cut_pharmacy', scene: 'pharmacy', npc: TURTLE, lines: [
+        { type: 'cut', art: 'cut_pharmacy', scene: 'pharmacy', npc: TURTLE, bg: 'bg_pharmacy', actors: [ME, PAL, A('npc_turtle', 44, 66, 80)], lines: [
           ['npc', '아이고, 토끼가 다쳤다고? 약이랑 밴드를 주마.'],
           ['npc', '그런데 여기서는 이름을 정확하게 써야 물건이 나타난단다. 한번 써 보렴!'],
         ] },
@@ -112,7 +115,7 @@
           { item: '🧴', name: '약', hint: '<b>약</b>을 상처에 쓱쓱 발라 주자! 약을 끌어다 상처에 놓아 봐.', done: '시원해… 덜 아파!' },
           { item: '🩹', name: '밴드', hint: '이제 <b>밴드</b>를 붙이자! 밴드를 상처 위로 끌어다 놓아 봐.', done: '와, 하나도 안 아파!' },
         ] },
-        { type: 'cut', art: 'cut_rabbit_happy', scene: 'rabbit-happy', npc: RABBIT, lines: [
+        { type: 'cut', art: 'cut_rabbit_happy', scene: 'rabbit-happy', npc: RABBIT, bg: 'bg_forest', actors: [ME, PAL, A('npc_rabbit', 26, 54, 78, 'hop')], lines: [
           ['npc', '다 나았어! 고마워, {name}야!'],
           ['npc', '나 {name}네 집에 놀러 가 보고 싶어!'],
           ['hero', '좋아! 같이 가자!'],
@@ -121,7 +124,8 @@
         { type: 'explore', map: 'forest', at: [1770, 700], goal: '토끼와 함께 마을 포탈로 가기', icon: '🌀', target: 'village_portal', follow: ['pal', 'rabbit'],
           talk: { turtle: '토끼를 잘 부탁한다!' },
           intro: ['pal', '아기 토끼가 깡충깡충 따라와! 마을 왼쪽 끝 <b>포탈</b>까지 같이 가자.'] },
-        { type: 'cut', art: 'cut_night', scene: 'room-night', npc: RABBIT, lines: [
+        { type: 'cut', art: 'cut_night', scene: 'room-night', npc: RABBIT, bg: 'bg_room', actors: [['hero', 44, 82, 46], ['npc_rabbit', 60, 82, 24, 'hop']], lull: true,
+          swap: [2, 'bg_room_night', [['hero', 44, 82, 46], ['npc_rabbit', 60, 82, 24], ['prop_item_bag', 30, 34, 13, 'float'], ['prop_item_medicine', 44, 26, 12, 'float'], ['prop_item_bandage', 58, 34, 11, 'float']]], lines: [
           ['narr', '포탈을 지나자, 어느새 {name}의 방이었어요.'],
           ['npc', '여기가 {name}네 집이구나! 포근해~'],
           ['narr', '밤이 되자, {name}는 토끼와 함께한 하루를 떠올렸어요.'],

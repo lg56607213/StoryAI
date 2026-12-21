@@ -69,6 +69,17 @@ def bg(id, desc, refs=()):
 bg('room_portal', "A cozy child's bedroom in the morning: wooden floor with a round star-pattern rug, a window with blue curtains, a bed with a blue star blanket on the left, "
    'a bookshelf and a teddy bear. On the right side of the room a big magical portal has opened - a swirling oval vortex of glowing blue and purple light with sparkles.')
 
+# 1화의 방·약방 (2026-12-21: 1화도 핵심 두 장면 말고는 배경 위에 캐릭터를 세워 보여 준다 — story.js 의 s1)
+bg('room', 'The very same cozy child\'s bedroom as in the reference image, seen from the same camera angle, in bright morning light - but WITHOUT the magic portal: '
+   'where the portal was there is just the plain wall and the bookshelf with the teddy bear. Wooden floor with the round star-pattern rug, the window with blue curtains, '
+   'the bed with the blue star blanket on the left. The bed is neatly made and empty.', refs=['bg_room_portal'])
+bg('room_night', 'The very same child\'s bedroom as in the reference image, seen from the same camera angle, but at NIGHT: the room is lit by soft blue moonlight from the window, '
+   'a crescent moon and stars are in the night sky outside the window, and a small star-shaped night-light on the bedside glows warm yellow. '
+   'The bed is neatly made and empty. Calm, sleepy, cozy mood - dark blue tones but everything still clearly visible.', refs=['bg_room'])
+bg('pharmacy', 'The front of a traditional Korean herbal medicine shop in a fairy-tale old Korean village, in the same place and painted the same way as in the reference image, '
+   'but with NO characters at all: an open wooden shop front with shelves of medicine jars, bundles of dried herbs hanging from the eaves, big clay jars beside it, '
+   'cherry blossom trees and tiled-roof houses behind. The shop stands in the upper half of the picture; in front of it is a wide flat sandy yard.', refs=['cut_pharmacy'])
+
 # 1화의 숲과 마을 (영어 이야기·수학 탐험에서 주인공 없이 쓴다)
 bg('forest', 'A sunny clearing in an old Korean fairy-tale forest: tall leafy trees and round green bushes around the edges, wild flowers, mushrooms and a mossy log, '
    'soft sunbeams, and a wide flat patch of short grass and earth in front.')
