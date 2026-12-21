@@ -349,6 +349,7 @@
     putHero: (id, s, keepalive) => api('PUT', `/api/hero/${id}`, JSON.stringify(s, (k, v) => (k === 'photo' ? undefined : v)), keepalive ? { keepalive: true } : null),
     delHero: (id) => api('DELETE', `/api/hero/${id}`),
     clearArt: (id) => api('DELETE', `/api/art/${id}`),
+    guest: () => api('GET', '/api/guest'), // 게스트로 둘러볼 때 쓰는 캐릭터 그림(로그인 없이)
     gen,
   };
   window.Account = Account;

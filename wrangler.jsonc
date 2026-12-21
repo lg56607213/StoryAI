@@ -29,6 +29,7 @@
     "IDENTITY_REQUIRED": "0", // "1" 이면 새로 가입하는 계정은 본인인증을 마쳐야 쓰고, 결제 전에도 본인인증을 묻는다. 홈페이지 서버의 IDENTITY_REQUIRED·포트원 값과 함께 켠다
     "PAY_ENABLED": "1",    // "1" 이면 별 충전·이용권 주문을 받는다. hero-adventure/flags.js 의 PAY_ENABLED 와 함께 켠다
     "STORE_ENABLED": "0",  // "1" 이면 앱(hero-app) 안에서 구글 플레이·애플 결제를 받는다. 비밀 값 GOOGLE_PLAY_SA(구글) · APPLE_IAP_KEY/KEY_ID/ISSUER(애플)도 있어야 그 스토어가 켜진다
+    "GUEST_LOGIN": "eastsky", // "게스트로 시작하기"를 누르면 이 계정의 캐릭터 그림(걷기·얼굴·옷)으로 논다. 이름·사진·이야기 그림은 내보내지 않는다. 비우면 게스트는 기본 주인공
     "PAY_BACKEND": "https://api.todayhero.co.kr" // 결제창·승인 확인·취소를 맡는 홈페이지 결제 서버
   }
 }

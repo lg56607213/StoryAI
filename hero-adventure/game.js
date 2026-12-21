@@ -45,7 +45,11 @@
   const STOCK = Object.assign({}, EP);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const hasArt = (s) => !!(s && s.art && s.art.hero_down_0);
-  const custom = (s) => hasArt(s) && (AC.state === 'in' || AC.state === 'wait');
+  // 게스트(로그인 없이 둘러보기): GUEST_LOGIN 계정의 캐릭터 그림으로 한글 자음·모음·기초 한글, 영어 기초, 단짝 키우기만 한다.
+  // 게스트 진행은 이 기기의 `${KEY}:guest` 에만 두고 계정에는 올리지 않는다(roster.ids 에 넣지 않는다).
+  let GUEST = false, guestPrev = '';
+  const GUEST_ID = 'guest', GUEST_OK = ['title', 'modes', 'study', 'swrite', 'english', 'pet', 'write'], GUEST_STUDY = ['jaum', 'moum', 'gana'], GUEST_EN = ['base', 'review'];
+  const custom = (s) => hasArt(s) && (AC.state === 'in' || AC.state === 'wait' || !!s.guest);
   const artOf = (s) => (custom(s) ? s.art : STOCK);
   // 옷장: 주인공 그림을 통째로 갈아입힌다 (그림은 tools/ep1_art.py 의 hero_suit_<옷>)
   const SUITS = [
@@ -140,7 +144,7 @@
   }
   const heroKey = (id) => `${KEY}:${id}`;
   const without = (list, id) => list.filter((v) => v !== id);
-  const touch = (id) => { if (!roster.dirty.includes(id)) roster.dirty.push(id); };
+  const touch = (id) => { if (id !== GUEST_ID && !roster.dirty.includes(id)) roster.dirty.push(id); }; // 게스트는 계정에 올리지 않는다
   const saveRoster = () => { try { localStorage.setItem(PKEY, JSON.stringify(roster)); } catch (e) { /* 무시 */ } };
   const persist = () => {
     SHARED.forEach((k) => { roster.shared[k] = save[k]; });
@@ -445,6 +449,8 @@
   const SAFE = ['', 'title', 'heroes', 'setup', 'modes'];
   let pendingMe = null;
   function go(name) {
+    if (GUEST && name === 'title') { endGuest(); return; } // 게스트가 처음 화면으로 가면 게스트를 마친다
+    if (GUEST && !GUEST_OK.includes(name)) { guestLock(); return; }
     AutoNext.cancel('line'); // 화면이 바뀌면 저절로 넘기려던 것은 버린다
     if (pendingMe && SAFE.includes(name)) adopt(pendingMe, true);
     if (name === 'modes' && !save.hero) name = 'title';
@@ -534,12 +540,12 @@
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   // ⚙️ 는 짧게 눌러 설정 메뉴를 연다(보호자 화면은 그 안에서 덧셈 문제를 풀고 들어간다).
-  document.querySelectorAll('[data-settings]').forEach((b) => b.addEventListener('click', () => { S.sfx('tap'); openSettings(); }));
+  document.querySelectorAll('[data-settings]').forEach((b) => b.addEventListener('click', () => { S.sfx('tap'); if (GUEST) guestLock(); else openSettings(); }));
   // ⭐ 별 알약을 누르면 내 별 창(충전은 보호자 확인 뒤). 알림 창이 열려 있을 때는 무시한다.
   document.addEventListener('click', (e) => {
     const pill = e.target.closest && e.target.closest('.star-pill');
     if (!pill || !$('#modal').hidden || e.target.closest('#sheet')) return;
-    S.sfx('tap'); openStarSheet();
+    S.sfx('tap'); if (GUEST) guestLock(); else openStarSheet();
   });
 
   // ── 알림 창 ───────────────────────────────────────────────
@@ -586,6 +592,7 @@
     const n = roster.ids.length, guest = AC.state !== 'wait' && !member();
     $('#btnPlay').textContent = guest ? '👤 로그인하고 모험 시작' : n ? '▶ 이어서 놀기' : '▶ 모험 시작';
     $('#btnNew').hidden = !n || guest;
+    $('#btnGuest').hidden = !guest;
     const doneN = Object.keys(save.done).length;
     $('#titleProg').textContent = guest ? '회원가입하면 내 캐릭터로 모험을 떠나요!' : n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
       : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${starN()} · 끝낸 월드 ${doneN}` : '';
@@ -615,6 +622,48 @@
     }
   });
   $('#btnNew').addEventListener('click', async () => { S.unlock(); S.sfx('good'); await AC.ready; if (screen === 'title') makeHero('title'); });
+  $('#btnGuest').addEventListener('click', async () => {
+    S.unlock(); S.sfx('good');
+    await AC.ready;
+    if (screen !== 'title') return;
+    if (member()) startPlay(); else startGuest();
+  });
+
+  // ── 게스트 ────────────────────────────────────────────────
+  async function startGuest() {
+    const btn = $('#btnGuest');
+    btn.disabled = true;
+    let art = null;
+    try { art = (await AC.guest()).art; } catch (e) { /* 서버가 없거나 끊기면 기본 주인공으로 */ }
+    btn.disabled = false;
+    if (screen !== 'title' || GUEST) return;
+    persist();
+    guestPrev = roster.cur; GUEST = true;
+    const old = readJson(heroKey(GUEST_ID)) || {};
+    roster.cur = GUEST_ID;
+    save = normalize(Object.assign(fresh(), old, roster.shared, {
+      hero: { mode: 'make', name: '게스트', skin: 0, hair: 2, hairColor: 0, outfit: 0, hat: 0 }, art: art || {}, guest: true, suit: 'hero',
+    }));
+    if (!['study', 'en', 'adv'].includes(save.tab)) save.tab = 'study';
+    altLines.clear(); applyArt();
+    go('modes');
+  }
+  function endGuest() {
+    if (!GUEST) return;
+    persist();
+    GUEST = false;
+    roster.cur = roster.ids.includes(guestPrev) ? guestPrev : roster.ids[0] || '';
+    loadSave(); saveRoster();
+    go('title');
+  }
+  /** 게스트가 닫힌 곳을 누르면: 회원가입 · 계속 둘러보기 · 처음 화면 */
+  function guestLock() {
+    hush(); S.sfx('tap');
+    openModal(`<div class="big-em">🔒</div><h2>회원이 되면 열려요</h2>
+      <p class="sub">게스트는 한글(자음 · 모음 · 기초 한글), 영어 기초, 단짝 키우기를 해 볼 수 있어요.<br>회원가입하면 내 사진으로 만든 캐릭터로 모든 모험을 떠나요!</p>
+      <div class="btns"><button class="big-btn go" data-act="join">👤 회원가입 · 로그인</button><button class="big-btn" data-act="ok">계속 둘러보기</button><button class="big-btn ghost" data-act="out">처음 화면으로</button></div>`,
+    { join: () => { closeModal(); endGuest(); openAccount(startPlay); }, ok: closeModal, out: () => { closeModal(); endGuest(); } });
+  }
 
   // ── 캐릭터 고르기 ─────────────────────────────────────────
   const HEROES_ASK = '누가 모험을 떠날까요? 내 얼굴을 눌러 보세요!';
@@ -727,6 +776,7 @@
   /** 로그인 상태를 받았다. 계정의 캐릭터와 이 기기의 캐릭터를 맞춘다(새것이 이긴다). */
   function adopt(me, quiet) {
     pendingMe = null; artStop = '';
+    if (me && me.user && GUEST) { persist(); GUEST = false; } // 게스트로 놀다가 로그인했다 → 내 캐릭터로
     tlApply(me && me.user ? me.time || null : null); // 보호자 이용 시간 — 로그아웃이면 제한 없음
     if (me && me.user) { if (!TL.last) TL.last = Date.now(); } else TL.last = 0;
     if (me && me.user) {
@@ -1057,7 +1107,8 @@
   function artNote() {
     const el = $('#lobbyNote');
     let text = '', act = '';
-    if (AC.state === 'in' && custom(save)) {
+    if (GUEST) { text = '👤 회원가입하면 내 사진으로 캐릭터를 만들어요'; act = 'guest'; }
+    else if (AC.state === 'in' && custom(save)) {
       const n = artTodo().length;
       text = !n ? '' : artStop ? `🎨 ${artStop}` : `🎨 이야기 그림을 그리는 중… ${n}장 남았어요`;
     } else if (AC.state === 'out' && hasArt(save)) { text = '👤 로그인하면 내 캐릭터가 돌아와요'; act = 'login'; }
@@ -1069,7 +1120,7 @@
     const act = e.currentTarget.dataset.act;
     if (!act) return;
     S.sfx('tap');
-    if (act === 'photo') openSetup(false, 'modes'); else openAccount(null, 'login');
+    if (act === 'guest') guestLock(); else if (act === 'photo') openSetup(false, 'modes'); else openAccount(null, 'login');
   });
   /** 사진을 보고 지금 캐릭터의 기준 그림을 그린다. 그리는 동안은 창을 닫을 수 없다. */
   async function paintHero(file) {
@@ -1179,16 +1230,26 @@
         <em>${pet.none ? '알을 골라요' : `${pet.name} · ${pet.stage}`}</em>
         ${pet.alert ? '<span class="mc-alert">!</span>' : ''}
       </button>`;
+    $('#btnVillage').classList.toggle('g-lock', GUEST);
+    if (GUEST) $('#villageAlert').hidden = true;
+    if (GUEST) {
+      $('#modeCards').querySelectorAll('.mode-card').forEach((c) => {
+        const ok = c.dataset.study ? GUEST_STUDY.includes(c.dataset.study) : c.dataset.ensec ? GUEST_EN.includes(c.dataset.ensec) : c.dataset.mode === 'pet';
+        if (!ok) { c.classList.add('g-lock'); c.insertAdjacentHTML('beforeend', '<i class="g-lock-i" aria-hidden="true">🔒</i>'); }
+      });
+    }
   }
-  $('#btnVillage').addEventListener('click', () => { S.sfx('good'); Village.open(); });
+  $('#btnVillage').addEventListener('click', () => { if (GUEST) { guestLock(); return; } S.sfx('good'); Village.open(); });
   $('#lobbyTabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tab]');
     if (!b || b.dataset.tab === lobbyTab()) return;
+    if (GUEST && b.dataset.tab === 'play') { guestLock(); return; }
     S.sfx('tap');
     save.tab = b.dataset.tab; persist();
     renderModes();
   });
   $('#modeCards').addEventListener('click', (e) => {
+    if (GUEST && e.target.closest('.g-lock')) { guestLock(); return; }
     const st = e.target.closest('[data-study]');
     if (st) { S.sfx('good'); Study.open(st.dataset.study); return; }
     const mv = e.target.closest('[data-enmove]'); // 기초 공부에 있던 알파벳은 영어 쪽으로 옮겼다
@@ -1205,10 +1266,10 @@
     save.mode = b.dataset.mode; persist();
     go('map');
   });
-  $('#btnWardrobe').addEventListener('click', () => openWardrobe());
-  $('#lobbyHero').addEventListener('click', () => { S.sfx('tap'); openWardrobe(); });
+  $('#btnWardrobe').addEventListener('click', () => { if (GUEST) guestLock(); else openWardrobe(); });
+  $('#lobbyHero').addEventListener('click', () => { if (GUEST) { guestLock(); return; } S.sfx('tap'); openWardrobe(); });
   $('#lobbyPet').addEventListener('click', () => { S.sfx('good'); go('pet'); });
-  $('#btnBook2').addEventListener('click', () => openBook());
+  $('#btnBook2').addEventListener('click', () => { if (GUEST) guestLock(); else openBook(); });
 
   // ── 단짝 친구 고르기 ───────────────────────────────────────
   // 이야기 모험을 처음 할 때 함께 다닐 친구를 고른다. 친구를 누르면 자기소개를 하고, 고르면 그 친구가 이야기를 안내한다.
@@ -3267,13 +3328,13 @@
 
   // ── 시작 ──────────────────────────────────────────────────
   Pet.init({ save: () => save, stars: starN, spendStars, persist, speak, hush, S, FX, EP, MASCOTS, openModal, closeModal, confetti, write: petWrite,
-    care: (k) => { go('town'); Village.care(k); }, // 이사 같은 마을 일은 우리 집·마을에서(buddy.js)
+    care: (k) => { if (GUEST) { guestLock(); return; } go('town'); Village.care(k); }, // 이사 같은 마을 일은 우리 집·마을에서(buddy.js)
     // 단짝 방에 서 있는 내 캐릭터 그림(갈아입은 옷 포함) — world.js 의 drawHero 와 같은 규칙
     heroArt: (key, f) => { const a = artOf(save), suit = save.suit || 'hero'; const worn = suit !== 'hero' ? ((key !== 'down' && a[`hero_suit_${suit}_${key}`]) || a[`hero_suit_${suit}`]) : null; const im = worn || (key === 'cheer' ? a.hero_cheer : null) || a[`hero_${key}_${f || 0}`] || a[`hero_${key}_0`] || a.hero_down_0; return { src: im ? im.src : '', side: !worn || !!(key !== 'down' && a[`hero_suit_${suit}_${key}`]) }; },
     // 키우던 단짝이 독립하면 모험에 데려가던 자리는 같은 종류의 원래 친구로 돌아가고, 새 단짝이 태어나면 다시 묻는다
     left: () => { save.palPet = false; save.petAsked = false; altLines.clear(); } });
   Study.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, S, FX, confetti, go, today, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src) });
-  EN.init({ save: () => save, stars: starN, persist, hush, speak: speakParts, voice: voiceState, clip: (t) => !!VO[vkey(t)], S, FX, confetti, go, today, name: heroName, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src),
+  EN.init({ guest: () => GUEST, locked: () => guestLock(), save: () => save, stars: starN, persist, hush, speak: speakParts, voice: voiceState, clip: (t) => !!VO[vkey(t)], S, FX, confetti, go, today, name: heroName, pen: () => H.pen(save.hero, 8, EP.hero_face && EP.hero_face.src),
     lobby: () => { if (screen === 'modes') renderModes(); }, villageRefresh: () => { if (screen === 'town' && Village._refresh) Village._refresh(); },
     study: { done: (k) => Study.doneKey(k), reward: (k) => Study.rewardKey(k) },
     story: () => { save.mode = 'storyen'; persist(); go('map'); } }); // 읽기 쪽에서 예전 영어 이야기로 건너간다(따로 잠그지 않는다)

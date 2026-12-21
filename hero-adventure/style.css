@@ -120,6 +120,10 @@ p { margin: 0; }
 @keyframes pulse-btn { 50% { transform: scale(1.06); } }
 .title-btns { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 16px; }
 .new-btn { min-height: 58px; font-size: 22px; }
+.guest-btn { min-height: 58px; font-size: 22px; }
+/* 게스트에게 닫힌 곳 — 흐리게 하고 자물쇠를 단다(누르면 회원가입 안내) */
+.mode-card.g-lock, .village-go.g-lock { filter: grayscale(.75); opacity: .62; }
+.g-lock-i { position: absolute; top: 6px; right: 8px; z-index: 2; font-size: 20px; font-style: normal; filter: none; }
 .title-prog { color: #fff; font-size: 19px; text-shadow: 0 2px 0 rgba(0,0,0,.2); min-height: 1em; }
 
 /* ── 주인공 만들기 ── */
@@ -1119,7 +1123,7 @@ p { margin: 0; }
   .title-hero { width: clamp(64px, 21vh, 100px); }
   .cast-pal { zoom: .72; }
   .play { min-height: 50px; font-size: 23px; }
-  .new-btn { min-height: 46px; font-size: 19px; }
+  .new-btn, .guest-btn { min-height: 46px; font-size: 19px; }
   .care-body { flex-direction: row; gap: 6vw; padding-bottom: 96px; }
   .care-rabbit .care-art { width: min(100cqh, 34vw); }
   #care.use .care-art.tall { height: 94cqh; }

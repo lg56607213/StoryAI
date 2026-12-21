@@ -177,7 +177,9 @@
     body().className = `en-body v-${view.name}`;
     ({ sec: drawSec, unit: drawUnit, alpha: drawAlpha, review: startReview, game: startGame })[view.name]();
   }
-  function go(v) { api.hush(); view = v; render(); }
+  // 게스트는 기초(base)와 복습만 — 다른 곳은 회원가입 안내를 띄운다
+  const guestOut = (v) => !!(api.guest && api.guest()) && !(v.name === 'review' || v.name === 'alpha' || (v.name === 'sec' && v.sec === 'base') || (v.name === 'unit' && UNIT[v.id] && UNIT[v.id].sec === 'base'));
+  function go(v) { if (guestOut(v)) { api.locked(); return; } api.hush(); view = v; render(); }
   function back() {
     S().sfx('tap'); api.hush();
     if (resultBack) return go(resultBack);

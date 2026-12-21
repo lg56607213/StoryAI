@@ -1185,6 +1185,43 @@ async function getArt(env, user, hero, id) {
   const body = row.body instanceof ArrayBuffer || ArrayBuffer.isView(row.body) ? row.body : new Uint8Array(row.body);
   return new Response(body, { headers: { 'content-type': row.mime, 'cache-control': 'private, max-age=31536000, immutable' } });
 }
+// ── 게스트 ──
+// 로그인하지 않은 사람이 "게스트로 시작하기"로 들어오면 GUEST_LOGIN 계정의 캐릭터 그림으로 논다(한글 자음·모음·기초 한글, 영어 기초, 단짝 키우기만).
+// 내보내는 것은 주인공 그림(hero_*)뿐이다 — 이름·사진·이야기 장면(cut_*)·원본 시트(sheet)는 내보내지 않는다.
+const GUEST_ART = /^hero_[a-z0-9_]{1,24}$/;
+async function guestHero(env) {
+  const login = String(env.GUEST_LOGIN || '').trim();
+  if (!login) return null;
+  const { results } = await env.DB.prepare('SELECT h.user_id AS uid, h.id AS hid, h.data AS data FROM heroes h JOIN users u ON u.id = h.user_id WHERE u.login = ?1 ORDER BY h.updated DESC')
+    .bind(login).all();
+  for (const r of results) {
+    let d = null;
+    try { d = JSON.parse(r.data); } catch (e) { continue; }
+    if (d && d.art && d.art.hero_down_0) return { uid: r.uid, hid: r.hid, art: d.art };
+  }
+  return null;
+}
+async function guestInfo(env) {
+  const g = await guestHero(env);
+  if (!g) return json({ art: null }, 200, { 'cache-control': 'public, max-age=300' });
+  const art = {};
+  Object.keys(g.art).forEach((k) => {
+    const a = g.art[k];
+    if (!GUEST_ART.test(k) || !a || typeof a.src !== 'string') return;
+    const v = (a.src.match(/[?&]v=([A-Za-z0-9_-]{1,20})/) || [])[1] || '1';
+    art[k] = { src: `/api/guest/art/${k}?v=${v}`, w: a.w, h: a.h };
+  });
+  return json({ art }, 200, { 'cache-control': 'public, max-age=300' });
+}
+async function guestArt(env, id) {
+  if (!GUEST_ART.test(id)) return fail(404, 'none', '그림이 없어요.');
+  const g = await guestHero(env);
+  if (!g) return fail(404, 'none', '그림이 없어요.');
+  const row = await env.DB.prepare('SELECT mime, body FROM art WHERE user_id = ?1 AND hero = ?2 AND id = ?3').bind(g.uid, g.hid, id).first();
+  if (!row) return fail(404, 'none', '그림이 없어요.');
+  const body = row.body instanceof ArrayBuffer || ArrayBuffer.isView(row.body) ? row.body : new Uint8Array(row.body);
+  return new Response(body, { headers: { 'content-type': row.mime, 'cache-control': 'public, max-age=86400' } });
+}
 /** 사진으로 다시 그릴 때: 그 캐릭터의 예전 그림을 모두 지운다 */
 async function clearArt(env, user, hero) {
   await env.DB.prepare('DELETE FROM art WHERE user_id = ?1 AND hero = ?2').bind(user.id, hero).run();
@@ -1694,6 +1731,8 @@ export default {
       if (path === '/api/signup' && m === 'POST') return await signup(req, env);
       if (path === '/api/login' && m === 'POST') return await login(req, env);
       if (path === '/api/logout' && m === 'POST') return await logout(req, env);
+      if (path === '/api/guest' && m === 'GET') return await guestInfo(env);
+      if (path.startsWith('/api/guest/art/') && m === 'GET') return await guestArt(env, path.slice(15));
       const user = await whoami(req, env);
       if (path === '/api/me' && m === 'GET') return await me(env, user);
       if (!user) return fail(401, 'login', '로그인이 필요해요.');
