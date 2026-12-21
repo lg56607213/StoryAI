@@ -3042,8 +3042,7 @@
     { code: 'NAVERPAY', label: '네이버페이', cls: 'naver' },
     { code: 'SAMSUNGPAY', label: '삼성페이', cls: 'samsung' },
     { code: 'APPLEPAY', label: '애플페이', cls: 'apple', only: () => /iPhone|iPad|Macintosh/.test(navigator.userAgent) },
-    // 신용카드는 2026-12-19 뺐다: 키움페이가 카드 승인 통지를 보내지 않아 돈만 빠지고 반영이 안 된다(키움페이 답을 받으면 되살린다).
-    // { code: 'CARD', label: '💳 신용카드', cls: 'card' },
+    { code: 'CARD', label: '💳 신용카드', cls: 'card' },
     { code: 'BANK', label: '🏦 계좌이체', cls: 'bank' },
   ];
   const won = (v) => `${Number(v || 0).toLocaleString('ko-KR')}원`;
