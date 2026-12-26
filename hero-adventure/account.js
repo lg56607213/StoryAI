@@ -328,6 +328,8 @@
     storeStart: (item, gate, store) => api('POST', '/api/pay/store/start', { item, gate, store }),
     storeVerify: (store, product, token, order) => api('POST', '/api/pay/store/verify', { store, product, token, order }),
     // 이용권으로만 열리는 이야기에 들어갔다고 알린다 (환불 기준에 쓰인다). 실패해도 놀이는 그대로 한다.
+    /** 측정 표시 (방문 · 잠긴 이야기 · 가게 · 가입). 실패해도 놀이는 그대로 한다. */
+    track: (ev, src) => api('POST', '/api/track', { ev, src }).catch(() => null),
     passUse: () => api('POST', '/api/pass/use').catch(() => null),
     // 우편함 (mail.js): 결제한 별 우편 받기·청약철회, 친구 우편. unread 를 user.mail 에 맞춰 둔다(상단 우편 단추의 숫자).
     mail: () => api('GET', '/api/mail'),

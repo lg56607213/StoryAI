@@ -61,6 +61,8 @@ const limits = (env, user) => ({ day: num(env.DAY_USER, 40), total: user && user
 //   PHOTO_FREE "0": 사진 캐릭터(기준 그림)는 결제 회원·이용권이 있는 계정만 / KEY_CUTS "paid": 1화의 핵심 장면 그림도 그 계정만(다른 계정은 합성 장면으로 본다)
 const photoFree = (env) => env.PHOTO_FREE !== '0', cutsFree = (env) => env.KEY_CUTS !== 'paid';
 async function paidUser(env, user) { return !!user.premium || ((await payRow(env, user.id)).premium_until || 0) > Date.now(); }
+/** 이 계정이 사진으로 그릴 수 있는 캐릭터 수: 무료 1명, 이용권이 있으면 PASS_SHEETS(기본 3)명, 직접 켠 결제 회원은 제한 없음(그림 수 한도만) */
+const sheetMax = (env, user, pass) => (user.premium ? 9999 : pass ? Math.max(FREE_SHEETS, num(env.PASS_SHEETS, 3)) : FREE_SHEETS);
 async function quota(env, user) {
   const L = limits(env, user), d = dayKey();
   const [mine, all] = await count(env, [`g:${user.id}:${d}`, `g:all:${d}`]);
@@ -76,7 +78,7 @@ async function me(env, user, headers) {
   const { results } = await env.DB.prepare('SELECT id, data, updated FROM heroes WHERE user_id = ?1 ORDER BY updated').bind(user.id).all();
   const heroes = results.map((r) => `{"id":${JSON.stringify(r.id)},"t":${r.updated},"data":${r.data}}`).join(',');
   const pay = await payRow(env, user.id);
-  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"cuts":${cutsFree(env) || !!user.premium || (pay.premium_until || 0) > Date.now()},"sheets":${user.sheets || 0},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0},"mail":${await mailUnread(env, user.id)},"mailOff":${await mailOffOf(env, user.id)}},"time":${JSON.stringify(await timeInfo(env, user.id))},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
+  return json(`{"user":{"login":${JSON.stringify(user.login)},"label":${JSON.stringify(user.label || '')},"social":${JSON.stringify(user.provider || '')},"nopw":${!!user.nopw},"idv":${JSON.stringify(idvOf(env, user))},"premium":${!!user.premium},"cuts":${cutsFree(env) || !!user.premium || (pay.premium_until || 0) > Date.now()},"sheets":${user.sheets || 0},"sheetMax":${sheetMax(env, user, (pay.premium_until || 0) > Date.now())},"paid":${await paidOf(env, user.id)},"pin":${!!pay.pin},"pass":${pay.premium_until || 0},"mail":${await mailUnread(env, user.id)},"mailOff":${await mailOffOf(env, user.id)}},"time":${JSON.stringify(await timeInfo(env, user.id))},"quota":${JSON.stringify(await quota(env, user))},"heroes":[${heroes}]}`, 200, headers);
 }
 
 // ── 충전한 별 (star_ledger) ──
@@ -154,12 +156,13 @@ async function adminCredit(req, env) {
 //   환불은 관리자 화면에서: /api/admin/pay/quote 로 돌려줄 값을 묻고, 카드 취소 뒤 /api/admin/pay/refund 로 적는다.
 // vars 의 PAY_ENABLED 가 "1" 이 아니면 주문을 받지 않는다 (게임의 flags.js 와 함께 켜야 한다).
 // 값은 hero-adventure/game.js 의 STAR_PACKS·PASS, 결제 서버의 GameProduct 와 같아야 한다.
-//   list = 화면에 보이는 값(부가세 뺀 값), won = 실제로 결제하는 값(부가세 10% 포함). 주문·환불은 전부 won 으로 센다.
+//   list = 화면에 보이는 값(별은 부가세 뺀 값, 이용권은 부가세 포함), won = 실제로 결제하는 값(부가세 10% 포함). 주문·환불은 전부 won 으로 센다.
 const PRODUCTS = {
   stars100: { stars: 100, list: 1000, won: 1100, name: '별 100개' },
   stars200: { stars: 200, list: 1800, won: 1980, name: '별 200개' },
   stars300: { stars: 300, list: 2500, won: 2750, name: '별 300개' },
-  pass1m: { days: 30, list: 4900, won: 5390, name: '이야기 이용권 1개월' },
+  pass1m: { days: 30, list: 9900, won: 9900, name: '이야기 이용권 1개월' },
+  pass1y: { days: 365, list: 59000, won: 59000, name: '이야기 이용권 1년' }, // 쓰다가 그만두면 남은 날만큼 환불 (quoteOf)
 };
 const REFUND_DAYS = 7, PIN = /^\d{4}$/, PIN_TRIES = 5;
 // 보호자 확인(덧셈 문제) 토큰이 살아 있는 시간. 같은 칸(slot)과 바로 앞 칸까지 받아 준다.
@@ -415,6 +418,11 @@ async function grantOrder(env, o) {
     return { done, status: done ? 'paid' : o.status, paid: await paidOf(env, o.user_id), pass: pay.premium_until || 0 };
   }
 }
+/** 이 주문으로 산 이용권이 아직 남은 시간(ms). 나중에 더 산 이용권은 뒤에 이어 붙으므로 빼고 본다. */
+async function passLeft(env, o, pay) {
+  const later = await env.DB.prepare("SELECT COALESCE(SUM(days), 0) AS d FROM orders WHERE user_id = ?1 AND days > 0 AND status = 'paid' AND id != ?2 AND paid_at > ?3").bind(o.user_id, o.id, o.paid_at).first();
+  return Math.max(0, Math.min(o.days * DAY, (pay.premium_until || 0) - Date.now() - later.d * DAY));
+}
 /** 지금 환불하면 돌려줄 값. 별: 쓰지 않고 남은 충전 별만큼(그 주문의 별 개수까지). 이용권: 7일 안이고 아직 쓰지 않았을 때만 전액. */
 async function quoteOf(env, o) {
   const base = { order: o.id, login: o.login, product: o.product, paidWon: o.won, status: o.status, stars: 0, won: 0, days: 0 };
@@ -430,6 +438,10 @@ async function quoteOf(env, o) {
   }
   const pay = await payRow(env, o.user_id), used = (pay.pass_used || 0) >= o.paid_at;
   if (within && !used) return Object.assign(base, { won: o.won, days: o.days, reason: '7일 안이고 이용권으로 연 이야기가 없어서 모두 환불해요.' });
+  if (o.days > 31) { // 1년 이용권: 쓰다가 그만두면 위약금 없이 남은 날만큼 돌려준다 (하루가 안 되게 남은 날은 하루로 센다)
+    const left = Math.ceil(await passLeft(env, o, pay) / DAY);
+    return Object.assign(base, { won: Math.floor(o.won * left / o.days), days: left, reason: left ? `1년 이용권이라 남은 ${left}일만큼 환불해요 (위약금 없음).` : '이용 기간이 끝나서 환불할 것이 없어요.' });
+  }
   return Object.assign(base, { reason: used ? '이용권으로 이야기를 열어 봐서 환불할 수 없어요.' : '결제한 지 7일이 지나서 환불할 수 없어요.' });
 }
 async function adminQuote(req, env) {
@@ -474,7 +486,7 @@ async function refundOrder(env, o, won, wantStars) {
     ? [env.DB.prepare(`INSERT INTO star_ledger (user_id, amount, kind, source, idem, created) SELECT ?2, -MIN(?3, MAX(0, (SELECT COALESCE(SUM(amount), 0) FROM star_ledger WHERE user_id = ?2))), 'refund', ?1, ?4, ?5 WHERE ${paidNow} AND (SELECT claimed_at FROM orders WHERE id = ?1) IS NOT NULL ON CONFLICT(idem) DO NOTHING`)
       .bind(id, o.user_id, stars, `refund:${id}`, t),
       env.DB.prepare(`UPDATE mail SET gone_at = ?2 WHERE order_id = ?1 AND claimed_at IS NULL AND ${paidNow}`).bind(id, t)]
-    : [env.DB.prepare(`UPDATE user_pay SET premium_until = MAX(?3, premium_until - ?4) WHERE user_id = ?2 AND ${paidNow}`).bind(id, o.user_id, t, o.days * DAY)];
+    : [env.DB.prepare(`UPDATE user_pay SET premium_until = MAX(?3, premium_until - ?4) WHERE user_id = ?2 AND ${paidNow}`).bind(id, o.user_id, t, await passLeft(env, o, await payRow(env, o.user_id)))];
   const out = await env.DB.batch(take.concat(env.DB.prepare("UPDATE orders SET status = 'refunded', refund_won = ?2, refund_stars = ?3, refunded_at = ?4 WHERE id = ?1 AND status = 'paid'").bind(id, won, stars, t)));
   return { done: !!out[out.length - 1].meta.changes, won, stars };
 }
@@ -1384,8 +1396,9 @@ async function draw(req, env, ctx, user) {
     if (!(await paidUser(env, user))) return fail(402, 'premium', sheet ? '사진으로 우리 아이 캐릭터를 만드는 것은 이용권 회원만 할 수 있어요.' : '이야기 핵심 장면 그림은 이용권 회원에게 그려 드려요.');
   }
   if (sheet && !user.premium) {
-    if (user.sheets >= FREE_SHEETS) return fail(402, 'premium', '사진 캐릭터는 첫 1명까지 무료예요. 새 사진으로 다시 그리려면 결제 회원이 되어야 해요.');
-    if (user.sheet_tries >= FREE_SHEET_TRIES) return fail(402, 'premium', '무료로 그려 볼 수 있는 횟수를 모두 썼어요. 다시 그리려면 결제 회원이 되어야 해요.');
+    const pass = await paidUser(env, user), max = sheetMax(env, user, pass);
+    if (user.sheets >= max) return fail(402, 'premium', pass ? `이용권으로 그릴 수 있는 사진 캐릭터(${max}명)를 모두 그렸어요.` : '사진 캐릭터는 첫 1명까지 무료예요. 이야기 이용권이 있으면 새 사진으로 더 그릴 수 있어요.');
+    if (user.sheet_tries >= FREE_SHEET_TRIES * max) return fail(402, 'premium', pass ? '사진 캐릭터를 그려 볼 수 있는 횟수를 모두 썼어요.' : '무료로 그려 볼 수 있는 횟수를 모두 썼어요. 이야기 이용권이 있으면 더 그릴 수 있어요.');
   }
   const L = limits(env, user), d = dayKey(), kUser = `g:${user.id}:${d}`, kAll = `g:all:${d}`;
   const [mine, all] = await count(env, [kUser, kAll]);
@@ -1443,6 +1456,51 @@ async function draw(req, env, ctx, user) {
 
 // 홈페이지 관리자 화면(todayhero.co.kr/admin)이 서버끼리 읽어 가는 집계.
 // 비밀 값 ADMIN_TOKEN 을 아는 쪽만 볼 수 있고, 값을 넣지 않았으면 닫혀 있다:  npx wrangler secret put ADMIN_TOKEN
+// ── 가입 · 결제 측정 (track_daily, user_src — migrations/0011) ──
+// 광고 링크(?c=이름)마다 몇 명이 와서, 가입하고, 사진 캐릭터를 만들고, 결제했는지 센다. 관리자 집계(/api/admin/summary 의 track)에서 본다.
+// 방문은 날짜·링크 이름별 개수만 센다(누가 왔는지는 적지 않는다). 가입한 계정에는 어느 링크로 왔는지(이름)만 한 번 적고, 계정을 지우면 같이 지운다.
+// 표가 없으면 처음 쓸 때 만든다 (손으로 마이그레이션을 돌리지 않아도 되게. 내용은 migrations/0011_track.sql 과 같다).
+const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100;
+const TRACK_SQL = ['CREATE TABLE IF NOT EXISTS track_daily (day TEXT NOT NULL, src TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, src, ev))',
+  'CREATE TABLE IF NOT EXISTS user_src (user_id INTEGER PRIMARY KEY, src TEXT NOT NULL, created INTEGER NOT NULL)'];
+async function withTrack(env, fn) {
+  try { return await fn(); } catch (e) {
+    if (!noTable(e)) throw e;
+    await env.DB.batch(TRACK_SQL.map((q) => env.DB.prepare(q)));
+    return fn();
+  }
+}
+/** 게임이 보내는 표시 하나: { ev, src }. ev 'signup' 은 로그인한, 하루 안에 만든 계정에 한 번만 적는다. */
+async function track(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const ev = String(b.ev || ''), src = SRC.test(b.src || '') ? b.src : 'direct', now = Date.now();
+  if (ev === 'signup') {
+    const user = await whoami(req, env);
+    if (user) await withTrack(env, () => env.DB.prepare('INSERT INTO user_src (user_id, src, created) SELECT id, ?2, created FROM users WHERE id = ?1 AND created > ?3 ON CONFLICT(user_id) DO NOTHING').bind(user.id, src, now - DAY).run());
+    return json({ ok: true });
+  }
+  if (!TRACK_EV.includes(ev)) return fail(400, 'ev', '알 수 없는 표시예요.');
+  if (await bump(env, `tr:${req.headers.get('cf-connecting-ip') || 'local'}:${dayKey()}`, 2 * DAY) > TRACK_IP_DAY) return json({ ok: true }); // 한 곳에서 숫자를 부풀리지 못하게
+  await withTrack(env, () => env.DB.prepare('INSERT INTO track_daily (day, src, ev, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, src, ev) DO UPDATE SET n = n + 1').bind(dayKey(), src, ev).run());
+  return json({ ok: true });
+}
+/** 관리자 집계: 링크별 방문 → 가입 → 사진 캐릭터 → 결제(환불 뺀 금액). 표를 만들기 전에 가입한 계정은 'before' 로 센다. */
+async function trackSummary(env) {
+  try {
+    const visits = (await env.DB.prepare('SELECT src, ev, SUM(n) AS n FROM track_daily GROUP BY src, ev').all()).results;
+    const users = (await env.DB.prepare(`SELECT COALESCE(s.src, 'before') AS src, COUNT(*) AS signups, SUM(u.sheets > 0) AS photos, SUM(COALESCE(p.won, 0) > 0) AS payers, SUM(COALESCE(p.won, 0)) AS won
+      FROM users u LEFT JOIN user_src s ON s.user_id = u.id
+      LEFT JOIN (SELECT user_id, SUM(won - refund_won) AS won FROM orders WHERE status IN ('paid', 'refunded') GROUP BY user_id) p ON p.user_id = u.id GROUP BY 1`).all()).results;
+    const daily = (await env.DB.prepare('SELECT day, ev, SUM(n) AS n FROM track_daily GROUP BY day, ev ORDER BY day DESC LIMIT 180').all()).results;
+    const by = {}, at = (src) => (by[src] || (by[src] = { src, visit: 0, signups: 0, photos: 0, lock: 0, store: 0, payers: 0, won: 0 }));
+    visits.forEach((r) => { at(r.src)[r.ev] = r.n; });
+    users.forEach((r) => Object.assign(at(r.src), { signups: r.signups, photos: r.photos || 0, payers: r.payers || 0, won: r.won || 0 }));
+    return { sources: Object.values(by).sort((a, b) => b.won - a.won || b.signups - a.signups || b.visit - a.visit), daily };
+  } catch (e) {
+    if (noTable(e)) return { sources: [], daily: [] };
+    throw e;
+  }
+}
 async function adminSummary(req, env) {
   const want = env.ADMIN_TOKEN, got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!want || !got || (await sha(got)) !== (await sha(want))) return fail(404, 'none', '없는 주소예요.');
@@ -1463,7 +1521,7 @@ async function adminSummary(req, env) {
       FROM mail_reports r LEFT JOIN users a ON a.id = r.reporter LEFT JOIN users b ON b.id = r.reported
       ORDER BY (r.handled_at IS NULL) DESC, r.created DESC LIMIT 100`).all()).results;
   } catch (e) { if (!noTable(e) && !noColumn(e)) throw e; }
-  return json({ ...tot, list: results, mailReports });
+  return json({ ...tot, list: results, mailReports, track: await trackSummary(env) });
 }
 
 // ── 보호자에게 보내는 기록 ──
@@ -1490,7 +1548,7 @@ async function deleteAccount(req, env, user) {
       return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
     }
   }
-  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'social_state', 'sessions'];
+  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'user_src', 'social_state', 'sessions'];
   for (const t of tables) {
     try { await env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id).run(); } catch (e) { if (!noTable(e)) throw e; }
   }
@@ -1745,6 +1803,7 @@ export default {
       if (path === '/api/social/callback' && m === 'GET') return await socialCallback(req, env, url);
       if (path === '/api/social/app-finish' && m === 'POST') return await appLoginFinish(req, env);
       if (path === '/api/identity/config' && m === 'GET') return json(await identityConfig(env));
+      if (path === '/api/track' && m === 'POST') return await track(req, env);
       if (path === '/api/signup' && m === 'POST') return await signup(req, env);
       if (path === '/api/login' && m === 'POST') return await login(req, env);
       if (path === '/api/logout' && m === 'POST') return await logout(req, env);
