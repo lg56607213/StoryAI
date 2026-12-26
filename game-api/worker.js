@@ -1475,6 +1475,7 @@ async function track(req, env) {
   const b = await req.json().catch(() => ({}));
   const ev = String(b.ev || ''), src = SRC.test(b.src || '') ? b.src : 'direct', now = Date.now();
   if (ev === 'signup') {
+    if (now < Date.parse(env.TRACK_FROM || '2027-01-05T00:00:00+09:00')) return json({ ok: true }); // 가입 경로를 적는다고 알린 개인정보처리방침의 시행일부터 적는다
     const user = await whoami(req, env);
     if (user) await withTrack(env, () => env.DB.prepare('INSERT INTO user_src (user_id, src, created) SELECT id, ?2, created FROM users WHERE id = ?1 AND created > ?3 ON CONFLICT(user_id) DO NOTHING').bind(user.id, src, now - DAY).run());
     return json({ ok: true });
