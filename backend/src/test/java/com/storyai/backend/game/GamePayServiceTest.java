@@ -95,7 +95,7 @@ class GamePayServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);              // 값이 상품표와 다름
         assertThatThrownBy(() -> service.prepare("GP12-zzzzzz11", "kid_parent", "stars100", 1100, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 별인데 이용권 주문번호
-        assertThatThrownBy(() -> service.prepare("TH12-zzzzzz11", "kid_parent", "pass1m", 5390, "M", null))
+        assertThatThrownBy(() -> service.prepare("TH12-zzzzzz11", "kid_parent", "pass1m", 9900, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 책 주문번호 꼴
         assertThatThrownBy(() -> service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null))
                 .isInstanceOf(IllegalArgumentException.class);              // 같은 주문번호 다시
@@ -216,9 +216,21 @@ class GamePayServiceTest {
     }
 
     @Test
+    void yearPassSellsAtItsPriceAndRefundsOnlyTheRemainingPart() {
+        assertThatThrownBy(() -> service.prepare("GP12-year0001", "kid_parent", "pass1y", 9900, "M", null))
+                .isInstanceOf(IllegalArgumentException.class);              // 1개월 값으로는 못 산다
+        service.prepare("GP12-abc123ff", "kid_parent", "pass1y", 59000, "M", null);
+        service.handleNotify(notice("GP12-abc123ff", 59000));
+        when(game.refundQuote("GP12-abc123ff")).thenReturn(quote(42835, 0)); // 100일 쓰고 265일 남음
+        GamePayment p = service.refund(1L);
+        verify(kiwoom).cancel("CARD", "TRX1", 42835, "고객 환불");
+        assertThat(p.getRefundedAmount()).isEqualTo(42835);
+    }
+
+    @Test
     void nothingRefundableMeansNoCardCancel() {
-        service.prepare("GP12-abc123ff", "kid_parent", "pass1m", 5390, "M", null);
-        service.handleNotify(notice("GP12-abc123ff", 5390));
+        service.prepare("GP12-abc123ff", "kid_parent", "pass1m", 9900, "M", null);
+        service.handleNotify(notice("GP12-abc123ff", 9900));
         when(game.refundQuote("GP12-abc123ff")).thenReturn(quote(0, 0));
         assertThatThrownBy(() -> service.refund(1L)).isInstanceOf(IllegalArgumentException.class);
         verify(kiwoom, never()).cancel(anyString(), anyString(), anyInt(), anyString());

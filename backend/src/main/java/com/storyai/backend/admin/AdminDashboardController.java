@@ -182,6 +182,17 @@ public class AdminDashboardController {
                 reports.add(r);
             }
             game.put("mailReports", reports);
+            // 광고 링크(?c=이름)별 방문 → 가입 → 사진 캐릭터 → 결제 (게임 서버 track_daily, user_src)
+            List<Map<String, Object>> sources = new ArrayList<>();
+            for (JsonNode n : g.path("track").path("sources")) {
+                Map<String, Object> s = new LinkedHashMap<>();
+                s.put("src", n.path("src").asText(""));
+                for (String k : List.of("visit", "signups", "photos", "lock", "store", "payers", "won")) {
+                    s.put(k, n.path(k).asLong(0));
+                }
+                sources.add(s);
+            }
+            game.put("sources", sources);
         } catch (Exception e) {
             game.put("available", false);
             game.put("error", e.getMessage());

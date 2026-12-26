@@ -731,6 +731,17 @@ export interface DashMailReport {
   reportedNick: string | null
   reportedOff: boolean
 }
+/** 광고 링크(?c=이름)별 집계 */
+export interface DashSource {
+  src: string
+  visit: number
+  signups: number
+  photos: number
+  lock: number
+  store: number
+  payers: number
+  won: number
+}
 export interface AdminDashboardData {
   days: number
   from: string
@@ -748,6 +759,7 @@ export interface AdminDashboardData {
     premium?: number
     list: DashGameUser[]
     mailReports?: DashMailReport[]
+    sources?: DashSource[]
   }
   payments: {
     paidCount: number
