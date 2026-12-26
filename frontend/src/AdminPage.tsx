@@ -14,6 +14,7 @@ import {
   logout,
   type AdminDashboardData,
   type DashMailReport,
+  type DashSource,
   type DashDaily,
 } from './api'
 
@@ -270,6 +271,8 @@ function Overview() {
         <p className="ad-note">충전 별은 돈을 내고 받아 아직 쓰지 않은 별입니다. 결제 회원은 직접 켠 계정이고, 이야기 이용권과는 따로입니다.</p>
       </div>
 
+      <SourcePanel list={g.sources ?? []} />
+
       <GamePayPanel gp={data.gamePayments} onChanged={() => load(days)} />
 
       <MailReportPanel list={data.game.mailReports} onChanged={() => load(days)} />
@@ -330,6 +333,52 @@ function Overview() {
         </div>
       </details>
     </section>
+  )
+}
+
+const SRC_NAME: Record<string, string> = {
+  direct: '직접 들어옴', before: '측정 전 가입', home: '홈페이지', naver: '네이버', instagram: '인스타그램', youtube: '유튜브', google: '구글', kakao: '카카오',
+}
+
+/** 어느 링크로 온 사람이 가입하고 결제했는지. 광고 주소 끝에 ?c=이름 을 붙이면 그 이름으로 나뉜다. */
+function SourcePanel({ list }: { list: DashSource[] }) {
+  return (
+    <div className="ad-panel">
+      <h2>게임 유입 <span className="ad-count">링크별 가입과 결제</span></h2>
+      {list.length === 0 ? (
+        <p className="ad-muted">아직 모인 기록이 없습니다.</p>
+      ) : (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th>들어온 곳</th><th className="r">방문</th><th className="r">가입</th><th className="r">사진 캐릭터</th>
+                <th className="r">잠긴 이야기 누름</th><th className="r">가게 열기</th><th className="r">결제한 사람</th><th className="r">가입 중 결제</th><th className="r">결제 금액</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((s) => (
+                <tr key={s.src}>
+                  <td className="strong">{SRC_NAME[s.src] ?? s.src}</td>
+                  <td className="r">{num(s.visit)}</td>
+                  <td className="r">{num(s.signups)}</td>
+                  <td className="r">{num(s.photos)}</td>
+                  <td className="r">{num(s.lock)}</td>
+                  <td className="r">{num(s.store)}</td>
+                  <td className="r">{num(s.payers)}</td>
+                  <td className="r">{s.signups ? `${((s.payers / s.signups) * 100).toFixed(1)}%` : '-'}</td>
+                  <td className="r">{num(s.won)}원</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="ad-note">
+        광고마다 주소 끝에 이름을 붙이면 따로 셉니다. 예: game.todayhero.co.kr/?c=insta1 (영문 소문자, 숫자, -, _). 방문은 기기마다 하루 한 번만 세고,
+        결제 금액은 환불을 뺀 값입니다.
+      </p>
+    </div>
   )
 }
 
