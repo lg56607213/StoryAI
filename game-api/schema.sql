@@ -72,7 +72,7 @@ CREATE INDEX IF NOT EXISTS star_ledger_user ON star_ledger (user_id);
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,             -- 주문 번호. GS… = 별 충전, GP… = 이야기 이용권 (키움페이 ORDERNO 로 그대로 쓴다)
   user_id INTEGER NOT NULL,
-  product TEXT NOT NULL,           -- stars100 | stars300 | stars500 | stars1000 | pass1m
+  product TEXT NOT NULL,           -- stars100 | stars300 | stars500 | stars1000 | pass1m | pass1y
   stars INTEGER NOT NULL DEFAULT 0,
   days INTEGER NOT NULL DEFAULT 0,
   won INTEGER NOT NULL,
@@ -121,3 +121,19 @@ CREATE TABLE IF NOT EXISTS reports (
 
 -- 우편함 (migrations/0008_mail.sql): orders.claimed_at(별 우편을 받은 때), users.nick(우편 이름)·users.mail_off(친구 우편 끔),
 -- mail(결제한 별 우편 · 친구 우편), friends(서로 추가한 사이만 우편). 새 DB 에는 이 파일 뒤에 0007 을 적용한다.
+
+-- 가입 · 결제 측정 (migrations/0011_track.sql)
+-- track_daily: 날짜 · 링크 이름(?c=) · 일(visit 방문 | lock 잠긴 이야기를 누름 | store 가게를 엶)마다 개수. 누가 왔는지는 적지 않는다.
+CREATE TABLE IF NOT EXISTS track_daily (
+  day TEXT NOT NULL,
+  src TEXT NOT NULL,
+  ev TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, src, ev)
+);
+-- user_src: 가입한 계정이 어느 링크로 왔는지 (이름만). 계정을 지우면 같이 지운다.
+CREATE TABLE IF NOT EXISTS user_src (
+  user_id INTEGER PRIMARY KEY,
+  src TEXT NOT NULL,
+  created INTEGER NOT NULL
+);

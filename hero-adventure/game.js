@@ -268,6 +268,28 @@
   const FREE_ALL = !FLAGS.STORY_LOCK, FREE_N = 2, STORY_PRICE = 200;
   const passUntil = () => (AC.state === 'in' && AC.user && AC.user.pass > Date.now() ? AC.user.pass : 0);
   const subscribed = () => AC.state === 'in' && !!AC.user && (!!AC.user.premium || passUntil() > 0);
+  // ── 가입 · 결제 측정 (서버 worker.js track) ──
+  // 광고 링크의 이름(?c=insta1)을 30일 동안 이 기기에 적어 두고, 하루 한 번 방문과 가입 때 그 이름만 보낸다. 누구인지는 보내지 않는다.
+  const srcOf = () => {
+    const KEEP = 30 * 86400000, old = readJson('hero-src');
+    const q = new URLSearchParams(location.search), c = (q.get('c') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+    let from = c;
+    if (!from && (!old || Date.now() - old.t > KEEP)) {
+      let host = ''; try { host = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { /* 주소가 이상하면 직접 온 것으로 */ }
+      const hit = host === location.hostname ? null : [[/(^|\.)todayhero\.co\.kr$/, 'home'], [/(^|\.)naver\.com$/, 'naver'], [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'], [/(^|\.)google\./, 'google'], [/(^|\.)kakao\.com$/, 'kakao']].find((r) => r[0].test(host));
+      from = hit ? hit[1] : 'direct';
+    }
+    if (!from) return old.src;
+    try { localStorage.setItem('hero-src', JSON.stringify({ src: from, t: Date.now() })); } catch (e) { /* 못 적어도 이번 방문은 센다 */ }
+    return from;
+  };
+  const SRC_NAME = srcOf();
+  /** 하루에 한 번만 보낸다 (가입은 계정마다 한 번, 서버가 하루 안에 만든 계정만 적는다) */
+  function seen(ev, id = '') {
+    const d = new Date(), k = `hero-seen-${ev}`, v = ev === 'signup' ? id : `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    try { if (localStorage.getItem(k) === v) return; localStorage.setItem(k, v); } catch (e) { return; }
+    if (AC.track) AC.track(ev, SRC_NAME);
+  }
   const storyMine = (w) => FREE_ALL || w.idx < FREE_N || !!(save.storyOwn && save.storyOwn[w.id]) || !!save.done[w.id];
   const storyPaid = (w) => storyMine(w) || subscribed();
   /** 이용권이 있어서 열린 이야기에 들어갈 때 서버에 알린다 (이용권을 쓴 뒤에는 환불하지 않는 기준). 한 번 켜진 동안 한 번만. */
@@ -708,8 +730,8 @@
   let draft = null, newHero = false, setupFrom = 'title', photoFile = null, photoUrl = '';
   // isNew 면 새 캐릭터를 만들고(있던 캐릭터는 그대로), 아니면 지금 캐릭터를 고친다. from 은 ← 로 돌아갈 화면.
   function openSetup(isNew, from) { newHero = isNew; setupFrom = from; setPhoto(null); go('setup'); }
-  // 사진으로 그리는 캐릭터는 한 명까지 무료. 한 명 더 만들거나 다시 그리는 것은 결제 회원만 (서버도 막는다)
-  const photoLocked = () => AC.state === 'in' && !!AC.user && !AC.user.premium && (AC.user.sheets || 0) >= 1;
+  // 사진으로 그리는 캐릭터는 한 명까지 무료. 이야기 이용권이 있으면 서버가 정한 수(sheetMax)까지 더 그린다 (서버도 막는다)
+  const photoLocked = () => AC.state === 'in' && !!AC.user && (AC.user.sheets || 0) >= (AC.user.sheetMax || 1);
   function setPhoto(file) {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoFile = file || null; photoUrl = file ? URL.createObjectURL(file) : '';
@@ -773,7 +795,7 @@
     else if (screen === 'modes') { if (save.hero) renderModes(); else go('title'); }
     else if (screen === 'setup') refreshSetup();
   }
-  function onMe(me) { if (window.Mail) Mail.badge(me && me.user ? me.user.mail || 0 : 0); if (SAFE.includes(screen)) adopt(me); else pendingMe = me; }
+  function onMe(me) { if (me && me.user) seen('signup', me.user.login); if (window.Mail) Mail.badge(me && me.user ? me.user.mail || 0 : 0); if (SAFE.includes(screen)) adopt(me); else pendingMe = me; }
   /** 로그인 상태를 받았다. 계정의 캐릭터와 이 기기의 캐릭터를 맞춘다(새것이 이긴다). */
   function adopt(me, quiet) {
     pendingMe = null; artStop = '';
@@ -898,7 +920,7 @@
         <p class="sub">캐릭터와 모험이 이 계정에 저장돼요.<br>다른 기기에서도 로그인하면 이어서 놀 수 있어요.</p>
         <p class="ac-quota" id="acLink" hidden></p>
         <p class="ac-quota">🙋 캐릭터 ${roster.ids.length}명 · 한 명 더 만들기는 준비 중이에요</p>
-        <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진으로 다시 그릴 수 있어요' : `🎫 무료 회원 · 사진 캐릭터 ${Math.min(1, AC.user.sheets || 0)}/1명`}</p>
+        <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진으로 다시 그릴 수 있어요' : `${passUntil() ? '🗝️ 이야기 이용권' : '🎫 무료 회원'} · 사진 캐릭터 ${Math.min(AC.user.sheetMax || 1, AC.user.sheets || 0)}/${AC.user.sheetMax || 1}명`}</p>
         <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
         <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
         <p id="acErr" class="ac-err" hidden></p>
@@ -1155,9 +1177,9 @@
     } catch (e) {
       S.sfx('nope');
       if (e.code === 'premium') { // 무료로 그릴 수 있는 사진 캐릭터를 이미 그린 계정
-        if (AC.user && !AC.user.sheets) AC.user.sheets = 1;
+        if (AC.user && (AC.user.sheets || 0) < (AC.user.sheetMax || 1)) AC.user.sheets = AC.user.sheetMax || 1;
         setPhoto(null);
-        openModal(`<div class="big-em">🔒</div><h2>결제 회원만 그릴 수 있어요</h2><p class="sub">${esc(e.message)}<br>결제 회원은 준비 중이에요. 보호자 화면에서 알려 드릴게요.</p>
+        openModal(`<div class="big-em">🔒</div><h2>지금은 더 그릴 수 없어요</h2><p class="sub">${esc(e.message)}<br>자세한 것은 보호자 화면에서 볼 수 있어요.</p>
           <div class="btns"><button class="big-btn go" data-act="skip">${hasArt(save) ? '지금 모습으로 놀기' : '기본 주인공으로 놀기'}</button></div>`, { skip: () => { closeModal(); go('modes'); } }, 'paint');
         return;
       }
@@ -1345,7 +1367,7 @@
   }
   /** 아직 열지 않은 이야기 (STORY_LOCK 을 켰을 때만 나온다). 아이 화면이라 돈 이야기는 없다: 별로 열거나, 부모님을 부른다. */
   function storyLock(w) {
-    S.sfx('nope');
+    S.sfx('nope'); seen('lock');
     const lack = STORY_PRICE - starN();
     openModal(`<div class="big-em">🗝️</div><h2>${w.name}</h2>
       <p class="sub">처음 두 이야기는 그냥 볼 수 있어요.<br>이 이야기는 <b>별 ${STORY_PRICE}개</b>로 열어요. 한 번 열면 계속 볼 수 있어요.</p>
@@ -3099,12 +3121,16 @@
 
   // ── 별 충전 · 이야기 이용권 (보호자 확인을 거친 뒤에만 열린다) ──────────────
   // 값은 여기 한 곳에만 적는다 (서버 game-api/worker.js 의 PRODUCTS, 결제 서버의 GameProduct 와 같아야 한다).
-  //   list = 화면에 보이는 값(부가세 뺀 값), won = 실제로 결제하는 값(부가세 10% 포함). 서버는 won 으로 주문·환불을 센다.
+  //   list = 화면에 보이는 값(별은 부가세 뺀 값, 이용권은 부가세 포함), won = 실제로 결제하는 값(부가세 10% 포함). 서버는 won 으로 주문·환불을 센다.
   // 아이가 보는 화면에는 값도, 사는 단추도 두지 않는다. flags.js 의 PAY_ENABLED 가 꺼져 있는 동안 단추는 모두 '준비 중'이다.
   // 사는 차례: 보호자 확인(덧셈 문제, parentGate) → 결제수단을 하나 누르면 바로 → 서버가 답·토큰을 맞춰 보고 주문을 적고 결제창 값을 준다
   //           → 키움페이 결제창으로 넘어간다 → 끝나면 ?pay=done 으로 돌아와 계정을 다시 읽는다.
   const STAR_PACKS = [{ n: 100, list: 1000, won: 1100 }, { n: 200, list: 1800, won: 1980 }, { n: 300, list: 2500, won: 2750 }];
-  const PASS = { item: 'pass1m', list: 4900, won: 5390, days: 30 };
+  const PASSES = [
+    { item: 'pass1m', name: '1개월', list: 9900, won: 9900, days: 30 },
+    { item: 'pass1y', name: '1년', list: 59000, won: 59000, days: 365, sub: '한 달에 약 4,900원' },
+  ];
+  const passOf = (item) => PASSES.find((p) => p.item === item) || null;
   // 결제수단(키움페이 페이지 링크). 계약에 없는 수단은 결제 서버가 거절하고 그 말을 그대로 보여 준다. 애플페이는 애플 기기에서만 보인다.
   const PAY_WAYS = [
     { code: 'KAKAOPAY', label: '카카오페이', cls: 'kakao' },
@@ -3116,13 +3142,13 @@
   ];
   const won = (v) => `${Number(v || 0).toLocaleString('ko-KR')}원`;
   const dayText = (t) => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
-  const ITEM_NAME = (item) => (item === PASS.item ? '이야기 이용권 1개월' : `별 ${Number(String(item || '').replace('stars', '')).toLocaleString('ko-KR')}개`);
-  const priceOf = (item) => (item === PASS.item ? PASS : STAR_PACKS.find((p) => `stars${p.n}` === item) || { list: 0, won: 0 });
-  const priceTag = (p) => `<b>${won(p.list)}<small>부가세 포함 ${won(p.won)}</small></b>`;
+  const ITEM_NAME = (item) => (passOf(item) ? `이야기 이용권 ${passOf(item).name}` : `별 ${Number(String(item || '').replace('stars', '')).toLocaleString('ko-KR')}개`);
+  const priceOf = (item) => (passOf(item) || STAR_PACKS.find((p) => `stars${p.n}` === item) || { list: 0, won: 0 });
+  const priceTag = (p) => `<b>${won(p.list)}<small>부가세 포함${p.list === p.won ? '' : ` ${won(p.won)}`}</small></b>`;
 
   // ── 앱 결제 (hero-app 안에서만): 키움페이 대신 구글 플레이 · 애플 결제 ──
   // 서버(worker.js storeStart · storeVerify)가 주문을 적고, 스토어 서버에 결제를 직접 확인한 뒤 별·이용권을 준다.
-  // 상품 ID 는 stars100 · stars200 · stars300 · pass1m (스토어 콘솔에 같은 이름의 '소비성' 상품으로 만든다).
+  // 상품 ID 는 stars100 · stars200 · stars300 · pass1m · pass1y (스토어 콘솔에 같은 이름의 '소비성' 상품으로 만든다).
   const NP = window.HERO_APP && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.NativePurchases || null : null;
   const STORE = NP ? (window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios' ? 'apple' : 'google') : '';
   const STORE_NAME = STORE === 'apple' ? 'App Store' : '구글 플레이';
@@ -3208,6 +3234,7 @@
 
   function openStore() {
     const inAcc = AC.state === 'in' && !!AC.user;
+    seen('store');
     if (NP && inAcc && !store) { storeInit().then(openStore); return; } // 앱: 로그인한 뒤 스토어 값(가격)을 먼저 한 번 읽는다
     if (NP && inAcc && store && store.on) storeRecover(); // 끝나지 않은 앱 결제가 있으면 이어서 확인·지급
     const live = !!FLAGS.PAY_ENABLED && inAcc && !APP_NO_STORE && (!NP || !!(store && store.on));
@@ -3223,13 +3250,14 @@
         ${STAR_PACKS.map((p) => `<div class="store-row"><span>⭐ 별 ${p.n.toLocaleString('ko-KR')}개</span>${tag(p, `stars${p.n}`)}${buy(`stars${p.n}`)}</div>`).join('')}
         <p class="store-note">결제한 별은 <b>📮 우편함</b>으로 와요. 우편을 받으면 충전한 별이 돼요. 별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
         <h3>이야기 이용권</h3>
-        <div class="store-row"><span>📖 이야기 전체 이용 · 1개월<small>이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편 · ${PASS.days}일 동안</small></span>${tag(PASS, PASS.item)}${buy(PASS.item)}</div>
-        <p class="store-note">한 번 결제하면 ${PASS.days}일 동안 쓰고, <b>자동으로 다시 결제되지 않아요.</b> 기간이 남았을 때 또 사면 그만큼 뒤로 늘어나요.
+        ${PASSES.map((p) => `<div class="store-row"><span>📖 이야기 전체 이용 · ${p.name}<small>${p.days}일 동안${p.sub ? ` · ${p.sub}` : ''}</small></span>${tag(p, p.item)}${buy(p.item)}</div>`).join('')}
+        <p class="store-note">이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편을 열고, 사진 캐릭터를 3명까지 그리고, 1화의 핵심 장면도 우리 아이 그림으로 봐요.
+          약정이 없고, <b>자동으로 다시 결제되지 않아요.</b> 기간이 남았을 때 또 사면 그만큼 뒤로 늘어나요.
           ${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요.' : '이용권이 없어도 모험마다 처음 두 편은 무료예요.'}</p>
       </div>
       <div class="soon"><b>청약철회 · 환불 안내</b><b class="law">별 우편을 받으면 청약철회(결제 취소)를 할 수 없어요.</b>
         결제한 별은 우편함에 도착하고, <b>받기 전</b>에는 결제한 날부터 7일 안에 우편함의 '청약철회' 단추로 결제를 취소할 수 있어요(보호자 확인). 무통장(가상계좌) 결제는 고객센터로 알려 주세요.
-        놀아서 모은 별은 환불 대상이 아니에요. 이야기 이용권은 결제한 날부터 7일 안이고 이용권으로 연 이야기가 없을 때 모두 환불받을 수 있어요.
+        놀아서 모은 별은 환불 대상이 아니에요. 이야기 이용권은 결제한 날부터 7일 안이고 이용권으로 연 이야기가 없을 때 모두 환불받을 수 있어요. <b>1년 이용권은 쓰다가 그만두어도 위약금 없이 남은 날만큼 환불</b>받을 수 있어요(고객센터).
         별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. ${NP ? `앱에서 ${STORE_NAME}로 결제한 것은 ${STORE_NAME}에서 환불을 신청해요. 환불되면 그 결제로 받은 별·이용권은 거둬들여요. ` : ''}고객센터 02-6925-0517 · jdgp@jdgp.co.kr</div>
       ${inAcc ? '' : '<p class="store-note">충전한 별과 이용권은 로그인한 계정에 담겨요. 웹과 앱에서 같은 계정으로 쓸 수 있어요.</p>'}
       <p class="store-note" id="payMsg"></p>
@@ -3247,8 +3275,8 @@
     const p = priceOf(item);
     openModal(`
       <h2>결제하기</h2>
-      <dl class="list"><dt>살 것</dt><dd>${ITEM_NAME(item)}</dd><dt>결제 금액</dt><dd><b>${won(p.won)}</b> (부가세 포함 · 표시 가격 ${won(p.list)})</dd></dl>
-      <p class="sub">결제수단을 누르면 바로 결제창이 열려요.${item === PASS.item ? ' 자동으로 다시 결제되지 않아요.' : ' 별은 📮 우편함으로 가고, <b>우편을 받으면 청약철회를 할 수 없어요.</b>'}</p>
+      <dl class="list"><dt>살 것</dt><dd>${ITEM_NAME(item)}</dd><dt>결제 금액</dt><dd><b>${won(p.won)}</b> (부가세 포함${p.list === p.won ? '' : ` · 표시 가격 ${won(p.list)}`})</dd></dl>
+      <p class="sub">결제수단을 누르면 바로 결제창이 열려요.${passOf(item) ? ' 자동으로 다시 결제되지 않아요.' : ' 별은 📮 우편함으로 가고, <b>우편을 받으면 청약철회를 할 수 없어요.</b>'}</p>
       <div class="pay-big">${PAY_WAYS.filter((w) => !w.only || w.only()).map((w) => `<button class="pay-big-btn ${w.cls}" data-act="way" data-way="${w.code}">${w.label}</button>`).join('')}</div>
       <p class="store-note" id="payMsg"></p>
       <div class="btns"><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
@@ -3320,7 +3348,9 @@
         await new Promise((r) => setTimeout(r, 1500));
       }
     }
-    const text = m[1] === 'done' ? `결제가 끝났어요. 별은 <b>📮 우편함</b>으로 보냈어요 — 아이와 함께 우편을 받아 주세요.${passUntil() ? `<br>이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요.` : ''}<br><b>우편을 받으면 청약철회를 할 수 없어요.</b> 받기 전 7일 안에는 우편함에서 청약철회할 수 있어요.`
+    const passBuy = passUntil() > before.pass && paidN() === before.paid && ((AC.user && AC.user.mail) || 0) === before.mail; // 이용권만 샀다
+    const text = m[1] === 'done' && passBuy ? `결제가 끝났어요. 이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요.<br>이제 모든 이야기를 볼 수 있어요.`
+      : m[1] === 'done' ? `결제가 끝났어요. 별은 <b>📮 우편함</b>으로 보냈어요 — 아이와 함께 우편을 받아 주세요.${passUntil() ? `<br>이야기 이용권은 <b>${dayText(passUntil())}</b>까지예요.` : ''}<br><b>우편을 받으면 청약철회를 할 수 없어요.</b> 받기 전 7일 안에는 우편함에서 청약철회할 수 있어요.`
       : m[1] === 'vacct' ? '가상계좌 번호를 받았어요. 결제창에 적힌 계좌로 기한 안에 입금하면 별은 우편함으로, 이용권은 바로 들어와요.<br>입금한 뒤에는 \'결제 · 사용 내역\'에서 확인해 주세요.'
       : m[1] === 'fail' ? '결제가 되지 않았어요. 빠져나간 돈은 없어요.' : '결제를 그만두었어요. 빠져나간 돈은 없어요.';
     openModal(`<h2>보호자 확인</h2><p class="sub">${text}</p><div class="btns">${m[1] === 'done' && window.Mail ? '<button class="big-btn go" data-act="mail">📮 우편함 열기</button>' : ''}<button class="big-btn" data-act="close">닫기</button></div>`, { close: closeModal, mail: () => Mail.open() });
@@ -3358,7 +3388,8 @@
   window.__adv = { get stars() { return starN(); }, spendStars, openStore, openParent, openPayHistory, payReturn, storyPaid, FLAGS, RPG, showRpg, startStory, storyNext, get storyState() { return storyState; }, careApply, showMath, showUse, TALES, get mathQ() { return mathQ; }, get save() { return save; }, tracer, act, go, WORLDS, MODES, startTask, openBook, openWardrobe, attend, round, STAR, get G() { return G; }, get busy() { return busy; }, get task() { return task; }, get roster() { return roster; }, Account: AC, STOCK, artJobs, artTodo, pumpArt, applyArt, syncNow, openAccount, openSetup, paintHero, adopt, get art() { return { busy: [...artBusy], fails: artFails, stop: artStop }; }, pickHero, addHero, removeHero, Pet, Study, SUITS, TL, tlApply, tlLeft, openTimeLimit, openPinSetup, openSettings };
   AC.onMe = onMe;
   applyArt();
-  if (AC.me) adopt(AC.me, true); // 로그인 대답이 먼저 와 있었으면
+  if (AC.me) { adopt(AC.me, true); if (AC.me.user) seen('signup', AC.me.user.login); } // 로그인 대답이 먼저 와 있었으면
+  seen('visit');
   go('title');
   payReturn();
   socialReturn();
