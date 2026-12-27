@@ -2726,6 +2726,7 @@
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : ''}
         <button class="big-btn go small" data-act="parent">👨‍👩‍👧 보호자 화면</button>
         <button class="big-btn" data-act="close">닫기</button>
+        <button class="big-btn quit" data-act="quit">🚪 게임 종료</button>
       </div>`, {
       sound: (e) => { save.muted = !save.muted; S.setMuted(save.muted); persist(); e.currentTarget.textContent = save.muted ? '🔇 소리 켜기' : '🔊 소리 끄기'; },
       music: (e) => { save.music = save.music === false; persist(); S.setMusic(save.music); refreshMusicBtn(); e.currentTarget.textContent = save.music !== false ? '🔕 배경 음악 끄기' : '🎵 배경 음악 켜기'; },
@@ -2733,8 +2734,27 @@
       account: () => { closeModal(); openAccount(); },
       heroes: () => { closeModal(); go('heroes'); },
       parent: () => parentGate(openParent),
+      quit: quitGame,
       close: closeModal,
     }, 'has-back');
+  }
+
+  /** 게임 종료: 한 것을 저장하고 끝낸다. 안드로이드 앱은 앱이 닫히고, 홈 화면 바로가기 · 인터넷 창은 닫을 수 있으면 닫는다.
+   *  기기가 창 닫기를 막으면 게임이 완전히 멈춘 인사 화면(bye.html)으로 바꾼다. */
+  let quitting = false;
+  async function quitGame(e) {
+    if (quitting) return;
+    quitting = true;
+    if (e && e.currentTarget) e.currentTarget.textContent = '저장하고 있어요…';
+    hush();
+    if (screen === 'world') savePos();
+    persist();
+    if (roster.dirty.length || roster.gone.length) await Promise.race([syncNow(true), new Promise((ok) => { setTimeout(ok, 1500); })]);
+    S.setMuted(true); // 저장한 소리 설정은 그대로 둔다
+    const A = window.HERO_APP && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    try { if (A && A.exitApp) await Promise.race([A.exitApp(), new Promise((ok) => { setTimeout(ok, 800); })]); } catch (err) { /* 아이폰 앱은 스스로 닫을 수 없다 */ }
+    try { window.close(); } catch (err) { /* 무시 */ }
+    setTimeout(() => location.replace('bye.html'), 300);
   }
 
   // ── 보호자 확인 (덧셈 문제) ───────────────────────────────────

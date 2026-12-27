@@ -592,6 +592,7 @@ p { margin: 0; }
 .sheet .pay-big-btn.apple { background: #000; border-color: #000; color: #fff; }
 /* 설정 메뉴 */
 .sheet .set-grid .big-btn { text-align: left; }
+.sheet .set-grid .quit { margin-top: 8px; background: linear-gradient(#f0787b, #dc4448); box-shadow: 0 6px 0 #a92c30, 0 8px 14px rgba(0,0,0,.15); text-align: center; }
 .sheet .store-row .big-btn { flex: none; min-width: 108px; }
 .sheet .store-note { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.45; text-align: left; width: 100%; }
 /* 보호자 비밀번호 적는 칸 (결제 직전, 보호자 화면에서만) */
