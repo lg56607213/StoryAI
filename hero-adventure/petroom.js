@@ -202,6 +202,7 @@
   // ── 가만히 둘 때 · 누를 때 ──
   function tick() {
     const p = P(), e = el(), now = Date.now();
+    if (p && !p.asleep && !busy && me() && me().classList.contains('laid')) return woke(); // 잠 막대가 다 차서 저절로 깼을 때도 일어난 모습으로
     if (!e || !p || !p.born || busy || p.asleep || !H.free() || now < idleAt) return;
     idleAt = now + rnd(7, 12) * 1000;
     const q = H.pos();
@@ -222,11 +223,13 @@
   }
   /** 단짝이 깼다 */
   function woke() {
+    if (busy) cancel();
     const e = el(), q = me();
     props.forEach((p) => p.el.remove()); props = [];
     if (q) unlay();
     if (e) { hop(e); float(e, '좋은 아침!', 'good'); }
     idleAt = Date.now() + 3000;
+    setTimeout(() => { const p = P(); if (me() && !busy && p && !p.asleep && H.free()) H.come(X.idle + 14); }, 900); // 침대에서 나와 내 캐릭터 옆에 선다(얼굴을 가리지 않게)
   }
 
   // ── 밥 ──
