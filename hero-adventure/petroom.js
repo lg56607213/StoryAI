@@ -229,7 +229,7 @@
     if (q) unlay();
     if (e) { hop(e); float(e, '좋은 아침!', 'good'); }
     idleAt = Date.now() + 3000;
-    setTimeout(() => { const p = P(); if (me() && !busy && p && !p.asleep && H.free()) H.come(X.idle + 18); }, 900); // 침대에서 나와 내 캐릭터 옆에 선다(얼굴을 가리지 않게)
+    setTimeout(() => { const p = P(); if (me() && !busy && p && !p.asleep && H.free()) H.come(X.idle + 14); }, 900); // 침대에서 나와 내 캐릭터 옆에 선다(얼굴을 가리지 않게)
   }
 
   // ── 밥 ──
