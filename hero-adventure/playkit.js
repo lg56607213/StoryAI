@@ -143,18 +143,6 @@
     S.turns = (list, now, score) => { el.querySelector('.pk-turns').innerHTML = list.map((f) => `<span class="pk-turn${f === now ? ' now' : ''}">${face(f)}<em>${score && score[f] != null ? esc(score[f]) : (f === 'me' ? '나' : BY[f].name)}</em></span>`).join(''); };
     /** 아래 단추 줄. html 을 통째로 넣고 [data-pk] 로 받는다 */
     S.bar = (html, on) => { const b = el.querySelector('.pk-bar'); b.innerHTML = html || ''; b.onclick = on ? (e) => { const t = e.target.closest('[data-pk]'); if (t) on(t.dataset.pk, t, e); } : null; return b; };
-    /** 큰 단추 하나(톡 누르기) */
-    S.button = (label, fn, cls) => S.bar(`<button class="pk-btn ${cls || ''}" data-pk="go">${label}</button>`, (k) => { if (k === 'go') fn(); });
-    /** 누르고 있기 단추: down → (잡고 있는 동안 tick) → up */
-    S.hold = (label, h, cls) => {
-      const b = S.bar(`<button class="pk-btn hold ${cls || ''}" data-pk="hold">${label}</button>`), btn = b.querySelector('button');
-      let on = false, id = null;
-      const start = (e) => { if (on || S.done) return; on = true; id = e.pointerId; try { btn.setPointerCapture(e.pointerId); } catch (err) { /* 괜찮다 */ } btn.classList.add('on'); if (h.down) h.down(); };
-      const end = (e) => { if (!on || (e && id !== e.pointerId)) return; on = false; btn.classList.remove('on'); if (h.up) h.up(); };
-      btn.addEventListener('pointerdown', start); btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end); btn.addEventListener('lostpointercapture', end);
-      S.holdOff = () => end(null);
-      return btn;
-    };
     S.say = say; S.narr = narr; S.cheer = cheer;
     S.close = (silent) => {
       if (!S.alive) return;
@@ -193,7 +181,7 @@
   /** 놀이가 끝났다. o: { icon, title, sub, say, friends[], scene, again(), record:{key,val,unit} } */
   function result(S, o) {
     if (!S.alive) return;
-    S.done = true; S.bar(''); S.tip(null); if (S.holdOff) S.holdOff();
+    S.done = true; S.bar(''); S.tip(null);
     const Play = window.Play, stars = Play && Play.prize ? Play.prize(S.id) : 0;
     let rec = null;
     if (o.record && window.Places) { const b = window.Places.D().best, k = o.record.key || S.id, old = b[k]; rec = { old, val: o.record.val, unit: o.record.unit || '', best: old == null || (o.record.lower ? o.record.val < old : o.record.val > old) }; if (rec.best) b[k] = o.record.val; if (window.Gym) window.Gym.meetCheck(k, rec); } // lower: 달리기처럼 작을수록 좋은 기록
@@ -230,16 +218,12 @@
     return e;
   }
 
-  // ── 때맞추기 막대(그네 · 줄다리기): 표시가 왔다 갔다 하고, 초록 구역에서 누른다 ──
-  /** 막대 위치 0..1 을 돌려주는 함수를 받아 그린다. zone: [a, b] */
-  function timingBar(ctx, x, y, w, pos, zone, label) {
-    ctx.save();
-    ctx.fillStyle = '#fff'; rr(ctx, x, y, w, 34, 17); ctx.fill(); ctx.strokeStyle = '#e2b865'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = '#5dbb5e'; rr(ctx, x + w * zone[0], y + 4, w * (zone[1] - zone[0]), 26, 13); ctx.fill();
-    ctx.fillStyle = '#ff8a3d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + w * pos, y + 17, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (label) text(ctx, label, x + w / 2, y - 24, 20, '#4a3826');
-    ctx.restore();
+  /** 시범 손가락: 그림 위의 길 pts([x, y] …)를 따라 미끄러진다. 어떻게 하는지 말보다 먼저 보인다 */
+  function hint(ctx, t, pts, sec) {
+    const c = sec || 1.8, k = (t % c) / c, m = clamp((k - 0.15) / 0.6, 0, 1) * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(m)), q = (m - j) * (m - j) * (3 - 2 * (m - j)), a = pts[j], b = pts[j + 1];
+    ctx.save(); ctx.globalAlpha = Math.min(1, k * 8, (1 - k) * 6); ctx.font = '76px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('👆', a[0] + (b[0] - a[0]) * q + 12, a[1] + (b[1] - a[1]) * q); ctx.restore();
   }
+
   /** 힘 막대(멀리뛰기 · 농구): 0..1 */
   function powerBar(ctx, x, y, w, h, v, o) {
     ctx.save(); ctx.fillStyle = '#fff'; rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.strokeStyle = '#e2b865'; ctx.lineWidth = 4; ctx.stroke();
@@ -265,6 +249,6 @@
   function lines() { const out = Object.values(SAY).concat(JUDGE.map((j) => j[0])); return out; }
   function palLines() { const out = []; PALS.forEach((p) => { p.cheer.forEach((t) => out.push([p.id, t])); out.push([p.id, p.win], [p.id, p.lose]); }); return out; }
   function init(c) { C = c; }
-  window.PlayKit = { init, PALS, BY, pal, ids, order, face, img, palImg, heroImg, artImg, draw, shadow, text, rr, bubble, sky, say, narr, cheer, scene, open, play, result, station, timingBar, powerBar, judge, JUDGE, skillOf, flash, drawFlash, burst, drawParts, clamp, rnd, josa, bat, esc, bare, SAY, VW, VH, FONT };
+  window.PlayKit = { init, PALS, BY, pal, ids, order, face, img, palImg, heroImg, artImg, draw, shadow, text, rr, bubble, sky, say, narr, cheer, scene, open, play, result, station, hint, powerBar, judge, JUDGE, skillOf, flash, drawFlash, burst, drawParts, clamp, rnd, josa, bat, esc, bare, SAY, VW, VH, FONT };
   (window.VillageExt = window.VillageExt || []).push({ key: 'playkit', init, back, leave, lines, palLines });
 })();

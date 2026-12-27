@@ -2105,11 +2105,6 @@
   "pri": 3
  },
  {
-  "text": "단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "손가락으로 차를 위아래로 움직여요. 속도를 누르면 달리고, 빨간불에는 브레이크!",
   "speaker": "narr",
   "pri": 3
@@ -2315,11 +2310,6 @@
   "pri": 3
  },
  {
-  "text": "조각 두 개를 차례로 눌러 자리를 바꿔요. 그림을 맞춰 봐요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "퍼즐을 다 맞췄어요!",
   "speaker": "narr",
   "pri": 3
@@ -2366,11 +2356,6 @@
  },
  {
   "text": "줄넘기가 끝났어요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "화면을 빠르게 톡톡 누르면 차가 달려요. 세 바퀴를 먼저 돌아요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -2740,22 +2725,12 @@
   "pri": 3
  },
  {
-  "text": "밥을 눌러서 떠 넣어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "둘째, 당근을 썰어 올려요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 당근 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "당근을 눌러서 톡톡 썰어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -2770,22 +2745,12 @@
   "pri": 3
  },
  {
-  "text": "시금치를 눌러서 올려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "넷째, 버섯을 썰어 올려요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 버섯 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "버섯을 눌러서 톡톡 썰어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -2800,22 +2765,12 @@
   "pri": 3
  },
  {
-  "text": "달걀 프라이를 눌러서 올려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "여섯째, 고추장을 떠 넣어요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 고추장 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "고추장을 눌러서 떠 넣어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -2836,11 +2791,6 @@
  },
  {
   "text": "지금은 밀가루 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "밀가루를 눌러서 부어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -2866,11 +2816,6 @@
  },
  {
   "text": "지금은 우유 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "우유를 눌러서 부어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -2910,22 +2855,12 @@
   "pri": 3
  },
  {
-  "text": "버터를 눌러서 올려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "아홉째, 시럽을 뿌려요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 시럽 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "시럽을 눌러서 부어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -2950,11 +2885,6 @@
   "pri": 3
  },
  {
-  "text": "초콜릿을 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "셋째, 빙글빙글 저어요.",
   "speaker": "narr",
   "pri": 3
@@ -2970,11 +2900,6 @@
   "pri": 3
  },
  {
-  "text": "얼음을 눌러서 넣어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "김밥 완성! 맛있겠다!",
   "speaker": "narr",
   "pri": 3
@@ -2986,11 +2911,6 @@
  },
  {
   "text": "지금은 김 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "김을 눌러서 올려요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3015,22 +2935,12 @@
   "pri": 3
  },
  {
-  "text": "오이를 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "다섯째, 달걀지단을 올려요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 달걀지단 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "달걀지단을 눌러서 올려요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3060,22 +2970,12 @@
   "pri": 3
  },
  {
-  "text": "빵을 눌러서 올려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "둘째, 상추를 올려요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 상추 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "상추를 눌러서 올려요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3090,11 +2990,6 @@
   "pri": 3
  },
  {
-  "text": "토마토를 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "넷째, 치즈를 올려요.",
   "speaker": "narr",
   "pri": 3
@@ -3105,22 +3000,12 @@
   "pri": 3
  },
  {
-  "text": "치즈를 눌러서 올려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "다섯째, 햄을 올려요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 햄 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "햄을 눌러서 올려요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3145,11 +3030,6 @@
   "pri": 3
  },
  {
-  "text": "반죽을 눌러서 올려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "둘째, 꾹꾹 눌러 동그랗게 펴요.",
   "speaker": "narr",
   "pri": 3
@@ -3165,17 +3045,7 @@
   "pri": 3
  },
  {
-  "text": "토마토소스를 눌러서 부어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "넷째, 치즈를 솔솔 뿌려요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "치즈를 눌러서 솔솔 뿌려요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3195,11 +3065,6 @@
   "pri": 3
  },
  {
-  "text": "옥수수를 눌러서 솔솔 뿌려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "일곱째, 오븐에 구워요.",
   "speaker": "narr",
   "pri": 3
@@ -3211,11 +3076,6 @@
  },
  {
   "text": "첫째, 팬에 버터를 녹여요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "버터를 눌러서 넣어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3235,11 +3095,6 @@
   "pri": 3
  },
  {
-  "text": "소금을 눌러서 솔솔 뿌려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "떡볶이 완성! 맛있겠다!",
   "speaker": "narr",
   "pri": 3
@@ -3251,11 +3106,6 @@
  },
  {
   "text": "지금은 물 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "물을 눌러서 부어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3275,11 +3125,6 @@
   "pri": 3
  },
  {
-  "text": "떡을 눌러서 넣어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "넷째, 어묵을 썰어 넣어요.",
   "speaker": "narr",
   "pri": 3
@@ -3290,22 +3135,12 @@
   "pri": 3
  },
  {
-  "text": "어묵을 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "다섯째, 양파를 썰어 넣어요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "지금은 양파 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "양파를 눌러서 톡톡 썰어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3325,11 +3160,6 @@
   "pri": 3
  },
  {
-  "text": "삶은 달걀을 눌러서 올려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "바나나 주스 완성! 맛있겠다!",
   "speaker": "narr",
   "pri": 3
@@ -3345,11 +3175,6 @@
   "pri": 3
  },
  {
-  "text": "바나나를 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "둘째, 우유를 부어요.",
   "speaker": "narr",
   "pri": 3
@@ -3361,11 +3186,6 @@
  },
  {
   "text": "지금은 꿀 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "꿀을 눌러서 떠 넣어요",
   "speaker": "narr",
   "pri": 3
  },
@@ -3400,11 +3220,6 @@
   "pri": 3
  },
  {
-  "text": "설탕을 눌러서 부어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "셋째, 달걀을 톡톡 깨 넣어요.",
   "speaker": "narr",
   "pri": 3
@@ -3426,11 +3241,6 @@
  },
  {
   "text": "지금은 초코칩 차례예요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "초코칩을 눌러서 솔솔 뿌려요",
   "speaker": "narr",
   "pri": 3
  },
@@ -10370,11 +10180,6 @@
   "pri": 1
  },
  {
-  "text": "넷째, 지글지글 익혀요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "다섯째, 뒤집개로 살짝 뒤집어요.",
   "speaker": "narr",
   "pri": 1
@@ -10416,11 +10221,6 @@
  },
  {
   "text": "셋째, 빵을 올려요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "넷째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -10471,11 +10271,6 @@
  },
  {
   "text": "넷째, 꿀을 한 숟가락 넣어요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "다섯째, 믹서로 윙 갈아요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -10675,11 +10470,6 @@
   "pri": 1
  },
  {
-  "text": "일곱째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "여덟째, 휙 뒤집어요.",
   "speaker": "narr",
   "pri": 1
@@ -10765,11 +10555,6 @@
   "pri": 1
  },
  {
-  "text": "다섯째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "여섯째, 우유를 부어요.",
   "speaker": "narr",
   "pri": 1
@@ -10806,11 +10591,6 @@
  },
  {
   "text": "셋째, 버섯을 썰어 넣어요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "넷째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -10890,11 +10670,6 @@
   "pri": 1
  },
  {
-  "text": "아홉째, 노릇노릇 부쳐요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "열째, 뒤집개로 뒤집어요.",
   "speaker": "narr",
   "pri": 1
@@ -10940,11 +10715,6 @@
   "pri": 1
  },
  {
-  "text": "여덟째, 달달 볶아요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "아홉째, 주걱으로 골고루 섞어요.",
   "speaker": "narr",
   "pri": 1
@@ -10986,11 +10756,6 @@
  },
  {
   "text": "일곱째, 양파를 썰어 넣어요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "여덟째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -11041,11 +10806,6 @@
  },
  {
   "text": "여섯째, 양파를 썰어 넣어요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "일곱째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -11120,22 +10880,12 @@
   "pri": 1
  },
  {
-  "text": "일곱째, 달달 볶아요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "여덟째, 물을 부어요.",
   "speaker": "narr",
   "pri": 1
  },
  {
   "text": "아홉째, 카레를 떠 넣어 풀어요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "열째, 보글보글 끓여요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -11186,11 +10936,6 @@
  },
  {
   "text": "다섯째, 냄비에 물을 끓여요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "여섯째, 물이 끓어요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -11300,11 +11045,6 @@
   "pri": 1
  },
  {
-  "text": "여덟째, 찜통에 쪄요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "호떡 만들기를 시작해요. 차례대로 해 봐요.",
   "speaker": "narr",
   "pri": 1
@@ -11350,11 +11090,6 @@
   "pri": 1
  },
  {
-  "text": "아홉째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "열째, 휙 뒤집어요.",
   "speaker": "narr",
   "pri": 1
@@ -11376,11 +11111,6 @@
  },
  {
   "text": "여덟째, 불은 뜨거워서 어른과 함께 켜요. 순이 할머니를 불러요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "아홉째, 오븐에 구워요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -11441,11 +11171,6 @@
  },
  {
   "text": "셋째, 손질한 생선을 올려요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "다섯째, 노릇노릇 구워요. 단추를 여러 번 눌러요.",
   "speaker": "narr",
   "pri": 1
  },
@@ -11515,17 +11240,7 @@
   "pri": 1
  },
  {
-  "text": "반죽을 눌러서 부어요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "지금은 생선 차례예요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "생선을 눌러서 올려요",
   "speaker": "narr",
   "pri": 1
  },
@@ -11535,17 +11250,7 @@
   "pri": 1
  },
  {
-  "text": "사과를 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "지금은 식용유 차례예요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "식용유를 눌러서 부어요",
   "speaker": "narr",
   "pri": 1
  },
@@ -11555,17 +11260,7 @@
   "pri": 1
  },
  {
-  "text": "감자를 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "지금은 딸기 차례예요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "딸기를 눌러서 톡톡 썰어요",
   "speaker": "narr",
   "pri": 1
  },
@@ -11575,17 +11270,7 @@
   "pri": 1
  },
  {
-  "text": "된장을 눌러서 떠 넣어요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "지금은 미역 차례예요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "미역을 눌러서 넣어요",
   "speaker": "narr",
   "pri": 1
  },
@@ -11595,22 +11280,7 @@
   "pri": 1
  },
  {
-  "text": "카레를 눌러서 떠 넣어요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "생선을 눌러서 톡톡 썰어요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "지금은 유부 차례예요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "유부를 눌러서 놓아요",
   "speaker": "narr",
   "pri": 1
  },
@@ -11620,17 +11290,7 @@
   "pri": 1
  },
  {
-  "text": "쌀가루를 눌러서 부어요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "지금은 가래떡 차례예요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "가래떡을 눌러서 톡톡 썰어요",
   "speaker": "narr",
   "pri": 1
  },
@@ -11640,17 +11300,7 @@
   "pri": 1
  },
  {
-  "text": "참깨를 눌러서 솔솔 뿌려요",
-  "speaker": "narr",
-  "pri": 1
- },
- {
   "text": "지금은 김 가루 차례예요.",
-  "speaker": "narr",
-  "pri": 1
- },
- {
-  "text": "김 가루를 눌러서 솔솔 뿌려요",
   "speaker": "narr",
   "pri": 1
  },
@@ -19915,22 +19565,12 @@
   "pri": 3
  },
  {
-  "text": "주황 공이 초록색에 오면 발을 굴러요! 한가운데면 더 높이 올라가요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "와, 하늘까지 닿을 것 같아요!",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "그네가 천천히 멈춰요. 다 멈추면 내려요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "친구 뒤에서 살살 밀어 줘요. 주황 공이 초록색에 오면 밀어요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -20091,11 +19731,6 @@
  },
  {
   "text": "좋아요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "초록색에 왔을 때 눌러요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -33470,16 +33105,6 @@
   "pri": 3
  },
  {
-  "text": "앗, 떨어졌어요. 다시 차 봐요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "제기가 발 높이(초록 칸)에 올 때 차요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "제기를 다섯 번 찼어요! 옛날 아이들은 엽전에 한지를 달아 제기를 직접 만들었어요.",
   "speaker": "narr",
   "pri": 3
@@ -33490,32 +33115,12 @@
   "pri": 3
  },
  {
-  "text": "아깝다! 다시 겨눠 봐요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "화살이 항아리 위(초록 칸)에 올 때 던져요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "화살 세 개를 항아리에 넣었어요! 투호는 궁궐과 양반집에서 하던 놀이예요. 마음을 차분히 모아야 잘 들어가요.",
   "speaker": "narr",
   "pri": 3
  },
  {
   "text": "휙! 팽이가 다시 힘차게 돌아요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "아직 일러요. 팽이가 느려질 때(초록 칸) 쳐요.",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "팽이가 느려질 때(초록 칸) 팽이채로 쳐요.",
   "speaker": "narr",
   "pri": 3
  },
@@ -35485,21 +35090,6 @@
   "pri": 3
  },
  {
-  "text": "당겨요! 톡톡 눌러요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "톡톡 눌러요! 빙글빙글 돌려도 돼요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "톡톡 당기고, 줄이 빨개지면 잠깐 쉬어요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "줄이 팽팽해요! 잠깐 쉬어요.",
   "speaker": "narr",
   "pri": 3
@@ -35646,16 +35236,6 @@
  },
  {
   "text": "달아나요! 잠깐 기다려요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "지금이에요! 톡톡 당겨요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "지금이에요! 톡톡!",
   "speaker": "narr",
   "pri": 3
  },
@@ -36080,21 +35660,6 @@
   "pri": 3
  },
  {
-  "text": "물었어요! 찌를 눌러요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "톡톡톡! 빨리 눌러요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "톡톡톡! 빨리 눌러요",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "잡았다!",
   "speaker": "narr",
   "pri": 3
@@ -36205,11 +35770,6 @@
   "pri": 3
  },
  {
-  "text": "표시가 초록 구역에 올 때 발 구르기를 눌러요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "딱 좋아! 더 높이!",
   "speaker": "narr",
   "pri": 3
@@ -36275,11 +35835,6 @@
   "pri": 3
  },
  {
-  "text": "들켰다! 얼른 기둥으로 달려요! 화면을 빠르게 톡톡!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "세이프! 기둥에 먼저 닿았어요!",
   "speaker": "narr",
   "pri": 3
@@ -36291,11 +35846,6 @@
  },
  {
   "text": "끝까지 못 찾았어요! 숨기 왕이에요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "단추를 누르고 있으면 달려요. 발판 위에서 손을 떼요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -36550,11 +36100,6 @@
   "pri": 3
  },
  {
-  "text": "단추를 꾹 누르면 힘이 차요. 초록 구역에서 손을 떼요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "골인! 멋져요!",
   "speaker": "narr",
   "pri": 3
@@ -36585,11 +36130,6 @@
   "pri": 3
  },
  {
-  "text": "달려! 를 톡톡톡 빠르게 계속 눌러요. 많이 누를수록 빨라져요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
   "text": "어이쿠, 발이 꼬였어요. 다시 박자를 맞춰요!",
   "speaker": "narr",
   "pri": 3
@@ -36601,11 +36141,6 @@
  },
  {
   "text": "다 같이 골인! 모두 끝까지 달렸어요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "표시가 초록 구역에 올 때 당겨요! 를 눌러요. 친구들과 박자를 맞추면 힘이 세져요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -36801,16 +36336,6 @@
  },
  {
   "text": "티켓 한 장을 넣었어요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "단추를 꾹 누르면 집게가 옆으로 가요. 인형 위에서 손을 떼요!",
-  "speaker": "narr",
-  "pri": 3
- },
- {
-  "text": "이번엔 안쪽으로 가요. 주황 그림자가 인형 한가운데에 오면 손을 떼요!",
   "speaker": "narr",
   "pri": 3
  },
@@ -54246,6 +53771,466 @@
   "text": "나도 사랑해!",
   "speaker": "choco",
   "key": "mrant1",
+  "pri": 3
+ },
+ {
+  "text": "팬을 잡고 흔들흔들 흔들어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "숟가락으로 빙글빙글 저어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "꾹 누르고 다 익을 때까지 기다려요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "꾹 누르고 있으면 윙 갈려요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "조각을 손가락으로 끌어다 제자리에 놓아요. 그림을 맞춰 봐요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "손가락으로 길을 따라 빙글빙글 돌려요. 세 바퀴를 먼저 돌아요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "밥을 숟가락으로 떠 넣어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "당근을 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "시금치를 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "버섯을 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "달걀 프라이를 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "고추장을 숟가락으로 떠 넣어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "밀가루를 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "우유를 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "버터를 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "시럽을 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "초콜릿을 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "얼음을 잡아서 넣어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "김을 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "오이를 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "달걀지단을 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "빵을 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "상추를 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "토마토를 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "치즈를 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "햄을 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "반죽을 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "토마토소스를 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "치즈를 흔들어 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "옥수수를 흔들어 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "버터를 잡아서 넣어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "소금을 흔들어 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물을 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "떡을 잡아서 넣어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "어묵을 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "양파를 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "삶은 달걀을 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "바나나를 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "꿀을 숟가락으로 떠 넣어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "설탕을 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "초코칩을 흔들어 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "넷째, 지글지글 익혀요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 노릇노릇 구워요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 믹서로 윙 갈아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 노릇노릇 구워요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 보글보글 끓여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "넷째, 보글보글 끓여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 노릇노릇 부쳐요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 달달 볶아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 보글보글 끓여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 보글보글 끓여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "일곱째, 달달 볶아요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "열째, 보글보글 끓여요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여섯째, 물이 끓어요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "여덟째, 찜통에 쪄요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 노릇노릇 구워요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "아홉째, 오븐에 구워요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "다섯째, 노릇노릇 구워요.",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "반죽을 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선을 잡아서 올려요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "사과를 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "식용유를 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "감자를 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "딸기를 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "된장을 숟가락으로 떠 넣어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "미역을 잡아서 넣어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "카레를 숟가락으로 떠 넣어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "생선을 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "유부를 잡아서 놓아요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "쌀가루를 아래로 기울여 부어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "가래떡을 아래로 쓱쓱 썰어요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "참깨를 흔들어 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "김 가루를 흔들어 솔솔 뿌려요",
+  "speaker": "narr",
+  "pri": 1
+ },
+ {
+  "text": "그네가 가는 쪽으로 쓱 밀어요! 발을 구르면 더 높이 올라가요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "친구 뒤에서 살살 밀어 줘요. 손가락으로 앞으로 쓱 밀어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "제기를 위로 차올려요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "화살을 잡아 항아리로 던져요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "팽이채로 팽이를 옆으로 쳐요.",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "낚싯대를 당겨요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "손가락으로 빙글빙글 돌려 감아요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "빙글빙글 감고, 줄이 빨개지면 잠깐 쉬어요",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지금이에요! 감아요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "지금이에요! 빙글빙글!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "물었어요! 낚싯대를 당겨요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "빙글빙글 돌려 감아요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "그네가 가는 쪽으로 손가락을 쓱 밀어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "들켰다! 얼른 기둥으로 달려요! 손가락으로 땅을 쓱쓱 밀어요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "나를 잡고 앞으로 끌면 달려요. 흰 발판에서 손을 떼요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "공을 잡아서 골대 쪽으로 휙 던져요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "손가락으로 땅을 쓱쓱 문질러요. 빨리 문지를수록 빨라져요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "줄을 잡고 우리 쪽으로 영차 당겨요. 길게 당길수록 힘이 세져요!",
+  "speaker": "narr",
+  "pri": 3
+ },
+ {
+  "text": "집게를 손가락으로 끌어요. 주황 그림자가 인형 한가운데에 오면 손을 떼요!",
+  "speaker": "narr",
   "pri": 3
  }
 ]

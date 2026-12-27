@@ -115,7 +115,8 @@
     sleep: '잘 자, 친구. 오늘도 고마웠어.', talk: '친구가 놀러 오니까 참 좋아.', move1: '여기가 내 집이 될 자리야. 친구네 집이랑 가깝지?', move2: '이제 바로 옆에 살 거야. 내일 아침에 인사하러 갈게!',
   };
 
-  let C = null, want = null, tapEl = null, sessMove = false, enterAt = 0;
+  const $ = (q) => document.querySelector(q);
+  let C = null, want = null, sessMove = false, enterAt = 0;
   const W = () => C.W(), Pet = () => window.Pet, HM = () => window.HomeLife;
   const ART = () => window.VILLAGE_ART || {};
   const src = (id) => (ART()[id] ? C.vsrc(id) : '');
@@ -238,23 +239,24 @@
     A.q = { mode: 'follow', x: q.x, y: q.y, face: q.face || 1, lift: 0, rot: 0, sc: 1, hide: 0, sleep: 0, mv: 0, z: null, rock: 0 };
     W().palStay(null);
     W()._s.ents.forEach((e) => { e.badge = null; }); // 알림 동그라미도 잠깐 지운다(끝나면 다시 세운다)
-    tapEl.parentNode.classList.add('bd-scene'); // 장면 동안에는 위쪽 단추를 치워 둘이 잘 보이게 한다
+    $('#townWorld').classList.add('bd-scene'); // 장면 동안에는 위쪽 단추를 치워 둘이 잘 보이게 한다
     W().ride(() => { const a = A.h; return { x: a.x, y: a.y - a.lift, dir: a.dir, f: a.mv ? [1, 0, 2, 0][Math.floor(A.t * 8) % 4] : 0, rot: a.rot, sy: a.sy, z: a.z != null ? a.z : a.y, air: a.lift > 6 }; });
     W().palCtl(palPose);
   }
   function finish() {
     const a = A.h, q = W().pal();
-    A.on = false; A.tw = []; A.props = []; A.tap = null;
-    if (tapEl) { tapEl.hidden = true; tapEl.parentNode.classList.remove('bd-scene'); }
+    W().closer(false);
+    A.on = false; A.tw = []; A.props = []; if (A.tap) A.tap.stop(); A.tap = null;
+    const tw0 = $('#townWorld'); if (tw0) tw0.classList.remove('bd-scene');
     const same = A.area === C.area() && !!W()._s.ride; // 그사이 다른 곳으로 갔으면 자리는 건드리지 않는다
     if (same) W().off(a.x, a.y, a.dir === 'up' ? 'down' : a.dir);
     W().palCtl(null); if (same) { q.x = A.q.x; q.y = A.q.y; q.face = A.q.face; }
     stayFix();
   }
   /** 장면 하나를 처음부터 끝까지 돌린다. ← 를 누르면 그 자리에서 그만둔다(잃는 것 없음) */
-  async function scene(fn) {
+  async function scene(fn, wide) {
     if (A.on || W().busy) return false;
-    begin();
+    begin(); W().closer(!wide); // wide: 넓게 뛰어다니거나 집을 짓는 장면은 가까이 비추지 않는다
     let ok = false;
     try { await fn(); ok = true; } catch (e) { if (e !== STOP) console.error(e); }
     finish();
@@ -300,28 +302,37 @@
     a.dir = s > 0 ? 'right' : 'left'; A.q.face = -s;
     return s;
   }
-  /** 아이가 직접 누르는 순간: label 단추를 n 번 누르면 끝난다. 누를 때마다 each(i) 가 몸짓을 보여 준다 */
-  function tapN(label, n, each) {
-    return new Promise((res, rej) => {
-      if (!A.on) return rej(STOP);
-      let i = 0, lock = false;
-      const show = () => { tapEl.innerHTML = `<b>${label}</b><span class="bd-dots">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('')}</span>`; tapEl.hidden = false; };
-      A.tap = { rej, hit: async () => {
-        if (lock) return;
-        lock = true; C.sfx('pop'); tapEl.classList.add('busy');
-        try { if (each) await each(i); } catch (e) { return; }
-        i++; lock = false; tapEl.classList.remove('busy');
-        if (i >= n) { A.tap = null; tapEl.hidden = true; res(); } else show();
-      } };
-      show();
-    });
+  // ── 손으로 직접 하기(touch.js): 마을 자리를 화면 자리로 ──
+  /** 장면 속 물건이 마을 어디에 그려지나(발밑 자리) */
+  function propAt(o) {
+    const q = W().pal(); let x = o.x || 0, y = o.y || 0;
+    if (o.on === 'h') { const s = A.h.dir === 'left' ? -1 : 1; x = A.h.x + (o.hand ? s * 46 : 0); y = A.h.y - A.h.lift - (o.hand ? 40 : 0); } else if (o.on === 'q') { x = q.x; y = q.y - ((q.pose && q.pose.lift) || 0); }
+    return [x + (o.dx || 0), y + (o.dy || 0)];
   }
-  /** 셋 중 하나 고르기(숨바꼭질) */
-  function chooseTap(labels) {
+  function onScreen(x, y, r) { const v = W().view(), c = $('#townWorld .vw-canvas').getBoundingClientRect(); return { x: c.left + (x - v.cx) * v.scale, y: c.top + (y - v.cy) * v.scale, r: r * v.scale }; }
+  const palY = (k, r) => () => { const q = W().pal(), t = TALLK[Math.max(1, Math.min(4, lv()))]; return onScreen(q.x, q.y - ((q.pose && q.pose.lift) || 0) - t * k, Math.max(34, t * r)); };
+  const SPOT = {
+    mouth: palY(0.55, 0.32), head: palY(0.8, 0.32), belly: palY(0.36, 0.32), feet: palY(0.08, 0.28), pal: palY(0.5, 0.52),
+    me: () => onScreen(A.h.x, A.h.y - A.h.lift - 70, 58), myface: () => onScreen(A.h.x, A.h.y - A.h.lift - 104, 40), hand: () => Object.assign(onScreen(A.h.x + (A.h.dir === 'left' ? -1 : 1) * 50, A.h.y - A.h.lift - 64, 34), { h: 76 }),
+  };
+  /** 이름 · [마을 x, y, 반지름] · 장면 물건 · 마을 사람(ent) → 화면 좌표 */
+  function spotOf(q) {
+    if (typeof q === 'string') return SPOT[q]();
+    if (Array.isArray(q)) return onScreen(q[0], q[1], q[2] || 50);
+    const [x, y] = A.props.includes(q) ? propAt(q) : [q.x, q.y], h = q.h || 60, v = W().view();
+    return Object.assign(onScreen(x, y - h / 2, Math.max(30, h * 0.6)), { h: h * v.scale });
+  }
+  function itemOf(q) {
+    const own = A.props.includes(q), im = own ? q.src : q.id && src(q.id), one = { html: im ? window.Hands.img(im) : window.Hands.emo(q.emo || ''), size: q.size || (own ? 0 : 76) };
+    return own ? Object.assign(one, { at: () => spotOf(q), show: (on) => { q.off = !on; } }) : one;
+  }
+  const G = window.Hands ? window.Hands.kit({ item: itemOf, spot: spotOf }) : null;
+  /** 아이가 손으로 직접 하는 순간: 몸짓 g 를 n 번 하면 끝난다. 할 때마다 each(i) 가 몸짓을 보여 준다. tip 은 아래에 뜨는 짧은 안내 */
+  function tapN(tip, n, each, g) {
     return new Promise((res, rej) => {
       if (!A.on) return rej(STOP);
-      tapEl.innerHTML = labels.map((l, i) => (l ? `<span class="bd-opt" data-bdi="${i}">${l}</span>` : '')).join(''); tapEl.hidden = false; tapEl.classList.add('opts');
-      A.tap = { rej: (e) => { tapEl.classList.remove('opts'); rej(e); }, hit: (ev) => { const b = ev && ev.target.closest('[data-bdi]'); if (!b && ev) return; A.tap = null; tapEl.hidden = true; tapEl.classList.remove('opts'); C.sfx('pop'); res(b ? +b.dataset.bdi : labels.findIndex((l) => l)); } };
+      const h = window.Hands.start({ host: $('#townWorld'), n, tip, bar: 1, g: g || G.tap('pal'), sfx: (k) => C.sfx(k), step: (i, info) => (each ? each(i, info) : null), done: () => { A.tap = null; res(); } });
+      A.tap = { rej: (e) => { h.stop(); rej(e); }, hit: h.hit, stop: h.stop };
     });
   }
   /** 고르는 판(장면을 시작하기 전에 쓴다) */
@@ -382,10 +393,10 @@
       await toPal(); q.mode = 'carry'; hearts(q); C.tell(L.fd0b);
       await hgo(K.chair[0] - 120, K.chair[1] + 64); a.dir = 'down';
       item.on = 'q'; item.hand = 0; item.dx = 24; item.dy = -50; item.rot = -0.9;
-      await tapN('🍼 우유 먹여 주기', 3, async (i) => { C.sfx('good'); ft(q, ['꿀꺽', '꿀꺽꿀꺽', '쪽쪽'][i], '#fff'); await tw(item, { rot: -1.25 }, 0.25, 1); await tw(item, { rot: -0.9 }, 0.3, 1); });
+      await tapN('🍼 젖병을 잡아 입에 대 줘요', 3, async (i) => { C.sfx('good'); ft(q, ['꿀꺽', '꿀꺽꿀꺽', '쪽쪽'][i], '#fff'); await tw(item, { rot: -1.25 }, 0.25, 1); await tw(item, { rot: -0.9 }, 0.3, 1); }, G.drag(item, 'mouth', { dwell: 900, from: 'hand' }));
       drop(item); C.tell(L.fd0c);
       q.rock = 1;
-      await tapN('🤲 등 토닥토닥', 2, async () => { ft(q, '토닥', '#ffe08a'); await hop(q, 6, 0.3); });
+      await tapN('🤲 등을 토닥토닥 두드려요', 2, async () => { ft(q, '토닥', '#ffe08a'); await hop(q, 6, 0.3); }, G.tap('pal'));
       q.rock = 0; ft(q, '꺼억!', '#fff'); C.sfx('pop'); await wait(0.6);
       q.mode = 'free'; await tw(q, { x: a.x + 70, y: a.y + 4 }, 0.4, 1);
       C.tell(L.fd0d);
@@ -398,14 +409,11 @@
       item.on = null; item.hand = 0; item.x = K.chair[0] + 30; item.y = K.chair[1] - 62; item.h = 32;
       const spoon = prop({ id: 'bd_spoon', emo: '🥄', h: 26, x: a.x - 40, y: a.y - 86, flip: 1 });
       C.tell(L.fd1c);
-      await tapN('🥄 한 숟갈 먹여 주기', 4, async (i) => {
-        await tw(spoon, { x: K.chair[0] + 36, y: K.chair[1] - 70 }, 0.25, 1);
-        await tw(spoon, { x: K.chair[0] + 22, y: K.chair[1] - 104 }, 0.3, 1);
-        C.sfx('good'); ft(q, ['아~', '냠냠', '오물오물', '맛있어!'][i], '#fff'); bg(hop(q, 54, 0.3).then(() => { q.lift = 46; }));
-        await tw(spoon, { x: a.x - 40, y: a.y - 86 }, 0.3, 1);
-      });
+      await tapN('🥄 숟가락으로 떠서 입에 넣어 줘요', 4, async (i) => {
+        C.sfx('good'); ft(q, ['아~', '냠냠', '오물오물', '맛있어!'][i], '#fff'); await hop(q, 54, 0.3); q.lift = 46; await wait(0.3);
+      }, G.drag(spoon, 'mouth', { via: item, stay: 1, load: 1 }));
       drop(spoon); drop(item);
-      await tapN('🧻 입 닦아 주기', 1, async () => { ft(q, '방긋', '#ffe08a'); hearts(q); await wait(0.4); });
+      await tapN('🧻 휴지로 입을 쓱쓱 닦아 줘요', 1, async () => { ft(q, '방긋', '#ffe08a'); hearts(q); await wait(0.4); }, G.rub('mouth', { emo: '🧻' }));
       q.z = null; await tw(q, { x: K.chair[0] + 40, y: K.chair[1] + 44, lift: 0 }, 0.5, 1);
       C.tell(L.fd1d);
       album('spoon');
@@ -424,9 +432,9 @@
         if (!ART()[food.art] || food.stock) prop({ id: 'bd_tray', h: 46, x: K.table[0], y: K.table[1] - 58 });
       }
       a.sy = 0.94; C.tell(L.fd2b);
-      await tapN('🍚 같이 먹기', 3, async (i) => { C.sfx('good'); ft(a, '냠냠', '#fff'); ft(q, ['냠냠', '오물오물', '맛있다!'][i], '#fff'); bg(hop(q, 12, 0.3)); await hop(a, 8, 0.3); });
+      await tapN('🍚 밥을 떠서 단짝 한 입, 나 한 입', 3, async (i) => { C.sfx('good'); ft(a, '냠냠', '#fff'); ft(q, ['냠냠', '오물오물', '맛있다!'][i], '#fff'); bg(hop(q, 12, 0.3)); await hop(a, 8, 0.3); }, (i) => G.drag({ id: 'bd_spoon', emo: '🥄' }, i % 2 ? 'myface' : 'mouth', { via: [K.table[0], K.table[1] - 80, 50], from: 'hand', load: 1 }));
       a.sy = 1;
-      if (set) { C.tell(L.fd4c); await tapN('💛 고마워! 말하기', 1, async () => { ft(a, '고마워!', '#ffe08a'); hearts(q); await wait(0.5); }); saw('thanks'); }
+      if (set) { C.tell(L.fd4c); await tapN('💛 머리를 쓰다듬으며 고마워!', 1, async () => { ft(a, '고마워!', '#ffe08a'); hearts(q); await wait(0.5); }, G.rub('head', null, { bits: ['💛'] })); saw('thanks'); }
       C.tell(L.fd2c); await wait(0.9);
       if (l >= 3) { A.props.forEach((o) => { o.on = 'q'; o.x = 0; o.y = 0; o.dy = -TALLK[l] * 0.5; }); C.tell(L.fd3c); await pgo(K.sink[0] + 40, K.sink[1] + 10); A.props = []; ft(q, PT.self, '#ffe08a'); await wait(0.5); }
       album('meal');
@@ -462,26 +470,26 @@
     if (l === 0) {
       await toPal(); q.mode = 'carry'; hearts(q); C.tell(L.sl0a);
       await hgo(side[0], side[1]); a.dir = 'right'; await lay(B, lift); cover(); C.tell(L.sl0b);
-      await tapN('🎵 요람 흔들어 주기', 4, async (i) => {
+      await tapN('🎵 요람을 좌우로 살살 흔들어요', 4, async (i) => {
         C.sfx('letter'); ft(q, ['자장', '자장', '우리', '아기'][i], '#cfe3ff');
         const e = W().ent('bd_bed'); if (!e) return wait(0.5);
         await tw(e, { rot: 0.06 }, 0.25, 1); await tw(e, { rot: -0.06 }, 0.45, 1); await tw(e, { rot: 0 }, 0.25, 1);
-      });
+      }, G.shake('pal', null, { bits: ['🎵'] }));
     } else if (l === 1) {
       await toPal(); q.mode = 'hand'; ft(q, '♥', '#ff8fb4'); C.tell(L.sl1a);
       await hgo(side[0], side[1]); a.dir = 'right'; await tw(q, { lift: 60 }, 0.3, 1); await lay(B, lift); C.tell(L.sl1b);
-      await tapN('🛏️ 이불 덮어 주기', 1, async () => { cover(); C.sfx('good'); await wait(0.4); });
-      await tapN('🤲 토닥토닥 재워 주기', 3, async (i) => { C.sfx('letter'); ft(q, ['토닥', '토닥토닥', '자장자장'][i], '#cfe3ff'); await hop(a, 5, 0.4); });
+      await tapN('🛏️ 이불을 끌어다 덮어 줘요', 1, async () => { cover(); C.sfx('good'); await wait(0.4); }, G.drag({ id: 'bd_blanket', emo: '🛏️' }, 'pal'));
+      await tapN('🤲 단짝을 토닥토닥 두드려요', 3, async (i) => { C.sfx('letter'); ft(q, ['토닥', '토닥토닥', '자장자장'][i], '#cfe3ff'); await hop(a, 5, 0.4); }, G.tap('pal'));
     } else if (l <= 3) {
       C.tell(l === 2 ? L.sl2a : L.sl3a);
       await Promise.all([pgo(B[0] - 30, B[1] + 40, 300).then(() => lay(B, lift)), hgo(side[0], side[1])]); a.dir = 'right'; cover();
       const wd = words(), book = prop({ id: 'bd_book', emo: '📖', on: 'h', hand: 1, h: 40 });
-      await tapN(l === 2 ? '📖 한 장 읽어 주기' : '📖 한 장씩 번갈아 읽기', 3, async (i) => { const who = l === 3 && i % 2 ? q : a; ft(who, wd[i], '#ffe08a'); C.say(wd[i]); await tw(book, { rot: -0.2 }, 0.2, 1); await tw(book, { rot: 0 }, 0.3, 1); await wait(0.5); });
+      await tapN('📖 책장을 옆으로 쓱 넘겨요', 3, async (i) => { const who = l === 3 && i % 2 ? q : a; ft(who, wd[i], '#ffe08a'); C.say(wd[i]); await tw(book, { rot: -0.2 }, 0.2, 1); await tw(book, { rot: 0 }, 0.3, 1); await wait(0.5); }, G.swipe('h', book));
       drop(book); album('book');
     } else {
       C.tell(L.sl4a);
       await Promise.all([pgo(B[0] - 30, B[1] + 40, 300).then(() => lay(B, lift)), hgo(side[0], side[1])]); a.dir = 'right'; cover();
-      await tapN('👋 잘 자! 인사하기', 1, async () => { ft(a, '잘 자!', '#ffe08a'); await hop(a, 14, 0.3); C.tell(PT.night, nm); await wait(1.4); });
+      await tapN('👋 손을 흔들며 잘 자!', 1, async () => { ft(a, '잘 자!', '#ffe08a'); await hop(a, 14, 0.3); C.tell(PT.night, nm); await wait(1.4); }, G.shake('hand', { emo: '👋' }));
     }
     q.sleep = 1; ft(q, 'z z', '#fff'); C.sfx('magic');
     Pet().sleep(); did('sleep');
@@ -506,7 +514,7 @@
   async function showTeeth() {
     const a = A.h, q = A.q, l = lv();
     const b1 = prop({ id: 'bd_brush', emo: '🪥', on: 'h', hand: 1, h: 30 });
-    await tapN('🪥 양치 보여 주기', 2, async () => { ft(a, '치카치카', '#cfeaff'); C.sfx('blip'); await tw(b1, { rot: 0.5 }, 0.15); await tw(b1, { rot: -0.3 }, 0.2); await tw(b1, { rot: 0 }, 0.15); });
+    await tapN('🪥 칫솔로 치카치카 문질러요', 2, async () => { ft(a, '치카치카', '#cfeaff'); C.sfx('blip'); await tw(b1, { rot: 0.5 }, 0.15); await tw(b1, { rot: -0.3 }, 0.2); await tw(b1, { rot: 0 }, 0.15); }, G.rub('myface', b1, { bits: ['🫧'] }));
     const b2 = prop({ id: 'bd_brush', emo: '🪥', on: 'q', dx: 18, dy: -TALLK[Math.max(1, l)] * 0.6 - (q.lift || 0) * 0, h: 26 });
     ft(q, '치카치카', '#cfeaff'); await wait(0.9); drop(b1); drop(b2);
     saw('teeth');
@@ -519,21 +527,21 @@
       q.mode = 'free'; q.z = K.tub[1] + 1; q.face = -1; await tw(q, { x: K.tub[0], y: K.tub[1] - 2, lift: 36 }, 0.5, 1);
       const suds = prop({ id: 'bd_tub', h: 96, x: K.tub[0], y: K.tub[1], clip: 0.56 }); // 욕조 앞쪽을 한 번 더 그려 몸이 물에 잠겨 보이게 한다
       C.tell(L.ws0b);
-      await tapN('🫧 살살 씻겨 주기', 4, async (i) => { C.sfx('blip'); foam(q); foam(q); ft(q, ['보글', '보글보글', '쓱쓱', '반짝!'][i], '#fff'); await hop(a, 5, 0.3); });
+      await tapN('🧽 거품으로 살살 문질러 씻겨요', 4, async (i) => { C.sfx('blip'); foam(q); foam(q); ft(q, ['보글', '보글보글', '쓱쓱', '반짝!'][i], '#fff'); await hop(a, 5, 0.3); }, G.rub('pal', { emo: '🧽' }, { bits: ['🫧'] }));
       drop(suds); q.z = null; await tw(q, { x: K.tub[0] - 40, y: K.tub[1] + 34, lift: 0 }, 0.45, 1);
       const tw1 = prop({ id: 'bd_towel', emo: '🧺', on: 'q', dx: 0, dy: 4, h: TALLK[1] * 0.9 });
-      await tapN('🧺 수건으로 닦아 주기', 1, async () => { C.sfx('good'); ft(q, '뽀송뽀송', '#ffe08a'); await wait(0.6); });
+      await tapN('🧺 수건으로 뽀송뽀송 문질러요', 1, async () => { C.sfx('good'); ft(q, '뽀송뽀송', '#ffe08a'); await wait(0.6); }, G.rub('pal', null, { bits: ['✨'] }));
       drop(tw1); C.tell(L.ws0c);
       if (l === 1) { await wait(0.8); C.tell(L.ws1b); await showTeeth(); }
     } else if (l === 2) {
       C.tell(L.ws2a); await Promise.all([pgo(K.basin[0] + 56, K.basin[1] + 14, 300), hgo(K.basin[0] - 44, K.basin[1] + 14)]); a.dir = 'up'; q.face = -1;
-      await tapN('🧼 같이 손 씻기', 2, async () => { C.sfx('blip'); foam(a); foam(q); await hop(a, 5, 0.3); });
+      await tapN('🧼 비누로 두 손을 문질러요', 2, async () => { C.sfx('blip'); foam(a); foam(q); await hop(a, 5, 0.3); }, G.rub([K.basin[0], K.basin[1] - 40, 60], { emo: '🧼' }, { bits: ['🫧'] }));
       a.dir = 'right'; await showTeeth(); C.tell(L.ws2b);
     } else {
       C.tell(L.ws3a); await pgo(K.bath[0], K.bath[1] + 10); for (let i = 0; i < 4; i++) { foam(q); await wait(0.3); }
       await hgo(K.bath[0] - 100, K.bath[1] + 26); a.dir = 'right';
       const t1 = prop({ id: 'bd_towel', emo: '🧺', on: 'h', hand: 1, h: 46 });
-      await tapN('🧺 수건 건네주기', 1, async () => { t1.on = 'q'; t1.hand = 0; t1.dy = 2; t1.h = TALLK[l] * 0.7; C.sfx('good'); await wait(0.5); });
+      await tapN('🧺 수건을 단짝에게 건네줘요', 1, async () => { t1.on = 'q'; t1.hand = 0; t1.dy = 2; t1.h = TALLK[l] * 0.7; C.sfx('good'); await wait(0.5); }, G.drag(t1, 'pal'));
       ft(q, PT.thanks, '#ffe08a'); await wait(0.7); drop(t1); C.tell(L.ws3b);
     }
     Pet().washed(); did('wash'); C.sfx('fanfare'); hearts(q); await wait(0.6);
@@ -548,17 +556,17 @@
       if (l === 0) {
         await toPal(); C.tell(L.dp0); q.mode = 'free'; await tw(q, { rot: 1.35, lift: 14 }, 0.3, 1);
         const d = prop({ id: 'bd_diaper', emo: '🧷', on: 'h', hand: 1, h: 34 });
-        await tapN('🧷 기저귀 갈아 주기', 2, async (i) => { C.sfx('blip'); ft(q, ['영차', '뽀송!'][i], '#fff'); await hop(a, 5, 0.3); });
+        await tapN('🧷 헌 기저귀는 쓱 빼고, 새것을 채워요', 2, async (i) => { C.sfx('blip'); ft(q, ['영차', '뽀송!'][i], '#fff'); await hop(a, 5, 0.3); }, (i) => (i ? G.drag(d, 'pal') : G.swipe('h', 'pal')));
         drop(d); await tw(q, { rot: 0, lift: 0 }, 0.3, 1); C.tell(L.dp0b);
       } else { // 손을 잡고 욕실 변기로 → 앉아서 쉬 → 물 내리기 → 세면대에서 손 씻기
         const T = K.toilet;
         await toPal(); q.mode = 'hand'; C.tell(L.pt1); await hgo(T[0] + 96, T[1] + 44); a.dir = 'left';
         q.mode = 'free'; q.z = T[1] + 1; q.face = 1; await tw(q, { x: T[0], y: T[1] - 2, lift: 44 }, 0.4, 1);
-        await tapN('👏 응원해 주기', 2, async (i) => { C.sfx('good'); ft(q, ['쉬~', '성공!'][i], '#fff'); await hop(a, 14, 0.3); });
+        await tapN('👏 손뼉을 짝짝 두드려 응원해요', 2, async (i) => { C.sfx('good'); ft(q, ['쉬~', '성공!'][i], '#fff'); await hop(a, 14, 0.3); }, G.tap('me'));
         q.z = null; await tw(q, { x: T[0] + 50, y: T[1] + 44, lift: 0 }, 0.4, 1); C.tell(L.pt1b);
-        await tapN('💧 물 내리기', 1, async () => { C.sfx('whoosh'); W().burst(T[0], T[1] - 40, 10, ['#bfe8ff', '#8fd0f0', '#fff']); ft(a, '쏴아~', '#bfe8ff'); await wait(0.6); });
+        await tapN('🚽 손잡이를 아래로 쓱 내려요', 1, async () => { C.sfx('whoosh'); W().burst(T[0], T[1] - 40, 10, ['#bfe8ff', '#8fd0f0', '#fff']); ft(a, '쏴아~', '#bfe8ff'); await wait(0.6); }, G.swipe('down', [T[0] + 20, T[1] - 90, 50]));
         C.tell(L.pt1c); await Promise.all([pgo(K.basin[0] + 56, K.basin[1] + 14, 300), hgo(K.basin[0] - 44, K.basin[1] + 14)]); a.dir = 'up'; q.face = -1;
-        await tapN('🧼 같이 손 씻기', 2, async () => { C.sfx('blip'); foam(a); foam(q); await hop(a, 5, 0.3); });
+        await tapN('🧼 비누로 두 손을 문질러요', 2, async () => { C.sfx('blip'); foam(a); foam(q); await hop(a, 5, 0.3); }, G.rub([K.basin[0], K.basin[1] - 40, 60], { emo: '🧼' }, { bits: ['🫧'] }));
         saw('teeth'); a.dir = 'right';
       }
       Pet().swept(); did('potty'); C.sfx('fanfare'); hearts(q); await wait(0.6);
@@ -571,7 +579,7 @@
       const a = A.h, q = A.q;
       await toPal(); C.tell(L.mq);
       const m = prop({ emo: '🦟', on: 'q', dx: 30, dy: -110, h: 26 });
-      await tapN('🪰 모기 쫓아 주기', 3, async (i) => { C.sfx('hit'); m.dx = [-34, 26, -10][i]; ft(q, '훠이!', '#fff'); await hop(a, 16, 0.3); });
+      await tapN('🪰 모기를 손으로 탁!', 3, async (i) => { C.sfx('hit'); m.dx = [-34, 26, -10][i]; ft(q, '훠이!', '#fff'); await hop(a, 16, 0.3); }, G.tap(m));
       drop(m);
       const n = Pet().shooed(); did('mosq');
       if (n) { W().float(q.x, q.y - 150, `⭐ +${n}`, '#ffe08a'); C.sfx('coin'); C.hud(); }
@@ -580,7 +588,7 @@
     scene(async () => {
       const a = A.h, q = A.q;
       await toPal(); C.tell(L.hurt);
-      await tapN('🤗 호~ 불어 주기', 2, async (i) => { C.sfx('good'); ft(a, '호~', '#fff'); if (i) hearts(q); await hop(a, 6, 0.4); });
+      await tapN('🤗 꾹 누르고 있으면 호~ 불어요', 2, async (i) => { C.sfx('good'); ft(a, '호~', '#fff'); if (i) hearts(q); await hop(a, 6, 0.4); }, G.hold('pal', 800, { bits: ['💨'] }));
       did('comfort');
     }).then((ok) => { if (ok) C.overlay(`<h2>🩹 약 발라 주기</h2><p>${L.hurtGo}</p><div class="vl-row center"><button class="big-btn small ghost" data-x>조금 이따가</button><button class="big-btn small go" data-bdgo>약 바르러 가기 ▶</button></div>`, (e) => { if (e.target.closest('[data-bdgo]')) { C.closeOverlay(); C.api.go('pet'); } }); if (ok) C.say(L.hurtGo); });
   }
@@ -622,39 +630,39 @@
       Pet().played(); did('play'); bd().day.did[`p_${id}`] = 1; count(`p_${id}`);
       C.sfx('fanfare'); hearts(q); bg(hop(q, 24, 0.4)); C.tell(L.playDone); await wait(0.7);
       if (window.PalQuiz) { const p = P(), info = Pet().info(); const shown = await window.PalQuiz.maybe({ store: bd(), persist: () => C.api.persist(), speak: (t) => C.api.speakBy(t, p.kind), sfx: (n) => C.sfx(n), src: info.src, name: info.name }); if (shown) { C.api.hush(); hearts(q); bg(hop(q, 24, 0.4)); } } // 가끔 단짝이 퀴즈를 낸다(palquiz.js)
-    });
+    }, id === 'tag' || id === 'hide' || id === 'stroll');
   }
   const PLAY = {
     async peek() {
       const a = A.h, q = A.q; await toPal(); const s = a.dir === 'right' ? 1 : -1, back = s > 0 ? 'left' : 'right', front = a.dir;
-      await tapN('🙈 까꿍!', 3, async (i) => { a.dir = back; ft(a, i ? '어디 갔게?' : '없다~', '#fff'); await wait(0.55); a.dir = front; C.sfx('good'); ft(a, '까꿍!', '#ffe08a'); bg(hop(a, 20, 0.3)); await wait(0.15); ft(q, ['꺄르르', '까르르!', '또! 또!'][i], '#ffd0e4'); await hop(q, 22, 0.34); });
+      await tapN('🙈 나를 꾹 눌러 숨었다가, 손을 떼면 까꿍!', 3, async (i) => { a.dir = back; ft(a, i ? '어디 갔게?' : '없다~', '#fff'); await wait(0.55); a.dir = front; C.sfx('good'); ft(a, '까꿍!', '#ffe08a'); bg(hop(a, 20, 0.3)); await wait(0.15); ft(q, ['꺄르르', '까르르!', '또! 또!'][i], '#ffd0e4'); await hop(q, 22, 0.34); }, G.press('me', { down: () => { a.dir = back; }, undo: () => { a.dir = front; } }));
     },
     async rattle() {
       const a = A.h, q = A.q; await toPal();
       const r = prop({ id: 'bd_rattle', emo: '🪇', on: 'h', hand: 1, h: 40 });
-      await tapN('🎵 딸랑딸랑 흔들기', 3, async (i) => { C.sfx('letter'); ft(a, '딸랑딸랑', '#ffe08a'); await tw(r, { rot: 0.5 }, 0.12); await tw(r, { rot: -0.5 }, 0.2); await tw(r, { rot: 0 }, 0.12); ft(q, ['?', '와!', '꺄아'][i], '#fff'); await hop(q, 16, 0.3); });
+      await tapN('🎵 딸랑이를 잡고 흔들어요', 3, async (i) => { C.sfx('letter'); ft(a, '딸랑딸랑', '#ffe08a'); await tw(r, { rot: 0.5 }, 0.12); await tw(r, { rot: -0.5 }, 0.2); await tw(r, { rot: 0 }, 0.12); ft(q, ['?', '와!', '꺄아'][i], '#fff'); await hop(q, 16, 0.3); }, G.shake('hand', r));
       r.on = 'q'; r.hand = 0; r.dx = 22; r.dy = -40; ft(q, '♥', '#ff8fb4'); await wait(0.6); void a;
     },
     async fly() {
       const a = A.h, q = A.q; await toPal(); q.mode = 'carry'; a.dir = 'down';
-      await tapN('✈️ 슝~ 높이 들어 주기', 3, async (i) => { C.sfx('jump'); ft(a, '슝~', '#fff'); await tw(q, { lift: 74 }, 0.35, 1); ft(q, ['꺄아!', '또!', '더 높이!'][i], '#ffd0e4'); await wait(0.25); await tw(q, { lift: 0 }, 0.35, 1); });
+      await tapN('✈️ 단짝을 위로 쑥 들어 올려요', 3, async (i) => { C.sfx('jump'); ft(a, '슝~', '#fff'); await tw(q, { lift: 74 }, 0.35, 1); ft(q, ['꺄아!', '또!', '더 높이!'][i], '#ffd0e4'); await wait(0.25); await tw(q, { lift: 0 }, 0.35, 1); }, G.swipe('up', 'pal'));
       q.mode = 'free'; await tw(q, { x: a.x + 64, y: a.y + 4 }, 0.3, 1);
     },
     async step() {
       const a = A.h, q = A.q, p = P(); C.tell(L.walk0); const s = await facePal(74);
       a.dir = s > 0 ? 'right' : 'left';
-      await tapN('👣 한 발짝! 이리 온', 4, async (i) => {
+      await tapN('👣 단짝을 내 쪽으로 이끌어 줘요', 4, async (i) => {
         a.mv = 1; bg(tw(a, { x: a.x - s * 38 }, 0.5)); q.mv = 1; q.bob = 6;
         await tw(q, { rot: 0.12 }, 0.18, 1); await tw(q, { rot: -0.12, x: q.x - s * 38 }, 0.4, 1); await tw(q, { rot: 0 }, 0.14, 1);
         a.mv = 0; q.mv = 0; C.sfx('good'); ft(q, ['아장', '아장아장', '뒤뚱', '걸었다!'][i], '#ffe08a');
-      });
+      }, G.swipe(s > 0 ? 'left' : 'right', 'pal'));
       p.walked = Date.now(); album('walk'); C.api.confetti(30); q.mode = 'carry'; hearts(q); C.tell(L.walk1); await wait(1.6); q.mode = 'free'; await tw(q, { x: a.x + s * 60, y: a.y + 4 }, 0.3, 1);
     },
     async roll() { return PLAY.ball(true); },
     async ball(roll) {
       const a = A.h, q = A.q, s = await facePal(170);
       const b = prop({ id: 'home_toy_ball', emo: '⚽', h: 30, x: a.x + s * 36, y: a.y - 4 });
-      await tapN(roll === true ? '⚽ 공 굴려 주기' : '⚽ 공 던져 주기', 4, async (i) => {
+      await tapN(roll === true ? '⚽ 공을 밀어 데굴데굴 굴려요' : '⚽ 공을 잡아 휙 던져요', 4, async (i) => {
         C.sfx('jump');
         if (roll === true) await tw(b, { x: q.x - s * 30, rot: s * 6 }, 0.6);
         else { bg(tw(b, { dy: -90 }, 0.25, 1).then(() => tw(b, { dy: 0 }, 0.25, 1))); await tw(b, { x: q.x - s * 30 }, 0.5); }
@@ -662,37 +670,37 @@
         if (roll === true) await tw(b, { x: a.x + s * 36, rot: 0 }, 0.6);
         else { bg(tw(b, { dy: -90 }, 0.25, 1).then(() => tw(b, { dy: 0 }, 0.25, 1))); await tw(b, { x: a.x + s * 36 }, 0.5); }
         bg(hop(a, 8, 0.24));
-      });
+      }, G.flick(b, 'pal'));
     },
     async blocks() {
       const a = A.h, q = A.q, s = await facePal(150), mx = a.x + s * 75, num = ['하나', '둘', '셋', '넷'], col = ['🟥', '🟦', '🟨', '🟩'], st = [];
-      await tapN('🧱 블록 하나 쌓기', 4, async (i) => { const who = i % 2 && lv() >= 2 ? q : a; const b = prop({ emo: col[i], h: 30, x: who.x, y: who.y - 60 }); st.push(b); await tw(b, { x: mx, y: a.y - 2 - i * 25 }, 0.35, 1); C.sfx('pop'); ft({ x: mx, y: a.y - i * 25 + 60 }, num[i], '#ffe08a'); C.say(num[i]); bg(hop(q, 12, 0.3)); await wait(0.35); });
+      await tapN('🧱 블록을 잡아 위에 쌓아요', 4, async (i) => { const who = i % 2 && lv() >= 2 ? q : a; const b = prop({ emo: col[i], h: 30, x: who.x, y: who.y - 60 }); st.push(b); await tw(b, { x: mx, y: a.y - 2 - i * 25 }, 0.35, 1); C.sfx('pop'); ft({ x: mx, y: a.y - i * 25 + 60 }, num[i], '#ffe08a'); C.say(num[i]); bg(hop(q, 12, 0.3)); await wait(0.35); }, (i) => G.drag({ emo: col[i], size: 70 }, [mx, a.y - 16 - i * 25, 44]));
       if (lv() === 1) { ft(q, '에잇!', '#fff'); await pgo(mx + s * 30, a.y + 2, 320); C.sfx('bump'); await Promise.all(st.map((b, i) => tw(b, { x: mx + (i - 1.5) * 34, y: a.y - 2, rot: (i - 1.5) * 0.8 }, 0.3, 1))); ft(a, '와르르! 괜찮아, 또 쌓자', '#fff'); await wait(0.9); } else { ft(q, '우와, 높다!', '#fff'); await wait(0.7); }
     },
     async bubble() {
       const a = A.h, q = A.q, s = await facePal(150);
       prop({ id: 'bd_wand', emo: '🫧', on: 'h', hand: 1, h: 42 });
-      await tapN('🫧 후~ 불기', 3, async (i) => {
+      await tapN('🫧 꾹 누르고 있으면 후~ 불어요', 3, async (i) => {
         C.sfx('blip'); ft(a, '후~', '#fff'); const bx = a.x + s * (70 + i * 26), by = a.y - 110 - i * 12, bs = [0, 1, 2].map((k) => prop({ emo: '🫧', h: 26 + k * 6, x: a.x + s * 50, y: a.y - 70 }));
         await Promise.all(bs.map((b, k) => tw(b, { x: bx + (k - 1) * 34, y: by - k * 16 }, 0.6, 1)));
         await pgo(bx, a.y + 2, 300); bg(hop(q, 40, 0.36)); await wait(0.18); bs.forEach(drop); C.sfx('pop'); W().burst(bx, by, 9, ['#fff', '#cfeaff', '#ffd0e4']); ft(q, ['톡!', '톡톡!', '다 터뜨렸다!'][i], '#fff'); await wait(0.3);
-      });
+      }, G.hold('hand', 700, { bits: ['🫧'] }));
     },
     async book() {
       const a = A.h, q = A.q; await toPal(); if (lv() === 0) q.mode = 'carry'; else { q.mode = 'hand'; await wait(0.4); }
       a.dir = 'down'; a.sy = 0.94; const wd = words(), b = prop({ id: 'bd_book', emo: '📖', on: 'h', dx: 0, dy: -34, h: 44 });
-      await tapN('📖 한 장 읽어 주기', 3, async (i) => { ft(a, wd[i], '#ffe08a'); C.say(wd[i]); await tw(b, { rot: -0.16 }, 0.2, 1); await tw(b, { rot: 0 }, 0.25, 1); ft(q, ['우와', '또 읽어 줘', '재밌다!'][i], '#fff'); await wait(0.5); });
+      await tapN('📖 책장을 옆으로 쓱 넘겨요', 3, async (i) => { ft(a, wd[i], '#ffe08a'); C.say(wd[i]); await tw(b, { rot: -0.16 }, 0.2, 1); await tw(b, { rot: 0 }, 0.25, 1); ft(q, ['우와', '또 읽어 줘', '재밌다!'][i], '#fff'); await wait(0.5); }, G.swipe('h', b));
       a.sy = 1; drop(b); if (lv() === 0) { q.mode = 'free'; await tw(q, { x: a.x + 64, y: a.y + 4 }, 0.3, 1); }
     },
     async dance() {
       const a = A.h, q = A.q; await facePal(120); a.dir = 'down';
-      await tapN('🎵 박자에 맞춰 춤추기', 4, async (i) => { C.sfx(['letter', 'pop', 'good', 'magic'][i]); ft(i % 2 ? q : a, '♪ ♫', '#ffe08a'); bg(tw(q, { rot: i % 2 ? 0.2 : -0.2 }, 0.18, 1).then(() => tw(q, { rot: 0 }, 0.18, 1))); bg(hop(q, 22, 0.36)); await tw(a, { rot: i % 2 ? -0.12 : 0.12 }, 0.15, 1); await hop(a, 20, 0.3); await tw(a, { rot: 0 }, 0.12, 1); });
+      await tapN('💃 나 한 번, 단짝 한 번 톡톡!', 4, async (i) => { C.sfx(['letter', 'pop', 'good', 'magic'][i]); ft(i % 2 ? q : a, '♪ ♫', '#ffe08a'); bg(tw(q, { rot: i % 2 ? 0.2 : -0.2 }, 0.18, 1).then(() => tw(q, { rot: 0 }, 0.18, 1))); bg(hop(q, 22, 0.36)); await tw(a, { rot: i % 2 ? -0.12 : 0.12 }, 0.15, 1); await hop(a, 20, 0.3); await tw(a, { rot: 0 }, 0.12, 1); }, (i) => G.tap(i % 2 ? 'pal' : 'me'));
     },
     async tag() {
       const a = A.h, q = A.q;
       const spot = (o, d) => { for (let i = 0; i < 12; i++) { const an = Math.random() * 6.28, x = o.x + Math.cos(an) * d, y = o.y + Math.sin(an) * d * 0.6; if (!W().blocked(x, y) && (W().path(x, y, o) || []).length <= 2) return [x, y]; } return [o.x, o.y]; };
       ft(q, '나 잡아 봐라~', '#fff');
-      await tapN('🏃 잡으러 가기', 3, async (i) => { const [x, y] = spot(a, 230); await pgo(x, y, 380); await hgo(x + (a.x < x ? -56 : 56), y, 340); C.sfx('good'); ft(a, '잡았다!', '#ffe08a'); ft(q, ['꺄하하', '한 번 더!', '잘한다!'][i], '#fff'); await hop(q, 18, 0.3); });
+      await tapN('🏃 도망가는 단짝을 톡 잡아요', 3, async (i) => { const [x, y] = spot(a, 230); await pgo(x, y, 380); await hgo(x + (a.x < x ? -56 : 56), y, 340); C.sfx('good'); ft(a, '잡았다!', '#ffe08a'); ft(q, ['꺄하하', '한 번 더!', '잘한다!'][i], '#fff'); await hop(q, 18, 0.3); }, G.tap('pal'));
       ft(q, '이번엔 내가 술래!', '#fff'); const [x, y] = spot(a, 200); await hgo(x, y, 340); await pgo(x + 56, y, 380); ft(q, '잡았다!', '#ffe08a'); await hop(a, 16, 0.3);
     },
     async hide() {
@@ -701,19 +709,18 @@
       const can = (x, y) => !W().blocked(x, y) && !W().blocked(x - 60, y) && !!W().path(x, y, a);
       const sp = [-200, 0, 200].map((d) => { for (const k of [1, 0.7, 0.45]) for (const dy of [-110, 110, -60, 60]) if (can(a.x + d * k, a.y + dy)) return [a.x + d * k, a.y + dy]; return [a.x + d * 0.3, a.y]; });
       ft(a, '하나, 둘, 셋… 찾는다!', '#fff'); a.dir = 'down'; await pgo(sp[ok][0], sp[ok][1], 420); q.hide = 1;
-      const marks = sp.map(([x, y]) => prop({ emo: '❓', h: 40, x, y: y - 30 })), labels = ['👈 왼쪽', '👆 가운데', '👉 오른쪽'];
-      for (;;) {
-        const i = await chooseTap(labels);
-        await hgo(sp[i][0] - 60, sp[i][1], 340); a.dir = 'right';
-        if (i === ok) break;
-        C.sfx('pop'); ft(a, '여기는 없네?', '#fff'); drop(marks[i]); labels[i] = ''; await wait(0.4);
-      }
+      let marks = sp.map(([x, y], i) => prop({ emo: '❓', h: 46, x, y: y - 20, i }));
+      await tapN('❓ 어디 숨었을까? 톡 눌러 찾아요', 1, async (n, o) => {
+        const m = o.pick.p; await hgo(sp[m.i][0] - 60, sp[m.i][1], 340); a.dir = 'right';
+        if (m.i === ok) return 'done';
+        C.sfx('pop'); ft(a, '여기는 없네?', '#fff'); drop(m); marks = marks.filter((x) => x !== m); await wait(0.3); return 'again';
+      }, () => G.any(marks));
       marks.forEach(drop); q.hide = 0; C.sfx('good'); ft(a, '찾았다!', '#ffe08a'); ft(q, '들켰다! 히히', '#fff'); await hop(q, 26, 0.36);
     },
     async rope() {
-      const a = A.h, q = A.q, s = await facePal(190); prop({ line: 1 });
+      const a = A.h, q = A.q, s = await facePal(190), mid = () => spotOf([(a.x + q.x) / 2, a.y - 58, 60]); prop({ line: 1 });
       ft(a, '영차!', '#fff');
-      await tapN('💪 영차! 당기기', 4, async (i) => { C.sfx('bump'); ft(i % 2 ? q : a, '영차!', '#ffe08a'); await Promise.all([tw(a, { x: a.x - s * 22, rot: -s * 0.14 }, 0.22, 1), tw(q, { x: q.x - s * 22 }, 0.22, 1)]); await Promise.all([tw(a, { x: a.x + s * 10, rot: 0 }, 0.25, 1), tw(q, { x: q.x + s * 10, rot: s * 0.14 }, 0.25, 1)]); q.rot = 0; });
+      await tapN('💪 줄을 내 쪽으로 쭉 당겨요', 4, async (i) => { C.sfx('bump'); ft(i % 2 ? q : a, '영차!', '#ffe08a'); await Promise.all([tw(a, { x: a.x - s * 22, rot: -s * 0.14 }, 0.22, 1), tw(q, { x: q.x - s * 22 }, 0.22, 1)]); await Promise.all([tw(a, { x: a.x + s * 10, rot: 0 }, 0.25, 1), tw(q, { x: q.x + s * 10, rot: s * 0.14 }, 0.25, 1)]); q.rot = 0; }, G.swipe(s > 0 ? 'left' : 'right', () => mid()));
       A.props = []; await Promise.all([tw(a, { rot: -s * 0.5 }, 0.2, 1), tw(q, { rot: s * 0.5 }, 0.2, 1)]); C.sfx('pop'); ft(a, '아하하!', '#fff'); ft(q, '아하하!', '#fff'); await wait(0.5); await Promise.all([tw(a, { rot: 0 }, 0.2, 1), tw(q, { rot: 0 }, 0.2, 1)]);
     },
     async stroll() {
@@ -721,7 +728,7 @@
       const n = W()._s.ents.filter((e) => e.id && e.id.startsWith('npc_')).sort((x, y) => Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y))[0];
       if (n) {
         await hgo(n.x - 90, n.y + 30); a.dir = 'right'; n.face = -1;
-        await tapN('👋 같이 인사하기', 1, async () => { ft(a, '안녕하세요!', '#ffe08a'); await hop(a, 12, 0.3); ft(q, '안녕!', '#fff'); await hop(q, 14, 0.3); W().float(n.x, n.y - n.h - 16, '안녕, 반가워!', '#fff'); });
+        await tapN('👋 손을 흔들며 인사해요', 1, async () => { ft(a, '안녕하세요!', '#ffe08a'); await hop(a, 12, 0.3); ft(q, '안녕!', '#fff'); await hop(q, 14, 0.3); W().float(n.x, n.y - n.h - 16, '안녕, 반가워!', '#fff'); }, G.shake('hand', { emo: '👋' }));
         saw('greet'); C.tell(L.strollHi); await wait(0.9);
       }
       const tx = Math.max(300, Math.min(3300, a.x + (a.x < 1800 ? 420 : -420))); await hgo(tx, a.y + 40, 240);
@@ -731,7 +738,7 @@
       const a = A.h, q = A.q, S = C.PG.sand; await toPal(); q.mode = 'hand'; C.tell(L.park);
       await hgo(S[0] - 60, S[1] + 40, 280); q.mode = 'free'; await pgo(S[0] + 70, S[1] + 44); a.dir = 'right'; q.face = -1;
       const cs = [];
-      await tapN('🏰 모래성 같이 쌓기', 3, async (i) => { C.sfx('pop'); const who = i % 2 ? q : a; ft(who, ['토닥토닥', '꾹꾹', '완성!'][i], '#fff'); cs.forEach(drop); cs.push(prop({ emo: '🏰', h: 30 + i * 16, x: S[0] + 6, y: S[1] + 52 })); bg(hop(q, 10, 0.3)); await hop(a, 8, 0.3); });
+      await tapN('🏰 삽으로 모래를 떠서 성에 올려요', 3, async (i) => { C.sfx('pop'); const who = i % 2 ? q : a; ft(who, ['토닥토닥', '꾹꾹', '완성!'][i], '#fff'); cs.forEach(drop); cs.push(prop({ emo: '🏰', h: 30 + i * 16, x: S[0] + 6, y: S[1] + 52 })); bg(hop(q, 10, 0.3)); await hop(a, 8, 0.3); }, G.drag({ emo: '🥄' }, [S[0] + 6, S[1] + 36, 46], { via: [S[0] - 40, S[1] + 60, 40], from: 'hand' }));
       C.tell(L.parkEnd); album('park'); await wait(0.8);
     },
     async forest() {
@@ -739,7 +746,7 @@
       const tx = a.x + (W().blocked(a.x + 240, a.y - 60) ? -240 : 240), ty = a.y - 60;
       ft(q, '킁킁', '#fff'); await pgo(tx, ty, 300); ft(q, '여기야!', '#ffe08a'); await hgo(tx - 70, ty, 280); a.dir = 'right';
       const nut = prop({ emo: '🌰', h: 30, x: tx + 20, y: ty - 6 });
-      await tapN('🌰 같이 줍기', 2, async (i) => { C.sfx('pop'); ft(i ? q : a, ['하나!', '둘!'][i], '#ffe08a'); await hop(i ? q : a, 12, 0.3); });
+      await tapN('🌰 도토리를 주워 단짝에게 줘요', 2, async (i) => { C.sfx('pop'); ft(i ? q : a, ['하나!', '둘!'][i], '#ffe08a'); await hop(i ? q : a, 12, 0.3); }, G.drag({ emo: '🌰', size: 66 }, 'pal', { from: [tx + 20, ty - 20, 40] }));
       nut.on = 'q'; nut.x = 0; nut.y = 0; nut.dy = -TALLK[Math.max(1, lv())] * 0.45; nut.h = 22;
       const b = bd(); b.keep.acorn = (b.keep.acorn || 0) + 1; C.tell(L.forestEnd); album('forest'); await wait(1);
     },
@@ -784,7 +791,7 @@
       if (!e.target.closest('[data-bdmv]')) return;
       C.closeOverlay(); C.sfx('good');
       const ar = lotArea(freeLot());
-      if (C.area() !== ar) C.travel(ar, null, () => scene(moveScene)); else scene(moveScene);
+      if (C.area() !== ar) C.travel(ar, null, () => scene(moveScene, 1)); else scene(moveScene, 1);
     });
     C.later(300, () => C.say(L.moveAsk));
   }
@@ -798,14 +805,14 @@
     drop(b1); drop(b2); const boxes = [prop({ id: 'bd_box', emo: '📦', h: 44, x: N[0] - 90, y: N[1] + 100 }), prop({ id: 'bd_box', emo: '📦', h: 44, x: N[0] + 96, y: N[1] + 100 })];
     const site = prop({ id: 'bd_site', emo: '🏗️', h: 170, x: N[0], y: N[1] });
     C.tell(NT.move1, nm); await wait(1.6); C.tell(L.moveBuild);
-    await tapN('🔨 같이 집 짓기', 4, async (i) => { C.sfx('bump'); ft(i % 2 ? q : a, ['뚝딱', '뚝딱뚝딱', '영차', '다 됐다!'][i], '#ffe08a'); W().burst(N[0] + (i % 2 ? 60 : -60), N[1] - 60 - i * 20, 6, ['#e0b070', '#fff', '#c98f4a']); bg(hop(q, 10, 0.3)); await hop(a, 10, 0.3); });
+    await tapN('🔨 망치로 집을 뚝딱뚝딱!', 4, async (i) => { C.sfx('bump'); ft(i % 2 ? q : a, ['뚝딱', '뚝딱뚝딱', '영차', '다 됐다!'][i], '#ffe08a'); W().burst(N[0] + (i % 2 ? 60 : -60), N[1] - 60 - i * 20, 6, ['#e0b070', '#fff', '#c98f4a']); bg(hop(q, 10, 0.3)); await hop(a, 10, 0.3); }, (i) => G.tap([N[0] + (i % 2 ? 60 : -60), N[1] - 60 - i * 20, 46], { item: { html: window.Hands.emo('🔨'), size: 74 } }));
     drop(site); const house = prop({ id: LOOKS[look], emo: '🏠', h: 236, x: N[0], y: N[1] }); C.sfx('fanfare'); W().burst(N[0], N[1] - 120, 18); C.api.confetti(40);
     await wait(0.8); C.tell(L.moveBox);
-    await tapN('📦 상자 나르기', 2, async (i) => { const b = boxes[i]; await tw(b, { x: N[0], y: N[1] + 30 }, 0.5, 1); drop(b); C.sfx('pop'); ft(i ? q : a, '영차!', '#fff'); });
+    await tapN('📦 상자를 끌어다 집 안에 넣어요', 2, async (i, o) => { const b = o.pick.p; b.x = N[0]; b.y = N[1] + 20; await tw(b, { a: 0.2, h: 20 }, 0.3, 1); drop(b); C.sfx('pop'); ft(i ? q : a, '영차!', '#fff'); }, G.any(boxes, [N[0], N[1] - 40, 70]));
     album('move');
     prop({ id: 'bd_table', emo: '🍰', h: 86, x: N[0], y: N[1] + 150 }); await hgo(N[0] - 110, N[1] + 150); a.dir = 'right'; await pgo(N[0] + 110, N[1] + 150); q.face = -1;
     C.tell(L.moveWarm);
-    await tapN('🍰 같이 나누어 먹기', 2, async (i) => { C.sfx('good'); ft(a, '냠냠', '#fff'); ft(q, ['냠냠', '맛있다!'][i], '#fff'); bg(hop(q, 10, 0.3)); await hop(a, 8, 0.3); });
+    await tapN('🍰 케이크를 단짝 한 입, 나 한 입', 2, async (i) => { C.sfx('good'); ft(a, '냠냠', '#fff'); ft(q, ['냠냠', '맛있다!'][i], '#fff'); bg(hop(q, 10, 0.3)); await hop(a, 8, 0.3); }, (i) => G.drag({ emo: '🍰' }, i % 2 ? 'myface' : 'mouth', { from: [N[0], N[1] + 90, 50] }));
     saw('share'); album('warm');
     C.tell(NT.move2, nm); await wait(2.2);
     void house;
@@ -870,16 +877,16 @@
     scene(async () => {
       const a = A.h, q = A.q;
       await hgo(N[0] - 40, N[1] + 70); a.dir = 'up'; C.tell(L.visitKnock);
-      await tapN('🚪 똑똑 문 두드리기', 2, async () => { C.sfx('bump'); ft(a, '똑똑', '#fff'); await hop(a, 6, 0.24); });
+      await tapN('🚪 문을 똑똑 두드려요', 2, async () => { C.sfx('bump'); ft(a, '똑똑', '#fff'); await hop(a, 6, 0.24); }, G.tap([N[0], N[1] - 40, 60]));
       if (e) { await tw(e, { x: N[0] + 70, y: N[1] + 80 }, 0.5, 1); e.hop = 0.4; e.face = -1; }
       C.tell(NT.home, g.name); await wait(1.5);
       prop({ id: 'bd_table', emo: '🍰', h: 86, x: N[0], y: N[1] + 170 });
       if (e) bg(tw(e, { x: N[0] + 112, y: N[1] + 168 }, 0.6, 1)); await hgo(N[0] - 112, N[1] + 168); a.dir = 'right';
       if (P()) { A.q.mode = 'free'; bg(pgo(N[0] - 30, N[1] + 214)); }
       C.tell(L.visitEat); await wait(0.5); C.tell(NT.eat, g.name);
-      await tapN('🍽️ 같이 먹기', 3, async (i) => { C.sfx('good'); ft(a, '냠냠', '#fff'); if (e) { W().float(e.x, e.y - e.h - 10, ['냠냠', '많이 먹어', '맛있지?'][i], '#fff'); e.hop = 0.4; } await hop(a, 8, 0.3); });
+      await tapN('🍽️ 케이크를 잡아 입으로 가져가요', 3, async (i) => { C.sfx('good'); ft(a, '냠냠', '#fff'); if (e) { W().float(e.x, e.y - e.h - 10, ['냠냠', '많이 먹어', '맛있지?'][i], '#fff'); e.hop = 0.4; } await hop(a, 8, 0.3); }, G.drag({ emo: '🍰' }, 'myface', { from: [N[0], N[1] + 110, 50] }));
       if (P() && learned('share')) { ft(q, PT.share, '#ffe08a'); own('share'); await hop(q, 14, 0.3); C.tell(TR.share.own); await wait(1); }
-      await tapN('💛 잘 먹었습니다! 인사하기', 1, async () => { ft(a, '고마워!', '#ffe08a'); await hop(a, 12, 0.3); });
+      await tapN('💛 손을 흔들며 잘 먹었습니다!', 1, async () => { ft(a, '고마워!', '#ffe08a'); await hop(a, 12, 0.3); }, G.shake('hand', { emo: '👋' }));
       saw('thanks'); g.vis = (g.vis || 0) + 1; did('visit'); album('visit', { born: g.born, kind: g.kind, stage: 4, name: g.name });
       C.sfx('fanfare'); C.tell(L.visitDone); await wait(0.8);
     });
@@ -893,20 +900,20 @@
       await hgo(e.x - 80, e.y + 6); a.dir = 'right'; e.face = -1; C.tell(NT.meet, g.name); await wait(1.3);
       if (to === 'playground') {
         C.tell(L.meetTag);
-        await tapN('🏃 잡으러 가기', 3, async (i) => { const an = Math.random() * 6.28; let x = e.x + Math.cos(an) * 220, y = e.y + Math.sin(an) * 120; if (W().blocked(x, y)) { x = e.x; y = e.y; } e.face = x < e.x ? -1 : 1; await tw(e, { x, y }, 0.5); await hgo(x + (a.x < x ? -60 : 60), y, 340); C.sfx('good'); ft(a, '잡았다!', '#ffe08a'); W().float(e.x, e.y - e.h - 10, ['꺄하하', '한 번 더!', '역시 빠르다!'][i], '#fff'); e.hop = 0.4; await wait(0.3); });
+        await tapN('🏃 도망가는 친구를 톡 잡아요', 3, async (i) => { const an = Math.random() * 6.28; let x = e.x + Math.cos(an) * 220, y = e.y + Math.sin(an) * 120; if (W().blocked(x, y)) { x = e.x; y = e.y; } e.face = x < e.x ? -1 : 1; await tw(e, { x, y }, 0.5); await hgo(x + (a.x < x ? -60 : 60), y, 340); C.sfx('good'); ft(a, '잡았다!', '#ffe08a'); W().float(e.x, e.y - e.h - 10, ['꺄하하', '한 번 더!', '역시 빠르다!'][i], '#fff'); e.hop = 0.4; await wait(0.3); }, G.tap(e));
       } else if (to === 'trail') {
         C.tell(L.meetNut);
-        await tapN('🌰 같이 열매 찾기', 3, async (i) => { const x = e.x + (i % 2 ? -150 : 160), y = e.y + (i - 1) * 50; e.face = x < e.x ? -1 : 1; await tw(e, { x, y }, 0.5); W().float(e.x, e.y - e.h - 10, '여기 있다!', '#fff'); await hgo(x - 70, y, 300); C.sfx('pop'); ft(a, ['하나!', '둘!', '셋!'][i], '#ffe08a'); await hop(a, 10, 0.3); });
+        await tapN('🌰 친구가 찾은 곳을 톡 눌러요', 3, async (i) => { const x = e.x + (i % 2 ? -150 : 160), y = e.y + (i - 1) * 50; e.face = x < e.x ? -1 : 1; await tw(e, { x, y }, 0.5); W().float(e.x, e.y - e.h - 10, '여기 있다!', '#fff'); await hgo(x - 70, y, 300); C.sfx('pop'); ft(a, ['하나!', '둘!', '셋!'][i], '#ffe08a'); await hop(a, 10, 0.3); }, G.tap(e));
         b.keep.acorn = (b.keep.acorn || 0) + 1;
       } else {
         C.tell(L.meetStone);
-        await tapN('🪨 물수제비 뜨기', 3, async (i) => { const st = prop({ emo: '🪨', h: 20, x: a.x + 30, y: a.y - 60 }); C.sfx('jump'); for (let k = 0; k < 3; k++) { await tw(st, { x: st.x + 70, y: a.y - 40 - (k % 2) * 20 }, 0.16); W().burst(st.x, st.y + 20, 4, ['#cfeaff', '#fff']); } drop(st); ft(a, ['통!', '통통!', '통통통!'][i], '#fff'); W().float(e.x, e.y - e.h - 10, ['우와!', '나도!', '멋지다!'][i], '#fff'); e.hop = 0.4; await wait(0.3); });
+        await tapN('🪨 돌을 잡아 물 위로 휙 던져요', 3, async (i) => { const st = prop({ emo: '🪨', h: 20, x: a.x + 30, y: a.y - 60 }); C.sfx('jump'); for (let k = 0; k < 3; k++) { await tw(st, { x: st.x + 70, y: a.y - 40 - (k % 2) * 20 }, 0.16); W().burst(st.x, st.y + 20, 4, ['#cfeaff', '#fff']); } drop(st); ft(a, ['통!', '통통!', '통통통!'][i], '#fff'); W().float(e.x, e.y - e.h - 10, ['우와!', '나도!', '멋지다!'][i], '#fff'); e.hop = 0.4; await wait(0.3); }, G.flick({ emo: '🪨', size: 66 }, [a.x + 230, a.y - 70, 60]));
         b.keep.pebble = (b.keep.pebble || 0) + 1;
       }
       if (P() && learned('turn')) { own('turn'); C.tell(TR.turn.own); await wait(1.2); }
       b.day.inv.st = 2; g.meet = (g.meet || 0) + 1; did('meet'); album('meet', { born: g.born, kind: g.kind, stage: 4, name: g.name });
       C.sfx('fanfare'); W().cheer(1.2); C.tell(NT.bye, g.name); await wait(1.4); C.tell(L.meetDone); await wait(0.6);
-    });
+    }, 1);
   }
   /** 자고 가기: 집에 와 있는 단짝과 이불을 나란히 펴고 잔다 */
   function sleepover(g) {
@@ -915,9 +922,9 @@
       const a = A.h, x = 380, y = 640;
       await hgo(x - 30, y + 30); a.dir = 'down'; C.tell(NT.overHi, g.name); await wait(1.2); C.tell(L.overBed);
       const f = [];
-      await tapN('🛏️ 이불 펴 주기', 2, async (i) => { C.sfx('pop'); f.push(prop({ id: 'bd_futon', emo: '🛏️', h: 70, x: x + i * 150, y: y + 40 })); await hop(a, 6, 0.3); });
+      await tapN('🛏️ 이불을 끌어다 바닥에 펴요', 2, async (i) => { C.sfx('pop'); f.push(prop({ id: 'bd_futon', emo: '🛏️', h: 70, x: x + i * 150, y: y + 40 })); await hop(a, 6, 0.3); }, (i) => G.drag({ id: 'bd_futon', emo: '🛏️' }, [x + i * 150, y + 10, 60]));
       if (e) await tw(e, { x: x + 150, y: y + 30 }, 0.5, 1); await hgo(x, y + 30); a.dir = 'down';
-      await tapN('🌙 잘 자! 인사하기', 1, async () => { ft(a, '잘 자!', '#ffe08a'); C.tell(NT.sleep, g.name); await wait(1.5); });
+      await tapN('🌙 손을 흔들며 잘 자!', 1, async () => { ft(a, '잘 자!', '#ffe08a'); C.tell(NT.sleep, g.name); await wait(1.5); }, G.shake('hand', { emo: '👋' }));
       ft(a, 'z z', '#fff'); if (e) W().float(e.x, e.y - e.h, 'z z', '#fff'); C.sfx('magic');
       const b = bd(); b.day.over.done = 1; g.over = (g.over || 0) + 1; did('over'); album('over', { born: g.born, kind: g.kind, stage: 4, name: g.name });
       b.mail.push({ id: g.born, d: tomorrow(), k: 4 });
@@ -932,7 +939,7 @@
       const a = A.h, q = A.q;
       await toPal(); C.tell(L.sib); if (e) { await tw(e, { x: q.x + 80, y: q.y + 4 }, 0.6, 1); e.face = -1; }
       const b = prop({ id: 'bd_book', emo: '📖', on: 'h', dx: 0, dy: -34, h: 44 }), wd = words();
-      await tapN('📖 같이 읽어 주기', 2, async (i) => { ft(i ? { x: e ? e.x : a.x, y: e ? e.y - 30 : a.y } : a, wd[i], '#ffe08a'); C.say(wd[i]); ft(q, ['우와', '또!'][i], '#fff'); await hop(q, 14, 0.3); await wait(0.4); });
+      await tapN('📖 책장을 옆으로 쓱 넘겨요', 2, async (i) => { ft(i ? { x: e ? e.x : a.x, y: e ? e.y - 30 : a.y } : a, wd[i], '#ffe08a'); C.say(wd[i]); ft(q, ['우와', '또!'][i], '#fff'); await hop(q, 14, 0.3); await wait(0.4); }, G.swipe('h', b));
       drop(b); if (e) { W().float(e.x, e.y - e.h - 10, PT.help, '#ffe08a'); e.hop = 0.4; }
       Pet().played(); g.sib = (g.sib || 0) + 1; did('sib'); album('sib'); hearts(q); C.sfx('fanfare'); C.tell(L.sibDone); await wait(0.8);
     });
@@ -1090,11 +1097,10 @@
     const q = W().pal(), p = P();
     if (A.on) {
       A.props.forEach((o) => {
+        if (o.off) return; // 아이가 손에 쥐고 있다
         let x = o.x || 0, y = o.y || 0;
         if (o.line) { const s = A.h.dir === 'left' ? -1 : 1; c.strokeStyle = '#b98a58'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(A.h.x + s * 40, A.h.y - 70); c.quadraticCurveTo((A.h.x + q.x) / 2, A.h.y - 52, q.x - s * 24, q.y - 44); c.stroke(); c.strokeStyle = '#e6c9a0'; c.lineWidth = 2; c.setLineDash([6, 8]); c.stroke(); c.setLineDash([]); return; }
-        if (o.on === 'h') { const s = A.h.dir === 'left' ? -1 : 1; x = A.h.x + (o.hand ? s * 46 : 0); y = A.h.y - A.h.lift - (o.hand ? 40 : 0); }
-        else if (o.on === 'q') { x = q.x; y = q.y - ((q.pose && q.pose.lift) || 0); }
-        x += o.dx || 0; y += o.dy || 0;
+        [x, y] = propAt(o);
         const im = o.src && G.pic(o.src);
         if (im && o.clip) { const w = im.naturalWidth * (o.h / im.naturalHeight); c.drawImage(im, 0, im.naturalHeight * (1 - o.clip), im.naturalWidth, im.naturalHeight * o.clip, x - w / 2, y - o.h * o.clip, w, o.h * o.clip); }
         else if (im) G.sprite(im, x, y, o.h, !!o.flip, o.a == null ? 1 : o.a, o.rot || 0);
@@ -1270,13 +1276,6 @@
   }
   function init(c) {
     C = c;
-    const host = document.querySelector('#townWorld');
-    if (host && !tapEl) {
-      tapEl = document.createElement('button');
-      tapEl.id = 'bdTap'; tapEl.className = 'bd-tap'; tapEl.hidden = true;
-      tapEl.addEventListener('click', (e) => { if (A.tap) A.tap.hit(e); });
-      host.appendChild(tapEl);
-    }
   }
 
   window.Buddy = {

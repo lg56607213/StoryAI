@@ -98,7 +98,7 @@
 .ck-step.on i { background: #ff9f43; }
 .ck-step.done i { background: #2bb673; font-size: 0; }
 .ck-step.done i::before { content: '✓'; font-size: 15px; }
-.ck-main { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.ck-main { position: relative; flex: 1; min-height: 0; display: flex; gap: 14px; }
 .ck-left { flex: 0 0 40%; min-width: 0; display: grid; place-items: center; padding-top: calc(min(34vw, 60vh) * .26); isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ck-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .ck-spot { position: relative; }
@@ -184,8 +184,8 @@
 .ck-ico { width: 1.18em; height: 1.18em; display: grid; place-items: center; transition: clip-path .15s; }
 .ck-ico .ck-svg { display: block; }
 .ck-hand i { font-style: normal; }
-.ck-tapme { position: absolute; left: 50%; top: 96%; font-size: .52em; animation: ck-tapme .7s ease-in-out infinite; }
-@keyframes ck-tapme { from, to { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -22%); } }
+.ck-grab { display: block; font-size: calc(var(--s, 84px) * .8); line-height: 1.1; }
+.ck-grab .ck-svg { display: block; width: 1.1em; height: 1.1em; }
 .h-crack[data-c="1"] .eg-c { stroke-dashoffset: 62; }
 .h-crack[data-c="2"] .eg-c { stroke-dashoffset: 28; }
 .h-crack[data-c="3"] .eg-c { stroke-dashoffset: 0; }
@@ -210,7 +210,7 @@
 .ck-pot.fin::before, .ck-pot.fin::after, .ck-pot.fin .ck-scene, .ck-pot.fin .ck-fire, .ck-pot.fin .ck-steam, .ck-pot.fin .ck-chop { display: none; }
 
 /* 차례 말풍선 · 재료 · 섞기/굽기 */
-.ck-say { flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; text-align: left; background: #fff; border: 3px solid #ffb35c; border-radius: 22px; box-shadow: 0 4px 0 #e08a2c; color: var(--ink); font-size: clamp(19px, 2.4vw, 27px); }
+.ck-say { position: relative; z-index: 10; /* 손판 위: 언제나 다시 듣는다 */ flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; text-align: left; background: #fff; border: 3px solid #ffb35c; border-radius: 22px; box-shadow: 0 4px 0 #e08a2c; color: var(--ink); font-size: clamp(19px, 2.4vw, 27px); }
 .ck-num { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #ff9f43; color: #fff; font-style: normal; font-size: 22px; }
 .ck-say span { flex: 1; min-width: 0; }
 .ck-say em { flex: none; font-style: normal; font-size: 22px; }
@@ -223,10 +223,10 @@
 .ck-ing b { font-weight: 400; font-size: clamp(13px, 1.6vw, 19px); color: var(--ink); white-space: nowrap; }
 .ck-act { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .ck-act p { font-size: clamp(19px, 2.3vw, 26px); line-height: 1.35; color: var(--ink); text-align: center; }
-.ck-do { width: clamp(118px, 30vh, 190px); height: clamp(118px, 30vh, 190px); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 5px solid #fff; border-radius: 50%; background: linear-gradient(#ffb964, #ff8f2b); box-shadow: 0 7px 0 #c9641a; color: #fff; font-size: 22px; animation: pulse-btn 1s ease-in-out infinite; }
+.ck-do { width: clamp(118px, 30vh, 190px); height: clamp(118px, 30vh, 190px); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 4px dashed #ffcb8a; border-radius: 28px; background: rgba(255, 255, 255, .7); color: var(--ink); font-size: 22px; } /* 단추가 아니라 도구 자리 — 여기서 잡아 그릇으로 가져간다 */
 .ck-do i { font-style: normal; font-size: clamp(40px, 11vh, 68px); line-height: 1.1; }
 .ck-do b { font-weight: 400; }
-.ck-do.on { animation: none; filter: saturate(.6); }
+.ck-do.on { opacity: .6; }
 .ck-gauge { width: min(320px, 82%); height: 20px; border: 3px solid #fff; border-radius: 10px; background: rgba(255, 255, 255, .75); box-shadow: 0 3px 0 rgba(0, 0, 0, .12); overflow: hidden; }
 .ck-gauge i { display: block; width: 0; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffd23b, #ff8f2b); transition: width .15s; }
 .ck-gauge.lv { height: 24px; }
@@ -287,6 +287,7 @@
 .pz-ref small { font-size: 14px; color: var(--ink-soft); }
 .pz-grid { flex: none; height: min(100%, calc((100vw - 60px - clamp(96px, 17vw, 200px)) * 2 / 3)); aspect-ratio: 3 / 2; display: grid; grid-template-columns: repeat(var(--c), 1fr); gap: 5px; transition: gap .4s; }
 .pz-p { padding: 0; border: 3px solid #fff; border-radius: 10px; background-repeat: no-repeat; cursor: pointer; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); transition: transform .12s, border-radius .4s; }
+.pz-p { touch-action: none; } .pz-p.drag { z-index: 5; pointer-events: none; transition: none; box-shadow: 0 10px 18px rgba(0, 0, 0, .3); }
 .pz-p.ok { border-color: #6fd08c; }
 .pz-p.on { transform: scale(.92); border-color: #ffb400; box-shadow: 0 0 0 4px #ffb400; z-index: 1; }
 .pz-grid.done { gap: 0; }

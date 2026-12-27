@@ -465,13 +465,15 @@
     return r;
   }
   const act = (emoji, dur, done, src) => C.W().tool({ emoji, src: src || null, h: 60, dur: dur || 1.6, swings: 3, amp: 0.3, done });
+  /** 내 몸에 하는 일은 저절로 하지 않고 손으로 직접 한다(touch.js 의 onMe) */
+  const mine = (o, done) => (window.Hands ? window.Hands.onMe(C, Object.assign({ who: C.api.heroSrc && C.api.heroSrc() }, o), done) : act('✨', 1.6, done));
   const sparkle = (cols) => { const p = C.W().hero(); C.W().burst(p.x, p.y - 70, 12, cols || ['#bfe8ff', '#ffffff', '#8fd0f0']); };
   function did(k) { const h = hm(); const first = !h.day[k]; h.day[k] = (h.day[k] || 0) + 1; count(k); C.api.persist(); C.refresh(); const tr = { teeth: 'teeth', eat: 'thanks' }[k]; if (tr && window.Buddy) window.Buddy.saw(tr); return first; } // 단짝이 곁에서 보고 배운다
   async function wash(then) {
     const h = hm();
     if (!h.day.wash) { const r = await ask('wash'); if (r.skip) return; }
     C.sfx('magic'); sparkle();
-    act('🧼', 1.8, () => { did('wash'); C.sfx('good'); C.tell(SAYH.washDone); if (then) C.later(900, then); });
+    mine({ title: '🧼 손 씻기', thing: '🧼', tip: '🧼 비누를 잡고 손을 쓱쓱 문질러요', n: 3, g: (G, me, at, i) => G.rub(me(0.6, 0.24), i < 2 ? '🧼' : '🚿', { at, bits: i < 2 ? ['🫧'] : ['💧'] }) }, () => { did('wash'); C.sfx('good'); C.tell(SAYH.washDone); if (then) C.later(900, then); });
   }
   function basin() {
     C.sfx('tap');
@@ -486,19 +488,19 @@
     const h = hm();
     if (!h.day.teeth) { const r = await ask('teeth'); if (r.skip) return; }
     C.sfx('magic'); sparkle(['#ffffff', '#c9f0ff']);
-    act('🪥', 2.2, () => { did('teeth'); C.sfx('good'); C.tell(SAYH.teethDone); if (then) C.later(900, then); });
+    mine({ title: '🪥 이 닦기', thing: '🪥', tip: '🪥 칫솔을 입으로 가져가 치카치카', n: 3, g: (G, me, at) => G.rub(me(0.4, 0.2), '🪥', { at, bits: ['🫧', '✨'] }) }, () => { did('teeth'); C.sfx('good'); C.tell(SAYH.teethDone); if (then) C.later(900, then); });
   }
   /** 변기: 쉬 → 물 내리기 → 손 씻기(생활 습관) */
   function toilet() {
     C.sfx('tap');
-    act('🚽', 1.4, () => { C.sfx('whoosh'); sparkle(['#bfe8ff', '#ffffff', '#8fd0f0']); did('toilet'); C.tell(SAYH.toilet); C.later(1500, () => { C.tell(SAYH.toiletWash); C.W().walkTo('hm_basin', true); }); });
+    mine({ title: '🚽 물 내리기', who: '', emoji: '🚽', thing: '👇', tip: '🚽 손잡이를 아래로 꾹 내려요', n: 1, g: (G, me) => G.swipe('down', me(0.35, 0.3), { need: 50 }) }, () => { C.sfx('whoosh'); sparkle(['#bfe8ff', '#ffffff', '#8fd0f0']); did('toilet'); C.tell(SAYH.toilet); C.later(1500, () => { C.tell(SAYH.toiletWash); C.W().walkTo('hm_basin', true); }); });
   }
   async function bath() {
     const h = hm();
     if (!h.day.bath) { const r = await ask('bath'); if (r.skip) return; }
     C.sfx('magic');
     const p = C.W().hero(); for (let i = 0; i < 4; i++) C.later(i * 400, () => C.W().burst(p.x + (Math.random() - 0.5) * 60, p.y - 60 - Math.random() * 50, 8, ['#ffffff', '#dff4ff', '#bfe8ff']));
-    act('🫧', 2.4, () => { did('bath'); C.sfx('fanfare'); C.tell(SAYH.bathDone); });
+    mine({ title: '🛁 목욕하기', thing: '🧽', tip: '🧽 거품으로 온몸을 쓱쓱 문질러요', n: 4, g: (G, me, at, i) => (i < 3 ? G.rub(me([0.3, 0.55, 0.8][i], 0.24), '🧽', { at, bits: ['🫧', '🫧', '💧'] }) : G.shake(me(0.4, 0.34), '🚿', { at, bits: ['💧'] })) }, () => { did('bath'); C.sfx('fanfare'); C.tell(SAYH.bathDone); });
   }
   // 먹을 것: 요리한 것 → 창고·바구니의 것
   const stock = (id) => { const t = C.T(); return (t.bag[id] || 0) + (t.carry[id] || 0); };
@@ -519,13 +521,14 @@
       if (!h.day.eat) { const r = await ask('thanks'); if (r.skip) return; }
       if (h.meals[id]) { h.meals[id]--; if (!h.meals[id]) delete h.meals[id]; } else take(id, 1);
       C.sfx('good');
-      act(good(id).icon, 2, () => { const first = did('eat'); h.day.ate = 1; C.W().cheer(1.2); C.sfx('fanfare'); C.tell(first ? [SAYH.eatDone, SAYH.eatAfter] : SAYH.eatDone); });
+      const food = (window.VILLAGE_ART || {})[good(id).art] ? `<img src="${C.vsrc(good(id).art)}" alt="" draggable="false">` : good(id).icon;
+      mine({ title: `🍽️ ${good(id).name} 먹기`, thing: food, tip: '🥄 잡아서 입으로 가져가 냠냠', n: 3, g: (G, me, at) => G.drag(food, me(0.4, 0.2), { from: at }), step: (i, box) => { C.sfx('pop'); box.querySelector('i').style.scale = 1 - (i + 1) * 0.2; } }, () => { const first = did('eat'); h.day.ate = 1; C.W().cheer(1.2); C.sfx('fanfare'); C.tell(first ? [SAYH.eatDone, SAYH.eatAfter] : SAYH.eatDone); });
     });
     C.later(300, () => C.say(SAYH.eatAsk));
   }
   /** 부엌 요리(cook.js: 재료를 꺼내 손수 만들고, 모자란 재료는 별로 산다)는 처음 쓸 때 받아 온다. 못 받으면 예전의 간단한 요리로 */
   let ckLoad = null;
-  function cookJs() { if (window.Cook) return Promise.resolve(true); if (!ckLoad) ckLoad = new Promise((res) => { const s = document.createElement('script'); s.src = 'cook.js?v=2'; s.onload = () => res(!!window.Cook); s.onerror = () => res(false); document.head.appendChild(s); }); return ckLoad; }
+  function cookJs() { if (window.Cook) return Promise.resolve(true); if (!ckLoad) ckLoad = new Promise((res) => { const s = document.createElement('script'); s.src = 'cook.js?v=3'; s.onload = () => res(!!window.Cook); s.onerror = () => res(false); document.head.appendChild(s); }); return ckLoad; }
   function fridge() { cookJs().then((ok) => (ok ? window.Cook.pantry(C) : fridge0())); }
   function cook() { cookJs().then((ok) => (ok ? window.Cook.open(C) : cook0())); }
   /** 단짝과 같이 요리하기(단짝 방의 단추 → buddy.js): 재료는 모두 있는 것으로 하고 요리 판에 단짝이 같이 선다 */
@@ -551,7 +554,7 @@
       Object.keys(m.need).forEach((k) => take(k, m.need[k]));
       C.sfx('magic'); C.tell(SAYH.cookFire, SAYH.whoHome);
       const p = C.W().hero(); for (let i = 0; i < 5; i++) C.later(i * 450, () => C.W().burst(p.x + 10, p.y - 130, 5, ['#ffffff', '#f3f3f3']));
-      act('🥄', 2.6, () => { h.meals[m.id] = (h.meals[m.id] || 0) + 1; did('cook'); C.mon().made = (C.mon().made || 0) + 1; C.sfx('fanfare'); C.api.confetti(20); C.tell(`${m.name} 완성! ${SAYH.cookDone}`); });
+      mine({ title: '🍳 요리하기', who: '', emoji: '🍲', thing: '🥄', tip: '🥄 숟가락으로 빙글빙글 저어요', n: 3, g: (G, me, at) => G.rub(me(0.45, 0.32), '🥄', { at, bits: ['♨️'] }) }, () => { h.meals[m.id] = (h.meals[m.id] || 0) + 1; did('cook'); C.mon().made = (C.mon().made || 0) + 1; C.sfx('fanfare'); C.api.confetti(20); C.tell(`${m.name} 완성! ${SAYH.cookDone}`); });
     });
     C.later(300, () => C.say(SAYH.cookAsk));
   }
@@ -569,7 +572,7 @@
     const h = hm();
     if (!thirsty(id)) { C.sfx('pop'); return C.tell(SAYH.watered); }
     C.sfx('magic');
-    C.W().tool({ src: C.vsrc('tool_can'), emoji: '💧', h: 62, dur: 1.4, swings: 2, amp: 0.3, done: () => { h.day.water[id] = 1; count('water'); C.api.persist(); const e = C.W().ent(id); if (e) C.W().burst(e.x, e.y - 50, 10, ['#bfe8ff', '#8fd0f0']); C.refresh(); C.sfx('good'); C.tell(yardBed ? SAYH.hose : SAYH.water); } });
+    C.W().tool({ src: C.vsrc('tool_can'), emoji: '💧', h: 62, dur: 1.4, swings: 2, amp: 0.3, drops: 1, tip: '💧 물뿌리개를 잡고 흔들어 물을 줘요', done: () => { h.day.water[id] = 1; count('water'); C.api.persist(); const e = C.W().ent(id); if (e) C.W().burst(e.x, e.y - 50, 10, ['#bfe8ff', '#8fd0f0']); C.refresh(); C.sfx('good'); C.tell(yardBed ? SAYH.hose : SAYH.water); } });
   }
   function read() {
     const t = C.T(), mine = Object.keys(t.stat.words || {});
@@ -596,7 +599,7 @@
     if (!p) { C.sfx('pop'); return C.tell(SAYH.noPal); }
     if (h.day.feed) { C.sfx('pop'); return C.tell(SAYH.fed); }
     C.sfx('magic');
-    act('🥣', 1.6, () => { did('feed'); const q = C.W().pal(); C.W().float(q.x, q.y - 110, '♥ ♥', '#ff8fb4'); q.hopT = 1.4; C.W().cheer(1); C.sfx('fanfare'); C.tell(SAYH.feed); });
+    mine({ title: '🥣 밥 주기', who: '', emoji: '🐾', thing: '🥄', tip: '🥄 숟가락을 잡아 단짝에게 줘요', n: 3, g: (G, me, at) => G.drag('🥄', me(0.45, 0.32), { from: at }) }, () => { did('feed'); const q = C.W().pal(); C.W().float(q.x, q.y - 110, '♥ ♥', '#ff8fb4'); q.hopT = 1.4; C.W().cheer(1); C.sfx('fanfare'); C.tell(SAYH.feed); });
   }
   // 손님: 마을 주민(사이가 한 걸음 가까워진다) · 놀이터에서 만난 친구
   function guests() {
@@ -624,7 +627,8 @@
     const h = hm(), t = C.T();
     if (h.guest.tea) { C.sfx('pop'); return C.tell(SAYH.guestAgain, g.name); }
     C.sfx('magic');
-    act('🍵', 2, () => {
+    const ge = C.W().ent('hm_guest');
+    mine({ title: '🍵 차 대접하기', who: (ge && ge.src) || '', emoji: '🧑', thing: '🍵', tip: '🍵 찻잔을 잡아 손님에게 드려요', n: 2, g: (G, me, at) => G.drag('🍵', me(0.5, 0.3), { from: at }) }, () => {
       h.guest.tea = 1;
       if (g.npc) t.helped[g.id] = (t.helped[g.id] || 0) + 1; else if (t.pg && t.pg.kids[g.kid]) t.pg.kids[g.kid].n++;
       const gs = C.gstat('manner'); gs.req++; C.wk().req++; if (window.Buddy) window.Buddy.saw('share');
@@ -991,12 +995,14 @@
   }
   function build(u) {
     let i = 0;
-    const draw = () => C.overlay(`<h2>${u.icon} ${u.name}</h2><div class="wk-mini" style="--k:${i / u.steps.length}"><span class="wk-mini-pic">${C.pic('home_build', '🔨', 'wide')}</span></div><ol class="wk-steps">${u.steps.map((s, k) => `<li class="${k < i ? 'ok' : k === i ? 'now' : ''}">${s}</li>`).join('')}</ol><button class="big-btn go wk-do" data-upd>하기 <small>${i + 1}/${u.steps.length}</small></button>`, (e) => {
-      if (!e.target.closest('[data-upd]')) return;
-      C.sfx('pop'); i++;
-      if (i < u.steps.length) { draw(); return C.say(u.steps[i]); }
-      quizUp(u);
-    });
+    const draw = () => {
+      C.overlay(`<h2>${u.icon} ${u.name}</h2><div class="wk-mini" style="--k:${i / u.steps.length}"><span class="wk-mini-pic">${C.pic('home_build', '🔨', 'wide')}</span></div><ol class="wk-steps">${u.steps.map((s, k) => `<li class="${k < i ? 'ok' : k === i ? 'now' : ''}">${s}</li>`).join('')}</ol>`);
+      window.VWork.handStep(u.steps[i], { emoji: '🔨' }, () => {
+        i++;
+        if (i < u.steps.length) { draw(); return C.say(u.steps[i]); }
+        quizUp(u);
+      });
+    };
     draw(); C.later(300, () => C.say(u.steps[0]));
   }
   function quizUp(u) {

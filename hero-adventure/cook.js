@@ -22,7 +22,7 @@
   const palName = () => palInfo().name || '단짝';
   const T = () => C.T();
   const tier = () => (window.Grow ? window.Grow.tier() : 0);
-  const VER = '3';
+  const VER = '4';
   const FIRST_STAR = 3; // 처음 만든 요리에만. 바꾸면 SAY.first 도 고친다
 
   // ── 살 수 있는 재료(별 5~10개). farm 인 것은 농장·숲에서 모은 것을 먼저 쓰고, 없을 때만 산다. 산 것은 부엌 선반(pantry)에만 두고 팔 수는 없다 ──
@@ -174,7 +174,7 @@
     palCheer: ['잘한다!', '나도 해 볼래!', '냄새 좋다!', '우와, 맛있겠다!', '같이 하니까 재밌어!'], fridge: '냉장고와 선반이에요. 농장에서 거둔 것과 산 재료가 있어요.',
     short: '별이 조금 모자라요. 조금 더 모아서 다시 와요.', where: (w) => `이건 살 수 없어요. ${w}.`, need: '꼭 필요한 것만 사요. 농장에서 거둔 것은 공짜예요.',
     bought: (n) => `${n}${bat(n) ? '을' : '를'} 샀어요. 선반에 두었어요.`, fetch: '냉장고에서 재료를 꺼내 와요.', got: '재료를 다 꺼냈어요! 가스레인지 앞으로 가요.',
-    start: (m) => `${m.name} 만들기를 시작해요. 차례대로 해 봐요.`, step: (i, s) => `${ORD[i] || `${i + 1}번째`}, ${s.say}.`, press: '단추를 여러 번 눌러요.',
+    start: (m) => `${m.name} 만들기를 시작해요. 차례대로 해 봐요.`, step: (i, s) => `${ORD[i] || `${i + 1}번째`}, ${s.say}.`,
     turn: (n) => `지금은 ${n} 차례예요.`, done: (m) => `${m.name} 완성! 맛있겠다!`, first: '처음 만든 요리라 별 세 개를 받았어요!',
     wash: '설거지까지 다 했어요. 부엌이 깨끗해요!', eat: '식탁에서 먹어요.', share: '단짝과 나눠 먹어요.', keep: '냉장고에 넣어 두었어요. 식탁에서 꺼내 먹을 수 있어요.',
     qOk: '맞아요! 참 잘 셈했어요.', qTry: '다시 세어 볼까요?', hot: '뜨거워요! 냄비와 팬은 맨손으로 잡지 않아요.',
@@ -339,15 +339,16 @@
           </div>
         </div></div>`;
     town.appendChild(panel);
-    const box = panel, pot = $('.ck-pot', box), spot = $('.ck-spot', box), left = $('.ck-left', box), act = $('.ck-act', box), trayEl = $('.ck-tray', box), chips = box.querySelectorAll('.ck-step'), heroEl = $('.ckh-hero', box);
+    const box = panel, pot = $('.ck-pot', box), spot = $('.ck-spot', box), act = $('.ck-act', box), trayEl = $('.ck-tray', box), chips = box.querySelectorAll('.ck-step'), heroEl = $('.ckh-hero', box);
     const sc = K.scene(pot, d);
+    const hands = K.ckHands($('.ck-main', box), pot, (k) => C.sfx(k));
     Object.keys(FX_MORE).forEach((k) => { sc[k] = (i, n) => FX_MORE[k](sc, i, n); });
     const alive = () => mine === run && panel && panel.contains(pot);
     const after = (ms, fn) => setTimeout(() => { if (alive()) fn(); }, ms);
     let si = 0, miss = 0, busy = false, count = 0, stir = 0, stirAt = null, hand = null, qmiss = 0;
     const step = () => steps[si];
     const say = (t) => C.say(t);
-    const tell = () => { const s = step(); say(s.t === 'q' ? s.ask : SAY.step(si, s) + (s.t === 'cook' ? ` ${SAY.press}` : '')); };
+    const tell = () => { const s = step(); say(s.t === 'q' ? s.ask : s.t === 'cook' ? [SAY.step(si, s), K.COOKHOW[s.fx]] : SAY.step(si, s)); };
     const gauge = (k) => { const g = $('.ck-gauge i', act); if (g) g.style.width = `${Math.max(0, Math.min(1, k)) * 100}%`; };
     const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
     const bob = () => { heroEl.classList.remove('go'); heroEl.getBoundingClientRect(); heroEl.classList.add('go'); };
@@ -370,13 +371,14 @@
       count = 0; stir = 0; busy = false;
       act.innerHTML = '';
       if (s.t === 'mix') { act.innerHTML = '<p>👈 그릇 안을 손가락으로<br>빙글빙글 문질러요</p><div class="ck-gauge"><i></i></div>'; sc.mass(d.wash || '#f3e2c0', s.keep); }
-      else if (s.t === 'tap') act.innerHTML = `<button class="ck-do"><i>${s.icon}</i><b>${s.short}</b></button><div class="ck-gauge"><i></i></div>`;
-      else if (s.t === 'cook') { act.innerHTML = `<button class="ck-do"><i>${s.icon}</i><b>${s.short}</b></button><div class="ck-gauge lv"><i></i></div><small class="ck-lv">여러 번 눌러요!</small>`; sc.heat(s.fx); }
-      else if (s.t === 'ok') act.innerHTML = `<button class="ck-do ckh-ok"><i>${s.icon}</i><b>${s.short}</b></button><small class="ckh-tip">${esc(s.tip || '')}</small>`;
-      else if (s.t === 'serve') act.innerHTML = `<button class="ck-do ckh-ok"><i>${s.icon}</i><b>${s.short}</b></button>`;
+      else if (s.t === 'tap') act.innerHTML = `<div class="ck-do"><i>${s.icon}</i><b>${s.short}</b></div><div class="ck-gauge"><i></i></div>`;
+      else if (s.t === 'cook') { act.innerHTML = `<div class="ck-do"><i>${s.icon}</i><b>${s.short}</b></div><div class="ck-gauge lv"><i></i></div><small class="ck-lv">${K.COOKHOW[s.fx]}</small>`; sc.heat(s.fx); }
+      else if (s.t === 'ok') act.innerHTML = `<div class="ck-do ckh-ok"><i>${s.icon}</i><b>${s.short}</b></div><small class="ckh-tip">${esc(s.tip || '')}</small>`;
+      else if (s.t === 'serve') act.innerHTML = `<div class="ck-do ckh-ok"><i>${s.icon}</i><b>${s.short}</b></div>`;
       else if (s.t === 'q') act.innerHTML = `<p class="ckh-q">${esc(s.ask)}</p><div class="ckh-qopts">${s.opts.map((o, i) => `<button class="ckh-qopt" data-q="${i}">${esc(o)}</button>`).join('')}</div>`;
       const b = $('.ck-do', act);
-      if (b) b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (s !== step() || busy) return; if (s.t === 'tap') tap(); else if (s.t === 'cook') cook(b); else if (s.t === 'ok') okStep(b); else if (s.t === 'serve') serve(b); });
+      hands.clear();
+      if (s.t === 'tap') hands.fix(s, b, tap); else if (s.t === 'cook') hands.cook(s, () => cook(b)); else if (s.t === 'ok') hands.bring(b, () => okStep(b)); else if (s.t === 'serve') hands.bring(b, () => serve(b)); else if (choose) hands.tray([...trayEl.querySelectorAll('.ck-ing')], pickIng);
       act.querySelectorAll('[data-q]').forEach((o) => o.addEventListener('click', () => quizPick(s, o)));
       tell();
       if (s.t === 'add' && s.auto) grab(null, s);
@@ -389,31 +391,30 @@
       busy = true; chips.forEach((c) => { c.classList.add('done'); c.classList.remove('on'); });
       after(600, finish);
     }
-    // 재료 고르기 → 손에 들기 → 눌러서 손질하기
-    trayEl.addEventListener('click', (e) => {
-      const b = e.target.closest('.ck-ing');
-      if (!b || busy || step().t !== 'add') return;
+    // 재료를 잡아 그릇으로 → 손수 손질하기
+    function pickIng(b) {
+      if (busy || step().t !== 'add') return false;
       const k = b.dataset.k, want = step().k;
-      if (k !== want) { miss++; C.sfx('nope'); C.FX().shake(b); say(SAY.turn(IG[want].n)); return; }
-      busy = true; C.sfx('pop'); grab(b, step());
-    });
+      if (k !== want) { miss++; C.sfx('nope'); C.FX().shake(b); say(SAY.turn(IG[want].n)); return false; }
+      busy = true; C.sfx('pop'); grab(b, step()); return true;
+    }
     function grab(from, s) {
       const I = Object.assign({}, IG[s.k], s), el = document.createElement('div');
       el.className = `ck-hand h-${I.act}`;
       el.style.fontSize = `${Math.round(pot.clientWidth * 0.44)}px`;
       if (I.c) el.style.setProperty('--c', I.c);
-      el.innerHTML = `<i class="ck-flow${I.act === 'shake' || I.dots ? ' dots' : ''}"></i><div class="ck-hold">${I.act === 'chop' ? '<i class="ck-cb"></i>' : ''}<span class="ck-ico">${I.e}</span>${I.act === 'chop' ? '<i class="ck-kn">🔪</i>' : I.act === 'scoop' ? `<i class="ck-sp">${K.spoon()}</i>` : ''}</div><i class="ck-tapme">👆</i>`;
+      el.innerHTML = `<i class="ck-flow${I.act === 'shake' || I.dots ? ' dots' : ''}"></i><div class="ck-hold">${I.act === 'chop' ? '<i class="ck-cb"></i>' : ''}<span class="ck-ico">${I.e}</span>${I.act === 'chop' ? '<i class="ck-kn">🔪</i>' : I.act === 'scoop' ? `<i class="ck-sp">${K.spoon()}</i>` : ''}</div>`;
       spot.appendChild(el);
       const h = hand = { I, n: I.taps, i: 0, el, lock: true, go: 0 };
       const how = K.HOW[I.act](I);
       trayEl.hidden = true; act.hidden = false;
       act.innerHTML = `<p class="ck-how">👈 ${how}</p><div class="ck-pips">${'<i></i>'.repeat(h.n)}</div>`;
-      const a = from ? mid(from) : null, z = mid(el);
-      el.animate([{ transform: a ? `translate(${Math.round(a[0] - z[0])}px, ${Math.round(a[1] - z[1])}px) scale(.45)` : 'scale(.3)', opacity: a ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,1.25,.5,1)' });
-      after(420, () => { h.lock = false; });
+      const a = from ? mid(pot) : null, z = mid(el);
+      el.animate([{ transform: a ? `translate(${Math.round(a[0] - z[0])}px, ${Math.round(a[1] - z[1])}px) scale(.6)` : 'scale(.3)', opacity: a ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,1.25,.5,1)' });
+      after(420, () => { h.lock = false; if (from && I.act === 'drop') { h.quick = true; work(); } after(h.i ? 200 : 0, () => { if (hand === h) hands.work(h, work); }); }); // 올리기만 하는 재료는 끌어온 것이 벌써 한 번
       if (from) say(how);
     }
-    const toss = (h, html, o) => C.FX().fly(html, mid($('.ck-hold', h.el)), mid(pot), Object.assign({ size: pot.clientWidth * 0.2, dur: 360, arc: 30 }, o));
+    const toss = (h, html, o) => C.FX().fly(html, mid(h.quick ? pot : $('.ck-hold', h.el)), mid(pot), Object.assign({ size: pot.clientWidth * 0.2, dur: 360, arc: 30 }, o));
     const bye = (h, ms) => after(ms, () => h.el.classList.add('bye'));
     const pourOut = (h, ms) => { $('.ck-flow', h.el).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: 0.3 }, { clipPath: 'inset(0 0 0 0)', offset: 0.7 }, { clipPath: 'inset(100% 0 0 0)' }], { duration: ms }); const g = ++h.go; h.el.classList.add('go'); after(ms - 60, () => { if (h.go === g) h.el.classList.remove('go'); }); };
     const ACT = {
@@ -428,16 +429,13 @@
       const h = hand;
       if (!h || h.lock || !alive()) return;
       h.lock = true; bob();
-      const i = ++h.i, last = i >= h.n, tip = $('.ck-tapme', h.el), pip = act.querySelectorAll('.ck-pips i')[i - 1];
-      if (tip) tip.remove();
+      const i = ++h.i, last = i >= h.n, pip = act.querySelectorAll('.ck-pips i')[i - 1];
       if (pip) pip.classList.add('on');
       const [hit, end] = ACT[h.I.act](h, last);
       after(hit, () => { if (sc.add(h.I, i, h.n)) sc.jolt(); });
       if (!last) { after(170, () => { h.lock = false; }); return; }
       after(end, () => { h.el.remove(); hand = null; next(); });
     }
-    left.addEventListener('pointerdown', (e) => { if (hand) { e.preventDefault(); work(); } else if (!busy && step() && step().t === 'tap') tap(); });
-    act.addEventListener('pointerdown', (e) => { if (hand && !e.target.closest('button')) work(); });
     $('.ck-say', box).addEventListener('click', () => { C.sfx('tap'); tell(); });
     // 섞기: 그릇 안을 문지른 만큼 찬다
     const mixing = () => !hand && !busy && step() && step().t === 'mix';
@@ -544,7 +542,7 @@
   }
   function lines() {
     const out = Object.values(SAY).filter((v) => typeof v === 'string');
-    RECIPES.forEach((d) => { out.push(SAY.start(d), SAY.done(d), d.fact); d.steps.forEach((s, i) => { out.push(SAY.step(i, s) + (s.t === 'cook' ? ` ${SAY.press}` : '')); if (s.tip) out.push(s.tip); }); });
+    RECIPES.forEach((d) => { out.push(SAY.start(d), SAY.done(d), d.fact); d.steps.forEach((s, i) => { out.push(SAY.step(i, s)); if (s.tip) out.push(s.tip); }); });
     const IG = Object.assign({}, (window.Play && window.Play.kitchen ? window.Play.kitchen().ING : {}), Object.fromEntries(Object.entries(ING_MORE).filter(([, v]) => v)));
     const HOW = window.Play && window.Play.kitchen ? window.Play.kitchen().HOW : null;
     Object.keys(IG).forEach((k) => { const I = IG[k]; if (!I.act) return; out.push(SAY.turn(I.n)); if (HOW) out.push(HOW[I.act](I)); });
