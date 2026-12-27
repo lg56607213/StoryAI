@@ -152,6 +152,7 @@
   const leaving = (p, now = Date.now()) => p.stage === 4 && !!p.adultAt && now - p.adultAt >= LEAVE_DAY * DAY;
   /** 단계 이름. 유아 단계의 첫 며칠(걸음마 전)은 '아기'라고 부른다 — 돌봄 단계는 buddy.js */
   const stageName = (p) => (p.stage === 1 && window.Buddy && window.Buddy.lvOf(p) === 0 ? '아기' : STAGES[p.stage]);
+  const NAP = 30000; // 방에서 재우면 적어도 이만큼은 잔다(깨우기를 누르면 바로 깬다)
   const lowest = (p) => STATS.reduce((m, s) => (p.st[s.id] < p.st[m.id] ? s : m), STATS[0]);
 
   /** 지난 시간만큼 배고파지고 심심해진다. 그사이 생긴 일(응가·삐짐·모기·다침)도 여기서 정한다. */
@@ -165,7 +166,7 @@
       const d = s.per * h * (p.asleep ? 0.5 : 1) * (s.id === 'clean' ? 1 + p.poop : 1);
       p.st[s.id] = Math.max(Math.min(p.st[s.id], 8), p.st[s.id] - d); // 아무리 오래 비워도 바닥까지는 안 간다
     });
-    if (p.asleep && p.st.rest >= 100) { p.asleep = 0; p.woke = true; }
+    if (p.asleep && p.st.rest >= 100 && !(active && now - p.asleep < NAP)) { p.asleep = 0; p.woke = true; } // 방에서 보고 있으면 눕자마자 깨지 않는다
     while (p.poop < 3 && now >= p.poopAt) { p.poop++; p.poopAt += rnd(3, 5) * HOUR; }
     if (p.poopAt < now) p.poopAt = now + rnd(3, 5) * HOUR;
     // 놀다가 별을 주워 온다 (예전 저장에는 이 값이 없다)
