@@ -4,7 +4,7 @@
    낱말(W): id 하나에 영어·뜻·그림말·그림 설명. 그림은 tools/english_art.py 가 만든다(assets/english/w_<id>.webp).
             그림이 아직 없으면 그림말(emoji)로 보인다. 숫자·색·요일·모양은 그림 대신 글자·색·도형(g)으로 보여 준다.
    단원(UNITS): sec 기초 base · 낱말 word · 문장 talk · 읽기 read.
-     kind  words 낱말 단원(듣기→고르기→글자 맞추기→따라 말하기→복습) · alpha 알파벳 · quiz 만들어 내는 문제(세기·시계·달력…)
+     kind  words 낱말 단원(듣기→고르기→글자 맞추기→따라 말하기→복습) · alpha 알파벳 · write 단어 쓰기(듣기→따라 쓰기→혼자 쓰기) · quiz 만들어 내는 문제(세기·시계·달력…)
            talk 문장·대화(듣기→차례 맞추기→대답 고르기→역할 놀이→복습) · read 읽기(읽기→물음)
      tier  권하는 나이대: 0 = 6~7세(와 더 어린 아이), 1 = 8~9세, 2 = 10~12세. 모든 단원은 누구나 열 수 있다.
    아이를 부를 때는 '친구'. 돈(원)·광고·뽑기·순위는 넣지 않는다. 값을 묻는 대화의 값은 별(stars)이다. */
@@ -171,8 +171,15 @@
   // ── 단원 ──────────────────────────────────────────────────
   const WU = (id, sec, name, icon, tier, words, desc) => ({ id, sec, kind: 'words', name, icon, tier, words, desc });
   const QU = (id, name, icon, tier, gen, desc) => ({ id, sec: 'base', kind: 'quiz', name, icon, tier, gen, desc });
+  // 단어 쓰기: 네 줄 공책에 손으로 쓰는 낱말. 짧은 것부터(여섯 글자까지, 소문자만)
+  const WRITE = [
+    ['세 글자', ['cat', 'dog', 'pig', 'cow', 'bee', 'sun', 'sea', 'sky', 'car', 'bus', 'bed', 'box', 'hat', 'key', 'egg', 'jam']],
+    ['네 글자', ['fish', 'bird', 'bear', 'lion', 'milk', 'rice', 'moon', 'star', 'tree', 'rain', 'snow', 'book', 'hand', 'baby', 'door', 'kite']],
+    ['다섯, 여섯 글자', ['apple', 'water', 'bread', 'tiger', 'house', 'train', 'cloud', 'chair', 'banana', 'orange', 'rabbit', 'monkey', 'flower', 'friend', 'school', 'pencil']],
+  ];
   const UNITS = [
     { id: 'abc', sec: 'base', kind: 'alpha', name: '알파벳', icon: 'Aa', tier: 0, desc: '듣고, 큰 글자·작은 글자 쓰고, 낱말 찾기' },
+    { id: 'wrt', sec: 'base', kind: 'write', name: '단어 쓰기', icon: '✏️', tier: 0, desc: 'cat, sun, apple … 손으로 쓰기', sets: WRITE },
     WU('num1', 'base', '숫자 1~10', '1', 0, num1, 'one, two, three …'),
     QU('numc', '세어서 고르기', '🍎', 0, 'count', 'How many? 몇 개일까'),
     WU('num2', 'base', '숫자 11~20', '12', 0, num2, 'eleven, twelve …'),
