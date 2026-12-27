@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7cc8f0">
+  <meta name="robots" content="noindex">
+  <title>히어로 탐험대</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <style>
+    @font-face { font-family: 'Jua'; src: url('fonts/Jua-Regular.ttf') format('truetype'); font-display: swap; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; box-sizing: border-box; text-align: center; word-break: keep-all;
+      background: #7cc8f0; color: #1f2d5c; font-family: 'Jua', sans-serif; }
+    img { width: min(26vmin, 130px); border-radius: 24%; }
+    h1 { margin: 0; font-size: clamp(26px, 8vmin, 44px); font-weight: 400; }
+    p { margin: 0; font-size: clamp(17px, 4.6vmin, 24px); line-height: 1.5; }
+    a { margin-top: 6px; padding: 14px 30px; border-radius: 999px; background: #fff; color: #1f2d5c; font-size: clamp(18px, 5vmin, 24px); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <img src="assets/icon-192.png" alt="">
+  <h1>게임을 끝냈어요. 다음에 또 만나요!</h1>
+  <p>한 것은 모두 저장했어요. 이제 이 창을 닫아도 돼요.</p>
+  <a href="./" id="again">다시 하기</a>
+  <script>document.getElementById('again').addEventListener('click', (e) => { e.preventDefault(); location.replace('./'); });</script>
+</body>
+</html>
