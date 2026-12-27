@@ -1,5 +1,6 @@
 /* 영어 글자 획 데이터 — 100x100, 획 순서대로. 소문자는 기준선 y=78, 소문자 높이 y=42, 위로 솟는 획 y=14, 아래로 y=96.
-   compose(ch) 는 소문자를, upper(ch) 는 대문자를 판 가운데에 알맞은 크기로 키워 넣는다. */
+   compose(ch) 는 소문자를, upper(ch) 는 대문자를 판 가운데에 알맞은 크기로 키워 넣는다.
+   word(낱말) 은 소문자를 크기 그대로 네 줄 공책 위에 나란히 놓는다(키 큰 글자·아래로 내려가는 글자가 줄에 맞는다). */
 (function () {
   const L = {
     a: ['M66 50 Q52 38 39 48 Q31 60 39 72 Q52 84 66 72', 'M66 42 V78'],
@@ -70,5 +71,20 @@
     const tf = window.HANGUL.fit(L[k], [14, 12, 86, 88], { uniform: true, max: 1.7 });
     return L[k].map((d) => ({ d, tf }));
   }
-  window.LATIN = { compose, upper, has: (ch) => !!L[ch.toLowerCase()] };
+  // 글자마다 왼쪽 끝과 오른쪽 끝 — 낱말로 늘어놓을 때 글자 사이를 고르게 띄운다
+  const SPAN = { a: [33, 66], b: [36, 67], c: [33, 66], d: [32, 64], e: [34, 67], f: [34, 63], g: [32, 64], h: [36, 64], i: [48, 52], j: [40, 55], k: [38, 66], l: [48, 52], m: [28, 71], n: [36, 64], o: [34, 66], p: [38, 67], q: [32, 62], r: [40, 63], s: [36, 64], t: [35, 62], u: [36, 64], v: [34, 66], w: [27, 73], x: [36, 64], y: [36, 64], z: [36, 64] };
+  const GAP = 17, SIDE = 18;
+  /** 낱말 하나 → { w 너비, strokes 획들, groups 획마다 몇째 글자인지 }. 높이는 네 줄(위 14 · 가운데 44 · 기준선 78 · 아래 96)이 드는 110 */
+  function word(en) {
+    const strokes = [], groups = [];
+    let x = SIDE;
+    [...en.toLowerCase()].forEach((k, i) => {
+      if (!L[k]) return;
+      const [a, b] = SPAN[k], tf = [1, x - a, 1, 0];
+      L[k].forEach((d) => { strokes.push({ d, tf }); groups.push(i); });
+      x += b - a + GAP;
+    });
+    return { w: x - GAP + SIDE, strokes, groups };
+  }
+  window.LATIN = { compose, upper, word, LINES: [14, 44, 78, 96], has: (ch) => !!L[ch.toLowerCase()] };
 })();

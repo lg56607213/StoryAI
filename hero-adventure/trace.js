@@ -1,5 +1,7 @@
 /* 따라 쓰기 판 — hero-writing 과 같은 판정 방식.
-   손가락이 지금 획의 "다음 구간" 가까이에 있을 때만 진행한다. */
+   손가락이 지금 획의 "다음 구간" 가까이에 있을 때만 진행한다.
+   판은 100×100 이 기본. 낱말처럼 옆으로 긴 판은 opt.box [너비, 높이] 를 준다(svg 의 viewBox 와 같게).
+   opt.back 은 십자 줄 대신 깔 바탕, opt.groups 는 획마다의 글자 번호(순서 숫자를 지금 글자에만, 글자마다 1부터 보여 준다). */
 window.createTracer = function (board, measurePath) {
   const TOL = 15, WINDOW = 20, END_SLACK = 4, LIFT_SLACK = 12;
   let cur = null, raf = 0;
@@ -29,8 +31,8 @@ window.createTracer = function (board, measurePath) {
     const w = opt.width || 10;
     const line = `fill="none" stroke-linecap="round" stroke-linejoin="round"`;
     board.innerHTML = `
-      <path d="M50 6V94M6 50H94" fill="none" stroke="#e9e1d2" stroke-width=".6" stroke-dasharray="2 3"/>
-      <g ${line} stroke="#ebe2d2" stroke-width="${w}">${pts.map((p) => `<path d="${toD(p)}"/>`).join('')}</g>
+      ${opt.back || '<path d="M50 6V94M6 50H94" fill="none" stroke="#e9e1d2" stroke-width=".6" stroke-dasharray="2 3"/>'}
+      <g class="t-ghost" ${line} stroke="#ebe2d2" stroke-width="${w}">${pts.map((p) => `<path d="${toD(p)}"/>`).join('')}</g>
       <g class="t-done" ${line} stroke="${opt.color}" stroke-width="${w}"></g>
       <path class="t-now" ${line} stroke="#d9cbb2" stroke-width="${w}"/>
       <path class="t-dash" ${line} stroke="#fff" stroke-width="1.3" stroke-dasharray="0.1 4.5"/>
@@ -57,9 +59,10 @@ window.createTracer = function (board, measurePath) {
     cur.els.dash.setAttribute('d', toD(pts));
     cur.els.prog.setAttribute('d', '');
     // 아직 남은 획의 시작점에 번호를 보여 준다
-    cur.els.nums.innerHTML = cur.pts.map((p, i) => (i <= cur.si ? '' :
+    const g = cur.opt.groups, no = (i) => (g ? i - g.indexOf(g[i]) : i) + 1;
+    cur.els.nums.innerHTML = cur.pts.map((p, i) => (i <= cur.si || (g && g[i] !== g[cur.si]) ? '' :
       `<circle cx="${p[0][0].toFixed(1)}" cy="${p[0][1].toFixed(1)}" r="3.6" fill="#fff" stroke="#cdbfa6" stroke-width=".7"/>
-       <text x="${p[0][0].toFixed(1)}" y="${(p[0][1] + 1.7).toFixed(1)}" font-size="4.8" text-anchor="middle" fill="#9b876f" font-family="Jua, sans-serif">${i + 1}</text>`)).join('');
+       <text x="${p[0][0].toFixed(1)}" y="${(p[0][1] + 1.7).toFixed(1)}" font-size="4.8" text-anchor="middle" fill="#9b876f" font-family="Jua, sans-serif">${no(i)}</text>`)).join('');
     movePen();
   }
   function movePen() {
@@ -86,8 +89,8 @@ window.createTracer = function (board, measurePath) {
   }
 
   function boardPoint(e) {
-    const r = board.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100];
+    const r = board.getBoundingClientRect(), [w, h] = (cur && cur.opt.box) || [100, 100];
+    return [((e.clientX - r.left) / r.width) * w, ((e.clientY - r.top) / r.height) * h];
   }
 
   function advance([x, y]) {
@@ -115,7 +118,7 @@ window.createTracer = function (board, measurePath) {
     cur.si++;
     cur.idleSince = performance.now();
     if (cur.si < cur.pts.length) {
-      if (cur.opt.onStroke) cur.opt.onStroke();
+      if (cur.opt.onStroke) cur.opt.onStroke(cur.si);
       setupStroke();
     } else {
       cur.done = true;
