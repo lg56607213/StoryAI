@@ -19,7 +19,7 @@
 .ckh .ck-final.vl-emo, .ckh span.ck-final { display: grid; place-items: center; font-size: clamp(70px, 18vh, 130px); }
 .ckh span.ck-final[hidden] { display: none; }
 /* 약속 단추 · 담기 */
-.ckh-ok { background: linear-gradient(#8fd7a4, #3fb56a); box-shadow: 0 7px 0 #2a7f49; }
+.ckh-ok { border-color: #8fd7a4; }
 .ckh-tip { font-size: clamp(14px, 1.9vw, 18px); color: var(--ink-soft); text-align: center; max-width: 440px; line-height: 1.35; }
 /* 셈 물음(8세부터) */
 .ckh-q { font-size: clamp(18px, 2.2vw, 24px); }

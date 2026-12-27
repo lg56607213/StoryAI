@@ -9,7 +9,7 @@
   const HR = 22, SPEED = 340, CELL = 40, HERO_H = 150, TILE = 512, REACH = 120;
   const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   let FONT = 'sans-serif';
-  let cv, c, W = 0, H = 0, dpr = 1, scale = 1, hooks = {};
+  let cv, c, W = 0, H = 0, dpr = 1, scale = 1, base = 1, closeOn = false, hooks = {};
   let on = false, raf = 0, last = 0, T = 0;
 
   const S = {
@@ -342,8 +342,16 @@
     if (!cv.clientWidth || !cv.clientHeight) return;
     W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    scale = Math.max(Math.sqrt((W * H) / (1320 * 800)), W / S.area.w, H / S.area.h);
+    base = Math.max(Math.sqrt((W * H) / (1320 * 800)), W / S.area.w, H / S.area.h);
+    scale = closeOn ? closeUp() : base;
     centerCam(true);
+  }
+  // 손으로 하는 장면(buddy.js)에서는 둘을 크게 비춘다 — 작은 전화기에서도 손가락으로 집을 수 있게
+  const closeUp = () => Math.max(base, Math.min(W / 640, H / 420));
+  function zoomStep() {
+    const to = closeOn ? closeUp() : base;
+    if (Math.abs(scale - to) < 0.004) { scale = to; return; }
+    scale += (to - scale) * 0.14; centerCam(true);
   }
   function centerCam(snap) {
     const vw = W / scale, vh = H / scale, a = S.area, h = S.hero;
@@ -379,7 +387,7 @@
     if (h.cheer > 0) h.cheer -= dt;
     // 도구를 쓰는 동안은 서 있는다
     if (S.ride) S.ride.t += dt;
-    if (S.tool) { S.tool.t += dt; if (S.tool.t >= S.tool.dur) { const t = S.tool; S.tool = null; S.busy = false; if (t.done) t.done(); } }
+    if (S.tool) { S.tool.t = Math.min(S.tool.t + dt * (S.tool.bare ? 1.6 : 1), S.tool.cap); if (S.tool.t >= S.tool.dur) { const t = S.tool; toolEnd(); S.tool = null; S.busy = false; if (t.done) t.done(); } }
     let mx = 0, my = 0;
     if (!S.busy) {
       if (S.keys.l) mx -= 1; if (S.keys.r) mx += 1; if (S.keys.u) my -= 1; if (S.keys.d) my += 1;
@@ -456,6 +464,7 @@
       if (e.fxk === 'smoke') S.parts.push({ x: e.x + (e.fxx || 0), y: e.y - e.h * 0.95, vx: 8 + Math.random() * 14, vy: -34, g: 0, life: 0, max: 2.2, color: 'rgba(255,255,255,.55)', size: 12, dust: 1, grow: 14 });
       else S.parts.push({ x: e.x + (Math.random() - 0.5) * 20, y: e.y - e.h * 0.72, vx: (Math.random() - 0.5) * 90, vy: -150 - Math.random() * 60, g: 520, life: 0, max: 0.7, color: 'rgba(210,240,255,.9)', size: 4 });
     });
+    if (scale !== (closeOn ? closeUp() : base)) zoomStep();
     centerCam(false);
   }
 
@@ -570,11 +579,12 @@
     if (t) {
       const side = h.dir === 'left' ? -1 : 1, k = t.t / t.dur, sw = Math.sin(k * Math.PI * (t.swings || 3)) * (t.amp == null ? 0.7 : t.amp);
       const tx = h.x + side * 50, ty = y - 48, tim = pic(t.src);
+      const go = !t.bare || t.t < t.cap; // 손을 쉬는 동안에는 도구가 아이 손가락 쪽에 있다
       c.save(); c.translate(tx, ty); c.rotate(side * (0.3 + sw)); if (side < 0) c.scale(-1, 1);
-      if (tim) { const tw = tim.naturalWidth * (t.h / tim.naturalHeight); c.drawImage(tim, -tw / 2, -t.h * 0.75, tw, t.h); } else { c.font = `${t.h * 0.8}px ${EMOJI}`; c.textAlign = 'center'; c.fillText(t.emoji || '🔧', 0, 0); }
+      if (!go) { /* 쉬는 중 */ } else if (tim) { const tw = tim.naturalWidth * (t.h / tim.naturalHeight); c.drawImage(tim, -tw / 2, -t.h * 0.75, tw, t.h); } else { c.font = `${t.h * 0.8}px ${EMOJI}`; c.textAlign = 'center'; c.fillText(t.emoji || '🔧', 0, 0); }
       c.restore();
-      if (t.drops && Math.random() < 0.5) S.parts.push({ x: tx + side * 34, y: ty + 4, vx: side * (20 + Math.random() * 50), vy: 40, g: 500, life: 0, max: 0.5, color: 'rgba(120,200,255,.9)', size: 4 });
-      if (t.dig && Math.random() < 0.25) S.parts.push({ x: tx + side * 26, y: h.y - 4, vx: (Math.random() - 0.5) * 120, vy: -120, g: 500, life: 0, max: 0.4, color: '#8a6238', size: 5 });
+      if (go && t.drops && Math.random() < 0.5) S.parts.push({ x: tx + side * 34, y: ty + 4, vx: side * (20 + Math.random() * 50), vy: 40, g: 500, life: 0, max: 0.5, color: 'rgba(120,200,255,.9)', size: 4 });
+      if (go && t.dig && Math.random() < 0.25) S.parts.push({ x: tx + side * 26, y: h.y - 4, vx: (Math.random() - 0.5) * 120, vy: -120, g: 500, life: 0, max: 0.4, color: '#8a6238', size: 5 });
     } else if (carry) {
       const side = h.dir === 'left' ? -1 : 1, cim = pic(carry.src);
       if (h.dir !== 'up') { if (cim) sprite(cim, h.x + side * (carry.dx == null ? 44 : carry.dx), y - (carry.dy == null ? 30 : carry.dy), carry.h || 46, false); else emoji('🧺', h.x + side * 44, y - 30, 44); }
@@ -832,6 +842,7 @@
     S.area = area; prep(area);
     S.ents = norm(ents);
     rebuild();
+    toolEnd();
     const h = S.hero;
     h.x = x; h.y = y; h.moving = false; h.stuck = 0; h.cheer = 0; h.dir = 'down';
     S.pal.x = x - 60; S.pal.y = y + 10; S.pal.ctl = null; S.pal.pose = null;
@@ -854,8 +865,31 @@
     if (on) { last = performance.now(); requestAnimationFrame(() => { fit(); raf = requestAnimationFrame(frame); }); }
     else { S.keys = {}; S.stick = null; S.ptr = null; }
   }
-  /** 도구를 쓰는 모습(괭이질·물 주기…) — 끝나면 done */
-  function tool(o) { S.busy = true; S.path = null; S.goal = null; S.tool = Object.assign({ t: 0, dur: 1, h: 70 }, o); }
+  // ── 도구 쓰기(괭이질·물 주기·줍기…): 저절로 하지 않고 아이가 손으로 한 번 할 때마다 그만큼 움직인다(touch.js). 다 하면 done ──
+  // 몸짓은 o.hand 로 정한다. 없으면 하는 일의 글(o.tip)이나 도구 모양에서 고른다:
+  //   dig 아래로 파기 · pour 기울여 흔들기 · pick 땅에서 주워 바구니로 · put 땅에 내려놓기 · wear 몸에 걸치기 · lift 위로 들기 · pull 옆으로 당기기 · net 휙 휘두르기 · rub 쓱쓱 · look 돋보기로 보기
+  const HANDTIP = { dig: '땅을 아래로 콕콕 파요', pour: '잡고 살살 흔들어 뿌려요', pick: '잡아서 나에게 담아요', put: '잡아서 땅에 놓아요', wear: '잡아서 몸에 입혀요', lift: '위로 번쩍 들어요', pull: '옆으로 쭉 당겨요', net: '휙 휘둘러요', rub: '쓱쓱 문질러요', look: '가까이 대고 살펴봐요' };
+  const HANDOF = [[/입기|두르기|쓰기/, 'wear'], [/찾기|사기|줍기|담기/, 'pick'], [/세우기|쌓기|긷기|들기/, 'lift'], [/살펴|지켜|보기/, 'look'], [/뿌려/, 'pour'], [/버리기|놓기|심기/, 'put'], [/캐기|파기|뽑기/, 'dig'], [/열기|돌아가기/, 'pull']];
+  let toolHands = null, toolZoom = false;
+  function toolEnd() { if (cv && cv.parentNode) cv.parentNode.classList.remove('by-hand'); if (toolHands) { toolHands.stop(); toolHands = null; } if (toolZoom) { toolZoom = false; closeOn = false; } }
+  function handTool(o) {
+    const H = window.Hands, host = cv && cv.parentNode; if (!H || !host) return false;
+    const words = (o.tip || '').split(' '), h = S.hero, side = h.dir === 'left' ? -1 : 1;
+    const kind = o.hand || (HANDOF.find((x) => x[0].test(o.tip || '')) || [0, o.dig ? 'dig' : o.drops ? 'pour' : 'put'])[1];
+    const n = o.n || { dig: 3, lift: 2, pull: 2, wear: 1, look: 1, put: 1 }[kind] || 2;
+    const at = (x, y, r) => { const b = cv.getBoundingClientRect(); return { x: b.left + (x - S.cam.x) * scale, y: b.top + (y - S.cam.y) * scale, r: r * scale }; };
+    const me = () => at(h.x, h.y - 62, 56), land = () => at(h.x + side * 104, h.y - 26, 56), hand = () => at(h.x - side * 110, h.y - 70, 50);
+    const emo = o.tip && !o.src ? words[0] : o.emoji || '🤲', html = o.src ? H.img(o.src) : H.emo(emo);
+    const G = H.kit({ item: () => ({ html, size: 84 }), spot: (q) => q });
+    const g = { dig: () => Object.assign(G.swipe('down', land, { need: 56 }), { item: { html, size: 84 }, at: land }), pour: () => G.shake(land, 1, { at: hand, bits: o.drops || /[💧🪣]/u.test(emo) ? ['💧'] : ['✨'] }), pick: () => G.drag(1, me, { from: land }), put: () => G.drag(1, land, { from: hand }), wear: () => G.drag(1, me, { from: land }),
+      lift: () => Object.assign(G.swipe('up', land, { need: 56 }), { item: { html, size: 84 }, at: land }), pull: () => G.swipe('h', land, { need: 60 }), net: () => Object.assign(G.swipe('any', land, { need: 70 }), { item: { html, size: 90 }, at: land }), rub: () => G.rub(o.on === 'me' ? me : land, 1, { at: hand, bits: ['🫧', '✨'] }), look: () => G.drag(1, land, { from: hand, dwell: 500 }) }[kind]();
+    S.tool.cap = 0; S.tool.bare = 1; host.classList.add('by-hand'); // 손으로 하는 동안 위쪽 단추와 말풍선을 치운다
+    if (!closeOn) { closeOn = true; toolZoom = true; }
+    const mine = S.tool;
+    toolHands = H.start({ host, bar: 1, n, tip: o.tip || `${emo === '🤲' ? '👆' : o.emoji || emo} ${HANDTIP[kind]}`, g, sfx: hooks.sfx || (() => {}), step: (i) => { mine.cap = (mine.dur * (i + 1)) / n; return new Promise((res) => setTimeout(res, 160)); }, done: () => { mine.cap = mine.dur; } });
+    return true;
+  }
+  function tool(o) { toolEnd(); S.busy = true; S.path = null; S.goal = null; S.tool = Object.assign({ t: 0, dur: 1, h: 70, cap: 1e9 }, o); if (!o.auto) handTool(o); }
   /** 다른 곳으로: 화면이 밝아졌다가 fn 이 새 곳을 연다 */
   function fadeOut(fn) { S.busy = true; S.fadeTo = 1; S.after = fn; }
   /** 놀이 기구에 탄다: pose(t) 가 그때그때의 자리 {x,y,rot,dir,z,air} 를 알려 준다. 내리면 off(x, y) */
@@ -873,7 +907,7 @@
     hero: () => S.hero, pos: () => (S.area ? { area: S.area.id, x: Math.round(S.hero.x), y: Math.round(S.hero.y) } : null),
     get busy() { return S.busy; }, set busy(v) { S.busy = !!v; },
     get on() { return on; },
-    toWorld: (px, py) => toWorld(px, py), camAt: (x, y) => { S.camFree = x == null ? null : { x, y }; }, palStay: (o) => { S.pal.stay = o || null; }, palCtl: (f) => { S.pal.ctl = f || null; if (!f) S.pal.pose = null; }, view: () => ({ scale, W, H, cx: S.cam.x, cy: S.cam.y }),
+    closer: (v) => { closeOn = !!v; }, toWorld: (px, py) => toWorld(px, py), camAt: (x, y) => { S.camFree = x == null ? null : { x, y }; }, palStay: (o) => { S.pal.stay = o || null; }, palCtl: (f) => { S.pal.ctl = f || null; if (!f) S.pal.pose = null; }, view: () => ({ scale, W, H, cx: S.cam.x, cy: S.cam.y }),
     _s: S, _tap: tap, _findPath: findPath, _blocked: blocked, _view: () => ({ scale, W, H, dpr }),
   };
 })();

@@ -261,18 +261,21 @@
   const GOAL = 20;
   function yutGame() {
     let pos = 0, n = 0, last = null, sticks = [0, 0, 0, 0];
-    const draw = () => {
+    const draw = (fly) => {
       const done = pos >= GOAL;
-      C.overlay(`<h2>🎲 윷놀이</h2><div class="hn-yut">${sticks.map((f) => `<i class="${f ? 'flat' : 'round'}"></i>`).join('')}</div><p class="hn-yutr">${last ? `<b>${last[0]}</b>! ${last[1]}처럼 ${last[2]}칸 가요.${last[2] >= 4 ? ' 한 번 더 던져요!' : ''}` : '윷가락 네 개를 던져 봐요.'}</p><div class="hn-track"><i class="hn-horse" style="left:${Math.min(100, (pos / GOAL) * 100)}%">🐎</i><span>출발</span><span>🏠 집</span></div><div class="vl-row center">${done ? '<button class="big-btn go" data-ydone>다 왔어요! ▶</button>' : '<button class="big-btn go" data-ythrow>🎲 윷 던지기</button>'}</div><p class="vl-sub">평평한 면이 하나면 도, 둘이면 개, 셋이면 걸, 넷이면 윷, 하나도 없으면 모예요.</p>`, (e) => {
-        if (e.target.closest('[data-ydone]')) { C.sfx('tap'); return yutQuiz(); }
-        if (!e.target.closest('[data-ythrow]')) return;
-        n++;
-        sticks = [0, 1, 2, 3].map(() => (Math.random() < 0.5 ? 1 : 0));
-        if (n >= 9 && pos + 5 < GOAL) sticks = [0, 0, 0, 0]; // 너무 오래 걸리지 않게
-        const flat = sticks.reduce((a, b) => a + b, 0); last = YUT[flat]; pos += last[2];
-        C.sfx(last[2] >= 4 ? 'magic' : 'pop'); draw();
-        C.say(`${last[0]}! ${last[1]}처럼 ${last[2]}칸 가요.`);
-      });
+      C.overlay(`<h2>🎲 윷놀이</h2><div class="hn-yut${fly ? ' fly' : ''}">${sticks.map((f) => `<i class="${f ? 'flat' : 'round'}"></i>`).join('')}</div><p class="hn-yutr">${last ? `<b>${last[0]}</b>! ${last[1]}처럼 ${last[2]}칸 가요.${last[2] >= 4 ? ' 한 번 더 던져요!' : ''}` : '윷가락 네 개를 던져 봐요.'}</p><div class="hn-track"><i class="hn-horse" style="left:${Math.min(100, (pos / GOAL) * 100)}%">🐎</i><span>출발</span><span>🏠 집</span></div><div class="vl-row center">${done ? '<button class="big-btn go" data-ydone>다 왔어요! ▶</button>' : '<span class="hands-tip"><i>👆</i><b>윷가락을 잡아 위로 휙 던져요</b></span>'}</div><p class="vl-sub">평평한 면이 하나면 도, 둘이면 개, 셋이면 걸, 넷이면 윷, 하나도 없으면 모예요.</p>`, (e) => { if (e.target.closest('[data-ydone]')) { C.sfx('tap'); yutQuiz(); } });
+      if (done) return;
+      const H = window.Hands, box = document.querySelector('#town .hn-yut'), G = H.kit({ item: () => ({ html: '<span class="hn-hand"><i></i><i></i><i></i><i></i></span>', size: 96, show: (on) => { box.style.opacity = on ? 1 : 0; } }), spot: (q) => q });
+      const at = () => H.zone(box, 0.5, 0.5, 0.6), up = () => { const p = at(); return { x: p.x, y: p.y - 110, r: 60 }; };
+      H.start({ host: box.parentNode, n: 1, tip: '윷가락을 잡아 위로 던져요', g: G.flick(1, up, { at }), sfx: (k) => C.sfx(k), done: () => { if (box.isConnected) toss(); } });
+    };
+    const toss = () => {
+      n++;
+      sticks = [0, 1, 2, 3].map(() => (Math.random() < 0.5 ? 1 : 0));
+      if (n >= 9 && pos + 5 < GOAL) sticks = [0, 0, 0, 0]; // 너무 오래 걸리지 않게
+      const flat = sticks.reduce((x, y) => x + y, 0); last = YUT[flat]; pos += last[2];
+      C.sfx('whoosh'); draw(1);
+      C.later(620, () => { C.sfx(last[2] >= 4 ? 'magic' : 'pop'); C.say(`${last[0]}! ${last[1]}처럼 ${last[2]}칸 가요.`); });
     };
     draw();
     C.later(300, () => C.say('윷가락 네 개를 던져 봐요. 평평한 면이 몇 개 나오는지 세어요.'));
@@ -283,26 +286,30 @@
         : { ask: '"걸"이 나오면 몇 칸 갈까요?', opts: [['3️⃣', '세 칸(양)'], ['1️⃣', '한 칸(돼지)'], ['5️⃣', '다섯 칸(말)']], why: '도는 돼지 1칸, 개는 개 2칸, 걸은 양 3칸, 윷은 소 4칸, 모는 말 5칸이에요.' };
     quiz(PEOPLE.grandma, '🎲 윷놀이', Q).then((r) => { if (r.skip) return; stat('eco', r.miss); gameDone('yut', '윷놀이를 마쳤어요! 설날에 온 가족이 편을 나눠 하던 놀이예요.'); });
   }
-  // 때 맞춰 누르기(제기 · 투호 · 팽이): 움직이는 표시가 초록 칸에 있을 때 누른다. 놓쳐도 다시 하면 된다.
+  // 제기 · 투호 · 팽이: 손으로 직접 한다(touch.js). 제기는 위로 차올리고, 화살은 항아리로 던지고, 팽이는 팽이채로 옆을 친다.
   const TIMING = {
-    jegi: { title: '🪶 제기차기', emoji: '🪶', goal: 5, speed: 1.0, zone: [38, 62], btn: '🦶 차기', hit: '톡! 제기가 높이 올랐어요.', miss: '앗, 떨어졌어요. 다시 차 봐요!', unit: '번 찼어요', tip: '제기가 발 높이(초록 칸)에 올 때 차요.', end: '제기를 다섯 번 찼어요! 옛날 아이들은 엽전에 한지를 달아 제기를 직접 만들었어요.' },
-    tuho: { title: '🏺 투호', emoji: '🏹', goal: 3, speed: 0.7, zone: [40, 60], btn: '🎯 던지기', hit: '쏙! 화살이 항아리에 들어갔어요.', miss: '아깝다! 다시 겨눠 봐요.', unit: '개 넣었어요', tip: '화살이 항아리 위(초록 칸)에 올 때 던져요.', end: '화살 세 개를 항아리에 넣었어요! 투호는 궁궐과 양반집에서 하던 놀이예요. 마음을 차분히 모아야 잘 들어가요.' },
-    top: { title: '🪀 팽이치기', emoji: '🪀', goal: 5, speed: 1.2, zone: [35, 65], btn: '🪢 팽이채 치기', hit: '휙! 팽이가 다시 힘차게 돌아요.', miss: '아직 일러요. 팽이가 느려질 때(초록 칸) 쳐요.', unit: '번 쳤어요', tip: '팽이가 느려질 때(초록 칸) 팽이채로 쳐요.', end: '팽이를 오래오래 돌렸어요! 겨울에는 꽁꽁 언 논이나 얼음 위에서 팽이를 쳤어요.' },
+    jegi: { title: '🪶 제기차기', goal: 5, say: '제기를 위로 차올려요.', tip: '🦶 제기를 위로 쓱 차올려요', hit: '톡! 제기가 높이 올랐어요.', unit: '번 찼어요', g: (G, at) => G.swipe('up', at('.hn-it'), { need: 50 }), end: '제기를 다섯 번 찼어요! 옛날 아이들은 엽전에 한지를 달아 제기를 직접 만들었어요.' },
+    tuho: { title: '🏺 투호', goal: 3, say: '화살을 잡아 항아리로 던져요.', tip: '🏹 화살을 잡아 항아리로 휙 던져요', hit: '쏙! 화살이 항아리에 들어갔어요.', unit: '개 넣었어요', g: (G, at) => G.flick(1, at('.hn-pot', 0.1), { at: at('.hn-it') }), end: '화살 세 개를 항아리에 넣었어요! 투호는 궁궐과 양반집에서 하던 놀이예요. 마음을 차분히 모아야 잘 들어가요.' },
+    top: { title: '🪀 팽이치기', goal: 5, say: '팽이채로 팽이를 옆으로 쳐요.', tip: '🪢 팽이를 옆으로 쓱 쳐요', hit: '휙! 팽이가 다시 힘차게 돌아요.', unit: '번 쳤어요', g: (G, at) => G.swipe('h', at('.hn-it'), { need: 60 }), end: '팽이를 오래오래 돌렸어요! 겨울에는 꽁꽁 언 논이나 얼음 위에서 팽이를 쳤어요.' },
   };
+  const ARROW = '<svg class="hn-arrow" viewBox="0 0 100 24"><path d="M12 12H92" stroke="#a8733d" stroke-width="6" stroke-linecap="round"/><path d="M4 3 24 12 4 21ZM18 3 38 12 18 21Z" fill="#e5484d"/><circle cx="93" cy="12" r="6" fill="#6e4520"/></svg>';
   function timing(k) {
-    const G = TIMING[k]; let hit = 0, t0 = performance.now(), raf = 0, busy = false;
-    const pos = () => { const p = ((performance.now() - t0) / 1000) * G.speed * 0.9 % 2; return (p < 1 ? p : 2 - p) * 100; };
-    C.overlay(`<h2>${G.title}</h2><div class="hn-meter" data-in="0"><span class="hn-zone" style="left:${G.zone[0]}%;width:${G.zone[1] - G.zone[0]}%"></span><i class="hn-mark">${G.emoji}</i></div><p class="hn-cnt"><b>0</b> / ${G.goal} ${G.unit}</p><p class="vl-sub hn-msg">${G.tip}</p><div class="vl-row center"><button class="big-btn go" data-tm>${G.btn}</button></div>`, (e) => {
-      if (!e.target.closest('[data-tm]') || busy) return;
-      const p = pos(), ok = p >= G.zone[0] && p <= G.zone[1], msg = document.querySelector('#town .hn-msg');
-      if (ok) { hit++; C.sfx('good'); if (msg) msg.textContent = G.hit; const c = document.querySelector('#town .hn-cnt b'); if (c) c.textContent = hit; }
-      else { C.sfx('nope'); if (msg) msg.textContent = G.miss; }
-      if (hit >= G.goal) { busy = true; cancelAnimationFrame(raf); C.later(700, () => timingQuiz(k)); }
-    });
-    const mark = document.querySelector('#town .hn-mark'), meter = document.querySelector('#town .hn-meter');
-    const loop = () => { if (!mark || !mark.isConnected) return; const p = pos(); mark.style.left = `${p}%`; meter.dataset.in = p >= G.zone[0] + 2 && p <= G.zone[1] - 2 ? '1' : '0'; raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    C.later(300, () => C.say(G.tip));
+    const T0 = TIMING[k], H = window.Hands, it = k === 'jegi' ? C.pic('item_hn_jegi', '🪶') : k === 'top' ? C.pic('item_hn_top', '🪀') : ARROW;
+    C.overlay(`<h2>${T0.title}</h2><div class="hn-play ${k}">${k === 'jegi' ? '<u>🦶</u>' : k === 'tuho' ? '<span class="hn-pot"><em></em><b>🏺</b></span>' : ''}<i class="hn-it">${it}</i></div><p class="hn-cnt"><b>0</b> / ${T0.goal} ${T0.unit}</p><p class="vl-sub hn-msg">${T0.tip}</p>`);
+    const box = document.querySelector('#town .hn-play'), el = box.querySelector('.hn-it');
+    const at = (q, fy) => () => H.zone(box.querySelector(q), 0.5, fy == null ? 0.5 : fy, 0.6);
+    const G = H.kit({ item: () => ({ html: ARROW, size: 96, show: (on) => { el.style.opacity = on ? 1 : 0; } }), spot: (q) => q });
+    H.start({ host: box, n: T0.goal, tip: T0.tip, g: () => T0.g(G, at), sfx: (x) => C.sfx(x),
+      step: (i) => new Promise((res) => { // 차올리거나 던진 것이 닿은 뒤에 센다
+        el.classList.add('go'); C.sfx('whoosh');
+        C.later(k === 'jegi' ? 900 : 620, () => {
+          if (!box.isConnected) return;
+          el.classList.remove('go'); C.sfx('good');
+          if (k === 'tuho') box.querySelector('.hn-pot em').insertAdjacentHTML('beforeend', `<s style="--i:${i - 1}">${ARROW}</s>`);
+          document.querySelector('#town .hn-cnt b').textContent = i + 1; document.querySelector('#town .hn-msg').textContent = T0.hit; res();
+        });
+      }), done: () => C.later(700, () => { if (box.isConnected) timingQuiz(k); }) });
+    C.later(300, () => C.say(T0.say));
   }
   function timingQuiz(k) {
     const G = TIMING[k];
@@ -430,7 +437,7 @@
     [M_HANBOK, M_BOW, M_SALT, M_SAUCE, M_INK, M_SEBAE, M_BUREOM, M_SONG].concat(Object.values(TTEOK).map((x) => x.M)).forEach((m) => m.steps.forEach((x) => out.push(x)));
     ITEMS.forEach((x) => out.push(x.tip, x.name));
     YUT.forEach((y) => out.push(`${y[0]}! ${y[1]}처럼 ${y[2]}칸 가요.`));
-    Object.values(TIMING).forEach((G) => out.push(G.hit, G.miss, G.tip, G.end));
+    Object.values(TIMING).forEach((G) => out.push(G.hit, G.say, G.end));
     Object.values(TTEOK).forEach((T0) => out.push(`오늘은 ${T0.name}${bat(T0.name) ? '을' : '를'} 만들어요. 떡은 철마다 다르게 만들어 먹었어요.`, `${T0.name}${bat(T0.name) ? '을' : '를'} 만들었어요. 옛날에는 좋은 날 떡을 해서 이웃과 나눠 먹었어요.`, `전통 마을에 왔어요! 한복 입기, ${T0.name} 만들기, 김장, 전통 놀이, 서예, 명절을 해 볼 수 있어요.`));
     Object.values(CHARS).forEach((ch) => out.push(`"${ch.c}" 자를 숫자 차례대로 따라 써요.`, `"${ch.c}(${ch.name})" 자를 바르게 썼어요. 쓴 작품은 박물관 전통 문화 칸에 걸려요.`));
     Object.values(FEST).forEach((F) => out.push(`다가오는 명절은 ${F.name}이에요. 어떤 명절을 보내 볼까요?`));

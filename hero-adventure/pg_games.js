@@ -12,11 +12,11 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const VW = 1280, VH = 720;
   const SAY = {
-    swingTip: '표시가 초록 구역에 올 때 발 구르기를 눌러요!', swingNice: '딱 좋아! 더 높이!', swingHi: '와, 하늘까지 닿을 것 같아요!', swingFriends: '이번에는 친구들 차례예요. 응원해 줘요!',
+    swingTip: '그네가 가는 쪽으로 손가락을 쓱 밀어요!', swingNice: '딱 좋아! 더 높이!', swingHi: '와, 하늘까지 닿을 것 같아요!', swingFriends: '이번에는 친구들 차례예요. 응원해 줘요!',
     swingRoof: '지붕만큼 올라갔어요!', swingTree: '나무만큼 올라갔어요!', swingCloud: '구름만큼 올라갔어요!', swingRainbow: '무지개까지 올라갔어요!',
     tagCount: '하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열! 다 숨었니?', tagSeek: '친구들이 숨었어요. 수상한 곳을 눌러서 찾아봐요!', tagNone: '여긴 없네?', tagAll: '친구들을 다 찾았어요!', tagTime: '시간이 다 됐어요. 숨은 친구가 나와요!',
-    tagHide: '이번엔 내가 숨을 차례예요. 숨을 곳을 골라요!', tagSeeker: '술래가 찾으러 와요. 숨을 죽여요!', tagFound: '들켰다! 얼른 기둥으로 달려요! 화면을 빠르게 톡톡!', tagSafe: '세이프! 기둥에 먼저 닿았어요!', tagCaught: '잡혔다! 그래도 재미있었어요!', tagHidden: '끝까지 못 찾았어요! 숨기 왕이에요!',
-    jumpTip: '단추를 누르고 있으면 달려요. 발판 위에서 손을 떼요!', jumpFoul: '발판을 지나쳤어요. 한 번 더!', jumpGood: '멋지게 뛰었어요!', jumpFriends: '친구들도 차례로 뛰어요.',
+    tagHide: '이번엔 내가 숨을 차례예요. 숨을 곳을 골라요!', tagSeeker: '술래가 찾으러 와요. 숨을 죽여요!', tagFound: '들켰다! 얼른 기둥으로 달려요! 손가락으로 땅을 쓱쓱 밀어요!', tagSafe: '세이프! 기둥에 먼저 닿았어요!', tagCaught: '잡혔다! 그래도 재미있었어요!', tagHidden: '끝까지 못 찾았어요! 숨기 왕이에요!',
+    jumpTip: '나를 잡고 앞으로 끌면 달려요. 흰 발판에서 손을 떼요!', jumpFoul: '발판을 지나쳤어요. 한 번 더!', jumpGood: '멋지게 뛰었어요!', jumpFriends: '친구들도 차례로 뛰어요.',
     marTip: '내 구슬을 끌었다가 놓으면 튕겨 나가요. 가운데 구슬을 밖으로 밀어내요!', marGot: '구슬을 땄어요!', marFriends: '이번엔 친구들 차례예요.', marShare: '초코가 구슬을 하나도 못 땄어요. 어떻게 할까요?', marShared: '초코에게 구슬을 나눠 줬어요. 초코가 활짝 웃어요!', marLater: '괜찮아요. 다음에 나눠 줘도 돼요.',
     myTurn: '내 차례예요!', ready: '준비!', go: '시작!',
     stickTip: '가운데 막대가 쓰러지지 않게, 모래를 손가락으로 내 쪽으로 끌어와요!', stickMine: '내 차례예요! 모래를 끌어와요.', stickCareful: '막대가 흔들흔들해요. 아주 조금만 살살 가져와요!', stickPull: '모래를 아래로 쭉 끌어와요.',
@@ -57,16 +57,17 @@
   const LEVELS = [[0.3, '지붕', 'swingRoof', '🏠'], [0.55, '나무', 'swingTree', '🌳'], [0.8, '구름', 'swingCloud', '☁️'], [1.0, '무지개', 'swingRainbow', '🌈']];
   const levelOf = (a) => { let l = null; LEVELS.forEach((x) => { if (a >= x[0]) l = x; }); return l; };
   function swing() {
-    K().play({ id: 'swing2', name: '그네 높이 타기', icon: '🪢', bg: '#cdebff', steps: ['그네가 뒤로 갔다가 돌아올 때 표시가 초록 구역에 와요', '그때 발 구르기를 눌러요. 딱 맞으면 더 높이!', '여덟 번 구르면 얼마나 높이 갔는지 봐요'], run: (S) => {
+    K().play({ id: 'swing2', name: '그네 높이 타기', icon: '🪢', bg: '#cdebff', steps: ['그네가 앞으로 가면 앞으로, 뒤로 가면 뒤로 쓱 밀어요', '그네가 가는 쪽과 맞으면 더 높이 올라가요!', '여덟 번 구르면 얼마나 높이 갔는지 봐요'], run: (S) => {
       const st = { amp: 0.12, ph: 0, n: 0, judged: [], rider: 'me', who: 0, results: {}, best: null, stage: 'me', fly: 0 };
       const ORDER = ['me'].concat(S.friends.slice(0, 2)); S.dbg = st;
-      const PERIOD = 2.6, zone = [0.55, 0.76];
-      const pos = () => (st.ph % 1);
+      const PERIOD = 2.6;
+      const vel = () => Math.cos(st.ph * TAU); // 그네가 가는 쪽과 빠르기(-1 왼쪽 ~ 1 오른쪽)
       S.turns(ORDER, 'me');
       S.tip(SAY.swingTip);
-      const pump = () => {
+      /** 손가락으로 쓱 민 쪽(dir)이 그네가 가는 쪽과 맞으면 높이 올라간다 */
+      const pump = (dir) => {
         if (st.stage !== 'me' || st.n >= 8 || S.done) return;
-        const j = K().judge(pos(), zone);
+        const v = vel(), j = v * dir > 0 ? (Math.abs(v) > 0.35 ? 2 : 1) : Math.abs(v) < 0.35 ? 1 : 0;
         st.n++; st.judged.push(j);
         st.amp = clamp(st.amp + [-0.01, 0.085, 0.14][j], 0.1, 1.05);
         C.sfx(['pop', 'good', 'letter'][j]); K().flash(S, K().JUDGE[j][0], K().JUDGE[j][1]);
@@ -76,7 +77,6 @@
         S.meter(`높이 ${LEVELS.filter((l) => st.amp >= l[0]).map((l) => l[3]).join('') || '🌱'} · ${st.n}/8`);
         if (st.n >= 8) S.later(600, finishMine);
       };
-      S.button('🦵 발 구르기', pump);
       function finishMine() {
         const lv = levelOf(st.amp); st.results.me = lv ? lv[1] : '조금';
         C.sfx('win'); S.tip(lv ? SAY[lv[2]] : SAY.swingHi); S.bar('');
@@ -119,10 +119,12 @@
           K().draw(ctx, im, 0, 4, 150, { emoji: st.rider === 'me' ? '🧒' : '🐥', flip: ang < 0 }); ctx.restore();
           // 응원하는 친구들(오른쪽)
           ORDER.slice(1).concat(S.friends.slice(2, 4)).forEach((f, i) => { if (f === st.rider) return; const x = 1000 + i * 70, y = 560 + (i % 2) * 20, hop = f === S.friends[0] && Math.sin(S.t * 6) > 0.6 ? 8 : 0; K().shadow(ctx, x, y, 28); K().draw(ctx, K().palImg(f), x, y - hop, 110, { emoji: '🐥', flip: true }); });
-          if (st.stage === 'me' && st.n < 8) K().timingBar(ctx, 340, 64, 600, pos(), zone, '초록 구역에서 눌러요');
+          if (st.stage === 'me' && st.n < 8) { const d = vel() > 0 ? 1 : -1; if (Math.abs(vel()) > 0.35) K().text(ctx, d > 0 ? '▶▶' : '◀◀', px + d * 130, py - 60, 44, '#ff8a3d', 'center', 'rgba(255,255,255,.85)'); if (!st.n) K().hint(ctx, S.t, [[SX - 90, 470], [SX + 110, 470]]); }
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
-        down() { pump(); },
+        down(p) { st.dn = p; },
+        move(p) { if (!st.dn) return; const dx = p.x - st.dn.x; if (Math.abs(dx) > 90) { st.dn = null; pump(dx > 0 ? 1 : -1); } },
+        up() { st.dn = null; },
       });
     } });
   }
@@ -182,9 +184,9 @@
         st.round = 3; st.over = true; S.tip(SAY.tagHidden); S.later(2200, () => finish(true));
       }
       function dash() {
-        st.round = 2.7; st.dash = { n: 0, need: 10, t: 0, limit: 4.5, sx: st.me.x, sy: st.me.y }; S.tip(SAY.tagFound);
-        S.button('🏃 톡톡 달리기!', tapDash);
+        st.round = 2.7; st.dash = { n: 0, need: 10, t: 0, limit: 6, sx: st.me.x, sy: st.me.y }; S.tip(SAY.tagFound);
       }
+      /** 땅을 쓱쓱 민 만큼 달린다 */
       function tapDash() { const d = st.dash; if (!d || st.over) return; d.n++; C.sfx('step'); if (d.n >= d.need) { st.over = true; st.round = 3; S.bar(''); C.sfx('win'); S.tip(SAY.tagSafe); S.later(2000, () => finish(true, true)); } }
       function finish(safe, dashed) {
         const n = st.found.length, names = hiders.map((f) => K().pal(f).name).join(', ');
@@ -220,25 +222,26 @@
           if (st.seekAt) { K().shadow(ctx, st.seekAt.x, st.seekAt.y, 30); K().draw(ctx, K().palImg(seeker), st.seekAt.x, st.seekAt.y, 130, { emoji: '🦉' }); }
           if (st.round === 1) { const left = Math.max(0, Math.ceil(st.limit - st.t)); K().text(ctx, `⏱️ ${left}`, 1180, 70, 30, left <= 10 ? '#e5484d' : '#4a3826', 'center', 'rgba(255,255,255,.9)'); }
           if (st.round === 0) K().text(ctx, '눈 감고 열까지!', 640, 360, 48, '#fff', 'center', 'rgba(0,0,0,.25)');
-          if (st.dash) { const d = st.dash; K().powerBar(ctx, 390, 470, 500, 36, d.n / d.need, { label: `기둥까지 ${d.need - d.n}번!` }); const k = d.n / d.need; const x = d.sx + (640 - d.sx) * k, y = d.sy + (620 - d.sy) * k; K().draw(ctx, K().heroImg(), x, y, 150, { emoji: '🧒' }); }
+          if (st.dash) { const d = st.dash; K().powerBar(ctx, 390, 470, 500, 36, d.n / d.need, { label: '땅을 쓱쓱 밀어 달려요!' }); if (!d.n) K().hint(ctx, S.t, [[520, 560], [760, 560]], 1); const k = d.n / d.need; const x = d.sx + (640 - d.sx) * k, y = d.sy + (620 - d.sy) * k; K().draw(ctx, K().heroImg(), x, y, 150, { emoji: '🧒' }); }
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
         down(p) {
           if (st.round === 1 || st.round === 2) { let best = -1, bd = 1e9; HIDES.forEach((h, i) => { const d = Math.hypot(p.x - h[0], p.y - (h[1] + 20)); if (d < 140 && d < bd) { bd = d; best = i; } }); if (best < 0) return; C.sfx('tap'); if (st.round === 1) check(best); else hideAt(best); }
-          else if (st.dash) tapDash();
+          else if (st.dash) st.rub = { x: p.x, y: p.y, d: 0 };
         },
+        move(p) { const r = st.rub; if (!r || !st.dash) return; r.d += Math.hypot(p.x - r.x, p.y - r.y); r.x = p.x; r.y = p.y; while (r.d > 170) { r.d -= 170; tapDash(); } },
+        up() { st.rub = null; },
       });
     } });
   }
 
   // ── 3. 멀리뛰기 ───────────────────────────────────────────
-  // 단추를 누르고 있으면 달린다(힘이 찬다). 발판 위에서 손을 떼면 뛴다. 거리 = 1 + 힘×2 + 정확도×1.5 (m)
+  // 내 캐릭터를 손가락으로 잡고 앞으로 끌면 따라 달린다(빨리 끌수록 힘이 찬다). 발판 위에서 손을 떼면(또는 위로 튕기면) 뛴다. 거리 = 1 + 힘×2 + 정확도×1.5 (m)
   function longjump() {
-    K().play({ id: 'longjump', name: '멀리뛰기', icon: '🦘', bg: '#cdebff', steps: ['단추를 꾹 누르고 있으면 달려요. 힘이 차요', '흰 발판 위에 왔을 때 손을 떼요!', '친구들도 차례로 뛰어요. 깃발로 기록을 봐요'], run: (S) => {
+    K().play({ id: 'longjump', name: '멀리뛰기', icon: '🦘', bg: '#cdebff', steps: ['나를 손가락으로 잡고 앞으로 끌면 달려요', '흰 발판 위에 왔을 때 손을 떼면 뛰어요!', '친구들도 차례로 뛰어요. 깃발로 기록을 봐요'], run: (S) => {
       const ORDER = ['me'].concat(S.friends.slice(0, 4)), BOARD = 700, SAND = 760;
       const st = { who: 0, runner: 'me', x: 120, run: false, power: 0, fly: null, flags: {}, tries: 0, state: 'wait', land: 0 }; S.dbg = st;
       S.turns(ORDER, 'me'); S.tip(SAY.jumpTip);
-      const btn = S.hold('🏃 꾹 누르고 달리기', { down: () => { if (st.state !== 'wait' || st.runner !== 'me') return; st.state = 'run'; st.run = true; st.power = 0; st.x = 120; C.sfx('step'); S.tip(null); }, up: () => { if (st.state !== 'run' || st.runner !== 'me') return; release(); } });
       function release() {
         st.run = false;
         if (st.x > BOARD + 50) { st.state = 'foul'; C.sfx('nope'); K().flash(S, '파울!', '#e5484d'); S.tip(SAY.jumpFoul); st.tries++; return S.later(1500, () => { st.state = 'wait'; st.x = 120; }); }
@@ -269,13 +272,14 @@
         K().result(S, { icon: '🦘', title: `${mine}m 뛰었어요!`, sub: `파울 ${st.tries}번 · 친구 다섯이 차례로 뛰었어요`, say: SAY.jumpGood, record: { key: 'longjump', val: mine, unit: 'm' }, friends: ORDER.slice(1),
           scene: `${names.join(', ')}${K().josa(names[names.length - 1], '과', '와')} 멀리뛰기를 했어요. 발판을 딱 맞춰서 ${mine}m를 뛰었어요!`, again: () => longjump() });
       }
-      void btn;
       S.stage({
         update(dt) {
-          if (st.run) {
+          if (st.run && st.runner === 'me') { // 손가락을 따라 달린다. 빨리 끌수록 힘이 찬다
+            const v = clamp((st.fx - st.x) * 7, 0, 520); st.x += v * dt; st.power = clamp(st.power + dt * (v / 520) * 1.1, 0, 1); st.v = v;
+            if (st.x > BOARD + 120) release();
+          } else if (st.run) {
             st.power = clamp(st.power + dt / 1.7, 0, 1); st.x += (220 + st.power * 240) * dt;
             if (st.runner !== 'me' && st.auto && st.x >= st.auto.rel) { st.run = false; const acc = clamp(1 - Math.abs(st.x - BOARD) / 110, 0, 1); jump(+(1 + st.power * 2 * (0.6 + st.auto.sk * 0.4) + acc * 1.5).toFixed(1), acc); }
-            if (st.runner === 'me' && st.x > BOARD + 120) release();
           }
           if (st.fly) { const f = st.fly; f.t += dt; const k = Math.min(1, f.t / f.dur); st.x = f.x0 + f.dist * 115 * k; st.land = k; }
         },
@@ -289,12 +293,15 @@
           // 기다리는 친구들(왼쪽 위)
           ORDER.slice(1).forEach((f, i) => { if (f === st.runner) return; K().shadow(ctx, 60 + i * 60, 400, 22); K().draw(ctx, K().palImg(f), 60 + i * 60, 400, 84, { emoji: '🐥' }); });
           // 뛰는 사람
-          const im = st.runner === 'me' ? K().heroImg() : K().palImg(st.runner), fy = st.fly ? -Math.sin(st.land * PI) * (120 + st.fly.dist * 30) : 0, bob = st.run ? Math.abs(Math.sin(S.t * 18)) * 10 : 0;
+          const im = st.runner === 'me' ? K().heroImg() : K().palImg(st.runner), fy = st.fly ? -Math.sin(st.land * PI) * (120 + st.fly.dist * 30) : 0, bob = st.run && (st.runner !== 'me' || st.v > 40) ? Math.abs(Math.sin(S.t * 18)) * 10 : 0;
           K().shadow(ctx, st.x, 520, 36 + fy * 0.1, 0.18); K().draw(ctx, im, st.x, 520 + fy - bob, 160, { emoji: st.runner === 'me' ? '🧒' : '🐥', rot: st.fly ? 0.2 : 0 });
           if (st.state === 'run') K().powerBar(ctx, 340, 545, 600, 34, st.power, { label: st.runner === 'me' ? (st.x > BOARD - 90 && st.x < BOARD + 50 ? '지금 손을 떼요!' : '달려요…') : `${K().pal(st.runner).name} 차례` });
-          if (st.state === 'wait' && st.runner === 'me') K().text(ctx, '꾹 누르고 달려요 → 흰 발판에서 손 떼기', 640, 300, 22, '#4a3826', 'center', 'rgba(255,255,255,.85)');
+          if (st.state === 'wait' && st.runner === 'me') { K().text(ctx, '나를 잡고 끌어서 달려요. 흰 발판에서 손을 떼요!', 640, 300, 24, '#4a3826', 'center', 'rgba(255,255,255,.85)'); K().hint(ctx, S.t, [[st.x + 10, 470], [BOARD, 470]], 2.2); }
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
+        down(p) { if (st.state !== 'wait' || st.runner !== 'me' || S.done || Math.hypot(p.x - st.x, p.y - 440) > 170) return; st.state = 'run'; st.run = true; st.power = 0; st.v = 0; st.fx = p.x; st.grab = p.x - st.x; C.sfx('step'); S.tip(null); },
+        move(p) { if (st.run && st.runner === 'me') st.fx = p.x - st.grab + 20; },
+        up() { if (st.state !== 'run' || st.runner !== 'me') return; if (st.x < 360) { st.run = false; st.state = 'wait'; st.x = 120; return S.tip(SAY.jumpTip); } release(); }, // 달리다 만 것은 다시
       });
     } });
   }

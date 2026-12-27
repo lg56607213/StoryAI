@@ -15,7 +15,7 @@
   const SAY = {
     hi: '게임월드에 왔어요! 삐삐에게 가면 놀이 티켓을 알려 줘요.', pipiHi: '삐삐삐! 어서 와요! 여기는 게임월드예요. 별은 쓰지 않고, 놀이 티켓으로 인형을 뽑아요.',
     tkInfo: '놀이 티켓은 날마다 3장이에요. 놀이터나 운동센터에서 친구와 놀면 한 장씩 더 받아요. 하루 6장까지!', tkNone: '오늘 티켓을 다 썼어요. 놀이터나 운동센터에서 친구와 놀면 한 장 더 받아요!', tkUse: '티켓 한 장을 넣었어요!',
-    clawTip1: '단추를 꾹 누르면 집게가 옆으로 가요. 인형 위에서 손을 떼요!', clawTip2: '이번엔 안쪽으로 가요. 주황 그림자가 인형 한가운데에 오면 손을 떼요!', clawDrop: '집게가 내려가요…', clawGot: '뽑았다! 인형이 나오는 곳으로 떨어져요!', clawMiss: '아쉽다, 살짝 비켜 갔어요. 그림자를 인형 가운데에 맞춰 봐요.', clawBook: '인형 모음집에 들어갔어요!',
+    clawTip1: '집게를 손가락으로 끌어요. 주황 그림자가 인형 한가운데에 오면 손을 떼요!', clawDrop: '집게가 내려가요…', clawGot: '뽑았다! 인형이 나오는 곳으로 떨어져요!', clawMiss: '아쉽다, 살짝 비켜 갔어요. 그림자를 인형 가운데에 맞춰 봐요.', clawBook: '인형 모음집에 들어갔어요!',
     brickTip: '손가락을 좌우로 움직여 판을 옮겨요. 공을 튕겨서 벽돌을 깨요!', brickAll: '벽돌을 다 깼어요!', brickTime: '시간 끝! 많이 깼어요!', brickDrop: '공이 떨어졌어요. 부기가 던져 줘요!',
     danceTip: '내려오는 동그라미가 고리에 닿을 때 같은 색 발판을 눌러요!', danceStart: '음악 시작! 몸을 흔들어요!', danceEnd: '춤이 끝났어요! 모두 손뼉!', songAsk: '어떤 노래로 춤출까요? 하나 골라요!',
     brickWord: '노란 벽돌 속에 글자가 숨어 있어요. 다 깨면 낱말이 돼요!', brickWordDone: '낱말을 다 모았어요!', brickStone: '회색 돌 벽돌은 두 번 맞혀야 깨져요.',
@@ -89,21 +89,19 @@
   }
 
   // ── 1. 인형뽑기 ───────────────────────────────────────────
-  // 꾹 두 번: 옆으로 → 안쪽으로. 그림자가 인형 한가운데(±36)에 오면 반드시 잡힌다. 확률 없음. 티켓 한 장에 한 번
+  // 집게를 손가락으로 끌고 다닌다(옆 · 안쪽). 손을 떼면 내려간다. 그림자가 인형 한가운데(±36)에 오면 반드시 잡힌다. 확률 없음. 티켓 한 장에 한 번
   function claw() {
     if (!tkLeft()) { C.sfx('pop'); return C.tell(SAY.tkNone, PIPI.name); }
-    K().play({ id: 'claw', name: '인형뽑기', icon: '🧸', bg: '#e8dcff', intro: `티켓이 ${tkLeft()}장 있어! 인형 뽑으러 가자!`, steps: ['단추를 꾹 누르면 집게가 옆으로 가요. 인형 위에서 손을 떼요', '한 번 더 꾹 누르면 안쪽으로 가요. 그림자가 인형 한가운데에 오면 손을 떼요', '한가운데면 꼭 잡혀요! 뽑은 인형은 모음집에 모여요'], run: (S) => {
+    K().play({ id: 'claw', name: '인형뽑기', icon: '🧸', bg: '#e8dcff', intro: `티켓이 ${tkLeft()}장 있어! 인형 뽑으러 가자!`, steps: ['집게를 손가락으로 잡고 인형 위로 끌고 가요', '주황 그림자가 인형 한가운데에 오면 손을 떼요', '한가운데면 꼭 잡혀요! 뽑은 인형은 모음집에 모여요'], run: (S) => {
       const s = ar(); s.tk.used++; C.api.persist(); C.hud();
       const seed = C.hash(`${C.today()}|claw|${s.tk.used}`);
       const list = PLUSH.slice(); for (let i = list.length - 1; i > 0; i--) { const j = (seed + i * 97) % (i + 1); [list[i], list[j]] = [list[j], list[i]]; }
       const slots = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) slots.push({ x: 300 + c * 190, y: r ? 330 : 440, p: list[r * 4 + c] }); // 뒤 줄(y 330) · 앞 줄(y 440)
-      const st = { phase: 'x', cx: 150, cy: 470, hold: false, drop: 0, got: null, lift: 0, carry: false, done: false }; S.dbg = st;
+      const st = { phase: 'aim', cx: 210, cy: 470, to: null, moved: false, drop: 0, got: null, lift: 0, carry: false, done: false }; S.dbg = st;
       S.turns(['me'].concat(S.friends.slice(0, 2)), 'me'); S.tip(SAY.clawTip1); S.meter(`🎟️ 티켓 ${tkLeft()}`);
       S.later(1500, () => S.say(S.friends[0], fs('clawCheer', S.friends[0]), { ms: 2200 }));
-      const hold = (label) => S.hold(label, { down: () => { if (st.phase !== 'x' && st.phase !== 'y') return; st.hold = true; }, up: () => { if (!st.hold) return; st.hold = false; if (st.phase === 'x') { st.phase = 'y'; S.tip(SAY.clawTip2); hold('⬆️ 꾹 누르고 안쪽으로'); } else if (st.phase === 'y') dropNow(); } });
-      hold('➡️ 꾹 누르고 옆으로');
       function dropNow() {
-        st.phase = 'drop'; S.bar(''); S.tip(SAY.clawDrop, { silent: true }); C.sfx('pop');
+        st.phase = 'drop'; S.tip(SAY.clawDrop, { silent: true }); C.sfx('pop');
         const hit = slots.find((o) => Math.abs(o.x - st.cx) <= 36 && Math.abs(o.y - st.cy) <= 36);
         S.later(1300, () => { if (!S.alive) return; st.got = hit || null; st.phase = 'lift'; st.carry = !!hit; C.sfx(hit ? 'good' : 'nope'); if (hit) { K().flash(S, '잡았다!', '#ff8a3d'); S.say(S.friends[1], fs('clawGot', S.friends[1])); } else K().flash(S, '아쉽다!', '#9b876f'); });
         S.later(3400, () => { if (!S.alive) return; st.phase = 'end'; finish(hit); });
@@ -118,8 +116,9 @@
       const drawPlush = (ctx, p, x, y, h) => { if (p.pal) K().draw(ctx, K().palImg(p.pal), x, y, h, { emoji: '🧸' }); else K().draw(ctx, null, x, y + 10, h, { emoji: p.em }); };
       S.stage({
         update(dt) {
-          if (st.hold && st.phase === 'x') st.cx = Math.min(1060, st.cx + dt * 260);
-          if (st.hold && st.phase === 'y') st.cy = Math.max(300, st.cy - dt * 160);
+          if (st.to && st.phase === 'aim') { // 집게는 손가락을 천천히 따라온다(기계니까)
+            const dx = st.to.x - st.cx, dy = st.to.y - st.cy, d = Math.hypot(dx, dy), m = Math.min(d, 520 * dt); if (d > 1) { st.cx += (dx / d) * m; st.cy += (dy / d) * m; if (m > 1) st.moved = true; }
+          }
           if (st.phase === 'drop') st.drop = Math.min(1, st.drop + dt / 1.2);
           if (st.phase === 'lift') { st.drop = Math.max(0, st.drop - dt / 1.0); if (st.drop === 0 && st.carry) { st.cx = Math.max(120, st.cx - dt * 420); st.cy = Math.min(470, st.cy + dt * 200); if (st.cx <= 120) st.carry = false; } }
         },
@@ -145,8 +144,12 @@
           // 친구들이 유리 너머에서 본다
           S.friends.slice(0, 3).forEach((f, i) => K().draw(ctx, K().palImg(f), 1040 + i * 70, 700, 90 + (i === 1 ? 10 : 0), { emoji: '🐥' }));
           if (K().artImg('npc_pipi')) K().draw(ctx, K().artImg('npc_pipi'), 240, 700, 100); else K().draw(ctx, null, 240, 700, 90, { emoji: '🤖' });
+          if (st.phase === 'aim' && !st.to && !st.moved) K().hint(ctx, S.t, [[st.cx, st.cy], [slots[5].x, slots[5].y], [slots[2].x, slots[2].y]], 3);
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
+        down(p) { if (st.phase !== 'aim' || S.done) return; st.g = { x: p.x - st.cx, y: p.y - st.cy }; if (Math.hypot(st.g.x, st.g.y) > 260) st.g = { x: 0, y: 70 }; this.move(p); C.sfx('pop'); }, // 멀리서 짚으면 집게가 손가락 바로 위로 온다
+        move(p) { if (!st.g || st.phase !== 'aim') return; st.to = { x: K().clamp(p.x - st.g.x, 150, 1060), y: K().clamp(p.y - st.g.y, 300, 470) }; },
+        up() { if (!st.g) return; st.g = null; st.to = null; if (st.phase === 'aim' && st.moved && st.cx > 240) dropNow(); },
       });
     } });
   }

@@ -354,17 +354,44 @@
   const locked = (id) => (WP[id].door === 'clinic' && !C.hasBuilt('bridge') ? '다리를 고치면 갈 수 있어요' : '');
 
   // ── 손으로 하는 장면 ────────────────────────────────────────
+  // 차례마다 단추를 누르지 않고 그림 위에서 손으로 직접 한다(touch.js). 무엇을 어떻게 하는지는 차례 글에서 고른다:
+  // 신고 입고 넣는 것은 물건을 잡아 그림으로 가져가고, 닦고 씻는 것은 문지르고, 써는 것은 아래로 긋고, 드는 것은 위로 민다.
+  const THING = [[/도장/, '📅'], [/문단속/, '🔑'], [/장화|등산화|버선|꽃신/, '🥾'], [/바지/, '👖'], [/조끼|배자/, '🦺'], [/모자/, '🧢'], [/윗옷|저고리|설빔|한복|겉옷/, '👘'], [/헬멧|안전모/, '⛑️'], [/머리등/, '🔦'], [/장갑/, '🧤'], [/집게/, '🥢'], [/봉투 오른쪽/, '✉️'], [/자루|봉투|바구니/, '🧺'], [/호미/, '⛏️'], [/깃발/, '🚩'], [/호루라기/, '📣'], [/간식/, '🍎'], [/지도/, '🗺️'], [/호흡기/, '🤿'], [/호스/, '🚿'], [/요금/, '🪙'], [/표를/, '🎫'], [/우유갑/, '🥛'], [/플라스틱/, '🧴'], [/종이|신문/, '📄'], [/캔은/, '🥫'], [/음식물/, '🍌'], [/식판/, '🍱'], [/반찬/, '🥗'], [/의자|책상/, '🪑'], [/쓰레기|껍데기/, '🗑️'], [/사물함|창문/, '🪟'],
+    [/책/, '📕'], [/화분/, '🪴'], [/배추|겉잎/, '🥬'], [/고춧가루/, '🌶️'], [/쪽파|솔잎/, '🌿'], [/호두|깨 ·|소를|콩고물/, '🥜'], [/찹쌀|쌀가루|시루|밥/, '🍚'], [/떡/, '🍡'], [/달걀/, '🥚'], [/불을 끄고 접시/, '🍽️'], [/기름/, '🍶'], [/보자기/, '🧣'], [/청진기|가슴|등에서/, '🩺'], [/붓/, '🖌️'], [/화선지/, '📜'], [/줄자|재요/, '📏'], [/설계도/, '✏️'], [/벽을|주춧돌/, '🧱'], [/들보|나무판/, '🪵'], [/계단|사다리/, '🪜'], [/지붕/, '🏠'], [/물/, '💧']];
+  const DO = [ // [글, 몸짓, 물건(없으면 THING), 횟수] — 위에서부터 먼저 맞는 것
+    [/청진기를|가슴|등에서도/, 'drag', '🩺'], [/깨진 유리/, 'hold', '🙋'], [/집게로만/, 'drag', '🥢'], [/약속해요|말해요|인사해요|"|불러요|알려 ?줘요|알려요|방송/, 'hold', '💬'], [/기다려|숨을 골라|귀 기울|끝까지 들어|하루 동안|굳혀|식혀/, 'hold', '⏳'],
+    [/거품을/, 'rub', '🧼'], [/수건|땀을/, 'rub', '🧻'], [/쓸듯이/, 'shake', '🚿'], [/쓸어/, 'rub', '🧹'], [/빗어/, 'rub', '💇'], [/말려/, 'shake', '💨'], [/헹|씻|적셔/, 'rub', '🚿'], [/광을/, 'rub', '🧻'], [/닦|지워/, 'rub', '🧽'], [/문질/, 'rub', '🧼'], [/갈아/, 'rub', '🪨'], [/만져|살살 뒤집/, 'rub', '🤚'], [/발라|묻혀/, 'rub', null], [/섞어|버무|반죽해/, 'rub', '🥄'],
+    [/뿌려|떨어뜨|기름을|물을 줘/, 'shake', null], [/썰어|잘라|갈라/, 'swipe', 'down', 3], [/쿵덕|깨물|톡 깨|따르릉|딸깍|채워|눌러|브레이크|꼭꼭|파요/, 'tap', null, 3], [/당겨|조여|매요|묶어|잠가/, 'swipe', 'h', 2], [/털어/, 'shake', '🧽'], [/돌려|돌리/, 'rub', '🤚'], [/펴고|펼쳐|[^살]펴요|열어|열고|뽑아|굽혔다|활짝|접어/, 'swipe', 'any', 2],
+    [/숙여|꿇|앉아|큰절|내려요|내려$|닫아/, 'swipe', 'down', 1], [/번쩍|눈높이|일어서|일어나 |올라요|오르|공수|멈춘/, 'swipe', 'up', 2], [/건너요|지나가|들어가요|서요|서게|찌기|찾아 줘/, 'swipe', 'right', 2],
+    [/봐요|봐 주|들여다|살펴|확인|골라|읽어|찾아|겨눠|맑은지|알맞은|닿았/, 'drag', '🔍'], [/켜요/, 'tap', null, 1]];
+  /** 차례 글 하나 → { k 몸짓, p 물건, dir, n 횟수 } */
+  function how(text, m) {
+    if (m.speak) return { k: 'hold', p: '🎙️', n: 1 };
+    const r = DO.find((x) => x[0].test(text)) || [0, 'drag', null], t = THING.find((x) => x[0].test(text));
+    return { k: r[1], dir: r[1] === 'swipe' ? r[2] : null, p: r[1] !== 'swipe' && r[2] ? r[2] : t ? t[1] : m.emoji, n: r[3] || 1 };
+  }
+  /** 그림 상자(.wk-mini) 위에서 차례 하나를 손으로 한다. 다 하면 done() */
+  function handStep(text, m, done) {
+    const H = window.Hands, box = document.querySelector('#town .wk-mini'); if (!box) return;
+    const pic = box.querySelector('.wk-mini-pic'), w = how(text, m), to = () => H.zone(pic, 0.5, 0.52, 0.36), side = () => H.zone(box, 0.87, 0.6, 0.3);
+    const G = H.kit({ item: (p) => ({ html: H.emo(p), size: 78 }), spot: (q) => q });
+    const g = { drag: () => G.drag(w.p, to, { from: side, dwell: w.p === '🔍' || w.p === '🩺' ? 500 : 0 }), rub: () => G.rub(to, w.p, { at: side, bits: /[🧼🚿💧]/u.test(w.p) ? ['🫧', '💧'] : ['✨'] }), shake: () => G.shake(to, w.p, { at: side, bits: ['✨'] }), swipe: () => G.swipe(w.dir, to, { need: 56 }), tap: () => G.tap(to), hold: () => G.hold(to, 900) }[w.k]();
+    if (w.k === 'hold') { g.item = { html: H.emo(w.p), size: 70 }; g.at = side; g.to = side; } // 말하기 · 기다리기는 말풍선(모래시계)을 꼭 누르고 있는다
+    return H.start({ host: box, n: w.n, tip: text, g, sfx: (k) => C.sfx(k),
+      step: () => { C.sfx(m.sfx || 'pop'); pic.classList.remove('bop'); void pic.offsetWidth; pic.classList.add('bop'); }, done: () => C.later(260, () => { if (box.isConnected) done(); }) });
+  }
   function runMini(m, fin) {
     let i = 0;
     const n = m.steps.length;
-    const draw = () => C.overlay(`<h2>${m.title}</h2><div class="wk-mini${m.fire ? ' fire' : ''}" style="--k:${i / n}"><span class="wk-mini-pic">${C.pic(m.art, m.emoji, 'wide')}</span>${m.fire ? '<i class="wk-flame">🔥</i>' : ''}</div>
-      <ol class="wk-steps">${m.steps.map((s, k) => `<li class="${k < i ? 'ok' : k === i ? 'now' : ''}">${s}</li>`).join('')}</ol><button class="big-btn go wk-do" data-wkdo>${m.verb || '하기'} <small>${i + 1}/${n}</small></button>`, (e) => {
-      if (!e.target.closest('[data-wkdo]')) return;
-      C.sfx(m.sfx || 'pop');
-      i++;
-      if (i >= n) { C.closeOverlay(); return fin(); }
-      draw(); C.say(m.steps[i]);
-    });
+    const draw = () => {
+      C.overlay(`<h2>${m.title}</h2><div class="wk-mini${m.fire ? ' fire' : ''}" style="--k:${i / n}"><span class="wk-mini-pic">${C.pic(m.art, m.emoji, 'wide')}</span>${m.fire ? '<i class="wk-flame">🔥</i>' : ''}</div>
+      <ol class="wk-steps">${m.steps.map((s, k) => `<li class="${k < i ? 'ok' : k === i ? 'now' : ''}">${s}</li>`).join('')}</ol>`);
+      handStep(m.steps[i], m, () => {
+        i++;
+        if (i >= n) { C.closeOverlay(); return fin(); }
+        draw(); C.say(m.steps[i]);
+      });
+    };
     draw();
     C.later(300, () => C.say(m.steps[0]));
   }
@@ -562,5 +589,5 @@
   function leave() { hint = null; }
   const api = { key: 'work', init, areas, START, NAMES, ICONS, areaEnts, patchArea, patchEnts, areaOf, route, jobMoved, enter, arrived, mapSpots, sig, parentHtml, lines, leave };
   (window.VillageExt = window.VillageExt || []).push(api);
-  window.VWork = { WP, IDS, RANKS, PAY, PAY_DAY, ROAD, phase, PERIOD, GO, BLINK, paintRoad, roadBlocks, roadEnts, paintRoom, runMini, rankOf, rec: (id) => rec(id), data: () => data(), setCross: (f) => { crossHook = f; }, _boss: bossSheet, _build: build, _finish: finish, _hint: () => hint };
+  window.VWork = { WP, IDS, RANKS, PAY, PAY_DAY, ROAD, phase, PERIOD, GO, BLINK, paintRoad, roadBlocks, roadEnts, paintRoom, runMini, handStep, how, rankOf, rec: (id) => rec(id), data: () => data(), setCross: (f) => { crossHook = f; }, _boss: bossSheet, _build: build, _finish: finish, _hint: () => hint };
 })();

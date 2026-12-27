@@ -4,7 +4,7 @@
      1. 낚싯대 손잡이(점선 동그라미)를 손가락으로 잡고 뒤로(왼쪽·아래) 당긴다 → 낚싯대가 뒤로 젖혀지고 힘 막대가 찬다
      2. 손을 떼면 던진다 → 찌가 포물선을 그리며 날아가 '퐁당'(물결 · 물방울). 많이 당기면 멀리(큰 물고기가 조금 더 잘 온다). 너무 조금 당기면 던지지 않고 "조금 더 당겨서 던져 봐요"
      3. 찌가 둥둥 떠서 기다린다 → (연못은 살짝 흔들리는 입질이 먼저) → 물면 찌가 쏙쏙 들어가고 큼직한 ! 가 뜬다
-     4. ! 가 떠 있는 동안(2초) 찌 · ! · 물을 누르면 '잡는 중' → 큰 단추나 물을 톡톡톡 연타해 막대를 채운다(물고기가 버티면 조금씩 줄어든다). 다 채우면 물고기가 펄쩍! 놓치면 "놓쳤어요, 다시!"(잃는 것 없음)
+     4. ! 가 떠 있는 동안(2초) 찌 · ! · 물을 누르면 '잡는 중' → 큰 손잡이를 빙글빙글 돌리거나 물 위에서 손가락을 당겨 막대를 채운다(물고기가 버티면 조금씩 줄어든다). 다 채우면 물고기가 펄쩍! 놓치면 "놓쳤어요, 다시!"(잃는 것 없음)
    쓰는 쪽은 Fishing.start({...}) 로 장면을 열고, 잡힌 뒤(onCaught) · 미끼 고르기(ctl) · 통계(onLost 등)는 저마다 한다.
    옵션: C(마을 확장 ctx) · title · sub() · cls · figure(사람 또는 배 HTML) · deco · ctl() 쉬는 동안 아래 단추들 · idleHint() · canCast() true 또는 못 던지는 까닭 말
          onCast(power) → { wait, nibble, gone } 또는 false · pick(power) → { pull, ... } · jump(cur) · gotHint(cur) · tier() 8세부터 줄 팽팽함 · runs 달아나기 · strictNibble()
@@ -18,10 +18,10 @@
     wait: '찌를 잘 보세요. 쏙 들어가면 당겨요.', waitHint: '찌를 잘 보세요…', early: '아직이에요. 찌가 쏙 들어갈 때까지 기다려요.',
     nibble: '살짝 흔들려요… 아직이에요. 쏙 들어갈 때까지 기다려요.', nibbleHint: '살짝… 아직이에요', tooEarly: '너무 빨리 당겼어요! 미끼만 떨어졌어요. 입질이 올 때는 기다려요.',
     gone: '물고기가 미끼만 건드리고 갔어요. 다른 미끼를 써 볼까요?', goneHint: '가 버렸어요…',
-    bite: '물었어요! 찌를 눌러요!', biteHint: '물었어요! 찌를 눌러요!', reel: '톡톡톡! 빨리 눌러요!', reelHint: '톡톡톡! 빨리 눌러요',
+    bite: '물었어요! 낚싯대를 당겨요!', biteHint: '물었어요! 낚싯대를 당겨요!', reel: '빙글빙글 돌려 감아요!', reelHint: '손가락으로 빙글빙글 돌려 감아요',
     miss: '놓쳤어요, 다시! 물고기가 미끼만 먹고 갔어요.', slip: '물고기가 빠져나갔어요. 놓쳤어요, 다시!', missHint: '놓쳤어요, 다시!',
     tight: '줄이 팽팽해요! 잠깐 쉬어요.', snap: '줄이 끊어졌어요. 괜찮아요, 놓쳤어요, 다시!',
-    run: '물고기가 달아나요! 꽉 잡고 잠깐 기다려요.', runHint: '달아나요! 잠깐 기다려요', runEnd: '지금이에요! 톡톡 당겨요!', runEndHint: '지금이에요! 톡톡!',
+    run: '물고기가 달아나요! 꽉 잡고 잠깐 기다려요.', runHint: '달아나요! 잠깐 기다려요', runEnd: '지금이에요! 감아요!', runEndHint: '지금이에요! 빙글빙글!',
     got: '잡았다!',
   };
   const BITE_MS = 2200, RUN_MAX = 3, L = 34; // ! 가 떠 있는 시간 · 한 마리가 달아나는 횟수 · 낚싯대 길이(화면 %)
@@ -51,7 +51,7 @@
       ln.setAttribute('d', `M${tx.toFixed(1)} ${ty.toFixed(1)} Q${((tx + x) / 2 + jit).toFixed(1)} ${(Math.max(ty, y) + sag + jit).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`);
     };
     const bobAt = (x, y) => { const b = box(); if (b) { b.style.setProperty('--bx', `${x}%`); b.style.setProperty('--by', `${y}%`); } };
-    const ctlReel = () => `<button class="fg-reel" data-fgreel><i>🎣</i>당겨요!</button><div class="fg-bars"><div class="fg-bar prog"><i></i><b>물고기 올라와요</b></div>${o.tier && o.tier() ? '<div class="fg-bar ten"><i></i><u></u><b>줄 팽팽함</b></div>' : ''}</div>`;
+    const ctlReel = () => `<button class="fg-reel" data-fgreel><i>🎣</i>돌려요!</button><div class="fg-bars"><div class="fg-bar prog"><i></i><b>물고기 올라와요</b></div>${o.tier && o.tier() ? '<div class="fg-bar ten"><i></i><u></u><b>줄 팽팽함</b></div>' : ''}</div>`;
     const bars = () => { const p = $('#town .fg-bar.prog i'); if (p) p.style.width = `${Math.round(prog * 100)}%`; const t = $('#town .fg-bar.ten i'); if (t) t.style.width = `${Math.round(Math.min(1, ten) * 100)}%`; };
 
     function scene(ctl, h) {
@@ -85,11 +85,12 @@
         e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
         grab = { x: e.clientX, y: e.clientY, w: r.width }; power = 0; setState('pull'); hint(say.pullHint); C.sfx('tap'); return;
       }
-      if (state === 'bite') return reelStart();
-      if (state === 'reel') return tap(false);
+      if (state === 'bite') reelStart();
+      if (state === 'reel') { try { b.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } spin = { r: null, x: e.clientX, y: e.clientY, n: 0.4 }; return; }
       if (state === 'wait' || state === 'nibble') return early();
     }
     function move(e) {
+      if (state === 'reel') return wind(e);
       if (state !== 'pull' || !grab) return;
       const d = Math.max(0, grab.x - e.clientX) + Math.max(0, e.clientY - grab.y) * 0.8; // 뒤로(왼쪽)와 아래로 당긴 만큼
       power = clamp(d / (grab.w * 0.3), 0, 1);
@@ -98,6 +99,7 @@
       const fig = $('#town .fg-figure'); if (fig) fig.style.transform = `rotate(${(-power * 8).toFixed(1)}deg)`;
     }
     function up() {
+      spin = null;
       if (state !== 'pull') return;
       grab = null; const fig = $('#town .fg-figure'); if (fig) fig.style.transform = '';
       if (power < 0.2) { ang = 22; draw(); setState('idle'); hint(say.grabHint); if (power > 0.04) { C.sfx('pop'); C.say(say.weak); } return; }
@@ -150,8 +152,28 @@
       if (state === 'nibble' && o.strictNibble && o.strictNibble()) return lost('early');
       C.sfx('pop'); C.say(state === 'nibble' ? say.nibble : say.early);
     }
-    // ── 3. 잡는 중: 톡톡 연타 ──
-    function bindReel() { const r = $('#town .fg-reel'); if (r) r.addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'bite') return reelStart(); if (state === 'reel') return tap(true); early(); }); }
+    // ── 3. 잡는 중: 빙글빙글 감기 ──
+    // 감기: 큰 손잡이(릴)를 손가락으로 빙글빙글 돌리거나, 물 위에서 손가락을 당기면 그만큼 감긴다. 두드리기만으로는 감기지 않는다
+    let spin = null, turn = 0;
+    function wind(e) {
+      if (!spin || state !== 'reel') return;
+      const r = spin.r; let d;
+      if (r) {
+        const a = Math.atan2(e.clientY - r.y, e.clientX - r.x); let q = a - spin.a; if (q > Math.PI) q -= 2 * Math.PI; if (q < -Math.PI) q += 2 * Math.PI;
+        spin.a = a; turn += q; d = Math.abs(q) / 2.2; const k = $('#town .fg-reel i'); if (k) k.style.transform = `rotate(${turn}rad)`;
+      } else d = Math.hypot(e.clientX - spin.x, e.clientY - spin.y) / 90;
+      spin.x = e.clientX; spin.y = e.clientY; spin.n = Math.min(1.5, spin.n + d);
+      if (spin.n >= 1 && Date.now() - lastTap > 90) { spin.n = 0; tap(!!r); }
+    }
+    function bindReel() {
+      const r = $('#town .fg-reel'); if (!r) return;
+      r.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); if (state === 'bite') reelStart(); if (state !== 'reel') return early();
+        try { r.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+        const b = r.getBoundingClientRect(), c = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; spin = { r: c, a: Math.atan2(e.clientY - c.y, e.clientX - c.x), x: e.clientX, y: e.clientY, n: 0 };
+      });
+      r.addEventListener('pointermove', wind); ['pointerup', 'pointercancel'].forEach((k) => r.addEventListener(k, () => { spin = null; }));
+    }
     function reelStart() {
       if (state !== 'reel') { clear(); setState('reel'); prog = 0.1; ten = 0; warn = 0; run = 0; runs = 0; runAt = Date.now() + 900 + Math.random() * 800; hint(say.reelHint); C.say(say.reel); C.sfx('coin'); startLoop(); bars(); fightStart(); }
     }
@@ -159,14 +181,14 @@
       if (state !== 'reel') return;
       const tr = !!(o.tier && o.tier()), pull = Math.max(0.3, (cur && cur.pull) || 1), now = Date.now(), gap = now - lastTap; lastTap = now;
       if (run) { if (tr) ten = Math.min(1.3, ten + 0.2 * pull); C.sfx('pop'); bars(); return; } // 달아나는 동안은 당겨도 안 올라온다
-      prog = Math.min(1, prog + 0.1 / Math.max(0.6, pull * 0.8)); // 열 번 남짓 톡톡
-      if (tr) ten = Math.min(1.3, ten + (gap < 150 ? 0.2 : 0.1) * pull); // 8세부터: 너무 빨리 연타하면 줄이 팽팽해진다
+      prog = Math.min(1, prog + 0.1 / Math.max(0.6, pull * 0.8)); // 열 번 남짓 감으면
+      if (tr) ten = Math.min(1.3, ten + (gap < 150 ? 0.2 : 0.1) * pull); // 8세부터: 너무 빨리 감으면 줄이 팽팽해진다
       const fig = $('#town .fg-figure'); if (fig) { fig.classList.remove('tug'); void fig.offsetWidth; fig.classList.add('tug'); }
       fx.kick = 1; buzz(12); // 내가 당기면 낚싯대가 뒤로 들리고 물고기가 끌려온다
       C.sfx(btn ? 'tap' : 'step'); bars();
       if (prog >= 1) caught();
     }
-    // ── 힘겨루기(손맛): 물고기가 이리저리 힘을 쓰면 낚싯대가 휘고, 줄이 떨리고, 몸이 물 쪽으로 끌린다. 톡톡 당기면 다시 버티며 조금씩 끌려온다 ──
+    // ── 힘겨루기(손맛): 물고기가 이리저리 힘을 쓰면 낚싯대가 휘고, 줄이 떨리고, 몸이 물 쪽으로 끌린다. 감으면 다시 버티며 조금씩 끌려온다 ──
     const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 진동이 없는 기기 */ } };
     function yank(t) { const y = $('#town .fg-yank'); if (!y) return; y.textContent = t; y.classList.remove('on'); void y.offsetWidth; y.classList.add('on'); }
     function fightStart() {

@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js', 'playkit.js', 'pg_games.js', 'gym.js', 'arcade.js'], EXT_VER = '18'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저, playkit.js(친구 놀이 도구)는 pg_games.js · gym.js · arcade.js 보다 먼저
+  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js', 'playkit.js', 'pg_games.js', 'gym.js', 'arcade.js'], EXT_VER = '19'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저, playkit.js(친구 놀이 도구)는 pg_games.js · gym.js · arcade.js 보다 먼저
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -676,7 +676,7 @@
       if (st.say) sayThen(st.say, erNext, { key: 'er', gap: 900 }); else later(300, erNext);
     };
     if (st.run) return st.run(fin); // 제 장면이 있는 단계(호스로 불 끄기 · 체온 재기…): 다 하면 fin 을 부른다
-    if (st.tool) W().tool({ src: st.tool.art && ART()[st.tool.art] ? vsrc(st.tool.art) : '', emoji: st.tool.emoji, h: 62, dur: 1.3, swings: 2, amp: 0.4, drops: st.tool.drops, dig: st.tool.dig, done: fin }); else fin();
+    if (st.tool) W().tool({ src: st.tool.art && ART()[st.tool.art] ? vsrc(st.tool.art) : '', emoji: st.tool.emoji, h: 62, dur: 1.3, swings: 2, amp: 0.4, drops: st.tool.drops, dig: st.tool.dig, tip: st.label, hand: st.tool.hand, done: fin }); else fin();
   }
   /** 다음 단계로: 물음이면 물음 판을 열고, 갈 곳이면 땅에 표시한다. 다 했으면 마친다 */
   function erNext() {
@@ -761,7 +761,7 @@
     const t = T();
     if (t.can >= canMax()) { S().sfx('pop'); return tell('물뿌리개가 가득 차 있어요. 밭에 물을 주러 가요.'); }
     S().sfx('magic');
-    W().tool(Object.assign(CAN(), { dur: 1.2, swings: 1, amp: 0.25, done: () => { t.can = canMax(); api.persist(); refreshWorld(); S().sfx('good'); tell('물을 가득 받았어요. 밭에 물을 주러 가요.'); } }));
+    W().tool(Object.assign(CAN(), { dur: 1.2, swings: 1, amp: 0.25, hand: 'lift', tip: '🚰 물뿌리개를 위로 들어 물을 받아요', done: () => { t.can = canMax(); api.persist(); refreshWorld(); S().sfx('good'); tell('물을 가득 받았어요. 밭에 물을 주러 가요.'); } }));
     const h = W().hero(); W().burst(h.x, h.y - 60, 8, ['#bfe8ff', '#8fd0f0']);
   }
   /** 밭 한 칸 앞에서 하는 일: 갈기 → 심기 → 물 주기 → (자라기를 기다림) → 거두기 */
@@ -771,7 +771,7 @@
     const p = t.plots[i];
     if (!p && !t.till[i]) {
       S().sfx('pop');
-      return W().tool({ src: vsrc('tool_hoe'), emoji: '⛏️', h: 96, dur: 1.5, swings: 3, dig: 1, done: () => { t.till[i] = 1; t.stat.till = (t.stat.till || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); W().burst(P.x, P.y - P.d / 2, 10, ['#b98a58', '#946a3e', '#d9b98a']); tell('밭을 갈았어요! 이제 씨앗을 심어요.'); } });
+      return W().tool({ src: vsrc('tool_hoe'), emoji: '⛏️', h: 96, dur: 1.5, swings: 3, dig: 1, tip: '⛏️ 괭이로 땅을 아래로 콕콕!', done: () => { t.till[i] = 1; t.stat.till = (t.stat.till || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); W().burst(P.x, P.y - P.d / 2, 10, ['#b98a58', '#946a3e', '#d9b98a']); tell('밭을 갈았어요! 이제 씨앗을 심어요.'); } });
     }
     if (!p) return seedSheet(i);
     const c = crop(p.c);
@@ -780,7 +780,7 @@
     if (wetNow(p)) { S().sfx('pop'); return tell(rainToday() ? `비가 와서 흙이 촉촉해요. ${when} ${iga(c.name)} 다 자라요.` : `흙이 촉촉해요. ${when} ${iga(c.name)} 다 자라요.`); }
     if (t.can <= 0) { S().sfx('nope'); return tell('물뿌리개가 비었어요. 물 펌프에서 물을 받아 와요.'); }
     S().sfx('magic');
-    W().tool(Object.assign(CAN(), { dur: 1.4, swings: 2, amp: 0.3, drops: 1, done: () => {
+    W().tool(Object.assign(CAN(), { dur: 1.4, swings: 2, amp: 0.3, drops: 1, tip: '💧 물뿌리개를 잡고 흔들어 물을 줘요', done: () => {
       p.w = today(); t.can--; t.stat.water = (t.stat.water || 0) + 1; api.persist(); refreshWorld(); S().sfx('good');
       W().burst(P.x, P.y - P.d / 2, 12, ['#bfe8ff', '#8fd0f0', '#fff']);
       tell(`${c.name}에 물을 주었어요. ${when} 다 자라요.`);
@@ -791,17 +791,17 @@
     if (!ANIMALS.some((a) => t.animals[a.id])) { S().sfx('pop'); return tell('아직 동물이 없어요. 헛간에서 데려와요.'); }
     if (t.fed === today()) { S().sfx('pop'); return tell('먹이통이 가득해요. 동물들이 맛있게 먹고 있어요.'); }
     S().sfx('pop');
-    W().tool({ emoji: '🌾', h: 60, dur: 1.2, swings: 2, amp: 0.4, done: () => { t.fed = today(); t.stat.feed = (t.stat.feed || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); if (e) W().burst(e.x, e.y - 40, 12, ['#f0d27a', '#e8b84a', '#fff']); tell('먹이를 채웠어요! 동물들이 맛있게 먹어요.'); } });
+    W().tool({ emoji: '🌾', h: 60, dur: 1.2, swings: 2, amp: 0.4, hand: 'put', n: 2, tip: '🌾 먹이를 잡아 먹이통에 넣어요', done: () => { t.fed = today(); t.stat.feed = (t.stat.feed || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); if (e) W().burst(e.x, e.y - 40, 12, ['#f0d27a', '#e8b84a', '#fff']); tell('먹이를 채웠어요! 동물들이 맛있게 먹어요.'); } });
   }
   function animalAct(id) {
     const t = T(), a = ANIMALS.find((x) => x.id === id), n = aniReady(a), p = item(a.gives), e = W().ent(`ani_${id}`);
     if (!n) { S().sfx('pop'); if (e) W().burst(e.x, e.y - e.h, 8, ['#ff8fb8', '#ffd0e4', '#fff']); return tell(`${iga(a.name)} 기분이 좋대요. 내일 또 ${eul(p.name)} 줄 거예요.`); }
     if (t.fed !== today()) { S().sfx('pop'); return tell('배가 고픈가 봐요. 먼저 먹이통에 먹이를 채워 줘요.'); }
     S().sfx('good');
-    countIn(p, n, `${eul(p.name)} 모아요`, [a.say, '모두 몇 개일까요?'], () => {
+    pickUp(p.art, p.icon, Math.min(3, n), `${p.icon} ${eul(p.name)} 잡아 바구니에 담아요`, () => countIn(p, n, `${eul(p.name)} 모아요`, [a.say, '모두 몇 개일까요?'], () => {
       t.animals[id].d = today();
       later(0, () => { refreshWorld(); W().cheer(1); tell(`${p.name} ${NUM[n] || n} 개를 바구니에 담았어요!`); });
-    });
+    }));
   }
   /** 화면 위쪽의 작은 알림: 오늘의 부탁 · 바구니 · 물뿌리개 · 날씨 */
   function chips() {
@@ -983,13 +983,15 @@
       },
     });
   }
+  /** 땅에 있는 것을 손으로 잡아 나에게 가져온다(거두기 · 모으기) */
+  function pickUp(id, emoji, n, tip, done) { W().tool({ src: ART()[id] ? vsrc(id) : '', emoji, h: 56, dur: 0.6, swings: 1, amp: 0.2, hand: 'pick', n, tip, done }); }
   function harvest(i) {
     const c = crop(T().plots[i].c);
     S().sfx('good');
-    countIn(c, c.n, `${eul(c.name)} 거두어요`, [`${iga(c.name)} 다 자랐어요!`, '모두 몇 개일까요?'], () => {
+    pickUp(c.art, c.icon, Math.min(3, c.n), `${c.icon} ${eul(c.name)} 잡아 쏙 뽑아 담아요`, () => countIn(c, c.n, `${eul(c.name)} 거두어요`, [`${iga(c.name)} 다 자랐어요!`, '모두 몇 개일까요?'], () => {
       T().plots[i] = null;
       later(0, () => { refreshWorld(); W().cheer(1.2); tell(`${c.name} ${NUM[c.n] || c.n} 개를 바구니에 담았어요! 창고에 넣어 두거나 시장에 가져가요.`); });
-    });
+    }));
   }
 
   // 목장 — 돌봄은 거저다. 날마다 하나씩 모아 두고(사흘 치까지), 오래 안 와도 아프거나 떠나지 않는다
@@ -1600,7 +1602,7 @@
     for (let i = 0; i < 4; i++) {
       const it = C.list[(n0 + i * 5) % C.list.length], p = pts[(n0 + i * 3) % pts.length], key = `${kind}${i}`;
       if (g.ids[key]) continue;
-      out.push(art(`item_${it[0]}`, p[0], p[1], kind === 'bug' ? 52 : 58, { id: `col_${key}`, emoji: it[2], wander: kind === 'bug' ? 46 : 0, speed: 26, noShadow: kind !== 'bug', badge: t.col[it[0]] ? null : '✨', label: C.label, act: () => { const fin = () => { g.ids[key] = 1; found(kind, it); }; if (C.tool) W().tool({ src: vsrc(C.tool), emoji: '🥅', h: 70, dur: 1.2, swings: 2, amp: 0.5, done: fin }); else fin(); } }));
+      out.push(art(`item_${it[0]}`, p[0], p[1], kind === 'bug' ? 52 : 58, { id: `col_${key}`, emoji: it[2], wander: kind === 'bug' ? 46 : 0, speed: 26, noShadow: kind !== 'bug', badge: t.col[it[0]] ? null : '✨', label: C.label, act: () => { const fin = () => { g.ids[key] = 1; found(kind, it); }; if (C.tool) W().tool({ src: vsrc(C.tool), emoji: '🥅', h: 70, dur: 1.2, swings: 2, amp: 0.5, hand: 'net', n: 1, tip: '🥅 잠자리채를 잡고 휙!', done: fin }); else pickUp(`item_${it[0]}`, it[2], 1, `${it[2]} ${eul(it[1])} 살짝 잡아 가까이 봐요`, fin); } }));
     }
   }
   function found(kind, it) {

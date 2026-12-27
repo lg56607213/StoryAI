@@ -261,7 +261,8 @@
     if (!r.miss && f.safe[id][0] === 1 && now !== before && now[0] > 0) C.later(600, () => { C.sfx('fanfare'); C.api.confetti(26); C.overlay(`<h2>${now[1]} ${now[2]}</h2><span class="vl-built">${C.pic('npc_ranger', now[1])}</span><p>숲 약속을 스스로 ${solo()}가지 지켰어요!</p><button class="big-btn go" data-x>좋아요!</button>`); C.say(`${now[2]} 배지를 받았어요!`); });
     return r;
   }
-  const tool = (emoji, dur, done, src) => C.W().tool({ emoji, src: src || null, h: 60, dur: dur || 1.4, swings: 2, amp: 0.3, done });
+  const tool = (emoji, dur, done, src, hand, tip, n) => C.W().tool({ emoji, src: src || null, h: 60, dur: dur || 1.4, swings: 2, amp: 0.3, done, hand, tip, n }); // hand · tip: 손으로 어떻게 하나(world.js 의 tool)
+  const pickSrc = (x) => ((window.VILLAGE_ART || {})[artOf(x)] ? C.vsrc(artOf(x)) : '');
   const basket = (id, n) => { const t = C.T(); t.carry[id] = (t.carry[id] || 0) + n; t.stat.harvest[id] = (t.stat.harvest[id] || 0) + n; };
   const dex = (id) => { const f = fr(), first = !f.dex[id]; f.dex[id] = (f.dex[id] || 0) + 1; return first; };
   const got = (key) => { fr().day.got[key] = 1; };
@@ -283,7 +284,7 @@
     }
     if (!m.eat) { const r = await ask('poison'); if (r.skip) return; got(key); count('mush'); dex(m.id); done(); C.sfx('good'); return C.tell([m.name, SAYF.left]); }
     const r = await ask('raw'); if (r.skip) return;
-    tool('🧺', 1.3, () => { got(key); count('mush'); count('pick'); dex(m.id); basket(m.id, 1); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+1 ${m.name}`, '#fff'); C.tell([m.name, SAYF.picked]); });
+    tool(m.icon, 1.3, () => { got(key); count('mush'); count('pick'); dex(m.id); basket(m.id, 1); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+1 ${m.name}`, '#fff'); C.tell([m.name, SAYF.picked]); }, pickSrc(m), 'pick', `${m.icon} 잡아서 바구니에 담아요`, 1);
   }
   // ── 열매 ──
   async function nut(key, x) {
@@ -292,13 +293,13 @@
     const first = !f.know[x.id];
     const r = await ask('share'); if (r.skip) return;
     const n = 2 + (C.hash(`${key}|${C.today()}`) % 2);
-    tool('🧺', 1.4, () => { got(key); f.know[x.id] = 1; dex(x.id); count('nut'); count('pick', n); basket(x.id, n); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+${n} ${x.name}`, '#fff'); if (first) card(x, '🌰 새로 찾았어요!', `${x.tip} ${SAYF.nutTake}`); else C.tell([x.name, SAYF.nutTake]); });
+    tool(x.icon, 1.4, () => { got(key); f.know[x.id] = 1; dex(x.id); count('nut'); count('pick', n); basket(x.id, n); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+${n} ${x.name}`, '#fff'); if (first) card(x, '🌰 새로 찾았어요!', `${x.tip} ${SAYF.nutTake}`); else C.tell([x.name, SAYF.nutTake]); }, pickSrc(x), 'pick', `${x.icon} 하나씩 주워 바구니에 담아요`, n);
   }
   // ── 나물 ──
   function herb(key, x) {
     const f = fr(), first = !f.know[x.id];
     C.sfx('magic');
-    tool('⛏️', 1.6, () => { got(key); f.know[x.id] = 1; dex(x.id); count('herb'); count('pick'); basket(x.id, 1); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+1 ${x.name}`, '#fff'); if (first) card(x, '🌿 새로 찾았어요!', `${x.tip} ${SAYF.herb}`); else C.tell([x.name, SAYF.herb]); });
+    tool('⛏️', 1.6, () => { got(key); f.know[x.id] = 1; dex(x.id); count('herb'); count('pick'); basket(x.id, 1); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+1 ${x.name}`, '#fff'); if (first) card(x, '🌿 새로 찾았어요!', `${x.tip} ${SAYF.herb}`); else C.tell([x.name, SAYF.herb]); }, null, 'dig', '⛏️ 호미로 아래로 살살 캐요');
   }
   // ── 동물: 발자국을 따라가 조용히 본다 ──
   function follow(a) {
@@ -338,7 +339,7 @@
       const first = dex(gj.id); nature(); done();
       const r = await ask('rock'); if (r.skip) return;
       if (first) card(gj, '🦞 계곡에서 만났어요!', gj.tip); else { C.sfx('good'); C.tell(SAYF.gajae); }
-    });
+    }, null, 'lift', '🪨 돌을 위로 살짝 들춰요', 1);
   }
   function skip() {
     C.sfx('tap'); C.tell(SAYF.skip);
@@ -347,7 +348,7 @@
       w.busy = true;
       for (let i = 1; i <= n; i++) C.later(i * 520, () => { w.burst(h.x + 60 + i * 34, h.y - 20 - i * 6, 7, ['#ffffff', '#bfe8ff']); w.float(h.x + 60 + i * 34, h.y - 60, String(i), '#fff'); C.sfx('pop'); C.say(C.NUM[i]); });
       C.later(n * 520 + 800, () => { w.busy = false; count('skip'); const f = fr(); f.n.skipBest = Math.max(f.n.skipBest || 0, n); const gs = C.gstat('math'); gs.ok++; C.wk().ok++; got('skip'); done(); C.sfx('good'); C.tell(`${C.NUM[n]} ${SAYF.skipDone}`); });
-    });
+    }, null, 'pull', '🪨 옆으로 휙! 돌을 던져요', 1);
   }
   // ── 나무 ──
   function ringsCanvas(n) {
@@ -379,30 +380,31 @@
     const f = fr(), tr = f.trees.find((x) => x.i === i);
     if (!tr) {
       C.sfx('magic');
-      return tool('🌱', 1.8, () => { f.trees.push({ i, d: C.dayNo(C.today()), k: TREES[(i + (f.n.plant || 0)) % TREES.length].id, w: C.today() }); count('plant'); nature(); got(`sap${i}`); done(); C.sfx('fanfare'); C.api.confetti(14); C.tell(SAYF.plant); });
+      return tool('🌱', 1.8, () => { f.trees.push({ i, d: C.dayNo(C.today()), k: TREES[(i + (f.n.plant || 0)) % TREES.length].id, w: C.today() }); count('plant'); nature(); got(`sap${i}`); done(); C.sfx('fanfare'); C.api.confetti(14); C.tell(SAYF.plant); }, null, 'put', '🌱 어린나무를 잡아 구덩이에 심어요', 1);
     }
     if (treeStage(tr) === 4) { C.sfx('good'); return C.tell(SAYF.grown); }
     if (tr.w === C.today()) { C.sfx('pop'); return C.tell(SAYF.planted); }
     C.sfx('magic');
-    C.W().tool({ src: C.vsrc('tool_can'), emoji: '💧', h: 62, dur: 1.4, swings: 2, amp: 0.3, done: () => { tr.w = C.today(); count('waterTree'); done(); C.sfx('good'); C.tell(SAYF.watered); } });
+    C.W().tool({ src: C.vsrc('tool_can'), emoji: '💧', h: 62, dur: 1.4, swings: 2, amp: 0.3, drops: 1, tip: '💧 물뿌리개를 잡고 흔들어 물을 줘요', done: () => { tr.w = C.today(); count('waterTree'); done(); C.sfx('good'); C.tell(SAYF.watered); } });
   }
   async function litter(i) {
     const f = fr();
     if (!f.day.st.litter) { const r = await ask('litter'); if (r.skip) return; f.day.st.litter = 1; }
-    C.sfx('pop'); got(`lit${i}`); f.day.trash++; count('litter'); const gs = C.gstat('nature'); gs.req++; C.wk().req++; done(); C.tell(SAYF.litter);
+    C.sfx('pop');
+    tool('🥤', 0.6, () => { got(`lit${i}`); f.day.trash++; count('litter'); const gs = C.gstat('nature'); gs.req++; C.wk().req++; done(); C.tell(SAYF.litter); }, null, 'pick', '🧤 쓰레기를 집어 봉투에 담아요', 1);
   }
   function bin() {
     const f = fr();
     if (!f.day.trash) { C.sfx('pop'); return C.tell(SAYF.binNone); }
-    tool('🛍️', 1.2, () => { f.day.bin += f.day.trash; f.day.trash = 0; count('bin'); done(); C.sfx('fanfare'); C.W().cheer(1.2); C.tell(SAYF.bin); });
+    tool('🛍️', 1.2, () => { f.day.bin += f.day.trash; f.day.trash = 0; count('bin'); done(); C.sfx('fanfare'); C.W().cheer(1.2); C.tell(SAYF.bin); }, null, 'put', '🛍️ 쓰레기를 잡아 쓰레기통에 쏙!', 1);
   }
   // ── 캠핑 ──
   function tent() {
     const f = fr();
     if (f.day.st.tent) { C.sfx('good'); C.W().fadeOut(() => { C.W().busy = false; C.tell(SAYF.tentRest); }); return; }
-    const steps = [['🧹', SAYF.tent1], ['🥢', SAYF.tent2], ['🪢', SAYF.tent3]];
+    const steps = [['🧹', SAYF.tent1, 'rub', '🧹 바닥을 쓱쓱 고르게 해요'], ['🥢', SAYF.tent2, 'lift', '🥢 기둥을 위로 번쩍 세워요'], ['🪢', SAYF.tent3, 'pull', '🪢 줄을 옆으로 쭉 당겨요']];
     let i = 0;
-    const go = () => { C.tell(steps[i][1]); tool(steps[i][0], 1.7, () => { C.sfx('good'); if (++i < 3) return C.later(500, go); f.day.st.tent = 1; count('tent'); got('tent'); done(); C.sfx('fanfare'); C.api.confetti(18); C.tell(SAYF.tentDone); }); };
+    const go = () => { C.tell(steps[i][1]); tool(steps[i][0], 1.7, () => { C.sfx('good'); if (++i < 3) return C.later(500, go); f.day.st.tent = 1; count('tent'); got('tent'); done(); C.sfx('fanfare'); C.api.confetti(18); C.tell(SAYF.tentDone); }, null, steps[i][2], steps[i][3]); };
     go();
   }
   async function fire() {
@@ -416,7 +418,7 @@
     const f = fr();
     if (f.day.st.fire !== 1) { C.sfx('pop'); return C.tell(SAYF.fireNone); }
     const r = await ask('fireout'); if (r.skip) return;
-    tool('🪣', 1.5, () => { f.day.st.fire = 2; count('fireout'); done(); const e = C.W().ent('fr_fire'); if (e) C.W().burst(e.x, e.y - 50, 14, ['#ffffff', '#e8e8e8', '#cfd8dc']); C.sfx('good'); C.tell(SAYF.fireOut); });
+    tool('🪣', 1.5, () => { f.day.st.fire = 2; count('fireout'); done(); const e = C.W().ent('fr_fire'); if (e) C.W().burst(e.x, e.y - 50, 14, ['#ffffff', '#e8e8e8', '#cfd8dc']); C.sfx('good'); C.tell(SAYF.fireOut); }, null, 'pour', '🪣 물동이를 흔들어 불에 부어요');
   }
   function starsToday() { const s = sn(); return STARS[(C.dayNo(C.today()) + (s === 'winter' ? 2 : 0)) % STARS.length]; }
   function stargaze() {

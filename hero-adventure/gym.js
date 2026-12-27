@@ -16,9 +16,9 @@
     hi: '운동센터에 왔어요! 곰 코치님께 가서 오늘의 운동을 들어요.', hiDone: '오늘의 운동을 다 했어요. 다른 운동도 자유롭게 해 봐요.',
     coachHi: '어서 와요! 몸을 쭉쭉 풀고 신나게 운동해 봐요.', coachTask: '오늘의 운동이에요. 다 하면 운동 메달을 줄게요!', coachDone: '오늘의 운동을 다 했네요! 운동 메달을 받아요. 내일도 또 해요!', coachMeet: '오늘은 마을 운동회 날이에요! 내 기록을 넘으면 메달이에요. 친구와 겨루는 게 아니라 어제의 나와 겨뤄요.',
     board: '기록판이에요. 친구와 순위를 매기지 않아요. 어제의 나보다 조금 더 잘하면 돼요!', noRec: '아직 기록이 없어요. 한 번 해 보면 여기 붙어요.',
-    hoopTip: '단추를 꾹 누르면 힘이 차요. 초록 구역에서 손을 떼요!', hoopIn: '골인! 멋져요!', hoopRim: '림을 맞고 들어갔어요!', hoopMiss: '아쉽다! 조금 빗나갔어요.', hoopFriends: '이번엔 친구들 차례예요. 응원해 줘요!',
-    runReady: '제자리에… 준비…', runGo: '땅!', runTip: '달려! 를 톡톡톡 빠르게 계속 눌러요. 많이 누를수록 빨라져요!', runStumble: '어이쿠, 발이 꼬였어요. 다시 박자를 맞춰요!', runGoal: '골인! 50m를 다 달렸어요!', runAll: '다 같이 골인! 모두 끝까지 달렸어요!',
-    tugTip: '표시가 초록 구역에 올 때 당겨요! 를 눌러요. 친구들과 박자를 맞추면 힘이 세져요!', tugWin: '영차! 줄을 우리 쪽으로 끌어왔어요!', tugLose: '저쪽이 끌어갔어요. 그래도 끝까지 힘을 모았어요!', tugDraw: '시간 끝! 비겼어요. 둘 다 힘이 세네요!', tugPull: '영차! 영차!',
+    hoopTip: '공을 잡아서 골대 쪽으로 휙 던져요!', hoopIn: '골인! 멋져요!', hoopRim: '림을 맞고 들어갔어요!', hoopMiss: '아쉽다! 조금 빗나갔어요.', hoopFriends: '이번엔 친구들 차례예요. 응원해 줘요!',
+    runReady: '제자리에… 준비…', runGo: '땅!', runTip: '손가락으로 땅을 쓱쓱 문질러요. 빨리 문지를수록 빨라져요!', runStumble: '어이쿠, 발이 꼬였어요. 다시 박자를 맞춰요!', runGoal: '골인! 50m를 다 달렸어요!', runAll: '다 같이 골인! 모두 끝까지 달렸어요!',
+    tugTip: '줄을 잡고 우리 쪽으로 영차 당겨요. 길게 당길수록 힘이 세져요!', tugWin: '영차! 줄을 우리 쪽으로 끌어왔어요!', tugLose: '저쪽이 끌어갔어요. 그래도 끝까지 힘을 모았어요!', tugDraw: '시간 끝! 비겼어요. 둘 다 힘이 세네요!', tugPull: '영차! 영차!',
     medal: '운동 메달을 받았어요!', newBest: '내 기록을 넘었어요!',
     // 로비 의식: 준비운동 · 운동복 · 물 마시기 · 땀 닦기(생활 습관 — 점수 보너스 없음, 기록만)
     warmAsk: '운동 전에 준비운동부터 해요! 코치님을 따라 몸을 풀어요.', warmTip: '코치님이 하는 동작과 같은 그림을 눌러요!', warmWrong: '그 동작이 아니에요. 코치님을 잘 봐요!',
@@ -112,15 +112,19 @@
       },
     });
   }
-  /** 정수기: 세 번 꿀꺽 */
+  const face = () => `<img class="gy-me" src="${C.api.heroSrc()}" alt="" draggable="false">`;
+  /** 작은 창(.gy-cup)에서 내 캐릭터에게 손으로 세 번 해 준다(물 마시기 · 땀 닦기) */
+  function handOn(g, tip, step, done) {
+    const H = window.Hands, box = document.querySelector('#town .gy-cup'), img = box.querySelector('.gy-me'), it = box.querySelector('i');
+    const me = (fy, fr) => () => H.zone(img, 0.5, fy, fr), cup = () => H.zone(it, 0.5, 0.5, 0.6);
+    const G = H.kit({ item: (p) => ({ html: H.emo(p), size: 74, show: (on) => { it.style.opacity = on ? 1 : 0; } }), spot: (q) => q });
+    H.start({ host: box, bar: 1, n: 3, tip, g: g(G, box, me, cup), sfx: (k) => C.sfx(k), step, done: () => C.later(500, done) });
+  }
+  /** 정수기: 컵을 입으로 가져가 세 번 꿀꺽 */
   function waterSheet() {
-    let n = 0;
-    C.overlay(`<h2>💧 물 마시기</h2><p>${SAY.water}</p><div class="gy-cup"><i id="gyCup">🥤</i><b id="gyCupN">0 / 3</b></div><button class="big-btn go" data-gw="sip">꿀꺽!</button>`, (e) => {
-      if (!e.target.closest('[data-gw="sip"]')) return;
-      n++; C.sfx('pop'); const c = document.getElementById('gyCupN'); if (c) c.textContent = `${Math.min(3, n)} / 3`;
-      if (n === 1) C.say(SAY.waterTap);
-      if (n >= 3) { const s = gy(); s.water = (s.water || 0) + 1; s.thirst = 0; C.api.persist(); C.closeOverlay(); C.sfx('good'); C.tell(SAY.waterDone, COACH.name); C.refresh(); }
-    });
+    C.overlay(`<h2>💧 물 마시기</h2><p>${SAY.water}</p><div class="gy-cup">${face()}<i id="gyCup">🥤</i></div>`);
+    handOn((G, box, me, cup) => G.drag('🥤', me(0.4, 0.2), { from: cup, dwell: 550 }), '🥤 컵을 입으로 가져가서 꿀꺽!', (i) => { C.sfx('pop'); if (!i) C.say(SAY.waterTap); },
+      () => { const s = gy(); s.water = (s.water || 0) + 1; s.thirst = 0; C.api.persist(); C.closeOverlay(); C.sfx('good'); C.tell(SAY.waterDone, COACH.name); C.refresh(); });
     C.say(SAY.water);
   }
   /** 사물함: 운동복 입기 · 벗기(안 가졌으면 옷장으로) */
@@ -141,13 +145,9 @@
   function leave() {
     const s = gy(), v = sv();
     if (v.suit !== SUIT || s.wasSuit == null || !(s.n && Object.keys(s.n).length)) return C.travel('village', [2600, 560]);
-    let n = 0;
-    C.overlay(`<h2>🧻 땀 닦고 옷 갈아입기</h2><p>${SAY.sweat}</p><div class="gy-cup"><i>🧻</i><b id="gyCupN">0 / 3</b></div><button class="big-btn go" data-gw="wipe">쓱쓱!</button>`, (e) => {
-      if (!e.target.closest('[data-gw="wipe"]')) return;
-      n++; C.sfx('tap'); const c = document.getElementById('gyCupN'); if (c) c.textContent = `${Math.min(3, n)} / 3`;
-      if (n === 1) C.say(SAY.sweatTap);
-      if (n >= 3) { v.suit = s.wasSuit !== SUIT ? s.wasSuit : 'hero'; s.wasSuit = null; s.sweat = (s.sweat || 0) + 1; C.api.persist(); C.closeOverlay(); C.sfx('good'); C.hud(); C.say(SAY.sweatDone); C.later(600, () => C.travel('village', [2600, 560])); }
-    });
+    C.overlay(`<h2>🧻 땀 닦고 옷 갈아입기</h2><p>${SAY.sweat}</p><div class="gy-cup">${face()}<i>🧻</i></div>`);
+    handOn((G, box, me, cup) => G.rub(me(0.32, 0.26), '🧻', { at: cup, bits: ['💧'] }), '🧻 이마와 얼굴을 쓱쓱 닦아요', (i) => { C.sfx('tap'); if (!i) C.say(SAY.sweatTap); },
+      () => { v.suit = s.wasSuit !== SUIT ? s.wasSuit : 'hero'; s.wasSuit = null; s.sweat = (s.sweat || 0) + 1; C.api.persist(); C.closeOverlay(); C.sfx('good'); C.hud(); C.say(SAY.sweatDone); C.later(600, () => C.travel('village', [2600, 560])); });
     C.say(SAY.sweat);
   }
   /** 운동회(토요일): 내 기록을 넘기면 메달 */
@@ -185,19 +185,24 @@
   }
 
   // ── 1. 농구 자유투 ─────────────────────────────────────────
-  // 단추를 누르고 있으면 힘이 찼다 빠졌다 한다. 초록 구역(딱 좋은 힘)에서 손을 떼면 골. 조금 빗나가면 림을 맞고 들어간다.
+  // 공을 손가락으로 잡아 골대 쪽으로 휙 던진다. 알맞은 세기로 던지면 골, 조금 약하거나 세면 림을 맞고 들어간다. 살살 놓으면 공이 손으로 돌아온다(횟수에 안 든다).
   function hoop() {
-    K().play({ id: 'hoop', name: '농구 자유투', icon: '🏀', bg: '#f3dda8', steps: ['단추를 꾹 누르면 힘이 찼다가 빠져요', '초록 구역에서 손을 떼면 슛! 다섯 번 던져요', '친구들도 차례로 던져요. 몇 골 넣었는지 봐요'], run: (S) => {
+    K().play({ id: 'hoop', name: '농구 자유투', icon: '🏀', bg: '#f3dda8', steps: ['공을 손가락으로 꾹 잡아요', '골대 쪽으로 휙 던지면 슛! 다섯 번 던져요', '친구들도 차례로 던져요. 몇 골 넣었는지 봐요'], run: (S) => {
       const ORDER = ['me'].concat(S.friends.slice(0, 2));
-      const st = { shooter: 'me', n: 0, goals: 0, power: 0, hold: false, dir: 1, ball: null, res: {}, stage: 'me', net: 0 }; S.dbg = st;
+      const st = { shooter: 'me', n: 0, goals: 0, hand: null, ball: null, res: {}, stage: 'me', net: 0 }; S.dbg = st;
       const zone = [0.58, 0.78], RIM = { x: 1010, y: 250 }, FROM = { x: 330, y: 540 };
       S.turns(ORDER, 'me', { me: '0골' }); S.tip(SAY.hoopTip);
-      const btn = S.hold('🏀 꾹 누르고 슛', { down: () => { if (st.stage !== 'me' || st.ball || st.n >= 5) return; st.hold = true; st.power = 0; st.dir = 1; if (!st.n) S.tip(null); }, up: () => { if (!st.hold) return; st.hold = false; shoot('me', st.power); } });
-      void btn;
-      function shoot(who, p) {
+      /** 손을 뗀 빠르기와 쪽으로 던지는 힘(0~1)을 정한다. 0.68 이 딱 좋은 힘 */
+      function toss() {
+        const h = st.hand, tr = h.tr, b = tr[tr.length - 1], a = tr.find((q) => b.t - q.t < 0.12) || tr[0]; st.hand = null;
+        const v = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(0.02, b.t - a.t), far = Math.hypot(b.x - h.x0, b.y - h.y0), gx = RIM.x - b.x, gy = RIM.y - b.y - 120, cos = ((b.x - a.x) * gx + (b.y - a.y) * gy) / (Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)) * Math.hypot(gx, gy));
+        if (v < 260 || far < 60) return S.tip(SAY.hoopTip, { silent: true }); // 던지지 않고 놓았다
+        shoot('me', cos < 0.25 ? 0.36 : clamp(0.68 + ((v - 1700) / 1700) * 0.17, 0.4, 0.95), b);
+      }
+      function shoot(who, p, from) {
         const j = K().judge(p, zone), c = (zone[0] + zone[1]) / 2, dx = (p - c) * 1400; // 힘이 셀수록 멀리
         const tx = RIM.x + dx, scored = j > 0;
-        st.ball = { who, t: 0, dur: 1.1, x0: FROM.x, y0: FROM.y - 120, x1: tx, y1: RIM.y + (j === 1 ? -6 : 0), j, done: false };
+        st.ball = { who, t: 0, dur: 1.1, x0: from ? from.x : FROM.x, y0: from ? from.y : FROM.y - 120, x1: tx, y1: RIM.y + (j === 1 ? -6 : 0), j, done: false };
         C.sfx('pop');
         S.later(1100, () => {
           if (!S.alive) return;
@@ -206,7 +211,7 @@
           if (who === 'me') { st.n++; if (scored) st.goals++; S.turns(ORDER, 'me', Object.assign({ me: `${st.goals}골` }, st.res)); if (scored && st.goals === 3) S.say(S.friends[0], K().pal(S.friends[0]).cheer[1]); }
           else { st.res[who] = `${(st.res[who] ? +st.res[who].replace('골', '') : 0) + (scored ? 1 : 0)}골`; S.turns(ORDER, who, Object.assign({ me: `${st.goals}골` }, st.res)); }
           st.ball = null;
-          if (who === 'me' && st.n >= 5) { S.bar(''); S.later(900, friendsTurn); }
+          if (who === 'me' && st.n >= 5) { S.later(900, friendsTurn); }
         });
       }
       async function friendsTurn() {
@@ -226,7 +231,6 @@
       }
       S.stage({
         update(dt) {
-          if (st.hold) { st.power += dt * st.dir * 0.9; if (st.power >= 1) { st.power = 1; st.dir = -1; } if (st.power <= 0) { st.power = 0; st.dir = 1; } }
           if (st.ball) st.ball.t = Math.min(st.ball.dur, st.ball.t + dt);
         },
         draw(ctx) {
@@ -239,33 +243,37 @@
           const sw = S.t - st.net < 0.5 ? Math.sin((S.t - st.net) * 30) * 6 : 0; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 3; for (let i = 0; i < 7; i++) { const x = RIM.x - 42 + i * 14; ctx.beginPath(); ctx.moveTo(x, RIM.y + 6); ctx.lineTo(RIM.x - 24 + i * 8 + sw, RIM.y + 70); ctx.stroke(); }
           // 던지는 사람
           const who = st.ball ? st.ball.who : st.shooter, im = who === 'me' ? K().heroImg() : K().palImg(who);
-          K().shadow(ctx, FROM.x, FROM.y, 44); K().draw(ctx, im, FROM.x, FROM.y - (st.hold ? Math.sin(S.t * 14) * 4 : 0), 170, { emoji: who === 'me' ? '🧒' : '🐥' });
+          K().shadow(ctx, FROM.x, FROM.y, 44); K().draw(ctx, im, FROM.x, FROM.y, 170, { emoji: who === 'me' ? '🧒' : '🐥' });
           // 응원하는 친구들
           ORDER.slice(1).concat(S.friends.slice(2, 4)).forEach((f, i) => { if (f === who) return; const x = 120 + i * 80, y = 640; K().draw(ctx, K().palImg(f), x, y - (Math.sin(S.t * 5 + i) > 0.7 ? 6 : 0), 100, { emoji: '🐥' }); });
           if (K().artImg('npc_coach')) K().draw(ctx, K().artImg('npc_coach'), 640, 660, 140); else K().draw(ctx, null, 640, 660, 120, { emoji: '🐻' });
           // 공
           if (st.ball) { const b = st.ball, k = b.t / b.dur, x = b.x0 + (b.x1 - b.x0) * k, y = b.y0 + (b.y1 - b.y0) * k - Math.sin(k * PI) * 300; ctx.fillStyle = '#ff8a3d'; ctx.strokeStyle = '#8a3a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x + 22, y); ctx.moveTo(x, y - 22); ctx.lineTo(x, y + 22); ctx.stroke(); }
-          else if (who === 'me') { ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(FROM.x + 40, FROM.y - 120, 22, 0, TAU); ctx.fill(); }
-          if (st.stage === 'me' && st.n < 5) K().powerBar(ctx, 340, 170, 600, 36, st.power, { zone, label: `슛 ${st.n + 1}/5 · 초록 구역에서 손을 떼요` });
+          else if (who === 'me' && st.stage === 'me' && st.n < 5) { const h = st.hand, x = h ? h.x : FROM.x + 60, y = h ? h.y : FROM.y - 120, r = h ? 34 : 30 + Math.sin(S.t * 5) * 2; ctx.fillStyle = '#ff8a3d'; ctx.strokeStyle = '#8a3a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke(); }
+          if (st.stage === 'me' && st.n < 5) { K().text(ctx, `슛 ${st.n + 1}/5 · 공을 잡아 골대로 휙!`, 640, 110, 26, '#4a3826', 'center', 'rgba(255,255,255,.9)'); if (!st.hand && !st.ball && st.n < 2) K().hint(ctx, S.t, [[FROM.x + 60, FROM.y - 120], [640, 260]], 1.6); }
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
+        down(p) { if (st.stage !== 'me' || st.ball || st.n >= 5 || S.done || Math.hypot(p.x - FROM.x - 60, p.y - FROM.y + 120) > 150) return; st.hand = { x: p.x, y: p.y, x0: p.x, y0: p.y, tr: [{ x: p.x, y: p.y, t: performance.now() / 1000 }] }; C.sfx('pop'); if (!st.n) S.tip(null); },
+        move(p) { const h = st.hand; if (!h) return; h.x = p.x; h.y = p.y; h.tr.push({ x: p.x, y: p.y, t: performance.now() / 1000 }); if (h.tr.length > 40) h.tr.shift(); },
+        up() { if (st.hand) toss(); },
       });
     } });
   }
 
   // ── 2. 50m 달리기 ─────────────────────────────────────────
-  // 표시가 초록 구역에 올 때 '달려!' 를 누르면 빨라진다. 친구 넷도 같이 달린다(성격만큼). 기록은 초(어제의 나와 견준다). 등수는 매기지 않는다
+  // 손가락으로 땅을 쓱쓱 문지르면 달린다. 빨리 문지를수록 빠르다. 친구 넷도 같이 달린다(성격만큼). 기록은 초(어제의 나와 견준다). 등수는 매기지 않는다
   function run() {
-    K().play({ id: 'run', name: '50m 달리기', icon: '🏃‍♀️', bg: '#f3dda8', steps: ['제자리에, 준비, 땅! 소리에 출발해요', '달려! 를 톡톡톡 빠르게 계속 눌러요. 많이 누를수록 빨라져요', '친구 넷도 같이 달려요. 다 같이 골인하면 끝!'], run: (S) => {
+    K().play({ id: 'run', name: '50m 달리기', icon: '🏃‍♀️', bg: '#f3dda8', steps: ['제자리에, 준비, 땅! 소리에 출발해요', '손가락으로 땅을 쓱쓱 문질러요. 빨리 문지를수록 빨라져요', '친구 넷도 같이 달려요. 다 같이 골인하면 끝!'], run: (S) => {
       const pals = S.friends.slice(0, 4), lanes = { me: 500 }; pals.forEach((f, i) => { lanes[f] = [380, 440, 560, 620][i]; });
       const st = { phase: 'ready', t: 0, x: { me: 120 }, v: 0, ph: 0, taps: 0, good: 0, fin: {}, time: 0, stumble: 0 }; pals.forEach((f) => { st.x[f] = 120; }); S.dbg = st;
       const START = 120, GOAL = 1150, VMAX = 330;
       S.turns(['me'].concat(pals), 'me');
       S.tip(SAY.runReady, { silent: true }); C.say(SAY.runReady);
-      S.later(2600, () => { if (!S.alive) return; st.phase = 'run'; S.tip(SAY.runGo, { silent: true }); C.sfx('win'); C.say(SAY.runGo); S.later(1200, () => S.tip(SAY.runTip, { silent: true })); S.button('🏃 달려!', tap); pals.forEach((f, i) => S.later(300 + i * 500, () => S.say(f, fs('runMine', f), { ms: 1500 }))); });
+      S.later(2600, () => { if (!S.alive) return; st.phase = 'run'; S.tip(SAY.runGo, { silent: true }); C.sfx('win'); C.say(SAY.runGo); S.later(1200, () => S.tip(SAY.runTip, { silent: true })); pals.forEach((f, i) => S.later(300 + i * 500, () => S.say(f, fs('runMine', f), { ms: 1500 }))); });
+      /** 땅을 한 번 민 만큼(한 걸음) */
       function tap() {
         if (st.phase !== 'run' || st.fin.me) return;
-        st.taps++; st.v = Math.min(st.v + 38, VMAX); // 누를 때마다 빨라진다 — 많이 누를수록 빨리 달린다
+        st.taps++; st.v = Math.min(st.v + 38, VMAX); // 한 걸음마다 빨라진다 — 빨리 문지를수록 빨리 달린다
         C.sfx('tap');
         if (st.taps % 8 === 0) K().flash(S, st.v > VMAX * 0.8 ? '쌩쌩!' : '영차!', '#ff8a3d');
         if (st.taps === 6) S.tip(null);
@@ -273,7 +281,7 @@
       function finish() {
         const secs = Math.round(st.time * 10) / 10;
         taskDone('run');
-        K().result(S, { icon: '🏃‍♀️', title: `50m를 ${secs}초에 달렸어요!`, sub: `${st.taps}번 힘껏 눌렀어요 · 친구 넷과 다 같이 골인`, say: SAY.runAll, record: { key: 'run', val: secs, unit: '초', lower: true }, friends: pals,
+        K().result(S, { icon: '🏃‍♀️', title: `50m를 ${secs}초에 달렸어요!`, sub: `${st.taps}걸음 힘껏 달렸어요 · 친구 넷과 다 같이 골인`, say: SAY.runAll, record: { key: 'run', val: secs, unit: '초', lower: true }, friends: pals,
           scene: `${pals.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(pals[pals.length - 1]).name, '과', '와')} 50m 달리기를 했어요. 힘껏 달려서 ${secs}초에 골인했어요!`, again: () => run() });
       }
       S.stage({
@@ -281,9 +289,9 @@
           if (st.phase !== 'run') return;
           if (!st.fin.me) {
             st.time += dt;
-            st.v = Math.max(40, st.v - dt * 150); st.x.me += st.v * dt; // 손을 멈추면 점점 느려진다. 1초에 여섯 번쯤 누르면 4~5초에 골인
-            if (st.x.me >= GOAL) { st.x.me = GOAL; st.fin.me = st.time; C.sfx('win'); S.bar(''); S.tip(SAY.runGoal); K().burst(S, GOAL, 500, 14); }
-            if (st.time > 40 && !st.fin.me) { st.x.me = GOAL; st.fin.me = st.time; S.bar(''); } // 손을 놓고 있어도 끝난다
+            st.v = Math.max(40, st.v - dt * 150); st.x.me += st.v * dt; // 손을 멈추면 점점 느려진다. 1초에 여섯 걸음쯤이면 4~5초에 골인
+            if (st.x.me >= GOAL) { st.x.me = GOAL; st.fin.me = st.time; C.sfx('win'); S.tip(SAY.runGoal); K().burst(S, GOAL, 500, 14); }
+            if (st.time > 40 && !st.fin.me) { st.x.me = GOAL; st.fin.me = st.time; } // 손을 놓고 있어도 끝난다
           }
           pals.forEach((f, i) => { if (st.fin[f]) return; const sk = K().skillOf(f, i); st.x[f] += (120 + sk * 110 + Math.sin(S.t * 3 + i) * 20) * dt; if (st.x[f] >= GOAL) { st.x[f] = GOAL; st.fin[f] = st.time; S.say(f, fs('runGoal', f), { ms: 1400 }); } });
           if (st.fin.me && pals.every((f) => st.fin[f]) && !st.over) { st.over = true; S.later(1500, finish); }
@@ -301,43 +309,44 @@
           all.forEach(([f, y]) => { const x = st.x[f], moving = st.phase === 'run' && !st.fin[f], hop = moving ? Math.abs(Math.sin(S.t * (f === 'me' ? 12 : 9))) * 10 : 0; K().shadow(ctx, x, y + 8, 30); K().draw(ctx, f === 'me' ? K().heroImg() : K().palImg(f), x, y + 8 - hop, f === 'me' ? 130 : 105, { emoji: f === 'me' ? '🧒' : '🐥', rot: f === 'me' && st.stumble ? 0.3 : 0 }); });
           if (st.phase === 'run') K().text(ctx, `⏱️ ${(st.fin.me || st.time).toFixed(1)}초`, 1180, 70, 28, '#4a3826', 'center', 'rgba(255,255,255,.9)');
           if (st.phase === 'ready') K().text(ctx, '제자리에… 준비…', 640, 200, 48, '#fff', 'center', 'rgba(0,0,0,.25)');
-          if (st.phase === 'run' && !st.fin.me) K().powerBar(ctx, 340, 240, 600, 34, st.v / VMAX, { label: '톡톡톡! 빠르게 누를수록 빨라져요' });
+          if (st.phase === 'run' && !st.fin.me) K().powerBar(ctx, 340, 240, 600, 34, st.v / VMAX, { label: '쓱쓱쓱! 빨리 문지를수록 빨라져요' }); if (st.phase === 'run' && !st.fin.me && st.taps < 5) K().hint(ctx, S.t, [[520, 560], [760, 560], [520, 560]], 0.9);
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
-        down() { tap(); },
+        down(p) { st.rub = { x: p.x, y: p.y, d: 0 }; },
+        move(p) { const r = st.rub; if (!r) return; r.d += Math.hypot(p.x - r.x, p.y - r.y); r.x = p.x; r.y = p.y; while (r.d > 190) { r.d -= 190; tap(); } },
+        up() { st.rub = null; },
       });
     } });
   }
 
   // ── 3. 줄다리기 ───────────────────────────────────────────
-  // 우리 편: 나 + 친구 둘. 저쪽 편: 친구 둘 + 곰 코치님. 초록 구역에서 '당겨요!' 를 누르면 세게 당긴다. 줄 가운데 표시가 우리 쪽 선을 넘으면 이긴다. 져도 손해는 없다
+  // 우리 편: 나 + 친구 둘. 저쪽 편: 친구 둘 + 곰 코치님. 줄을 손가락으로 잡고 우리 쪽(왼쪽)으로 길게 당기면 세게 끌려온다. 줄 가운데 표시가 우리 쪽 선을 넘으면 이긴다. 져도 손해는 없다
   function tug() {
-    K().play({ id: 'tug', name: '줄다리기', icon: '🪢', bg: '#a6db7f', steps: ['우리 편은 나와 친구 둘, 저쪽은 친구 둘과 곰 코치님이에요', '표시가 초록 구역에 올 때 당겨요! 를 눌러요', '줄 가운데 리본이 우리 쪽 선을 넘으면 이겨요!'], run: (S) => {
+    K().play({ id: 'tug', name: '줄다리기', icon: '🪢', bg: '#a6db7f', steps: ['우리 편은 나와 친구 둘, 저쪽은 친구 둘과 곰 코치님이에요', '줄을 손가락으로 잡고 우리 쪽으로 영차 당겨요', '줄 가운데 리본이 우리 쪽 선을 넘으면 이겨요!'], run: (S) => {
       const mine = S.friends.slice(0, 2), other = S.friends.slice(2, 4);
-      const st = { off: 0, ph: 0, good: 0, taps: 0, t: 0, limit: 30, over: false, pull: 0, started: false }; S.dbg = st;
-      const zone = [0.45, 0.68], PERIOD = 1.0, pos = () => st.ph % 1;
+      const st = { off: 0, ph: 0, good: 0, taps: 0, t: 0, limit: 30, over: false, pull: 0, started: false, grip: null, last: -9 }; S.dbg = st;
       S.turns(['me'].concat(mine).concat(other), 'me'); S.tip(SAY.tugTip);
-      S.later(1200, () => { st.started = true; S.button('🪢 당겨요!', tap); mine.forEach((f, i) => S.later(400 + i * 900, () => S.say(f, fs('tugMine', f), { ms: 1300 }))); S.later(2600, () => S.say(other[0], fs('tugOther', other[0]), { ms: 1300 })); });
-      function tap() {
-        if (!st.started || st.over) return;
-        const j = K().judge(pos(), zone); st.taps++;
+      S.later(1200, () => { st.started = true; mine.forEach((f, i) => S.later(400 + i * 900, () => S.say(f, fs('tugMine', f), { ms: 1300 }))); S.later(2600, () => S.say(other[0], fs('tugOther', other[0]), { ms: 1300 })); });
+      /** 줄을 한 번 당겼다. j: 2 길게, 1 짧게 */
+      function pull(j) {
+        if (!st.started || st.over || S.t - st.last < 0.45) return;
+        st.last = S.t; st.taps++;
         if (j === 2) { st.off -= 0.12; st.good++; st.pull = 0.3; C.sfx('good'); K().flash(S, '영차!', '#ff8a3d'); }
-        else if (j === 1) { st.off -= 0.07; st.pull = 0.3; C.sfx('pop'); K().flash(S, '좋아!', '#3f9142'); }
-        else { st.off -= 0.03; C.sfx('tap'); K().flash(S, '아쉬워', '#9b876f'); }
+        else { st.off -= 0.07; st.pull = 0.3; C.sfx('pop'); K().flash(S, '좋아!', '#3f9142'); }
         if (st.taps === 1) S.tip(null);
         if (st.good === 3) S.say(mine[0], K().pal(mine[0]).cheer[1], { ms: 1400 });
       }
       function end(res) {
-        st.over = true; S.bar(''); C.sfx(res === 'win' ? 'win' : 'pop');
+        st.over = true; st.grip = null; C.sfx(res === 'win' ? 'win' : 'pop');
         const t = res === 'win' ? SAY.tugWin : res === 'lose' ? SAY.tugLose : SAY.tugDraw; S.tip(t);
         taskDone('tug');
-        S.later(2000, () => K().result(S, { icon: '🪢', title: res === 'win' ? '영차! 우리 편이 끌어왔어요!' : res === 'lose' ? '저쪽이 셌어요! 그래도 힘을 모았어요' : '비겼어요! 둘 다 힘이 세요', sub: `딱 좋아 ${st.good}번 · 친구들과 박자를 맞췄어요`, say: t, record: { key: 'tug', val: st.good, unit: '번' }, friends: mine.concat(other),
+        S.later(2000, () => K().result(S, { icon: '🪢', title: res === 'win' ? '영차! 우리 편이 끌어왔어요!' : res === 'lose' ? '저쪽이 셌어요! 그래도 힘을 모았어요' : '비겼어요! 둘 다 힘이 세요', sub: `영차 ${st.good}번 · 친구들과 힘을 모았어요`, say: t, record: { key: 'tug', val: st.good, unit: '번' }, friends: mine.concat(other),
           scene: `${mine.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(mine[1]).name, '과', '와')} 한편이 되어 줄다리기를 했어요. 저쪽은 ${other.map((f) => K().pal(f).name).join(', ')}${K().josa(K().pal(other[1]).name, '과', '와')} 곰 코치님이었어요. ${res === 'win' ? '영차영차 당겨서 우리 편이 이겼어요!' : res === 'lose' ? '졌지만 끝까지 힘을 모았어요!' : '비겼지만 정말 신났어요!'}`, again: () => tug() }));
       }
       S.stage({
         update(dt) {
           if (!st.started || st.over) return;
-          st.ph += dt / PERIOD; st.t += dt; st.pull = Math.max(0, st.pull - dt);
+          st.t += dt; st.pull = Math.max(0, st.pull - dt);
           const sk = (K().skillOf(other[0], 0) + K().skillOf(other[1], 1)) / 2, my = (K().skillOf(mine[0], 2) + K().skillOf(mine[1], 3)) / 2;
           st.off += dt * (0.055 + sk * 0.035 - my * 0.03); // 저쪽이 조금씩 당긴다 · 우리 편 친구들도 거든다. 박자를 맞추면 20초쯤에 이긴다
           if (st.off <= -1) end('win'); else if (st.off >= 1) end('lose'); else if (st.t >= st.limit) end('draw');
@@ -347,7 +356,7 @@
           // 가운데 선과 양쪽 선
           ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; [340, 640, 940].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, 440); ctx.lineTo(x, 620); ctx.stroke(); });
           K().text(ctx, '우리 편', 340, 420, 20, '#4a3826', 'center', 'rgba(255,255,255,.9)'); K().text(ctx, '저쪽 편', 940, 420, 20, '#4a3826', 'center', 'rgba(255,255,255,.9)');
-          const cx = 640 + st.off * 300, lean = st.pull ? 10 : 0;
+          const cx = 640 + st.off * 300, lean = st.pull ? -14 : st.grip ? -8 : 0;
           // 줄
           ctx.strokeStyle = '#c9a46a'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - 520, 530); ctx.lineTo(cx + 520, 530); ctx.stroke();
           ctx.strokeStyle = 'rgba(120,80,30,.4)'; ctx.lineWidth = 3; for (let x = cx - 520; x < cx + 520; x += 18) { ctx.beginPath(); ctx.moveTo(x, 524); ctx.lineTo(x + 8, 536); ctx.stroke(); }
@@ -358,10 +367,12 @@
           const cim = K().artImg('npc_coach'), x3 = cx + 130 + 2 * 110; K().shadow(ctx, x3, 584, 40); if (cim) K().draw(ctx, cim, x3, 584, 170, { flip: true, rot: 0.12 }); else K().draw(ctx, null, x3, 584, 150, { emoji: '🐻', flip: true });
           // 남은 친구는 응원
           S.friends.slice(4).forEach((f, i) => K().draw(ctx, K().palImg(f), 1180 - i * 80, 690, 90, { emoji: '🐥' }));
-          if (st.started && !st.over) { K().text(ctx, `⏱️ ${Math.max(0, Math.ceil(st.limit - st.t))}`, 1180, 70, 28, '#4a3826', 'center', 'rgba(255,255,255,.9)'); K().timingBar(ctx, 340, 300, 600, pos(), zone, '초록 구역에서 당겨요!'); }
+          if (st.started && !st.over) { K().text(ctx, `⏱️ ${Math.max(0, Math.ceil(st.limit - st.t))}`, 1180, 70, 28, '#4a3826', 'center', 'rgba(255,255,255,.9)'); K().text(ctx, '줄을 잡고 우리 쪽으로 영차!', 640, 330, 26, '#4a3826', 'center', 'rgba(255,255,255,.9)'); if (!st.taps && !st.grip) K().hint(ctx, S.t, [[620, 540], [330, 540]], 1.5); }
           K().drawFlash(ctx, S); K().drawParts(ctx, S, 1 / 60);
         },
-        down() { tap(); },
+        down(p) { if (st.started && !st.over && p.y > 360) st.grip = { x: p.x, last: p.x }; },
+        move(p) { const g = st.grip; if (!g) return; g.last = p.x; if (p.x > g.x) g.x = p.x; else if (g.x - p.x > 230) { g.x = p.x; pull(2); } }, // 놓지 않고 앞뒤로 계속 당겨도 된다
+        up() { const g = st.grip; st.grip = null; if (g && g.x - g.last > 80) pull(1); },
       });
     } });
   }
