@@ -854,6 +854,7 @@
   function socialButtons(join, err) {
     const box = $('#acSocial');
     if (!box) return;
+    if (window.HERO_APP && !FLAGS.APP_SOCIAL_LOGIN) return; // 스토어 앱: 아이디·비밀번호만 (flags.js)
     AC.providers().then((p) => {
       const on = Object.keys(SOCIAL).filter((k) => p && p[k] && (!window.HERO_APP || AC.appLogin())); // 옛 앱(브라우저 로그인을 못 여는 앱)에서는 간편 로그인 단추를 숨긴다
       if (!on.length || !box.isConnected) return;
@@ -3011,7 +3012,7 @@
       <h3>📚 학습 요약</h3>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 한글 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
       ${window.Places && Places.weekHtml ? Places.weekHtml() : ''}
-      ${window.Mail && inAcc ? `<h3>📮 친구 우편</h3><p class="store-note">서로 친구로 추가한 아이끼리 스티커와 짧은 글을 주고받아요(우편 이름으로 찾음). 전화번호·주소·링크·욕은 보낼 수 없고 하루 30통까지예요.</p><div class="btns"><button class="big-btn ghost small" data-act="mailoff">${AC.user.mailOff ? '🔒 친구 우편이 꺼져 있어요 · 켜기' : '✅ 친구 우편이 켜져 있어요 · 끄기'}</button></div>` : ''}
+      ${window.Mail && inAcc && (!window.HERO_APP || FLAGS.APP_FRIEND_MAIL) ? `<h3>📮 친구 우편</h3><p class="store-note">서로 친구로 추가한 아이끼리 스티커와 짧은 글을 주고받아요(우편 이름으로 찾음). 전화번호·주소·링크·욕은 보낼 수 없고 하루 30통까지예요.</p><div class="btns"><button class="big-btn ghost small" data-act="mailoff">${AC.user.mailOff ? '🔒 친구 우편이 꺼져 있어요 · 켜기' : '✅ 친구 우편이 켜져 있어요 · 끄기'}</button></div>` : ''}
       <h3>🧾 결제 내역</h3>
       <div class="store" id="parentPay">${inAcc ? '<p class="store-note">불러오는 중이에요…</p>' : '<p class="store-note">로그인한 계정에서만 결제 내역을 볼 수 있어요.</p>'}</div>
       <h3>⏱️ 이용 시간</h3>
@@ -3257,7 +3258,7 @@
     seen('store');
     if (NP && inAcc && !store) { storeInit().then(openStore); return; } // 앱: 로그인한 뒤 스토어 값(가격)을 먼저 한 번 읽는다
     if (NP && inAcc && store && store.on) storeRecover(); // 끝나지 않은 앱 결제가 있으면 이어서 확인·지급
-    const live = !!FLAGS.PAY_ENABLED && inAcc && !APP_NO_STORE && (!NP || !!(store && store.on));
+    const live = !!FLAGS.PAY_ENABLED && inAcc && !APP_NO_STORE && (NP ? !!(store && store.on) : FLAGS.WEB_PAY !== false);
     const buy = (item) => (live && (!NP || store.prices[item]) ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
     const tag = (p, item) => (NP && store && store.prices[item] ? `<b>${store.prices[item]}<small>${STORE_NAME} 결제</small></b>` : priceTag(p));
     const until = passUntil();

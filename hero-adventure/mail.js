@@ -32,6 +32,8 @@
   const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
   const say = (t) => { try { A.speak([t]); } catch (e) { /* 소리가 없어도 된다 */ } };
   const msg = (t, bad) => { const m = $('#mlMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('bad', !!bad); } };
+  // 스토어 앱에서는 친구 우편을 닫아 둔다(flags.js APP_FRIEND_MAIL). 결제한 별 우편은 그대로 받는다.
+  const FRIENDS = !window.HERO_APP || !!(window.HERO_FLAGS && window.HERO_FLAGS.APP_FRIEND_MAIL);
   const inAcc = () => A && A.AC.state === 'in' && !!A.AC.user;
 
   /** 위쪽 우편 단추의 숫자 (안 읽은 우편 + 받지 않은 별 + 친구 신청) */
@@ -47,17 +49,19 @@
   }
   async function poll() {
     if (!inAcc() || document.hidden) return;
-    try { const r = await A.AC.mailCount(); badge(r.unread); if (typeof r.paid === 'number') { A.AC.user.paid = r.paid; A.refresh(); } } catch (e) { /* 다음에 다시 */ }
+    try { const r = await A.AC.mailCount(); if (FRIENDS || !r.unread) badge(r.unread); else await load(); if (typeof r.paid === 'number') { A.AC.user.paid = r.paid; A.refresh(); } } catch (e) { /* 다음에 다시 */ }
   }
 
   async function load() {
     data = await A.AC.mail();
+    if (!FRIENDS) { data.items = data.items.filter((m) => m.kind === 'pay'); data.asks = []; }
     badge(data.items.filter((m) => !m.read || (m.kind === 'pay' && !m.claimed)).length + data.asks.length);
     return data;
   }
 
   // ── 그리기 ──
   function tabs() {
+    if (!FRIENDS) return '';
     const n = (k) => (k === 'in' ? data.items.filter((m) => !m.read || (m.kind === 'pay' && !m.claimed)).length + data.asks.length : k === 'friends' ? data.asks.length : 0);
     return `<div class="ml-tabs">${[['in', '📬 받은 우편'], ['friends', '🧒 친구'], ['write', '✏️ 우편 쓰기']].map(([k, t]) => `<button class="ml-tab${tab === k ? ' on' : ''}" data-act="tab" data-t="${k}">${t}${n(k) ? `<i>${n(k)}</i>` : ''}</button>`).join('')}</div>`;
   }
@@ -75,7 +79,7 @@
     const asks = data.asks.map((n) => `<div class="ml-card ask"><span class="ml-ic big">💌</span><div class="ml-txt"><b>${esc(n)}${josa(n, '이', '')}가 친구 하자고 해요</b><small>친구 하기를 누르면 우편을 주고받아요</small></div>
       <div class="ml-acts"><button class="big-btn go small" data-act="accept" data-nick="${esc(n)}">친구 하기</button><button class="big-btn ghost small" data-act="decline" data-nick="${esc(n)}">괜찮아요</button></div></div>`).join('');
     const items = data.items.map((m) => (m.kind === 'pay' ? payCard(m) : msgCard(m))).join('');
-    return `${data.nick ? '' : `<div class="ml-card nick"><span class="ml-ic big">🏷️</span><div class="ml-txt"><b>우편 이름을 지어요</b><small>친구들이 이 이름으로 나를 찾아요</small></div><div class="ml-acts"><button class="big-btn go small" data-act="nick">이름 짓기</button></div></div>`}
+    return `${data.nick || !FRIENDS ? '' : `<div class="ml-card nick"><span class="ml-ic big">🏷️</span><div class="ml-txt"><b>우편 이름을 지어요</b><small>친구들이 이 이름으로 나를 찾아요</small></div><div class="ml-acts"><button class="big-btn go small" data-act="nick">이름 짓기</button></div></div>`}
       ${asks}${items || (asks ? '' : `<p class="ml-empty">📭 ${SAY.empty}</p>`)}`;
   }
   function friendsHtml() {

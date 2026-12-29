@@ -170,6 +170,8 @@ const GATE_TTL = 600000;
 // 결제수단(키움페이 페이지 링크). 결제 서버가 계약에 없는 수단은 거절한다.
 const PAY_METHODS = ['CARD', 'KAKAOPAY', 'NAVERPAY', 'SAMSUNGPAY', 'APPLEPAY', 'BANK'];
 const payOn = (env) => env.PAY_ENABLED === '1';
+// 웹 결제(키움페이)만 따로 멈추는 스위치. 앱의 스토어 결제는 PAY_ENABLED 와 STORE_ENABLED 로만 정해진다.
+const webPayOn = (env) => payOn(env) && env.WEB_PAY !== '0';
 const payOff = () => fail(503, 'off', '결제가 아직 준비되지 않았어요.');
 async function payRow(env, userId) {
   try {
@@ -323,7 +325,7 @@ async function checkGate(env, user, g) {
 }
 /** 결제 시작: 보호자 확인(덧셈)을 맞춰 보고, 주문을 적고, 결제 서버에서 결제창에 보낼 값을 받아 돌려준다. */
 async function payStart(req, env, user) {
-  if (!payOn(env) || !env.ADMIN_TOKEN) return payOff();
+  if (!webPayOn(env) || !env.ADMIN_TOKEN) return payOff();
   if (idOn(env) && !user.verified_at) return fail(403, 'identity', '본인인증을 먼저 해 주세요.');
   const b = await req.json().catch(() => ({}));
   const item = String(b.item || ''), p = Object.prototype.hasOwnProperty.call(PRODUCTS, item) ? PRODUCTS[item] : null;

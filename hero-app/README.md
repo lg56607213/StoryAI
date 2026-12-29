@@ -25,5 +25,7 @@ cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/ap
   서버 쪽은 `game-api/migrations/0010_app_login.sql` 을 운영 D1 에 적용해야 켜진다(적용 전에는 예전처럼 브라우저 로그인만).
   옛 앱(0.2, 플러그인 없음)에서는 간편 로그인 단추를 숨긴다. 간편 로그인 '잇기'는 앱에서 하지 않는다(브라우저에서).
 - iOS 를 낼 때: 구글·카카오 로그인이 있으면 '애플로 로그인'도 넣어야 한다(심사 4.8), 앱 주소(kr.co.todayhero.game)를 Info.plist URL Types 에.
-- 스토어 등록용 서명(릴리스 키), 앱 아이콘·스플래시 그림은 아직 기본값.
+- 앱 아이콘·시작 화면은 `python make-icons.py` 로 게임 아이콘에서 만든다.
+- 스토어 등록용 서명: 업로드 키(`hero-upload.jks`)는 저장소 밖 PC 에 두고 `android/keystore.properties` 에 적는다(git 에 올리지 않음). 만든 뒤 `npm run aab`.
+- 첫 출시(어린이 대상, 구글 가족 정책): 앱 안에서는 간편 로그인과 친구 우편을 끈다 — `hero-adventure/flags.js` 의 `APP_SOCIAL_LOGIN`, `APP_FRIEND_MAIL`.
 - iOS 는 서버 주소만 여는 앱을 거절하는 경우가 많아(심사 4.2), 그때는 게임 파일을 앱에 넣는 방식으로 바꾼다.

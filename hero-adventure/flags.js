@@ -16,5 +16,11 @@
 window.HERO_APP = navigator.userAgent.indexOf('HeroApp/') >= 0;
 window.HERO_FLAGS = Object.freeze({
   PAY_ENABLED: true,
+  WEB_PAY: true, // false 면 웹 결제(키움페이) 단추만 '준비 중'으로 바뀐다. 앱의 스토어 결제는 그대로 (wrangler.jsonc 의 WEB_PAY 와 함께)
   STORY_LOCK: true,
+  // 스토어 앱(hero-app) 안에서만 쓰는 스위치. 웹은 영향이 없다. 구글 플레이 가족 정책(어린이만 대상인 앱) 때문에 첫 출시는 끈다.
+  //   APP_SOCIAL_LOGIN  구글·카카오 간편 로그인. 어린이 대상 앱에는 OAuth 로그인을 넣을 수 없다. 끄면 아이디·비밀번호 로그인만 보인다.
+  //   APP_FRIEND_MAIL   친구에게 글을 보내는 우편. 켜려면 보호자가 직접 허락하는 단계와 안전 안내가 먼저 있어야 한다. 끄면 결제한 별 우편만 보인다.
+  APP_SOCIAL_LOGIN: false,
+  APP_FRIEND_MAIL: false,
 });
