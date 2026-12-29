@@ -343,6 +343,7 @@
     mailDelete: (id) => api('POST', '/api/mail/delete', { id }).then((r) => { if (st.user) st.user.mail = r.unread; return r; }),
     mailOff: (off) => api('POST', '/api/mail/off', { off }),
     mailReport: (id, reason) => api('POST', '/api/mail/report', { id, reason }).then((r) => { if (st.user) st.user.mail = r.unread; return r; }),
+    artReport: (hero, reason) => api('POST', '/api/art/report', { hero, reason }), // AI 가 그린 내 캐릭터 그림 신고
     // 사진은 올리지 않는다 (서버도 받지 않는다)
     // 보호자 내역: 올리기(링크를 받는다) · 설정 읽기 · 이메일로 보내기(보호자 이메일·매주 받기 저장)
     putReport: (id, name, html) => api('PUT', `/api/report/${id}`, { name, html }),

@@ -899,6 +899,21 @@ async function mailReport(req, env, user) {
   try { await env.DB.batch(q); } catch (e) { if (noTable(e)) return fail(503, 'off', '아직 준비되지 않았어요.'); throw e; }
   return json({ ok: true, unread: await mailUnread(env, user.id) });
 }
+/** AI 가 그린 내 캐릭터 그림 신고 { hero, reason }. 우편 신고와 같은 표에 적어 관리자 화면의 같은 목록에서 본다.
+    우편이 아니므로 mail_id 는 음수(겹치지 않는 값), 보낸 계정은 비운다. 글 앞의 '[AI 그림]' 으로 구분한다. */
+const ART_WHY = { bad: '이상하거나 나쁜 그림', scary: '무섭거나 싫은 그림', other: '다른 이유' };
+async function artReport(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const reason = Object.prototype.hasOwnProperty.call(ART_WHY, b.reason) ? b.reason : 'other';
+  const hero = String(b.hero || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if (await bump(env, `ar:${user.id}:${dayKey()}`, 2 * DAY) > 10) return fail(429, 'many', '오늘은 더 신고할 수 없어요. 고객센터로 알려 주세요.');
+  const t = Date.now();
+  try {
+    await env.DB.prepare('INSERT INTO mail_reports (mail_id, reporter, reported, reason, body, sticker, sent_at, created) VALUES (?1, ?2, NULL, ?3, ?4, NULL, ?5, ?5)')
+      .bind(-(t * 1000 + Math.floor(Math.random() * 1000)), user.id, reason, `[AI 그림] ${ART_WHY[reason]} · 캐릭터 ${hero}`, t).run();
+  } catch (e) { if (noTable(e)) return fail(503, 'off', '아직 준비되지 않았어요. 고객센터로 알려 주세요.'); throw e; }
+  return json({ ok: true });
+}
 /** 관리자: 신고 처리 { id, op: 'done' | 'mute' } — mute 는 보낸 계정의 친구 우편을 끈다(보호자 끄기와 같은 칸) */
 async function adminMailReport(req, env) {
   if (!await isAdmin(req, env)) return fail(404, 'none', '없는 주소예요.');
@@ -1845,6 +1860,7 @@ export default {
       if (path === '/api/mail/delete' && m === 'POST') return await mailDelete(req, env, user);
       if (path === '/api/mail/off' && m === 'POST') return await mailSetOff(req, env, user);
       if (path === '/api/mail/report' && m === 'POST') return await mailReport(req, env, user);
+      if (path === '/api/art/report' && m === 'POST') return await artReport(req, env, user);
       if (path === '/api/report/mail' && m === 'POST') return await reportMail(req, env, user, url);
       if (path === '/api/report/settings' && m === 'POST') return await reportSettings(req, env, user);
       const p = path.split('/'); // ['', 'api', 'hero'|'art', hero, art id]

@@ -2609,6 +2609,20 @@
   }
 
   // ── 옷장·도감·보호자 ───────────────────────────────────────
+  /** AI 가 그린 내 캐릭터 그림 신고 (구글 플레이 AI 정책: 앱 안에서 바로 신고할 수 있어야 한다). 관리자 화면의 신고 목록으로 간다. */
+  function openArtReport() {
+    openModal(`<h2>🚩 그림 신고하기</h2><p class="sub">AI가 그린 내 캐릭터 그림이 이상하거나 싫었나요? 이유를 골라 주세요.</p>
+      <div class="ml-why">${[['bad', '😠 이상한 그림이에요'], ['scary', '😨 무섭거나 싫어요'], ['other', '💬 다른 이유가 있어요']].map(([k, t]) => `<button class="big-btn ghost" data-act="pick" data-k="${k}">${t}</button>`).join('')}</div>
+      <p class="store-note" id="arMsg">운영자가 확인해요.</p>
+      <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, {
+      pick: async (e) => {
+        const all = sheet.querySelectorAll('[data-act="pick"]'), m = $('#arMsg');
+        all.forEach((b) => { b.disabled = true; });
+        try { await AC.artReport(roster.cur, e.currentTarget.dataset.k); S.sfx('good'); if (m) m.textContent = '알려 줘서 고마워요. 운영자가 확인할게요.'; } catch (err) { all.forEach((b) => { b.disabled = false; }); if (m) m.textContent = err.message || '보내지 못했어요. 다시 눌러 주세요.'; }
+      },
+      close: openWardrobe,
+    }, 'has-back');
+  }
   function openWardrobe() {
     // 내 캐릭터는 옷을 사면 그 옷을 입은 내 모습을 새로 그린다. 사기 전에는 얼굴 없는 인형이 입은 견본(suit_show_<옷>)으로 옷을 보여 준다.
     const mine = custom(save), drawn = (c) => !mine || c.id === 'hero' || !!save.art[`hero_suit_${c.id}`];
@@ -2629,8 +2643,8 @@
       <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}${SUITS.filter((c) => c.id === save.suit && !drawn(c)).map(emTag).join('')}</div>
         <p class="wr-goal" id="wrGoal" hidden></p>
         <div class="star-pill big">⭐ <b>${starN()}</b></div>
-        <button class="big-btn small" data-act="close">다 입었어!</button></div>
-      <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet has-back');
+        <button class="big-btn small" data-act="close">다 입었어!</button>${mine && AC.state === 'in' ? '<button class="link-btn" data-act="artrep">🚩 그림 신고</button>' : ''}</div>
+      <div class="hat-grid suit-grid">${cards}</div>`, { artrep: openArtReport, close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet has-back');
     const grid = sheet.querySelector('.suit-grid');
     grid.scrollTop = top;
     grid.addEventListener('click', (e) => {
