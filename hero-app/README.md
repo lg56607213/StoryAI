@@ -1,10 +1,14 @@
 # 히어로 탐험대 앱 (hero-app)
 
-Capacitor 8 로 운영 게임(https://game.todayhero.co.kr)을 감싼 안드로이드 앱. 화면은 서버에서 불러오므로 **게임을 배포하면 앱도 바로 바뀐다**(앱을 다시 낼 필요 없음).
+Capacitor 8 안드로이드 앱. **게임 화면(html, js, css, 그림)은 앱 안에 들어 있고**, 계정과 저장(`/api`), 목소리 녹음(mp3 약 280MB), 보호자 페이지만 https://game.todayhero.co.kr 에서 받는다.
+웹사이트를 그대로 여는 앱은 플레이스토어가 거절할 수 있어서 0.3 에서 바꿨다.
 
+- `copy-game.mjs` 가 `hero-adventure/` 를 `www/` 로 복사한다(`npm run sync`, `apk`, `aab` 가 먼저 부른다. `www/` 는 git 에 올리지 않음).
+- 앱 화면의 주소를 운영 게임과 같게 두고(`capacitor.config.json` 의 hostname), 앱 안에 없는 파일만 `MainActivity.java` 가 서버로 보낸다. 로그인 쿠키와 서버의 출처 확인은 웹과 같다.
+- **게임을 고쳐 배포해도 앱 화면은 바뀌지 않는다. 앱도 versionCode 를 올려 다시 내야 한다.** 이미 깔린 앱이 옛 화면으로 돌기 때문에 서버 `/api` 의 모양과 예전 목소리 파일(`assets/voice/*.mp3`)은 함부로 없애지 않는다.
 - 앱 표시: User-Agent 끝에 `HeroApp/0.1` → `hero-adventure/flags.js` 가 `window.HERO_APP` 으로 읽어 **앱 안에서는 결제(PAY_ENABLED)를 끈다**. 스토어 결제를 붙이면 그때 다시 켠다.
 - 가로 고정(`sensorLandscape`), 상태바·내비게이션바 숨김(SystemBars hidden).
-- 인터넷이 끊기면 `www/index.html` 안내 화면(server.errorPath).
+- 앱 안의 화면을 못 열 때만 `offline.html` 안내 화면(server.errorPath).
 
 ## 빌드 (Windows, 관리자 권한 불필요)
 
@@ -14,7 +18,7 @@ Capacitor 8 로 운영 게임(https://game.todayhero.co.kr)을 감싼 안드로�
 cd hero-app
 npm ci
 export JAVA_HOME="$LOCALAPPDATA/AppBuild/jdk/jdk-21.0.13.1+2" ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
-npx cap sync android
+npm run sync
 cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -28,4 +32,3 @@ cd android && ./gradlew.bat assembleDebug   # → app/build/outputs/apk/debug/ap
 - 앱 아이콘·시작 화면은 `python make-icons.py` 로 게임 아이콘에서 만든다.
 - 스토어 등록용 서명: 업로드 키(`hero-upload.jks`)는 저장소 밖 PC 에 두고 `android/keystore.properties` 에 적는다(git 에 올리지 않음). 만든 뒤 `npm run aab`.
 - 첫 출시(어린이 대상, 구글 가족 정책): 앱 안에서는 간편 로그인과 친구 우편을 끈다 — `hero-adventure/flags.js` 의 `APP_SOCIAL_LOGIN`, `APP_FRIEND_MAIL`.
-- iOS 는 서버 주소만 여는 앱을 거절하는 경우가 많아(심사 4.2), 그때는 게임 파일을 앱에 넣는 방식으로 바꾼다.
