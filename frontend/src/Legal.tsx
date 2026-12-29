@@ -21,11 +21,21 @@ export const COMPANY = {
   effective: '2026년 12월 19일',
 }
 
+/** 모바일 앱(구글 플레이)을 내고 앱 안 결제를 파는 회사. 웹 서비스와 웹 결제는 위의 COMPANY 가 맡는다. */
+export const APP_COMPANY = {
+  name: '주식회사 베스트프렌즈',
+  ceo: '박동천',
+  bizNo: '721-87-04064',
+  addr: '경기도 부천시 오정구 부천로425번길 12, 3층',
+  tel: '02-6925-0516',
+  email: 'info@checkitnow.co.kr',
+}
+
 /** 문서별 시행일과 바로 전 판의 시행일. 고칠 때마다 여기와 각 문서의 '변경 이력'을 함께 고친다. */
 export const EFFECTIVE = {
-  terms: { now: '2027년 1월 5일', before: '2026년 12월 19일' },
-  privacy: { now: '2027년 1월 5일', before: '2026년 12월 11일' },
-  refund: { now: '2027년 1월 5일' },
+  terms: { now: '2027년 1월 11일', before: '2027년 1월 5일' },
+  privacy: { now: '2027년 1월 11일', before: '2027년 1월 5일' },
+  refund: { now: '2027년 1월 11일' },
 }
 
 export type LegalDoc = 'terms' | 'privacy' | 'refund' | 'account-delete'
@@ -90,9 +100,12 @@ export function LegalBody({ doc }: { doc: LegalDoc }) {
 function CompanyBox() {
   return (
     <div className="legal-company">
-      <p>{COMPANY.name} | 대표 {COMPANY.ceo} | 사업자등록번호 {COMPANY.bizNo}</p>
+      <p><b>웹 서비스와 웹 결제</b> {COMPANY.name} | 대표 {COMPANY.ceo} | 사업자등록번호 {COMPANY.bizNo}</p>
       <p>{COMPANY.addr}</p>
       <p>고객센터 {COMPANY.tel} | 문의 {COMPANY.email}</p>
+      <p><b>“{COMPANY.game}” 앱(구글 플레이) 제공</b> {APP_COMPANY.name} | 대표 {APP_COMPANY.ceo} | 사업자등록번호 {APP_COMPANY.bizNo}</p>
+      <p>{APP_COMPANY.addr}</p>
+      <p>고객센터 {APP_COMPANY.tel} | 문의 {APP_COMPANY.email}</p>
     </div>
   )
 }
@@ -110,6 +123,11 @@ function Terms() {
         본 약관은 {COMPANY.name}(이하 “회사”)이 운영하는 {COMPANY.service}(이하 “서비스”)에서 제공하는
         인공지능(AI) 기반 맞춤형 동화책 제작·판매, 어린이 학습 게임 “{COMPANY.game}” 및 관련 서비스의 이용과 관련하여
         회사와 이용자의 권리·의무 및 책임사항을 규정함을 목적으로 합니다.
+      </p>
+      <p>
+        “{COMPANY.game}” 모바일 앱은 {APP_COMPANY.name}(이하 “앱 제공사”)가 회사의 허락을 받아 제공합니다. 앱의 제공과
+        앱 안에서 산 상품에 대해서는 앱 제공사가 이 약관의 “회사”로서 책임을 지고, 홈페이지·웹 게임과 웹에서 산 상품에
+        대해서는 {COMPANY.name}가 책임을 집니다.
       </p>
 
       <h4>제2조 (정의)</h4>
@@ -168,7 +186,8 @@ function Terms() {
       <h4>제7조의2 (게임의 충전 별·이야기 이용권)</h4>
       <p>
         ① 충전 별과 이야기 이용권은 보호자 확인을 거쳐 결제합니다. 웹에서는 회사가 정한 결제대행사로, 모바일 앱에서는
-        Google Play 또는 Apple App Store의 결제로 구입합니다. 이야기 이용권은 결제가 확인되면 곧바로 게임 계정에 지급되고,
+        Google Play 또는 Apple App Store의 결제로 구입합니다. 웹 결제의 판매자는 {COMPANY.name}, 앱 결제의 판매자는
+        {APP_COMPANY.name}입니다. 어느 쪽에서 샀든 같은 게임 계정으로 웹과 앱에서 모두 쓸 수 있습니다. 이야기 이용권은 결제가 확인되면 곧바로 게임 계정에 지급되고,
         충전 별은 게임 안의 <b>우편함</b>으로 보내져 이용자가 우편을 받으면(‘받기’) 충전한 별로 사용할 수 있게 됩니다.<br />
         ② 충전 별은 디지털콘텐츠로서 우편을 받는 때에 제공이 시작되므로, 「전자상거래 등에서의 소비자보호에 관한 법률」
         제17조 제2항 제5호에 따라 <b>우편을 받은 뒤에는 청약철회를 할 수 없습니다.</b> 회사는 이 사실을 결제 화면과
@@ -180,7 +199,8 @@ function Terms() {
         이야기를 연 뒤에는 디지털콘텐츠의 제공이 시작된 것으로 보아 같은 법 제17조 제2항 제5호에 따라 청약철회가 제한될 수
         있으며, 회사는 이 사실을 결제 화면에 미리 표시합니다. 다만 <b>1년 이용권은 이용 중에도 언제든 해지할 수 있고,
         위약금 없이 남은 날수만큼 환불</b>합니다.<br />
-        ⑤ 앱에서 Google Play·App Store로 결제한 것은 각 스토어의 환불 절차를 따릅니다. 스토어에서 환불되면 그 결제로
+        ⑤ 앱에서 Google Play·App Store로 결제한 것은 각 스토어의 환불 절차를 따르며, 문의는 앱 제공사({APP_COMPANY.tel},
+        {' '}{APP_COMPANY.email})가 받습니다. 스토어에서 환불되면 그 결제로
         지급한 충전 별(받지 않은 우편 포함)·이용권은 회수됩니다.<br />
         ⑥ 콘텐츠에 하자가 있거나 표시·광고와 다른 경우에는 관련 법령에 따라 환불을 요청할 수 있습니다.
       </p>
@@ -226,7 +246,7 @@ function Terms() {
       <h4>부칙</h4>
       <p>
         본 약관은 {EFFECTIVE.terms.now}부터 시행합니다. 이전 약관은 {EFFECTIVE.terms.before}부터 시행되었으며,
-        이번 개정에서 1년 이용권의 중도 해지와 환불 기준(제7조의2 제4항)을 추가했습니다.
+        이번 개정에서 모바일 앱의 제공사와 앱 결제의 판매자({APP_COMPANY.name})를 추가했습니다(제1조, 제7조의2).
       </p>
 
       <CompanyBox />
@@ -247,6 +267,7 @@ const VENDORS: { who: string; country: string; job: string; items: string }[] = 
   { who: '주식회사 다우데이타 (키움페이)', country: '대한민국', job: '전자결제(카드·계좌이체·가상계좌 등) 처리', items: '주문번호, 결제 금액, 결제수단 정보' },
   { who: 'Google LLC (Google Play) · Apple Inc. (App Store)', country: '미국', job: '모바일 앱 안 결제 처리', items: '스토어 계정, 결제 내역 (각 스토어가 직접 처리)' },
   { who: '주식회사 코리아포트원 (포트원)', country: '대한민국', job: '휴대폰 본인인증 연동 (본인인증을 켠 경우에만)', items: '인증 결과 (이름·전화번호는 회사가 받지 않음)' },
+  { who: '주식회사 제이디엔드', country: '대한민국', job: '“히어로 탐험대” 앱의 계정·저장·서버 운영, 고객 문의 처리 (앱 제공사 주식회사 베스트프렌즈가 맡김)', items: '게임 계정, 놀이 저장, 보호자 이메일, 앱 결제 내역' },
   { who: '배송업체', country: '대한민국', job: '실물 동화책 배송', items: '받는 사람 이름, 연락처, 주소' },
 ]
 
@@ -260,6 +281,11 @@ function Privacy() {
         {COMPANY.name}(이하 “회사”)은 「개인정보 보호법」 등 관련 법령을 준수하며, 이용자의 개인정보를 소중히
         보호합니다. 본 방침은 {COMPANY.service} 홈페이지({COMPANY.site})와 학습 게임 “{COMPANY.game}”
         ({COMPANY.gameSite} 및 모바일 앱)에 적용됩니다.
+      </p>
+      <p>
+        <b>“{COMPANY.game}” 앱은 {APP_COMPANY.name}가 제공합니다.</b> 앱 이용자의 개인정보는 {APP_COMPANY.name}가 처리하며,
+        계정·저장·서버 운영은 {COMPANY.name}에 맡깁니다(아래 7번). 웹과 앱이 같은 게임 계정을 쓰므로 두 회사 모두 이
+        방침을 지킵니다.
       </p>
 
       <h4>1. 처리하는 개인정보 항목</h4>
@@ -403,6 +429,7 @@ function Privacy() {
       <h4>12. 개인정보 보호책임자</h4>
       <p>
         성명: {COMPANY.ceo} (대표) / 고객센터: {COMPANY.tel} / 문의: {COMPANY.email}<br />
+        “{COMPANY.game}” 앱 문의: {APP_COMPANY.name} / {APP_COMPANY.tel} / {APP_COMPANY.email}<br />
         이용자는 서비스 이용 중 발생한 개인정보 관련 문의·불만·피해구제를 위 연락처로 접수할 수 있으며, 회사는 지체
         없이 답변하고 처리합니다.
       </p>
@@ -420,7 +447,7 @@ function Privacy() {
       <p>
         이 방침은 {EFFECTIVE.privacy.now}부터 적용됩니다. 내용이 바뀌면 시행 7일 전부터 홈페이지 공지사항과 이 페이지
         ({COMPANY.site}/privacy)로 알립니다. 이전 방침은 {EFFECTIVE.privacy.before}부터 시행되었으며, 이번 변경에서
-        게임의 가입 경로(링크 이름) 항목을 추가했습니다.
+        모바일 앱의 제공사({APP_COMPANY.name})와 업무 위탁 내용을 추가했습니다.
       </p>
 
       <CompanyBox />
@@ -456,7 +483,7 @@ function RefundPolicy() {
       <ul className="legal-list">
         <li>동화책: 홈페이지 <a href="/support/refund">고객센터 → 환불 요청</a>에서 주문을 골라 신청합니다.</li>
         <li>게임 웹 결제: 받기 전의 별 우편은 게임 우편함의 ‘청약철회’ 단추로 바로 취소합니다. 그 밖의 경우(이야기 이용권, 무통장 결제 등)는 고객센터({COMPANY.tel}, {COMPANY.email})로 게임 아이디와 주문 내역을 알려 주세요.</li>
-        <li>게임 앱 결제(Google Play·App Store): 각 스토어의 환불 신청 화면에서 신청합니다. 스토어가 환불하면 그 결제로 받은 충전 별·이용권은 회수됩니다.</li>
+        <li>게임 앱 결제(Google Play·App Store): 각 스토어의 환불 신청 화면에서 신청합니다. 앱 결제의 판매자는 {APP_COMPANY.name}이고, 문의는 {APP_COMPANY.tel}, {APP_COMPANY.email} 로 받습니다. 스토어가 환불하면 그 결제로 받은 충전 별·이용권은 회수됩니다.</li>
         <li>환불이 정해지면 3영업일 안에 결제한 수단으로 돌려드립니다. 카드 취소는 카드사에 따라 며칠 더 걸릴 수 있고, 가상계좌 결제는 환불받을 계좌를 여쭙니다.</li>
       </ul>
 
@@ -479,7 +506,7 @@ function AccountDeleteGuide() {
       <h3>계정 삭제 안내</h3>
       <p>
         {COMPANY.service} 홈페이지 계정과 학습 게임 “{COMPANY.game}” 계정은 서로 따로입니다. 지우려는 계정을 골라
-        아래 방법으로 지워 주세요. 바로 지울 수 없는 경우에는 이메일로 요청하면 7일 안에 처리합니다.
+        아래 방법으로 지워 주세요. “{COMPANY.game}” 앱은 {APP_COMPANY.name}가 제공합니다. 바로 지울 수 없는 경우에는 이메일로 요청하면 7일 안에 처리합니다.
       </p>
 
       <h4>1. 게임 “{COMPANY.game}” 계정 (앱·웹 공통)</h4>
