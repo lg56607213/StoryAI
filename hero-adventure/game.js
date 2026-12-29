@@ -854,6 +854,7 @@
   function socialButtons(join, err) {
     const box = $('#acSocial');
     if (!box) return;
+    if (window.HERO_APP && !FLAGS.APP_SOCIAL_LOGIN) return; // 스토어 앱: 아이디·비밀번호만 (flags.js)
     AC.providers().then((p) => {
       const on = Object.keys(SOCIAL).filter((k) => p && p[k] && (!window.HERO_APP || AC.appLogin())); // 옛 앱(브라우저 로그인을 못 여는 앱)에서는 간편 로그인 단추를 숨긴다
       if (!on.length || !box.isConnected) return;
@@ -2608,6 +2609,20 @@
   }
 
   // ── 옷장·도감·보호자 ───────────────────────────────────────
+  /** AI 가 그린 내 캐릭터 그림 신고 (구글 플레이 AI 정책: 앱 안에서 바로 신고할 수 있어야 한다). 관리자 화면의 신고 목록으로 간다. */
+  function openArtReport() {
+    openModal(`<h2>🚩 그림 신고하기</h2><p class="sub">AI가 그린 내 캐릭터 그림이 이상하거나 싫었나요? 이유를 골라 주세요.</p>
+      <div class="ml-why">${[['bad', '😠 이상한 그림이에요'], ['scary', '😨 무섭거나 싫어요'], ['other', '💬 다른 이유가 있어요']].map(([k, t]) => `<button class="big-btn ghost" data-act="pick" data-k="${k}">${t}</button>`).join('')}</div>
+      <p class="store-note" id="arMsg">운영자가 확인해요.</p>
+      <div class="btns"><button class="big-btn" data-act="close">돌아가기</button></div>`, {
+      pick: async (e) => {
+        const all = sheet.querySelectorAll('[data-act="pick"]'), m = $('#arMsg');
+        all.forEach((b) => { b.disabled = true; });
+        try { await AC.artReport(roster.cur, e.currentTarget.dataset.k); S.sfx('good'); if (m) m.textContent = '알려 줘서 고마워요. 운영자가 확인할게요.'; } catch (err) { all.forEach((b) => { b.disabled = false; }); if (m) m.textContent = err.message || '보내지 못했어요. 다시 눌러 주세요.'; }
+      },
+      close: openWardrobe,
+    }, 'has-back');
+  }
   function openWardrobe() {
     // 내 캐릭터는 옷을 사면 그 옷을 입은 내 모습을 새로 그린다. 사기 전에는 얼굴 없는 인형이 입은 견본(suit_show_<옷>)으로 옷을 보여 준다.
     const mine = custom(save), drawn = (c) => !mine || c.id === 'hero' || !!save.art[`hero_suit_${c.id}`];
@@ -2628,8 +2643,8 @@
       <div class="wr-left"><h2>👒 옷장</h2><div class="wr-preview" id="wrPreview">${heroPic(save)}${SUITS.filter((c) => c.id === save.suit && !drawn(c)).map(emTag).join('')}</div>
         <p class="wr-goal" id="wrGoal" hidden></p>
         <div class="star-pill big">⭐ <b>${starN()}</b></div>
-        <button class="big-btn small" data-act="close">다 입었어!</button></div>
-      <div class="hat-grid suit-grid">${cards}</div>`, { close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet has-back');
+        <button class="big-btn small" data-act="close">다 입었어!</button>${mine && AC.state === 'in' ? '<button class="link-btn" data-act="artrep">🚩 그림 신고</button>' : ''}</div>
+      <div class="hat-grid suit-grid">${cards}</div>`, { artrep: openArtReport, close: () => { closeModal(); if (screen === 'world') { savePos(); renderScene(); } if (screen === 'modes') renderModes(); } }, 'wide closet has-back');
     const grid = sheet.querySelector('.suit-grid');
     grid.scrollTop = top;
     grid.addEventListener('click', (e) => {
@@ -3011,7 +3026,7 @@
       <h3>📚 학습 요약</h3>
       <dl class="list"><dt>주인공 (캐릭터 ${roster.ids.length}명 중)</dt><dd id="parentHero"></dd>${rows}<dt>✏️ 한글 (쓴 글자·낱말)</dt><dd>${Study.summary()}</dd><dt>🔤 영어 (단원·낱말·복습)</dt><dd>${EN.summary()}</dd><dt>🏡 마을</dt><dd>${Village.summary()}</dd><dt>🎮 놀이</dt><dd>${plays}</dd></dl>
       ${window.Places && Places.weekHtml ? Places.weekHtml() : ''}
-      ${window.Mail && inAcc ? `<h3>📮 친구 우편</h3><p class="store-note">서로 친구로 추가한 아이끼리 스티커와 짧은 글을 주고받아요(우편 이름으로 찾음). 전화번호·주소·링크·욕은 보낼 수 없고 하루 30통까지예요.</p><div class="btns"><button class="big-btn ghost small" data-act="mailoff">${AC.user.mailOff ? '🔒 친구 우편이 꺼져 있어요 · 켜기' : '✅ 친구 우편이 켜져 있어요 · 끄기'}</button></div>` : ''}
+      ${window.Mail && inAcc && (!window.HERO_APP || FLAGS.APP_FRIEND_MAIL) ? `<h3>📮 친구 우편</h3><p class="store-note">서로 친구로 추가한 아이끼리 스티커와 짧은 글을 주고받아요(우편 이름으로 찾음). 전화번호·주소·링크·욕은 보낼 수 없고 하루 30통까지예요.</p><div class="btns"><button class="big-btn ghost small" data-act="mailoff">${AC.user.mailOff ? '🔒 친구 우편이 꺼져 있어요 · 켜기' : '✅ 친구 우편이 켜져 있어요 · 끄기'}</button></div>` : ''}
       <h3>🧾 결제 내역</h3>
       <div class="store" id="parentPay">${inAcc ? '<p class="store-note">불러오는 중이에요…</p>' : '<p class="store-note">로그인한 계정에서만 결제 내역을 볼 수 있어요.</p>'}</div>
       <h3>⏱️ 이용 시간</h3>
@@ -3257,7 +3272,7 @@
     seen('store');
     if (NP && inAcc && !store) { storeInit().then(openStore); return; } // 앱: 로그인한 뒤 스토어 값(가격)을 먼저 한 번 읽는다
     if (NP && inAcc && store && store.on) storeRecover(); // 끝나지 않은 앱 결제가 있으면 이어서 확인·지급
-    const live = !!FLAGS.PAY_ENABLED && inAcc && !APP_NO_STORE && (!NP || !!(store && store.on));
+    const live = !!FLAGS.PAY_ENABLED && inAcc && !APP_NO_STORE && (NP ? !!(store && store.on) : FLAGS.WEB_PAY !== false);
     const buy = (item) => (live && (!NP || store.prices[item]) ? `<button class="big-btn go small" data-act="pay" data-item="${item}">결제하기</button>` : '<button class="big-btn small" disabled>준비 중</button>');
     const tag = (p, item) => (NP && store && store.prices[item] ? `<b>${store.prices[item]}<small>${STORE_NAME} 결제</small></b>` : priceTag(p));
     const until = passUntil();
@@ -3278,7 +3293,7 @@
       <div class="soon"><b>청약철회 · 환불 안내</b><b class="law">별 우편을 받으면 청약철회(결제 취소)를 할 수 없어요.</b>
         결제한 별은 우편함에 도착하고, <b>받기 전</b>에는 결제한 날부터 7일 안에 우편함의 '청약철회' 단추로 결제를 취소할 수 있어요(보호자 확인). 무통장(가상계좌) 결제는 고객센터로 알려 주세요.
         놀아서 모은 별은 환불 대상이 아니에요. 이야기 이용권은 결제한 날부터 7일 안이고 이용권으로 연 이야기가 없을 때 모두 환불받을 수 있어요. <b>1년 이용권은 쓰다가 그만두어도 위약금 없이 남은 날만큼 환불</b>받을 수 있어요(고객센터).
-        별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. ${NP ? `앱에서 ${STORE_NAME}로 결제한 것은 ${STORE_NAME}에서 환불을 신청해요. 환불되면 그 결제로 받은 별·이용권은 거둬들여요. ` : ''}고객센터 02-6925-0517 · jdgp@jdgp.co.kr</div>
+        별로 연 이야기와 이미 끝낸 이야기는 이용권이 끝나도 계속 볼 수 있어요. ${NP ? `앱에서 ${STORE_NAME}로 결제한 것은 ${STORE_NAME}에서 환불을 신청해요. 환불되면 그 결제로 받은 별·이용권은 거둬들여요. 앱 제공과 앱 결제: 주식회사 베스트프렌즈 02-6925-0516 · info@checkitnow.co.kr. ` : ''}${window.HERO_APP ? '웹 결제' : '고객센터'} 02-6925-0517 · jdgp@jdgp.co.kr</div>
       ${inAcc ? '' : '<p class="store-note">충전한 별과 이용권은 로그인한 계정에 담겨요. 웹과 앱에서 같은 계정으로 쓸 수 있어요.</p>'}
       <p class="store-note" id="payMsg"></p>
       <div class="btns">

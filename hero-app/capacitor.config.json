@@ -5,9 +5,9 @@
   "appendUserAgent": "HeroApp/0.3",
   "backgroundColor": "#fff7e6",
   "server": {
-    "url": "https://game.todayhero.co.kr",
+    "hostname": "game.todayhero.co.kr",
     "androidScheme": "https",
-    "errorPath": "index.html"
+    "errorPath": "offline.html"
   },
   "android": {
     "allowMixedContent": false
