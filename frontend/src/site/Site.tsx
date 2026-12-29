@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Me } from '../api'
-import { COMPANY } from '../Legal'
+import { APP_COMPANY, COMPANY } from '../Legal'
 import LegalPage, { LEGAL_PAGES, legalPageOf } from './LegalPages'
 import { GAME_URL, MENU, groupOf, type MenuGroup } from './menu'
 import { Link, navigate, usePath } from './router'
@@ -261,9 +261,10 @@ function SiteFooter() {
           <a href={GAME_URL} target="_blank" rel="noopener">게임 바로가기</a>
         </div>
         <div className="site-footer-biz">
-          <p>{COMPANY.name} | 대표 {COMPANY.ceo} | 사업자등록번호 {COMPANY.bizNo}</p>
+          <p>웹 서비스와 웹 결제 : {COMPANY.name} | 대표 {COMPANY.ceo} | 사업자등록번호 {COMPANY.bizNo}</p>
           <p>사업장 소재지 : {COMPANY.addr}</p>
           <p>고객센터 : {COMPANY.tel} | 문의 : {COMPANY.email} | 운영시간 : 09:00 ~ 17:00 (월 ~ 금)</p>
+          <p>“{COMPANY.game}” 앱(구글 플레이) 제공 : {APP_COMPANY.name} | 대표 {APP_COMPANY.ceo} | 사업자등록번호 {APP_COMPANY.bizNo} | {APP_COMPANY.tel} | {APP_COMPANY.email}</p>
         </div>
       </div>
     </footer>
