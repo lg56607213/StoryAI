@@ -128,12 +128,13 @@
     tab: async (e) => { tab = e.currentTarget.dataset.t; await again(); if (tab === 'write') say(SAY.pick); }, // 친구가 그사이 나를 추가했을 수 있어 다시 읽는다
     async claim(e) {
       const m = find(e); if (!m) return;
-      e.currentTarget.disabled = true;
+      const btn = e.currentTarget; // 기다린 뒤에는 e.currentTarget 이 비어 있다 — 단추를 먼저 잡아 둔다
+      btn.disabled = true;
       try {
         const r = await A.AC.mailClaim(m.id);
         A.S.sfx('coin'); A.confetti(36); say(SAY.got); A.refresh();
         await again(`⭐ 별 ${r.stars}개를 받았어요! 이제 충전한 별은 ${r.paid}개예요.`);
-      } catch (err) { e.currentTarget.disabled = false; fail(err); }
+      } catch (err) { btn.disabled = false; fail(err); }
     },
     report(e) { const m = find(e); if (m) openReport(m); },
     withdraw(e) {
@@ -151,13 +152,14 @@
     phrase(e) { const p = e.currentTarget.dataset.p; draft.phrase = draft.phrase === p ? '' : p; render(); if (draft.phrase) say(p); },
     async send(e) {
       const body = [draft.phrase, draft.text].filter(Boolean).join(' ').trim();
-      e.currentTarget.disabled = true;
+      const btn = e.currentTarget;
+      btn.disabled = true;
       try {
         const r = await A.AC.mailSend(draft.to, draft.sticker, body);
         A.S.sfx('good'); A.confetti(20); say(SAY.sent);
         draft = { to: draft.to, sticker: '', phrase: '', text: '' }; tab = 'in';
         await again(`📮 ${r.to}에게 우편을 보냈어요!`);
-      } catch (err) { e.currentTarget.disabled = false; fail(err); }
+      } catch (err) { btn.disabled = false; fail(err); }
     },
     nick: () => openNick(),
     async add() {
@@ -222,18 +224,19 @@
       <p class="store-note" id="mlMsg"></p>
       <div class="btns"><button class="big-btn go" data-act="ok">청약철회하기</button><button class="big-btn ghost" data-act="close">돌아가기</button></div>`, {
       async ok(e) {
-        e.currentTarget.disabled = true; msg('결제를 취소하고 있어요…');
+        const btn = e.currentTarget;
+        btn.disabled = true; msg('결제를 취소하고 있어요…');
         try {
           const r = await A.AC.mailWithdraw(m.id, A.gateData());
           tab = 'in'; await again(`청약철회를 했어요. ${won(r.won)}이 결제한 수단으로 돌아가요.`);
         } catch (err) {
-          e.currentTarget.disabled = false;
+          btn.disabled = false;
           if (err.code === 'gate') { A.gateReset(); A.gate(() => openWithdraw(m)); return; }
           fail(err);
         }
       },
       close: render,
-    }, 'has-back');
+    }, 'has-back withdraw');
   }
 
   async function open(to) {

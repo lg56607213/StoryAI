@@ -568,6 +568,8 @@ p { margin: 0; }
 .sheet .list { width: 100%; background: var(--card); border-radius: 18px; padding: 12px 16px; text-align: left; font-size: 18px; line-height: 1.6; }
 .sheet .list dt { color: var(--ink-soft); font-size: 14px; }
 .sheet .list dd { margin: 0 0 6px; }
+/* 청약철회 창: 내려도 돌아가기 단추가 돌려받는 돈을 가리지 않게 글을 오른쪽으로 비킨다 */
+.sheet.withdraw .list { padding-left: 44px; }
 .sheet .soon { width: 100%; border: 2px dashed var(--line); border-radius: 18px; padding: 12px 14px; font-size: 16px; color: var(--ink-soft); line-height: 1.45; }
 .sheet .soon b { display: block; font-weight: 400; font-size: 19px; color: var(--ink); }
 /* 보호자 화면 → 별 충전 · 구독 */
