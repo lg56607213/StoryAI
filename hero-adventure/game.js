@@ -2968,8 +2968,9 @@
     EXTRA_MIN.forEach(([m]) => { handlers[`x${m}`] = async (e) => {
       const inp = $('#tlPin'), pin = ((inp && inp.value) || '').trim(), msg = $('#tlMsg');
       if (!/^\d{4}$/.test(pin)) { if (inp) FX.shake(inp); if (msg) msg.textContent = '보호자 관리번호 4자리를 넣어 주세요.'; return; }
-      e.currentTarget.disabled = true;
-      try { tlApply(await AC.timeExtra(m, pin)); } catch (err) { e.currentTarget.disabled = false; if (inp) FX.shake(inp); if (msg) msg.textContent = err.message || '다시 해 주세요.'; return; }
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try { tlApply(await AC.timeExtra(m, pin)); } catch (err) { btn.disabled = false; if (inp) FX.shake(inp); if (msg) msg.textContent = err.message || '다시 해 주세요.'; return; }
       TL.warned = {}; TL.last = Date.now(); S.sfx('good');
       openModal(`<h2>⏱️ 이용 시간</h2><p class="sub">오늘 <b>${m >= 1440 ? '제한 없이' : fmtDur(m * 60) + ' 더'}</b> 놀 수 있어요. 지금 남은 시간은 <b>${fmtDur(tlLeft())}</b>이에요.</p><div class="btns"><button class="big-btn" data-act="close">확인</button></div>`, { close: back });
     }; });
