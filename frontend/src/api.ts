@@ -801,6 +801,56 @@ export function getAdminDashboard(days = 30): Promise<AdminDashboardData> {
   return fetch(apiUrl(`/api/admin/dashboard?days=${days}`), withCreds).then((r) => handle<AdminDashboardData>(r))
 }
 
+/** 관리자 '히어로 탐험대' 탭 */
+export interface GameMember {
+  login: string
+  /** 간편가입 계정의 가린 이름(구글 · ab***@gmail.com). 아이디 계정은 없다. */
+  label: string | null
+  provider: string
+  createdAt: string | null
+  seenAt: string | null
+  loginAt: string | null
+  todayMinutes: number
+  heroes: number
+  photoCharacters: number
+  premium: boolean
+  paidStars: number
+  passUntil: string | null
+  paidAmount: number
+  payCount: number
+  source: string | null
+}
+export interface GameAccess { at: string; login: string; label: string | null; how: string }
+export interface GamePay extends Omit<DashGamePayment, 'id'> {
+  /** 앱(구글·애플) 결제에는 없다. */
+  id?: number
+  store: boolean
+  method?: string | null
+  createdAt?: string | null
+}
+export interface GameAdminData {
+  days: number
+  from: string
+  to: string
+  today: string
+  generatedAt: string
+  members: { available: boolean; error?: string; since?: string | null; list: GameMember[]; access: GameAccess[] }
+  payments: {
+    count: number
+    amount: number
+    refundedCount: number
+    refundedAmount: number
+    ungranted: number
+    list: GamePay[]
+    unfinished: GamePay[]
+    unfinishedDays: number
+  }
+  daily: { date: string; signups: number; visitors: number; payCount: number; payAmount: number }[]
+}
+export function getGameAdmin(days = 30): Promise<GameAdminData> {
+  return fetch(apiUrl(`/api/admin/game?days=${days}`), withCreds).then((r) => handle<GameAdminData>(r))
+}
+
 /** 게임 결제: 지금 환불하면 얼마인지(게임 서버가 계산). */
 export function getGameRefundQuote(id: number): Promise<GameRefundQuote> {
   return fetch(apiUrl(`/api/admin/game-payments/${id}/refund-quote`), withCreds).then((r) => handle<GameRefundQuote>(r))
