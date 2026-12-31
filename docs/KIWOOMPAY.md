@@ -36,7 +36,7 @@
 | `KIWOOM_PRODUCT_TYPE` | 비움 / `1` / `2` | 상품구분 고정 |
 | `KIWOOM_NOTIFY_IPS` | `27.102.213.200-27.102.213.209` | 통지 허용 IP. 테스트 서버 통지가 다른 IP 에서 오면 그 IP 를 더한다(쉼표). 비우면 검사 안 함 |
 | `KIWOOM_CANCEL_AUTH_KEY` | 결제연동키 | 취소 API(선택) |
-| `KIWOOM_API_BASE` | `https://apitest.kiwoompay.co.kr` → 운영 `https://api.kiwoompay.co.kr` | 취소 API·통합결제 LINK 서버 |
+| `KIWOOM_API_BASE` | `https://apitest.kiwoompay.co.kr` → 운영 `https://api.kiwoompay.co.kr` | 취소 API·통합결제 LINK 서버. 비우면 테스트 서버라 운영에서 결제한 것을 취소할 수 없다(시작할 때 기록에 경고가 남는다) |
 
 게임 쪽(Cloudflare `storyai` Worker)은 `PAY_ENABLED=1`, 게임 `flags.js` 의 `PAY_ENABLED: true` 를 같이 켜야 보호자 화면에 결제 단추가 산다.
 
