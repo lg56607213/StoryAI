@@ -26,7 +26,7 @@ import java.util.Map;
  * - GET/POST /api/pay/kiwoom/notify   : DB처리URL — 키움페이 서버가 결제 결과를 알린다(GET). 성공 시 <RESULT>SUCCESS</RESULT>
  *                                        상점관리자 → 고객지원 → 연동정보설정에 이 주소를 등록한다.
  * - GET  /api/pay/order/{id}          : 주문의 결제 상태(가상계좌 입금 계좌 포함)
- * - POST /api/pay/kiwoom/cancel/{id}  : 승인 취소(관리자/고객)
+ * - POST /api/pay/kiwoom/cancel/{id}  : 승인 취소(관리자)
  */
 @Slf4j
 @RestController
@@ -39,6 +39,7 @@ public class PaymentController {
 
     private final PaymentService paymentService;
     private final KiwoomPayClient kiwoom;
+    private final com.storyai.backend.auth.AdminGuard adminGuard;
     private final com.storyai.backend.identity.IdentityService identityService;
 
     @GetMapping("/status")
@@ -116,9 +117,11 @@ public class PaymentController {
         return ResponseEntity.ok(ok ? SUCCESS : FAIL);
     }
 
-    /** 승인 취소. amount 미지정 시 전액 취소. */
+    /** 승인 취소(관리자). amount 미지정 시 전액 취소. */
     @PostMapping("/kiwoom/cancel/{id}")
-    public Map<String, Object> cancel(@PathVariable Long id, @RequestBody(required = false) CancelRequest req) {
+    public Map<String, Object> cancel(@PathVariable Long id, @RequestBody(required = false) CancelRequest req,
+                                      org.springframework.security.core.Authentication auth) {
+        adminGuard.require(auth);
         Integer amount = req != null ? req.amount() : null;
         String reason = req != null ? req.reason() : null;
         paymentService.cancel(id, amount, reason);
