@@ -40,12 +40,21 @@ public class GameAdminClient {
 
     /** 집계 JSON. 설정이 없거나 게임 서버가 대답하지 않으면 예외. */
     public JsonNode summary() {
+        return get("/api/admin/summary");
+    }
+
+    /** 회원별 마지막 접속·결제 합계와 접속 기록('히어로 탐험대' 탭). 실패는 summary 와 같다. */
+    public JsonNode members() {
+        return get("/api/admin/members");
+    }
+
+    private JsonNode get(String path) {
         if (!isConfigured()) {
             throw new IllegalStateException("게임 서버 연결 값(GAME_ADMIN_TOKEN)이 설정되지 않았습니다.");
         }
         try {
             HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "/api/admin/summary"))
+                    .uri(URI.create(baseUrl + path))
                     .timeout(Duration.ofSeconds(10))
                     .header("Authorization", "Bearer " + token)
                     .GET().build();
@@ -60,7 +69,7 @@ public class GameAdminClient {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("게임 서버 호출이 중단되었습니다.");
         } catch (Exception e) {
-            log.warn("게임 집계 호출 실패: {}", e.getMessage());
+            log.warn("게임 집계 호출 실패 {}: {}", path, e.getMessage());
             throw new IllegalStateException("게임 서버에 연결하지 못했습니다.");
         }
     }
