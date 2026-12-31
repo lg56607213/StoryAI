@@ -49,9 +49,10 @@ async function whoami(req, env) {
   if (!row || Date.now() - row.created > SESSION_DAYS * DAY) return null;
   return row;
 }
-async function openSession(env, userId) {
+async function openSession(env, userId, how) {
   const token = rand(32);
   await env.DB.prepare('INSERT INTO sessions (token, user_id, created) VALUES (?1, ?2, ?3)').bind(await sha(token), userId, Date.now()).run();
+  await logAccess(env, userId, how);
   return setCookie(token, SESSION_DAYS * 86400);
 }
 // 사진으로 그리는 캐릭터(기준 그림)는 한 명까지 무료, 그 뒤로는 결제 회원(users.premium)만. 잘못 그려질 때를 생각해 몇 번은 다시 그려 볼 수 있다.
@@ -952,7 +953,7 @@ async function signup(req, env) {
     return fail(409, 'taken', '이미 있는 아이디예요. 다른 아이디를 적어 주세요.');
   }
   await env.DB.prepare('DELETE FROM counters WHERE exp < ?1').bind(Date.now()).run();
-  return me(env, row, { 'set-cookie': await openSession(env, row.id) });
+  return me(env, row, { 'set-cookie': await openSession(env, row.id, 'signup') });
 }
 async function login(req, env) {
   const b = await req.json().catch(() => ({}));
@@ -965,7 +966,7 @@ async function login(req, env) {
     await bump(env, k, 3600000);
     return fail(401, 'wrong', '아이디나 비밀번호가 맞지 않아요.');
   }
-  return me(env, row, { 'set-cookie': await openSession(env, row.id) });
+  return me(env, row, { 'set-cookie': await openSession(env, row.id, 'login') });
 }
 async function logout(req, env) {
   const token = cookieOf(req);
@@ -1052,7 +1053,7 @@ async function socialCallback(req, env, url) {
   if (!row || Date.now() - row.created > STATE_MS) return back('fail');
   // 끝내기: 브라우저면 세션 쿠키를 주고 게임으로, 앱에서 연 로그인이면 한 번 쓰는 번호를 들고 앱으로 돌아간다
   const end = async (why, uid) => {
-    if (!row.app) return back(why, uid ? [await openSession(env, uid)] : []);
+    if (!row.app) return back(why, uid ? [await openSession(env, uid, why === 'new' ? 'signup' : 'login')] : []);
     let code = '';
     if (uid) {
       code = rand(24);
@@ -1127,7 +1128,7 @@ async function appLoginFinish(req, env) {
   try { row = await env.DB.prepare('DELETE FROM app_login WHERE code = ?1 RETURNING user_id, ch, why, created').bind(code).first(); }
   catch (e) { if (noTable(e)) return fail(503, 'off', '아직 준비되지 않았어요.'); throw e; }
   if (!row || Date.now() - row.created > APP_LOGIN_MS || row.ch !== await sha(v)) return fail(400, 'bad', '로그인을 마치지 못했어요. 다시 해 주세요.');
-  return json({ ok: true, why: row.why }, 200, { 'set-cookie': await openSession(env, row.user_id) });
+  return json({ ok: true, why: row.why }, 200, { 'set-cookie': await openSession(env, row.user_id, row.why === 'new' ? 'signup' : 'login') });
 }
 
 // ── 본인인증 (포트원) ──
@@ -1542,6 +1543,62 @@ async function adminSummary(req, env) {
   return json({ ...tot, list: results, mailReports, track: await trackSummary(env) });
 }
 
+// ── 접속 기록 (access_log — migrations/0012) ──
+// 관리자 화면의 '최근 접속'에 쓴다. 계정 번호 · 때 · 방법(signup 가입 | login 로그인 | open 로그인한 채 게임을 엶)만 적고, IP·기기·아이 정보는 적지 않는다.
+// ACCESS_DAYS 가 지나면 지운다(개인정보처리방침의 접속 로그 3개월). 계정을 지우면 같이 지운다. 표가 없으면 처음 쓸 때 만든다.
+const ACCESS_DAYS = 90, ACCESS_GAP = 1800000; // open 은 30분 안에 다른 접속이나 놀이가 있었으면 새로 적지 않는다
+const ACCESS_SQL = ['CREATE TABLE IF NOT EXISTS access_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, at INTEGER NOT NULL, how TEXT NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS access_log_user ON access_log (user_id, at)', 'CREATE INDEX IF NOT EXISTS access_log_at ON access_log (at)'];
+async function withAccess(env, fn) {
+  try { return await fn(); } catch (e) {
+    if (!/no such table: access_log/i.test(String(e && e.message || e))) throw e;
+    await env.DB.batch(ACCESS_SQL.map((q) => env.DB.prepare(q)));
+    return fn();
+  }
+}
+/** 접속 하나를 적는다. 기록을 못 남겨도 로그인과 놀이는 막지 않는다. */
+async function logAccess(env, userId, how) {
+  const now = Date.now();
+  try {
+    await withAccess(env, () => (how === 'open'
+      ? env.DB.prepare(`INSERT INTO access_log (user_id, at, how) SELECT ?1, ?2, 'open'
+          WHERE NOT EXISTS (SELECT 1 FROM access_log WHERE user_id = ?1 AND at > ?3)
+            AND NOT EXISTS (SELECT 1 FROM user_time WHERE user_id = ?1 AND updated > ?3)`).bind(userId, now, now - ACCESS_GAP)
+      : env.DB.prepare('INSERT INTO access_log (user_id, at, how) VALUES (?1, ?2, ?3)').bind(userId, now, how || 'login')).run());
+  } catch (e) { console.log('access log', String(e && e.message || e)); }
+}
+async function purgeAccess(env) {
+  await withAccess(env, () => env.DB.prepare('DELETE FROM access_log WHERE at < ?1').bind(Date.now() - ACCESS_DAYS * DAY).run());
+}
+/** 관리자 화면 '히어로 탐험대' 탭이 읽는 자료: 회원별 마지막 접속 · 로그인 · 놀이 시간 · 결제 합계, 접속 기록, 앱 결제.
+    아이 이름 · 사진 · 보호자 이메일은 내보내지 않는다. */
+async function adminMembers(req, env) {
+  const want = env.ADMIN_TOKEN, got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!want || !got || (await sha(got)) !== (await sha(want))) return fail(404, 'none', '없는 주소예요.');
+  const now = Date.now(), today = dayKey(now);
+  const rows = async (q, ...v) => { // 아직 없는 표는 빈 목록으로
+    try { return (await env.DB.prepare(q).bind(...v).all()).results; } catch (e) { if (!noTable(e) && !noColumn(e)) throw e; return []; }
+  };
+  const by = {};
+  const list = (await rows(`SELECT u.id, u.login, u.label, u.provider, u.created, u.premium, u.sheets,
+      (SELECT COUNT(*) FROM heroes h WHERE h.user_id = u.id) AS heroes, (SELECT MAX(h.updated) FROM heroes h WHERE h.user_id = u.id) AS played
+    FROM users u ORDER BY u.created DESC LIMIT 5000`)).map((u) => (by[u.id] = { ...u, played: u.played || 0, seen: u.played || 0, login_at: 0, today_sec: 0, stars: 0, pass: 0, won: 0, pays: 0, src: null }));
+  const put = (rs, fn) => rs.forEach((r) => { const u = by[r.user_id]; if (u) fn(u, r); });
+  const saw = (u, t) => { if (t > u.seen) u.seen = t; };
+  put(await rows('SELECT user_id, MAX(created) AS t FROM sessions GROUP BY user_id'), (u, r) => { u.login_at = r.t; saw(u, r.t); });
+  put(await rows('SELECT user_id, day, used_sec, updated FROM user_time'), (u, r) => { saw(u, r.updated); if (r.day === today) u.today_sec = r.used_sec; });
+  put(await rows("SELECT user_id, MAX(at) AS t, MAX(CASE WHEN how <> 'open' THEN at END) AS l FROM access_log GROUP BY user_id"), (u, r) => { saw(u, r.t); if ((r.l || 0) > u.login_at) u.login_at = r.l; });
+  put(await rows('SELECT user_id, SUM(amount) AS n FROM star_ledger GROUP BY user_id'), (u, r) => { u.stars = r.n; });
+  put(await rows('SELECT user_id, premium_until AS t FROM user_pay WHERE premium_until > ?1', now), (u, r) => { u.pass = r.t; });
+  put(await rows("SELECT user_id, SUM(won - refund_won) AS won, COUNT(*) AS n FROM orders WHERE status IN ('paid', 'refunded') GROUP BY user_id"), (u, r) => { u.won = r.won; u.pays = r.n; });
+  put(await rows('SELECT user_id, src FROM user_src'), (u, r) => { u.src = r.src; });
+  const access = await rows('SELECT u.login, u.label, a.at, a.how FROM access_log a JOIN users u ON u.id = a.user_id ORDER BY a.at DESC LIMIT 500');
+  const days = await rows("SELECT date(at / 1000, 'unixepoch', '+9 hours') AS day, COUNT(DISTINCT user_id) AS n FROM access_log GROUP BY 1 ORDER BY 1 DESC LIMIT 90");
+  const first = (await rows('SELECT MIN(at) AS t FROM access_log'))[0];
+  const store = await rows("SELECT o.id, o.channel, o.product, o.won, o.status, o.paid_at, o.refund_won, o.refunded_at, u.login, u.label FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE o.channel <> 'web' AND o.status IN ('paid', 'refunded') ORDER BY o.paid_at DESC LIMIT 200");
+  return json({ now, list: list.map(({ id, ...u }) => u), access, days, since: (first && first.t) || 0, store });
+}
+
 // ── 보호자에게 보내는 기록 ──
 // 게임이 아이의 모험·공부·마을 기록을 글(HTML)로 모아 올리면(PUT /api/report/:hero) 링크를 준다(/report/<token>, 아는 사람만 본다).
 // 올라온 글은 허용한 태그·class 만 남기고 모두 버린다. 이메일은 홈페이지 서버(Resend)가 보내고(ADMIN_TOKEN 으로 서버끼리),
@@ -1566,7 +1623,7 @@ async function deleteAccount(req, env, user) {
       return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
     }
   }
-  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'user_src', 'social_state', 'sessions'];
+  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'user_src', 'access_log', 'social_state', 'sessions'];
   for (const t of tables) {
     try { await env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id).run(); } catch (e) { if (!noTable(e)) throw e; }
   }
@@ -1816,6 +1873,7 @@ export default {
         if (req.headers.get('x-hero') !== '1' || (origin && origin !== url.origin)) return fail(403, 'origin', '잘못된 요청이에요.');
       }
       if (path === '/api/admin/summary' && m === 'GET') return await adminSummary(req, env);
+      if (path === '/api/admin/members' && m === 'GET') return await adminMembers(req, env);
       if (path === '/api/social/providers' && m === 'GET') return json(await providers(env));
       if (path === '/api/social/start' && m === 'GET') return await socialStart(req, env, url);
       if (path === '/api/social/callback' && m === 'GET') return await socialCallback(req, env, url);
@@ -1828,7 +1886,10 @@ export default {
       if (path === '/api/guest' && m === 'GET') return await guestInfo(env);
       if (path.startsWith('/api/guest/art/') && m === 'GET') return await guestArt(env, path.slice(15));
       const user = await whoami(req, env);
-      if (path === '/api/me' && m === 'GET') return await me(env, user);
+      if (path === '/api/me' && m === 'GET') {
+        if (user) ctx.waitUntil(logAccess(env, user.id, 'open'));
+        return await me(env, user);
+      }
       if (!user) return fail(401, 'login', '로그인이 필요해요.');
       if (path === '/api/account/delete' && m === 'POST') return await deleteAccount(req, env, user); // 본인인증 전이어도 지울 수 있다
       if (path === '/api/identity/verify' && m === 'POST') return await identityVerify(req, env, user);
@@ -1886,7 +1947,10 @@ export default {
   },
   // wrangler.jsonc 의 triggers.crons: 매주 월요일 00:00 UTC(한국 09:00) 보호자 기록 메일 / 매일 19:00 UTC(한국 04:00) 구글 환불 회수
   async scheduled(event, env, ctx) {
-    if (event.cron === '0 19 * * *') ctx.waitUntil(storeVoided(env).catch((e) => console.log('store voided', String(e && e.stack || e))));
+    if (event.cron === '0 19 * * *') {
+      ctx.waitUntil(storeVoided(env).catch((e) => console.log('store voided', String(e && e.stack || e))));
+      ctx.waitUntil(purgeAccess(env).catch((e) => console.log('access purge', String(e && e.stack || e))));
+    }
     else ctx.waitUntil(weeklyMail(env).catch((e) => console.log('weekly', String(e && e.stack || e))));
   },
 };
