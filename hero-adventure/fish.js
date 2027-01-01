@@ -29,9 +29,9 @@
   const byId = (id) => POND.find((f) => f.id === id);
   // ── 미끼 ── n개에 별 price. like: 물고기마다 이 미끼를 얼마나 좋아하나(0 이면 안 온다). wait: 입질까지 기다리는 시간(ms). big: 큰 물고기가 잘 온다
   const BAIT = [
-    { id: 'worm', name: '지렁이', icon: '🪱', art: 'item_bait_worm', n: 10, price: 1, wait: [1800, 4200], gone: 0.2, like: { f_bungeo: 1, f_ingeo: 1, f_megi: 1, f_mikku: 1.3, f_songsari: 1, x_gajae: 1, x_frog: 1 }, tip: '흙 속에 사는 지렁이예요. 연못 물고기가 다 좋아해요. 땅을 파면 공짜로 캘 수 있어요.' },
-    { id: 'dough', name: '떡밥', icon: '🍙', art: 'item_bait_dough', n: 10, price: 1, wait: [2200, 5000], gone: 0.25, like: { f_bungeo: 2.2, f_ingeo: 1.6, f_megi: 0, f_mikku: 0.8, f_songsari: 1.5, x_gajae: 0, x_frog: 0 }, tip: '곡식 가루를 반죽한 미끼예요. 붕어와 잉어가 좋아해요. 메기와 개구리는 안 와요.' },
-    { id: 'shrimp', name: '새우', icon: '🦐', art: 'item_bait_shrimp', n: 5, price: 1, wait: [1200, 3200], gone: 0.1, big: 1, like: { f_bungeo: 0.5, f_ingeo: 2, f_megi: 2.5, f_mikku: 0.4, f_songsari: 0.2, x_gajae: 1.6, x_frog: 0.8 }, tip: '작은 새우예요. 큰 잉어와 메기가 아주 좋아해요. 가재도 따라와요.' },
+    { id: 'worm', name: '지렁이', icon: '🪱', art: 'item_bait_worm', n: 10, price: 3, wait: [1800, 4200], gone: 0.2, like: { f_bungeo: 1, f_ingeo: 1, f_megi: 1, f_mikku: 1.3, f_songsari: 1, x_gajae: 1, x_frog: 1 }, tip: '흙 속에 사는 지렁이예요. 연못 물고기가 다 좋아해요. 땅을 파면 공짜로 캘 수 있어요.' },
+    { id: 'dough', name: '떡밥', icon: '🍙', art: 'item_bait_dough', n: 10, price: 3, wait: [2200, 5000], gone: 0.25, like: { f_bungeo: 2.2, f_ingeo: 1.6, f_megi: 0, f_mikku: 0.8, f_songsari: 1.5, x_gajae: 0, x_frog: 0 }, tip: '곡식 가루를 반죽한 미끼예요. 붕어와 잉어가 좋아해요. 메기와 개구리는 안 와요.' },
+    { id: 'shrimp', name: '새우', icon: '🦐', art: 'item_bait_shrimp', n: 5, price: 3, wait: [1200, 3200], gone: 0.1, big: 1, like: { f_bungeo: 0.5, f_ingeo: 2, f_megi: 2.5, f_mikku: 0.4, f_songsari: 0.2, x_gajae: 1.6, x_frog: 0.8 }, tip: '작은 새우예요. 큰 잉어와 메기가 아주 좋아해요. 가재도 따라와요.' },
   ];
   const baitOf = (id) => BAIT.find((b) => b.id === id) || BAIT[0];
   const DIG_N = 3, DIG_MAX = 3, GIFT_WORM = 5; // 땅 파기: 한 번에 지렁이 3마리, 하루 3번. 처음 올 때 지렁이 5마리 선물
@@ -50,7 +50,7 @@
     // 미끼 · 입질 · 달아나기
     baitPick: '어떤 미끼를 쓸까요? 미끼마다 좋아하는 물고기가 달라요.', baitNone: '미끼가 없어요. 땅을 파서 지렁이를 캐거나, 마트에서 미끼를 사 와요.', baitOn: (b) => `${b.name} 미끼를 끼웠어요. ${b.tip}`,
     baitGift: `처음 왔으니 지렁이 ${GIFT_WORM}마리를 선물로 줄게요.`, dig: (n) => `흙을 파서 지렁이 ${n}마리를 캤어요!`, digMax: '오늘은 땅을 많이 팠어요. 지렁이도 쉬어야 해요. 내일 또 파요.', digHint: '땅을 파면 지렁이가 나와요. 하루 세 번까지예요.',
-    shop: '미끼 가게예요. 지렁이와 떡밥은 열 개에 별 한 개, 새우는 다섯 개에 별 한 개예요.', bought: (b) => `${b.name} ${b.n}개를 샀어요.`, noStar: '별이 모자라요. 땅을 파면 지렁이는 공짜예요.',
+    shop: '미끼 가게예요. 지렁이와 떡밥은 열 개에 별 세 개, 새우는 다섯 개에 별 세 개예요.', bought: (b) => `${b.name} ${b.n}개를 샀어요.`, noStar: '별이 모자라요. 땅을 파면 지렁이는 공짜예요.',
     nibble: '살짝 흔들려요… 아직이에요. 쏙 들어갈 때까지 기다려요.', nibbleHint: '살짝… 아직이에요', tooEarly: '너무 빨리 당겼어요! 미끼만 떨어졌어요. 입질이 올 때는 기다려요.', gone: '물고기가 미끼만 건드리고 갔어요. 다른 미끼를 써 볼까요?',
     run: '물고기가 달아나요! 꽉 잡고 잠깐 기다려요.', runHint: '달아나요! 잠깐 기다려요', runEnd: '지금이에요! 감아요!', runEndHint: '지금이에요! 빙글빙글!',
   };
@@ -80,7 +80,7 @@
     const s = fm(), tr = tier();
     const cards = BAIT.map((b) => `<button class="vl-seed${C.stars() >= b.price ? '' : ' off'}" data-fshbuy="${b.id}"><i>${C.pic(b.art, b.icon)}</i><b>${b.name}</b><small>${b.n}개 · 갖고 있는 것 ${baitN(b.id)}</small><em>⭐ ${b.price}</em></button>`).join('');
     C.overlay(`<h2>🪱 미끼 가게</h2><p class="vl-sub">${SAY.shop}</p><div class="vl-seeds fsh-shop">${cards}</div>
-      ${tr ? '<p class="fsh-note">지렁이 열 마리가 별 한 개면, 지렁이 한 마리는 별 한 개의 십분의 일이에요. 새우는 다섯 마리에 별 한 개라 한 마리가 더 비싸요.</p>' : ''}
+      ${tr ? '<p class="fsh-note">지렁이는 열 마리에 별 세 개, 새우는 다섯 마리에 별 세 개예요. 같은 별로 지렁이를 두 배 더 받으니, 한 마리 값은 새우가 더 비싸요.</p>' : ''}
       <div class="vl-row center"><button class="big-btn" data-fshshopback>◀ 돌아가기</button></div>`, (e) => {
       const b = e.target.closest('[data-fshbuy]');
       if (b) {
@@ -264,7 +264,7 @@
     const out = Object.values(SAY).filter((v) => typeof v === 'string');
     POND.forEach((f) => { out.push(f.tip, f.name, `${ieyo(f.name)}!`, SAY.got(f), SAY.fun(f), SAY.keep(f)); if (f.min && f.min < 99) { out.push(SAY.small(f, f.min), `몸길이는 ${f.min}센티미터예요.`); } });
     BAIT.forEach((b) => out.push(b.name, b.tip, SAY.baitOn(b), SAY.bought(b), `${b.name}${bat(b.name) ? '이' : '가'} 없어요.`));
-    out.push(SAY.dig(DIG_N), '오늘 땅 파기는 여기까지예요.', '지렁이 열 마리가 별 한 개면, 지렁이 한 마리는 별 한 개의 십분의 일이에요. 새우는 다섯 마리에 별 한 개라 한 마리가 더 비싸요.');
+    out.push(SAY.dig(DIG_N), '오늘 땅 파기는 여기까지예요.', '지렁이는 열 마리에 별 세 개, 새우는 다섯 마리에 별 세 개예요. 같은 별로 지렁이를 두 배 더 받으니, 한 마리 값은 새우가 더 비싸요.');
     NATQ.forEach((q) => { out.push(q.ask, q.why); q.opts.forEach((o) => out.push(o[1])); });
     out.push('놓쳤어요, 다시!', '다음에 또 낚시하러 와요.', '맞아요! 참 잘 알고 있어요.', '빨간 약속 줄과 견주어 봐요.', '연못과 강에 사는 물고기는 민물고기, 바다에 사는 물고기는 바닷물고기예요. 민물고기는 소금물에서 살 수 없어요.', '연못에 사는 친구들이에요. 잡으면 도감에 모여요.');
     if (window.Fishing) out.push(...window.Fishing.lines()); // 공통 낚시 장면(fishing.js)의 말 — 연못 · 바다 · 나루터가 같이 쓴다
