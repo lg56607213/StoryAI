@@ -236,6 +236,22 @@ span.en-hear { box-shadow: none; }
   .en-sheet { width: min(100% - clamp(150px, 22vw, 200px) - 14px, calc((100dvh - 120px) * var(--r))); }
 }
 
+/* 문장 쓰기 — 같은 공책에 한 줄이나 두 줄 */
+.en-slist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.en-w.en-s { display: flex; flex-direction: row; align-items: center; gap: 10px; text-align: left; --ps: 48px; }
+.en-s > span:not(.en-em):not(.en-g) { display: flex; flex-direction: column; min-width: 0; }
+.en-write.sent .en-sheet { width: min(100%, 1080px, calc((100dvh - 262px) * var(--r))); }
+.en-sline { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px .42em; font-size: clamp(22px, 6.4vh, 40px); line-height: 1.25; color: #b3bccb; }
+.en-sline span { display: inline-flex; }
+.en-sline i { font-style: normal; min-width: .34em; text-align: center; border-bottom: 3px solid rgba(120, 140, 170, .35); }
+.en-sline i.now { border-color: #ffb21f; }
+.en-sline i.ok { color: #2f86c6; border-color: transparent; }
+.en-t2 .en-sline i.ok { color: #8fd0ff; }
+@media (max-height: 460px) {
+  .en-write.sent .en-sheet { width: min(100% - clamp(150px, 22vw, 200px) - 14px, calc((100dvh - 120px) * var(--r))); }
+  .en-write.sent .en-sline { flex: 1 0 100%; font-size: 21px; }
+}
+
 /* 결과 */
 .en-result { margin: auto; background: var(--en-card); border-radius: 24px; padding: clamp(12px, 4vh, 28px) clamp(16px, 4vw, 44px); display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.6vh, 12px); text-align: center; max-width: 680px; box-shadow: 0 6px 0 rgba(36, 56, 95, .2); }
 .en-result h2 { margin: 0; font-weight: 400; font-size: clamp(24px, 7.4vh, 40px); color: var(--en-ink); }

@@ -1,5 +1,6 @@
 /* 영어 글자 획 데이터 — 100x100, 획 순서대로. 소문자는 기준선 y=78, 소문자 높이 y=42, 위로 솟는 획 y=14, 아래로 y=96.
    compose(ch) 는 소문자를, upper(ch) 는 대문자를 판 가운데에 알맞은 크기로 키워 넣는다.
+   sentence(문장) 은 대문자로 시작해 띄어쓰기와 문장 부호까지 네 줄 공책에 놓는다. 길면 두 줄로 나눈다.
    word(낱말) 은 소문자를 크기 그대로 네 줄 공책 위에 나란히 놓는다(키 큰 글자·아래로 내려가는 글자가 줄에 맞는다). */
 (function () {
   const L = {
@@ -84,7 +85,42 @@
       L[k].forEach((d) => { strokes.push({ d, tf }); groups.push(i); });
       x += b - a + GAP;
     });
-    return { w: x - GAP + SIDE, strokes, groups };
+    return { w: x - GAP + SIDE, h: 110, lines: 1, strokes, groups };
   }
-  window.LATIN = { compose, upper, word, LINES: [14, 44, 78, 96], has: (ch) => !!L[ch.toLowerCase()] };
+  // ── 문장: 대문자 · 문장 부호 · 띄어쓰기 ──────────────────
+  const USPAN = { A: [26, 74], B: [30, 74], C: [26, 72], D: [30, 74], E: [30, 70], F: [30, 70], G: [26, 72], H: [28, 72], I: [36, 64], J: [30, 60], K: [30, 74], L: [32, 72], M: [24, 76], N: [28, 72], O: [24, 76], P: [30, 72], Q: [24, 76], R: [30, 74], S: [28, 70], T: [26, 74], U: [28, 72], V: [26, 74], W: [18, 82], X: [28, 72], Y: [26, 74], Z: [28, 72] };
+  const MARK = { '.': ['M50 75 V78'], ',': ['M51 74 L46 86'], "'": ['M51 14 L48 27'], '!': ['M50 14 V60', 'M50 75 V78'], '?': ['M37 27 Q38 14 50 14 Q64 15 62 30 Q60 41 50 46 V60', 'M50 75 V78'] };
+  const MSPAN = { '.': [48, 52], ',': [46, 51], "'": [48, 51], '!': [48, 52], '?': [37, 63] };
+  const UY = 64 / 68, UX = 0.86, LINE = 104, SPACE = 38, ONE_LINE = 430; // 대문자(16~84)를 맨 위 줄(14)과 기준선(78) 사이로 줄인다
+  /** 글자 하나의 획 · 왼쪽 끝 · 오른쪽 끝 · 크기 */
+  const glyph = (c) => (MARK[c] ? { d: MARK[c], s: MSPAN[c], sx: 1, sy: 1, ty: 0 } : U[c] ? { d: U[c], s: USPAN[c], sx: UX, sy: UY, ty: 14 - 16 * UY } : L[c] ? { d: L[c], s: SPAN[c], sx: 1, sy: 1, ty: 0 } : null);
+  const glyphW = (c) => { const g = glyph(c); return (g.s[1] - g.s[0]) * g.sx; };
+  const tokenW = (t) => [...t].reduce((n, c) => n + glyphW(c) + GAP, -GAP);
+  const lineW = (ts) => ts.reduce((n, t) => n + tokenW(t) + SPACE, -SPACE);
+  /** 문장 → { w, h, lines 줄 수, strokes, groups 획마다 몇째 글자인지(띄어쓰기는 세지 않는다), words [{ t, x, y, w, from, to }] } */
+  function sentence(text) {
+    const ts = text.split(' ');
+    let rows = [ts];
+    if (lineW(ts) > ONE_LINE && ts.length > 1) { // 두 줄의 길이가 가장 비슷한 곳에서 나눈다
+      const cuts = ts.slice(1).map((_, i) => [ts.slice(0, i + 1), ts.slice(i + 1)]), long = (r) => Math.max(...r.map(lineW));
+      rows = cuts.reduce((a, b) => (long(b) < long(a) ? b : a));
+    }
+    const strokes = [], groups = [], ws = [];
+    let n = 0;
+    rows.forEach((row, r) => {
+      let x = SIDE;
+      row.forEach((t) => {
+        const from = n, x0 = x;
+        [...t].forEach((c) => {
+          const g = glyph(c), tf = [g.sx, x - g.s[0] * g.sx, g.sy, g.ty + r * LINE];
+          g.d.forEach((d) => { strokes.push({ d, tf }); groups.push(n); });
+          x += glyphW(c) + GAP; n++;
+        });
+        ws.push({ t, x: x0, y: r * LINE, w: x - GAP - x0, from, to: n - 1 });
+        x += SPACE - GAP;
+      });
+    });
+    return { w: Math.max(...rows.map(lineW)) + SIDE * 2, h: 110 + (rows.length - 1) * LINE, lines: rows.length, strokes, groups, words: ws };
+  }
+  window.LATIN = { compose, upper, word, sentence, LINES: [14, 44, 78, 96], LINE, has: (ch) => !!L[ch.toLowerCase()], canWrite: (t) => t.split(' ').every((w) => w && [...w].every(glyph)) };
 })();

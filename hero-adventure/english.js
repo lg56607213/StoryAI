@@ -137,11 +137,16 @@
   const ustate = (id) => { const e = E(); return e.u[id] || (e.u[id] = { n: 0, days: [], last: 0 }); };
   const wrote = (id) => ((E().w[id] || {}).wr || 0); // 손으로 끝까지 써 본 횟수
   const writeIds = (u) => u.sets.flatMap((s) => s[1]), wroteN = (u) => writeIds(u).filter(wrote).length;
+  const SENT = {}; D.UNITS.filter((u) => u.kind === 'sent').forEach((u) => u.sets.forEach(([, l]) => l.forEach(([id, en, ko, p]) => { SENT[id] = { id, en, ko, p }; })));
+  const sentIds = (u) => u.sets.flatMap((s) => s[1].map((l) => l[0]));
+  const sentBook = () => { const e = E(); if (!e.sw || typeof e.sw !== 'object') e.sw = {}; return e.sw; }; // { 문장: 손으로 끝까지 써 본 횟수 }
+  const sentN = (u) => sentIds(u).filter((id) => sentBook()[id]).length;
   const letterDone = (c) => api.study.done(`a:${c}`);
   function unitStatus(u) {
     const us = E().u[u.id] || { n: 0, days: [] };
     if (u.kind === 'alpha') { const n = D.ALPHA.filter((a) => letterDone(a[0])).length, m = D.ALPHA.every((a) => (E().w[`L_${a[0]}`] || {}).m); return m ? 'master' : n >= 26 ? 'done' : n ? 'going' : 'new'; }
     if (u.kind === 'write') { const n = wroteN(u); return n >= writeIds(u).length ? 'done' : n ? 'going' : 'new'; }
+    if (u.kind === 'sent') { const n = sentN(u); return n >= sentIds(u).length ? 'done' : n ? 'going' : 'new'; }
     return us.m ? 'master' : us.n ? 'done' : us.run && us.run.i ? 'going' : 'new';
   }
   const visibleGames = () => D.GAMES.filter((g) => tier() >= g.min);
@@ -178,10 +183,10 @@
     run++; if (tracer) { tracer.stop(); tracer = null; }
     on = {}; R = null; resultBack = null;
     body().className = `en-body v-${view.name}`;
-    ({ sec: drawSec, unit: drawUnit, alpha: drawAlpha, write: drawWrite, review: startReview, game: startGame })[view.name]();
+    ({ sec: drawSec, unit: drawUnit, alpha: drawAlpha, write: drawWrite, sent: drawSent, review: startReview, game: startGame })[view.name]();
   }
   // 게스트는 기초(base)와 복습만 — 다른 곳은 회원가입 안내를 띄운다
-  const guestOut = (v) => !!(api.guest && api.guest()) && !(v.name === 'review' || v.name === 'alpha' || v.name === 'write' || (v.name === 'sec' && v.sec === 'base') || (v.name === 'unit' && UNIT[v.id] && UNIT[v.id].sec === 'base'));
+  const guestOut = (v) => !!(api.guest && api.guest()) && !(v.name === 'review' || v.name === 'alpha' || v.name === 'write' || v.name === 'sent' || (v.name === 'sec' && v.sec === 'base') || (v.name === 'unit' && UNIT[v.id] && UNIT[v.id].sec === 'base'));
   function go(v) { if (guestOut(v)) { api.locked(); return; } api.hush(); view = v; render(); }
   function back() {
     S().sfx('tap'); api.hush();
@@ -190,6 +195,7 @@
     if (view.name === 'unit') return go({ name: 'sec', sec: UNIT[view.id].sec });
     if (view.name === 'alpha') return go(view.letter ? { name: 'alpha' } : { name: 'sec', sec: 'base' });
     if (view.name === 'write') return go(view.id ? { name: 'write' } : { name: 'sec', sec: 'base' });
+    if (view.name === 'sent') return go(view.id ? { name: 'sent' } : { name: 'sec', sec: 'base' });
     if (view.name === 'game') return go({ name: 'sec', sec: 'game' });
     api.go('modes');
   }
@@ -207,7 +213,7 @@
     } else {
       tiles = D.UNITS.filter((u) => u.sec === sec.id).map((u) => {
         const st = unitStatus(u), us = E().u[u.id] || { days: [] };
-        const sub = u.kind === 'alpha' ? `${D.ALPHA.filter((a) => letterDone(a[0])).length}/26 글자` : u.kind === 'write' ? `${wroteN(u)}/${writeIds(u).length} 단어` : st === 'master' ? '★★ 두 날 스스로 해냈어요' : st === 'done' ? `스스로 해낸 날 ${us.days.length}/2` : ST_LABEL[st];
+        const sub = u.kind === 'alpha' ? `${D.ALPHA.filter((a) => letterDone(a[0])).length}/26 글자` : u.kind === 'write' ? `${wroteN(u)}/${writeIds(u).length} 단어` : u.kind === 'sent' ? `${sentN(u)}/${sentIds(u).length} 문장` : st === 'master' ? '★★ 두 날 스스로 해냈어요' : st === 'done' ? `스스로 해낸 날 ${us.days.length}/2` : ST_LABEL[st];
         return `<button class="en-unit st-${st}${u.tier === t ? ' rec' : ''}" data-ea="unit" data-id="${u.id}"><span class="en-u-ico${/^[A-Za-z0-9]+$/.test(u.icon) ? ' txt' : ''}">${u.kind === 'read' && W[u.pic] ? pic(u.pic) : u.icon}</span><b${u.kind === 'read' ? ' class="en-en"' : ''}>${u.name}</b><small>${esc(u.desc || `${(u.words || []).length}낱말`)}</small>
           <span class="en-u-st">${st === 'master' ? '★ ' : st === 'done' ? '✓ ' : ''}${sub}</span><i class="en-u-tier t${u.tier}">${TIERN[u.tier]}</i></button>`;
       }).join('');
@@ -219,7 +225,7 @@
     sectionProgress(); api.persist();
     on = {
       sec: (el) => go({ name: 'sec', sec: el.dataset.id }), review: () => go({ name: 'review' }),
-      unit: (el) => { S().sfx('good'); go(['alpha', 'write'].includes(UNIT[el.dataset.id].kind) ? { name: UNIT[el.dataset.id].kind } : { name: 'unit', id: el.dataset.id }); },
+      unit: (el) => { S().sfx('good'); go(['alpha', 'write', 'sent'].includes(UNIT[el.dataset.id].kind) ? { name: UNIT[el.dataset.id].kind } : { name: 'unit', id: el.dataset.id }); },
       game: (el) => { S().sfx('good'); go({ name: 'game', id: el.dataset.id }); },
       story: () => { S().sfx('good'); api.story(); },
     };
@@ -671,42 +677,51 @@
       <div class="en-wsets">${u.sets.map(([name, ids]) => `<h3>${name}</h3><div class="en-wgrid">${ids.map((id) => `<button class="en-w${wrote(id) ? ' wrote' : ''}" data-ea="word" data-id="${id}">${pic(id)}<b class="en-en">${W[id].en}</b><small>${W[id].ko}</small>${wrote(id) ? '<i class="m">✏️</i>' : ''}</button>`).join('')}</div>`).join('')}</div>`;
     on = { word: (el) => { S().sfx('good'); go({ name: 'write', id: el.dataset.id }); } };
   }
-  /** 네 줄 공책: 맨 위 · 가운데(점선) · 기준선(빨강) · 맨 아래 */
-  const paper = (w) => window.LATIN.LINES.map((y, i) => `<path d="M4 ${y}H${w - 4}" fill="none" stroke="${i === 2 ? '#f2a0a0' : '#bcd5ea'}" stroke-width="${i === 2 ? 1.1 : 0.8}"${i === 1 ? ' stroke-dasharray="3 3"' : ''}/>`).join('');
-  function writeStage(id, alone) {
+  /** 네 줄 공책: 맨 위 · 가운데(점선) · 기준선(빨강) · 맨 아래. 두 줄 문장은 네 줄이 두 벌 */
+  const paper = (g) => Array.from({ length: g.lines }, (_, r) => window.LATIN.LINES.map((y, i) => `<path d="M4 ${y + r * window.LATIN.LINE}H${g.w - 4}" fill="none" stroke="${i === 2 ? '#f2a0a0' : '#bcd5ea'}" stroke-width="${i === 2 ? 1.1 : 0.8}"${i === 1 ? ' stroke-dasharray="3 3"' : ''}/>`).join('')).join('');
+  const wordItem = (id) => { const w = W[id]; return { en: w.en, ko: w.ko, pic: pic(id), g: window.LATIN.word(w.en), cs: [...w.en], what: '단어', own: () => mark(id, true) }; };
+  const sentItem = (id) => { const t = SENT[id], g = window.LATIN.sentence(t.en); return { en: t.en, ko: t.ko, pic: pic(t.p), g, cs: [...t.en.replace(/ /g, '')], words: g.words, what: '문장', own: () => tally(true) }; };
+  /** it: wordItem · sentItem. 문장은 지금 쓰는 낱말 자리를 연하게 칠해 두고, 낱말을 다 쓸 때마다 읽어 준다 */
+  function writeStage(it, alone) {
     return (done) => {
-      const w = W[id], cs = [...w.en], g = window.LATIN.word(w.en), H = 110;
+      const { g, cs, words } = it, H = g.h, slotOf = (i) => `<i data-l="${i}">${alone ? '' : esc(cs[i])}</i>`;
       let hints = 0, idle = 0;
-      pane().innerHTML = `<div class="en-write"><div class="en-write-top">${pic(id)}<div class="en-slots">${cs.map((c, i) => `<i data-l="${i}">${alone ? '' : c}</i>`).join('')}</div><b class="en-write-ko">${w.ko}</b>
+      pane().innerHTML = `<div class="en-write${words ? ' sent' : ''}"><div class="en-write-top">${it.pic}${words ? `<div class="en-sline en-en">${words.map((w) => `<span>${cs.slice(w.from, w.to + 1).map((_, i) => slotOf(w.from + i)).join('')}</span>`).join(' ')}</div>` : `<div class="en-slots">${cs.map((_, i) => slotOf(i)).join('')}</div>`}<b class="en-write-ko">${it.ko}</b>
           <button class="round-btn" data-ea="hear" aria-label="다시 듣기">🔊</button><button class="round-btn" data-ea="redo" aria-label="다시 쓰기">↻</button></div>
-        <div class="en-sheet" style="--r:${(g.w / H).toFixed(3)}"><svg id="enBoard" class="${alone ? 'alone' : ''}" viewBox="0 0 ${g.w} ${H}" aria-label="단어 쓰기 공책"></svg></div></div>`;
+        <div class="en-sheet" style="--r:${(g.w / H).toFixed(3)}"><svg id="enBoard" class="${alone ? 'alone' : ''}" viewBox="0 0 ${g.w} ${H}" aria-label="${it.what} 쓰기 공책"></svg></div></div>`;
       const slot = (i) => pane().querySelector(`[data-l="${i}"]`);
       const wrap = $('#enBoard').parentNode;
       // 혼자 쓰기: 한 획에서 오래 머뭇거리면 그 획만 살짝 보여 준다
       const wait = () => { clearTimeout(idle); if (!alone) return; $('#enBoard').classList.remove('hint'); const r = run; idle = setTimeout(() => { if (r === run) { hints++; $('#enBoard').classList.add('hint'); } }, 5000); };
+      // 문장: 지금 쓸 낱말의 자리
+      const wordAt = (i) => (words ? words.findIndex((w) => i >= w.from && i <= w.to) : 0);
+      const band = (i) => { const w = words && words[wordAt(i)], el = w && $('#enBoard .en-band'); if (el) { el.setAttribute('x', w.x - 9); el.setAttribute('y', w.y + 7); el.setAttribute('width', w.w + 18); } };
       const letter = (i) => { const el = slot(i); el.textContent = cs[i]; el.className = 'ok'; S().sfx('letter'); FX().burstAt(el, { n: 5, spread: 50 }); bar(i + 1, cs.length); };
       const begin = () => {
         if (tracer) tracer.stop();
         cs.forEach((c, i) => { const el = slot(i); el.className = i ? '' : 'now'; el.textContent = alone ? '' : c; });
         bar(0, cs.length); hints = 0;
         tracer = window.createTracer($('#enBoard'), $('#measurePath'));
-        tracer.start(g.strokes, { color: '#3f9fdc', width: 7, pen: api.pen(), box: [g.w, H], back: paper(g.w), groups: g.groups,
+        tracer.start(g.strokes, { color: '#3f9fdc', width: 7, pen: api.pen(), box: [g.w, H], back: (words ? '<rect class="en-band" height="96" rx="10" fill="#fff0bf"/>' : '') + paper(g), groups: g.groups,
           onStroke: (si) => {
             const a = g.groups[si - 1], b = g.groups[si];
-            if (a === b) S().sfx('stroke'); else { letter(a); slot(b).classList.add('now'); sayEn(cs[a].toUpperCase()); }
+            if (a === b) S().sfx('stroke'); else { letter(a); slot(b).classList.add('now');
+              if (!words) sayEn(cs[a].toUpperCase());
+              else if (wordAt(a) !== wordAt(b)) { const t = words[wordAt(a)].t.replace(/[.,!?]/g, ''); band(b); if (rec(t)) sayEn(t); } // 녹음이 있는 낱말만 읽는다(기기 목소리와 섞이지 않게)
+            }
             wait();
           },
           onDone: () => {
             clearTimeout(idle); letter(cs.length - 1);
             wrap.classList.add('win'); FX().burstAt(wrap, { n: 16, spread: 220 });
-            if (alone && !hints) mark(id, true); // 보여 주지 않아도 혼자 썼다 → 스스로 맞힌 낱말로 센다
-            sayEn(w.en); later(1500, done);
+            if (alone && !hints) it.own(); // 보여 주지 않아도 혼자 썼다 → 스스로 맞힌 낱말로 센다
+            sayEn(it.en); later(words ? 2400 : 1500, done);
           } });
-        wait();
+        band(0); wait();
       };
       begin();
-      later(350, () => sayMix([[alone ? '이번에는 글자가 숨었어요. 혼자 써 봐요.' : '글자를 따라 단어를 써요.', 'ko'], [w.en, 'en']]));
-      on = { hear: () => { S().sfx('tap'); sayEn(w.en); }, redo: () => { S().sfx('tap'); const old = $('#enBoard'), neu = old.cloneNode(false); old.parentNode.replaceChild(neu, old); wrap.classList.remove('win'); begin(); } };
+      later(350, () => sayMix([[alone ? '이번에는 글자가 숨었어요. 혼자 써 봐요.' : `글자를 따라 ${it.what === '단어' ? '단어를' : '문장을'} 써요.`, 'ko'], [it.en, 'en']]));
+      on = { hear: () => { S().sfx('tap'); sayEn(it.en); }, redo: () => { S().sfx('tap'); const old = $('#enBoard'), neu = old.cloneNode(false); old.parentNode.replaceChild(neu, old); wrap.classList.remove('win'); begin(); } };
     };
   }
   function startWord(id) {
@@ -719,7 +734,7 @@
       later(350, () => sayMix([[w.en, 'en'], ['이 단어를 손으로 써 볼까요?', 'ko'], [w.en, 'en']]));
       on = { hear: () => { S().sfx('tap'); sayEn(w.en); }, next: () => { S().sfx('tap'); done(); } };
     };
-    R = { u: { id: '_write' }, i: 0, ok: 0, all: 0, back: { name: 'write' }, stages: [{ key: 'hear', name: '듣기', run: hear }, { key: 'trace', name: '따라 쓰기', run: writeStage(id, false) }, { key: 'alone', name: '혼자 쓰기', run: writeStage(id, true) }],
+    R = { u: { id: '_write' }, i: 0, ok: 0, all: 0, back: { name: 'write' }, stages: [{ key: 'hear', name: '듣기', run: hear }, { key: 'trace', name: '따라 쓰기', run: writeStage(wordItem(id), false) }, { key: 'alone', name: '혼자 쓰기', run: writeStage(wordItem(id), true) }],
       end: () => {
         const e = E().w[id]; e.wr = (e.wr || 0) + 1;
         const got = pay(`wr:${id}`, $('#enPane')), nx = ids[ids.indexOf(id) + 1];
@@ -727,6 +742,39 @@
         later(got ? 900 : 200, () => {
           result({ head: `${w.en} 쓰기를 다 했어요!`, lines: [got ? '⭐ 별 하나를 받았어요.' : '오늘 이 단어의 별은 이미 받았어요.', `지금까지 ${wroteN(u)}개 단어를 썼어요.`], again: () => go(nx ? { name: 'write', id: nx } : { name: 'write' }), list: { name: 'write' } });
           const b = body().querySelector('[data-ea="again"]'); if (b) b.textContent = nx ? `다음 단어 ${W[nx].en} ▶` : '단어판으로';
+          sayKo('참 잘했어요!');
+        });
+      } };
+    runStage();
+  }
+
+  // ── 문장 쓰기 ─────────────────────────────────────────────
+  // 단어 쓰기와 같은 공책에 문장을 통째로 쓴다. 대문자로 시작하고, 띄어 쓰고, 마침표까지 찍는다: 듣기 → 따라 쓰기 → 혼자 쓰기
+  function drawSent() {
+    if (view.id) return startSent(view.id);
+    const u = UNIT.wrs, book = sentBook();
+    title(u.name);
+    body().innerHTML = `<div class="en-abc-head"><span class="en-u-st big">${sentN(u)}/${sentIds(u).length} 문장을 썼어요</span><span class="en-tip">문장을 누르면 듣고 → 따라 쓰고 → 혼자 써요.</span></div>
+      <div class="en-wsets">${u.sets.map(([name, l]) => `<h3>${name}</h3><div class="en-slist">${l.map(([id, en, ko, p]) => `<button class="en-w en-s${book[id] ? ' wrote' : ''}" data-ea="sent" data-id="${id}">${pic(p)}<span><b class="en-en">${esc(en)}</b><small>${ko}</small></span>${book[id] ? '<i class="m">✏️</i>' : ''}</button>`).join('')}</div>`).join('')}</div>`;
+    on = { sent: (el) => { S().sfx('good'); go({ name: 'sent', id: el.dataset.id }); } };
+  }
+  function startSent(id) {
+    const t = SENT[id], u = UNIT.wrs, ids = sentIds(u);
+    title(u.name);
+    const hear = (done) => {
+      bar(0, 1);
+      pane().innerHTML = `<div class="en-card"><button class="en-hear big" data-ea="hear" aria-label="다시 듣기">${pic(t.p)}<i>🔊</i></button><div class="en-card-txt"><b class="en-en lg">${esc(t.en)}</b><span class="en-mean">${t.ko}</span><button class="big-btn go" data-ea="next">써 볼까요? ▶</button></div></div>`;
+      later(350, () => sayMix([[t.en, 'en'], ['이 문장을 손으로 써 볼까요?', 'ko'], [t.en, 'en']]));
+      on = { hear: () => { S().sfx('tap'); sayEn(t.en); }, next: () => { S().sfx('tap'); done(); } };
+    };
+    R = { u: { id: '_sent' }, i: 0, ok: 0, all: 0, back: { name: 'sent' }, stages: [{ key: 'hear', name: '듣기', run: hear }, { key: 'trace', name: '따라 쓰기', run: writeStage(sentItem(id), false) }, { key: 'alone', name: '혼자 쓰기', run: writeStage(sentItem(id), true) }],
+      end: () => {
+        const book = sentBook(); book[id] = (book[id] || 0) + 1;
+        const got = pay(`ws:${id}`, $('#enPane')), nx = ids[ids.indexOf(id) + 1];
+        S().sfx('win'); api.confetti(30);
+        later(got ? 900 : 200, () => {
+          result({ head: '문장을 다 썼어요!', lines: [t.en, got ? '⭐ 별 하나를 받았어요.' : '오늘 이 문장의 별은 이미 받았어요.', `지금까지 ${sentN(u)}개 문장을 썼어요.`], again: () => go(nx ? { name: 'sent', id: nx } : { name: 'sent' }), list: { name: 'sent' } });
+          const b = body().querySelector('[data-ea="again"]'); if (b) b.textContent = nx ? '다음 문장 ▶' : '문장판으로';
           sayKo('참 잘했어요!');
         });
       } };
@@ -934,7 +982,7 @@
     ['잘 듣고 따라 말해 봐요.', '잘 듣고 맞는 것을 골라요.', '그림을 보고 영어 낱말을 골라요.', '빈칸에 들어갈 글자를 골라요.', '글자를 차례대로 눌러 낱말을 만들어요.', '잘 듣고, 큰 소리로 따라 말해 봐요.', '그림에 맞는 영어 낱말을 골라요.', '영어 낱말의 뜻을 골라요.', '우리말에 맞는 영어 낱말을 골라요.',
       '몇 개인지 세어 보고, 맞는 영어를 골라요.', '수를 보고 영어로 읽은 것을 골라요.', '잘 듣고 맞는 수를 골라요.', '전화번호를 잘 듣고 골라요.', '잘 듣고 몇 살인지 골라요.', '어떤 두 색을 섞었는지 골라요.', '두 색을 섞으면 무슨 색이 되는지 골라요.', '무슨 색인지 영어로 골라요.', '잘 듣고 맞는 것을 찾아요.',
       '맞는 요일을 영어로 골라요.', '이번 달을 영어로 골라요.', '어느 계절인지 골라요.', '동그라미 친 날짜를 영어로 골라요.', '달력을 보고 요일을 골라요.', '색칠된 쪽을 영어로 골라요.', '잘 듣고 맞는 시계를 골라요.', '시계를 보고 맞는 말을 골라요.', '낱말을 차례대로 눌러 문장을 만들어요.', '문장을 잘 들어 봐요.', '잘 듣고 어울리는 대답을 골라요.',
-      '우리말에 맞는 영어 문장을 골라요.', '글을 읽어 봐요. 문장을 누르면 읽어 줘요.', '물음을 듣고 알맞은 답을 골라요.', '큰 글자를 따라 써요.', '작은 글자를 따라 써요.', '이 단어를 손으로 써 볼까요?', '글자를 따라 단어를 써요.', '이번에는 글자가 숨었어요. 혼자 써 봐요.', '글자 이름과 낱말을 들어 봐요.', '참 잘했어요!', '오늘의 복습을 마쳤어요! 참 잘했어요!', '단원을 끝냈어요! 참 잘했어요!', '이 단원을 익혔어요! 참 잘했어요!',
+      '우리말에 맞는 영어 문장을 골라요.', '글을 읽어 봐요. 문장을 누르면 읽어 줘요.', '물음을 듣고 알맞은 답을 골라요.', '큰 글자를 따라 써요.', '작은 글자를 따라 써요.', '이 단어를 손으로 써 볼까요?', '글자를 따라 단어를 써요.', '이 문장을 손으로 써 볼까요?', '글자를 따라 문장을 써요.', '이번에는 글자가 숨었어요. 혼자 써 봐요.', '글자 이름과 낱말을 들어 봐요.', '참 잘했어요!', '오늘의 복습을 마쳤어요! 참 잘했어요!', '단원을 끝냈어요! 참 잘했어요!', '이 단원을 익혔어요! 참 잘했어요!',
       '그림과 낱말의 짝을 찾아요.', '잘 듣고 그림을 눌러요.', '잘 듣고, 색을 골라 모양을 칠해요.', '먼저 색을 골라요.', '글자판에 숨은 낱말을 찾아요. 첫 글자와 끝 글자를 차례로 눌러요.'].forEach((x) => ko.add(x));
     D.ALPHA.forEach(([c]) => ko.add(c === 'X' ? `${c}로 끝나는 낱말을 골라요.` : `${c}로 시작하는 낱말을 골라요.`));
     return [...en].map((t) => [t, 'en']).concat([...ko].map((t) => [t, 'ko']));
@@ -952,10 +1000,11 @@
     const ids = new Set();
     D.UNITS.forEach((u) => {
       if (ids.has(u.id)) bad.push(`단원 id 겹침: ${u.id}`); ids.add(u.id);
-      if (!STAGES[u.kind] && u.kind !== 'alpha' && u.kind !== 'write') bad.push(`단원 종류: ${u.id}`);
+      if (!STAGES[u.kind] && !['alpha', 'write', 'sent'].includes(u.kind)) bad.push(`단원 종류: ${u.id}`);
       (u.words || []).forEach((w, i) => { if (!W[w]) bad.push(`${u.id}: 없는 낱말 ${w}`); if (u.words.indexOf(w) !== i) bad.push(`${u.id}: 낱말 겹침 ${w}`); });
       if (u.kind === 'words') { if (u.words.length < 4) bad.push(`${u.id}: 낱말이 너무 적음`); const ens = u.words.map((w) => W[w].en); if (new Set(ens).size !== ens.length) bad.push(`${u.id}: 같은 영어 낱말`); }
       if (u.kind === 'write') writeIds(u).forEach((w, i, a) => { if (!W[w] || !/^[a-z]{2,6}$/.test(W[w].en)) bad.push(`${u.id}: 쓸 수 없는 낱말 ${w}`); if (a.indexOf(w) !== i) bad.push(`${u.id}: 낱말 겹침 ${w}`); });
+      if (u.kind === 'sent') u.sets.forEach(([, l]) => l.forEach(([id, en, ko, p]) => { if (!ko || !W[p] || (window.LATIN && !window.LATIN.canWrite(en))) bad.push(`${u.id}: 쓸 수 없는 문장 ${en}`); if (sentIds(u).filter((x) => x === id).length !== 1) bad.push(`${u.id}: 문장 id 겹침 ${id}`); }));
       if (u.kind === 'quiz' && !GEN[u.gen]) bad.push(`${u.id}: 문제 만드는 것이 없음`);
       if (u.kind === 'talk') {
         const sig = {};
