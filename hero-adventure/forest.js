@@ -299,7 +299,7 @@
   function herb(key, x) {
     const f = fr(), first = !f.know[x.id];
     C.sfx('magic');
-    tool('⛏️', 1.6, () => { got(key); f.know[x.id] = 1; dex(x.id); count('herb'); count('pick'); basket(x.id, 1); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+1 ${x.name}`, '#fff'); if (first) card(x, '🌿 새로 찾았어요!', `${x.tip} ${SAYF.herb}`); else C.tell([x.name, SAYF.herb]); }, null, 'dig', '⛏️ 호미로 아래로 살살 캐요');
+    window.Craft.harvest({ id: 'herb', kind: 'root', n: 1, icon: x.icon, src: pickSrc(x), host: document.querySelector('#town'), sfx: (k) => C.sfx(k), say: (x) => C.say(x), close: () => C.api.hush(), done: () => { got(key); f.know[x.id] = 1; dex(x.id); count('herb'); count('pick'); basket(x.id, 1); nature(); done(); C.sfx('good'); const h = C.W().hero(); C.W().float(h.x, h.y - 150, `+1 ${x.name}`, '#fff'); if (first) card(x, '🌿 새로 찾았어요!', `${x.tip} ${SAYF.herb}`); else C.tell([x.name, SAYF.herb]); } });
   }
   // ── 동물: 발자국을 따라가 조용히 본다 ──
   function follow(a) {
@@ -385,7 +385,7 @@
     if (treeStage(tr) === 4) { C.sfx('good'); return C.tell(SAYF.grown); }
     if (tr.w === C.today()) { C.sfx('pop'); return C.tell(SAYF.planted); }
     C.sfx('magic');
-    C.W().tool({ src: C.vsrc('tool_can'), emoji: '💧', h: 62, dur: 1.4, swings: 2, amp: 0.3, drops: 1, tip: '💧 물뿌리개를 잡고 흔들어 물을 줘요', done: () => { tr.w = C.today(); count('waterTree'); done(); C.sfx('good'); C.tell(SAYF.watered); } });
+    window.Craft.water({ src: C.vsrc('crop_sprout'), host: document.querySelector('#town'), sfx: (k) => C.sfx(k), say: (x) => C.say(x), close: () => C.api.hush(), done: () => { tr.w = C.today(); count('waterTree'); done(); C.sfx('good'); C.tell(SAYF.watered); } });
   }
   async function litter(i) {
     const f = fr();

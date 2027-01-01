@@ -296,7 +296,7 @@
   WD.AREAS.trail = (st) => FR.area(st);
   WD.AREAS.street = (st) => ST.area(st);
   // ── 늦게 받는 확장(일터 · 학교 · 탈것): 마을에 들어설 때 받는다. 파일마다 window.VillageExt 에 자기를 올린다 ──
-  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js', 'playkit.js', 'pg_games.js', 'gym.js', 'arcade.js'], EXT_VER = '22'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저, playkit.js(친구 놀이 도구)는 pg_games.js · gym.js · arcade.js 보다 먼저
+  const EXT_FILES = ['fishing.js', 'work.js', 'school.js', 'transit.js', 'sea.js', 'mountain.js', 'heritage.js', 'civic.js', 'nbtown.js', 'friends.js', 'fish.js', 'mart.js', 'playkit.js', 'pg_games.js', 'gym.js', 'arcade.js'], EXT_VER = '23'; // fishing.js(낚시 공통 장면)는 sea.js · fish.js 보다 먼저, playkit.js(친구 놀이 도구)는 pg_games.js · gym.js · arcade.js 보다 먼저
   let extState = 0, extWait = [];
   const EXTS = () => window.VillageExt || [];
   const extCall = (fn, ...a) => EXTS().map((m) => (m[fn] ? m[fn](...a) : null)).filter((x) => x != null);
@@ -765,13 +765,15 @@
     const h = W().hero(); W().burst(h.x, h.y - 60, 8, ['#bfe8ff', '#8fd0f0']);
   }
   /** 밭 한 칸 앞에서 하는 일: 갈기 → 심기 → 물 주기 → (자라기를 기다림) → 거두기 */
+  /** 농장 일 한 가지를 화면 가득 크게 한다(craft.js). 중간에 나가면 아무 일도 없던 것으로 둔다 */
+  const craft = (k, o) => window.Craft[k](Object.assign({ host: document.querySelector('#town'), sfx: (x) => S().sfx(x), say, close: () => api.hush() }, o));
   function plotAct(i) {
     const t = T(), P = WD.PLOTS[i];
     if (i >= t.plots.length) { S().sfx('pop'); return tell('이 밭은 마을이 자라면 열려요. 주민의 부탁을 들어주면 마을이 자라요.'); }
     const p = t.plots[i];
     if (!p && !t.till[i]) {
       S().sfx('pop');
-      return W().tool({ src: vsrc('tool_hoe'), emoji: '⛏️', h: 96, dur: 1.5, swings: 3, dig: 1, tip: '⛏️ 괭이로 땅을 아래로 콕콕!', done: () => { t.till[i] = 1; t.stat.till = (t.stat.till || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); W().burst(P.x, P.y - P.d / 2, 10, ['#b98a58', '#946a3e', '#d9b98a']); tell('밭을 갈았어요! 이제 씨앗을 심어요.'); } });
+      return craft('till', { done: () => { t.till[i] = 1; t.stat.till = (t.stat.till || 0) + 1; api.persist(); refreshWorld(); S().sfx('good'); W().burst(P.x, P.y - P.d / 2, 10, ['#b98a58', '#946a3e', '#d9b98a']); tell('밭을 갈았어요! 이제 씨앗을 심어요.'); } });
     }
     if (!p) return seedSheet(i);
     const c = crop(p.c);
@@ -780,11 +782,11 @@
     if (wetNow(p)) { S().sfx('pop'); return tell(rainToday() ? `비가 와서 흙이 촉촉해요. ${when} ${iga(c.name)} 다 자라요.` : `흙이 촉촉해요. ${when} ${iga(c.name)} 다 자라요.`); }
     if (t.can <= 0) { S().sfx('nope'); return tell('물뿌리개가 비었어요. 물 펌프에서 물을 받아 와요.'); }
     S().sfx('magic');
-    W().tool(Object.assign(CAN(), { dur: 1.4, swings: 2, amp: 0.3, drops: 1, tip: '💧 물뿌리개를 잡고 흔들어 물을 줘요', done: () => {
+    craft('water', { src: vsrc(p.g > 0 ? 'crop_mid' : 'crop_sprout'), done: () => {
       p.w = today(); t.can--; t.stat.water = (t.stat.water || 0) + 1; api.persist(); refreshWorld(); S().sfx('good');
       W().burst(P.x, P.y - P.d / 2, 12, ['#bfe8ff', '#8fd0f0', '#fff']);
       tell(`${c.name}에 물을 주었어요. ${when} 다 자라요.`);
-    } }));
+    } });
   }
   function feed() {
     const t = T(), e = W().ent('trough');
@@ -974,10 +976,8 @@
           learned(c.name);
           api.persist();
           closeOverlay(); refreshWorld();
-          S().sfx('magic');
-          W().burst(P.x, P.y - P.d / 2, 12);
-          tell(rainToday() ? `${eul(c.name)} 심었어요! 오늘은 비가 와서 하늘이 물을 줘요.` : `${eul(c.name)} 심었어요! 이제 물을 줘요.`);
-
+          const after = () => { S().sfx('magic'); W().burst(P.x, P.y - P.d / 2, 12); tell(rainToday() ? `${eul(c.name)} 심었어요! 오늘은 비가 와서 하늘이 물을 줘요.` : `${eul(c.name)} 심었어요! 이제 물을 줘요.`); };
+          craft('seed', { close: after, done: after }); // 값은 이미 치렀으니, 중간에 나가도 심은 것으로 둔다
           }
         },
       });
@@ -1006,10 +1006,10 @@
   function harvest(i) {
     const c = crop(T().plots[i].c);
     S().sfx('good');
-    pickUp(c.art, c.icon, Math.min(3, c.n), `${c.icon} ${eul(c.name)} 잡아 쏙 뽑아 담아요`, () => countIn(c, c.n, `${eul(c.name)} 거두어요`, [`${iga(c.name)} 다 자랐어요!`, '모두 몇 개일까요?'], () => {
+    craft('harvest', { id: c.id, src: vsrc(c.art), icon: c.icon, n: c.n, done: () => countIn(c, c.n, `${eul(c.name)} 거두어요`, [`${iga(c.name)} 다 자랐어요!`, '모두 몇 개일까요?'], () => {
       T().plots[i] = null;
       later(0, () => { refreshWorld(); W().cheer(1.2); tell(`${c.name} ${NUM[c.n] || c.n} 개를 바구니에 담았어요! 창고에 넣어 두거나 시장에 가져가요.`); });
-    }));
+    }) });
   }
 
   // 목장 — 돌봄은 거저다. 날마다 하나씩 모아 두고(사흘 치까지), 오래 안 와도 아프거나 떠나지 않는다

@@ -3,6 +3,7 @@
    hands(o)  손 씻기: 비누로 흙과 세균 문지르기 → 수도꼭지 돌리기 → 물줄기 밑에서 헹구기 → 수건으로 물기 닦기
    wash(o)   몸 씻기: 스펀지로 흙 문지르기 → 샤워기로 거품 씻어 내리기 → 수건으로 물기 닦기
    eat(o)    먹기: 그릇에서 떠서 입으로 → 톡톡 꼭꼭 씹기 → 입가 닦기.  bottle(o) 젖병을 입에 대고 있으면 우유가 줄어든다
+   craft.js 가 stage(화면 틀)와 kit(함께 쓰는 그림)을 빌려 쓴다(농장 · 불 끄기 · 미용실).
    o = { host, src: 그림, kind: 'hero' 또는 단짝 종류, food: { src, icon }, fork, n: 몇 입, me: 내가 먹는가, quick, sfx, say, done, close }  → { stop, hit, el } */
 (function () {
   'use strict';
@@ -181,13 +182,15 @@
   }
 
   // ── 몸 씻기 ──
+  /** o.hair = { H, top, inside(u, v), lines, back(c, v), front(c, S), cut } 를 주면 몸 대신 머리를 감긴다(craft.js) */
   function wash(o) {
-    return stage(o, '몸 씻기', '🛁', (S) => {
-      const im = pic(o.src), TOP = 46, need = o.quick ? 110 : 170, buf = document.createElement('canvas'); let H = 590, spots = [], drops = [], box = null, half = false, scrub = 0, foam0 = 1, hand = { x: 1090, y: 380 }, mask = null;
+    const hr = o.hair, LN = Object.assign({}, SAY, hr ? hr.lines : null);
+    return stage(o, hr ? '머리 감기기' : '몸 씻기', hr ? '🧴' : '🛁', (S) => {
+      const im = pic(o.src), TOP = hr ? hr.top : 46, need = o.quick ? 110 : 170, buf = document.createElement('canvas'); let H = 590, spots = [], drops = [], box = null, half = false, scrub = 0, foam0 = 1, hand = { x: 1090, y: 380 }, mask = null;
       const rest = { soap: { x: 1090, y: 380 }, rinse: { x: 1040, y: 150 }, dry: { x: 1090, y: 380 } };
-      const inBody = (x, y) => { if (!box) return false; const u = (x - box.x) / box.w, v = (y - box.y) / box.h; if (u < 0 || v < 0 || u >= 1 || v >= 1) return false; return mask ? mask.d[(Math.floor(v * mask.h) * mask.w + Math.floor(u * mask.w)) * 4 + 3] > 128 : Math.abs(u - 0.5) < 0.33; };
+      const inBody = (x, y) => { if (!box) return false; const u = (x - box.x) / box.w, v = (y - box.y) / box.h; if (u < 0 || v < 0 || u >= 1 || v >= 1 || (hr && !hr.inside(u, v))) return false; return mask ? mask.d[(Math.floor(v * mask.h) * mask.w + Math.floor(u * mask.w)) * 4 + 3] > 128 : Math.abs(u - 0.5) < 0.33; };
       function setup() { // 그림에서 살이 있는 곳을 찾아 흙을 묻힌다
-        if (im.naturalWidth / im.naturalHeight < 0.8) H = 800; // 서 있는 모습은 크게 그리고 다리는 욕조에 잠긴다
+        if (hr) H = hr.H; else if (im.naturalWidth / im.naturalHeight < 0.8) H = 800; // 서 있는 모습은 크게 그리고 다리는 욕조에 잠긴다
         const q = H / im.naturalHeight, w = Math.min(im.naturalWidth * q, 760); box = { w, h: H, x: 640 - w / 2, y: TOP }; buf.width = Math.ceil(w); buf.height = H;
         try { const c = document.createElement('canvas'); c.width = 64; c.height = Math.max(8, Math.round(64 * H / w)); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height); mask = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data }; } catch (e) { mask = null; }
         const pts = []; for (let y = TOP + 50; y < 560; y += 22) for (let x = box.x + 20; x < box.x + w - 20; x += 22) if (inBody(x, y) && inBody(x - 22, y) && inBody(x + 22, y) && inBody(x, y + 20) && inBody(x, y - 20)) pts.push({ x, y });
@@ -197,13 +200,13 @@
       function soap(q, d) {
         rub(spots, 'dirt', q, d, need, 56, (m) => { S.sfx('letter'); S.twinkle(m.x, m.y, 36); });
         if (inBody(q.x, q.y)) { S.tick('foot', 130); scrub += d; while (scrub > 22) { scrub -= 22; const x = q.x + rnd(-64, 64), y = q.y + rnd(-54, 54); if (inBody(x, y) && y < 590) S.bubble(x, y, rnd(13, 32)); } }
-        const c = done01(spots, 'dirt'); if (!half && c > 0.5) { half = true; S.tip(SAY.wHalf); }
-        if (c >= 1) { S.sfx('good'); foam0 = Math.max(1, S.foam.length); hand = { x: 1040, y: 150 }; S.go('wait'); S.later(700, () => S.go('rinse', SAY.wRinse)); }
+        const c = done01(spots, 'dirt'); if (!half && c > 0.5) { half = true; S.tip(LN.wHalf); }
+        if (c >= 1) { S.sfx('good'); foam0 = Math.max(1, S.foam.length); hand = { x: 1040, y: 150 }; S.go('wait'); S.later(700, () => S.go('rinse', LN.wRinse)); }
       }
-      function dry(q, d) { if (rub(drops, 'wet', q, d, o.quick ? 50 : 80, 76, (m) => { S.sfx('pop'); S.twinkle(m.x, m.y, 26); })) S.tick('foot', 150); if (done01(drops, 'wet') >= 1) { S.sfx('fanfare'); S.go('end', SAY.wEnd); spots.forEach((m, i) => S.twinkle(m.x, m.y, 40, i * 0.08)); } }
+      function dry(q, d) { if (rub(drops, 'wet', q, d, o.quick ? 50 : 80, 76, (m) => { S.sfx('pop'); S.twinkle(m.x, m.y, 26); })) S.tick('foot', 150); if (done01(drops, 'wet') >= 1) { S.sfx('fanfare'); S.go('end', LN.wEnd); spots.forEach((m, i) => S.twinkle(m.x, m.y, 40, i * 0.08)); } }
       function shower(c, x, y) { c.save(); c.translate(x, y); c.lineCap = 'round'; c.strokeStyle = '#8ea3b1'; c.lineWidth = 34; c.beginPath(); c.moveTo(20, -18); c.quadraticCurveTo(120, -70, 210, 10); c.stroke(); c.strokeStyle = '#dbe6ed'; c.lineWidth = 22; c.stroke(); c.fillStyle = '#dbe6ed'; c.strokeStyle = '#8ea3b1'; c.lineWidth = 7; c.beginPath(); c.moveTo(-86, 14); c.quadraticCurveTo(-70, -52, 0, -54); c.quadraticCurveTo(70, -52, 86, 14); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#6fb6e0'; rr(c, -84, 8, 168, 16, 8); c.fill(); c.restore(); }
       return {
-        bg: '#d6eff8', start: () => S.go('soap', SAY.wSoap), dbg: () => ({ spots: spots.map((m) => ({ x: m.x, y: m.y, v: m.dirt })), drops: drops.map((m) => ({ x: m.x, y: m.y, v: m.wet })), box }),
+        bg: '#d6eff8', start: () => S.go('soap', LN.wSoap), dbg: () => ({ spots: spots.map((m) => ({ x: m.x, y: m.y, v: m.dirt })), drops: drops.map((m) => ({ x: m.x, y: m.y, v: m.wet })), box }),
         down(q) { if (S.phase === 'end') S.twinkle(q.x, q.y, 50); else hand = { x: q.x, y: q.y - (S.phase === 'rinse' ? 60 : 0) }; },
         move(q, d) { if (!box) return; if (S.phase === 'soap') soap(q, d); else if (S.phase === 'dry') dry(q, d); },
         hit() { const ph = S.phase; if (ph === 'soap') spots.filter((m) => m.dirt).slice(0, 2).forEach((m) => { for (let i = 0; i < 9 && m.dirt && S.phase === 'soap'; i++) soap(m, 30); }); else if (ph === 'rinse') S.foam.splice(0, Math.ceil(foam0 / 3)); else if (ph === 'dry') drops.filter((m) => m.wet).slice(0, 3).forEach((m) => { for (let i = 0; i < 5 && m.wet && S.phase === 'dry'; i++) dry(m, 30); }); },
@@ -214,17 +217,19 @@
           if (ph === 'rinse') {
             for (let i = 0; i < 3; i++) S.drop(hand.x + rnd(-80, 80), hand.y + 30, 'rgba(140,210,250,.9)', rnd(-20, 20), rnd(380, 520), rnd(4, 8));
             S.tick('pop', 260); let n = 0; for (let i = S.foam.length - 1; i >= 0 && n < 8; i--) { const b = S.foam[i]; if (Math.abs(b.x - hand.x) < 100 && b.y > hand.y && Math.random() < dt * 8) { S.foam.splice(i, 1); n++; S.drop(b.x, b.y, 'rgba(255,255,255,.95)', rnd(-40, 40), rnd(80, 240), b.r * 0.6); } }
-            if (S.foam.length <= Math.max(3, foam0 * 0.06)) { S.foam.length = 0; drops.forEach((q) => { q.wet = 1; }); S.sfx('good'); S.go('off'); hand = { x: 1090, y: 380 }; S.later(700, () => S.go('dry', SAY.wDry)); }
+            if (S.foam.length <= Math.max(3, foam0 * 0.06)) { S.foam.length = 0; drops.forEach((q) => { q.wet = 1; }); S.sfx('good'); S.go('off'); hand = { x: 1090, y: 380 }; S.later(700, () => S.go('dry', LN.wDry)); }
           }
           if (ph === 'end' && since > 2.2) S.finish();
         },
         bar: () => ({ soap: done01(spots, 'dirt') * 0.5 * (box ? 1 : 0), wait: 0.5, rinse: 0.5 + (1 - S.foam.length / foam0) * 0.28, off: 0.78, dry: 0.78 + done01(drops, 'wet') * 0.22 }[S.phase] ?? 1),
         draw(c) {
-          const v = S.view; tiles(c, v, '#dff3fa', '#c6e6f1');
+          const v = S.view; if (hr) hr.back(c, v); else tiles(c, v, '#dff3fa', '#c6e6f1');
           if (!box) return;
           const b = buf.getContext('2d'); b.clearRect(0, 0, buf.width, buf.height); b.globalCompositeOperation = 'source-over'; b.drawImage(im, 0, 0, box.w, box.h); b.globalCompositeOperation = 'source-atop'; b.save(); b.translate(-box.x, -box.y); spots.forEach((m) => { if (m.dirt) mud(b, m, S.t); }); b.restore();
           const bob = S.phase === 'end' ? Math.abs(Math.sin(S.t * 7)) * -16 : 0; c.drawImage(buf, box.x, box.y + bob);
+          if (hr) hr.front(c, S);
           S.bubbles(); drops.forEach((m) => wetDrop(c, m));
+          if (hr) return;
           // 욕조 앞쪽: 몸이 물에 잠겨 보인다
           c.fillStyle = 'rgba(140,210,245,.75)'; c.beginPath(); c.moveTo(250, 720); for (let x = 250; x <= 1030; x += 30) c.lineTo(x, 588 + Math.sin(x / 50 + S.t * 3) * 6); c.lineTo(1030, 720); c.fill();
           for (let i = 0; i < 17; i++) { c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(262 + i * 47, 598 + Math.sin(i * 2 + S.t) * 5, 26 + (i * 7) % 13, 0, TAU); c.fill(); }
@@ -232,7 +237,7 @@
         },
         over(c) {
           if (!box) return; const a = S.hint, w = Math.sin(S.t * 7) * 50, ph = S.phase;
-          if (ph === 'soap') { const m = a && most(spots, 'dirt'), x = m ? m.x + w : hand.x, y = m ? m.y : hand.y; c.save(); c.globalAlpha = m ? a : 1; c.translate(x, y); c.rotate(-0.15); c.fillStyle = '#ffd75e'; c.strokeStyle = '#c99a1e'; c.lineWidth = 7; rr(c, -82, -54, 164, 108, 30); c.fill(); c.stroke(); c.fillStyle = 'rgba(190,140,20,.4)'; [[-46, -20, 11], [4, -26, 8], [44, -8, 12], [-22, 20, 9], [26, 26, 7], [-58, 18, 6]].forEach((h) => { c.beginPath(); c.arc(h[0], h[1], h[2], 0, TAU); c.fill(); }); c.restore(); if (m) S.finger(x, y + 20, a); }
+          if (ph === 'soap') { const m = a && most(spots, 'dirt'), x = m ? m.x + w : hand.x, y = m ? m.y : hand.y; c.save(); c.globalAlpha = m ? a : 1; c.translate(x, y); if (hr) { S.emoji('🧴', 0, 0, 130); c.restore(); if (m) S.finger(x, y + 20, a); return; } c.rotate(-0.15); c.fillStyle = '#ffd75e'; c.strokeStyle = '#c99a1e'; c.lineWidth = 7; rr(c, -82, -54, 164, 108, 30); c.fill(); c.stroke(); c.fillStyle = 'rgba(190,140,20,.4)'; [[-46, -20, 11], [4, -26, 8], [44, -8, 12], [-22, 20, 9], [26, 26, 7], [-58, 18, 6]].forEach((h) => { c.beginPath(); c.arc(h[0], h[1], h[2], 0, TAU); c.fill(); }); c.restore(); if (m) S.finger(x, y + 20, a); }
           else if (ph === 'rinse') { const x = a ? 640 + Math.sin(S.t * 2) * 170 : hand.x; shower(c, x, hand.y); if (a) S.finger(x, hand.y + 20, a); }
           else if (ph === 'dry') { const m = a && most(drops, 'wet'), x = m ? m.x + w : hand.x, y = m ? m.y : hand.y; towel(c, x, y, m ? a : 1); if (m) S.finger(x, y + 30, a); }
         },
@@ -325,5 +330,5 @@
       };
     });
   }
-  window.Care = { hands, wash, eat, bottle, SAY, MOUTH, SOFT, lines: () => Object.values(SAY), get cur() { return cur; } };
+  window.Care = { stage, kit: { pic, ok, rr, rub, done01, most, near, clamp, rnd, foodPic }, hands, wash, eat, bottle, SAY, MOUTH, SOFT, lines: () => Object.values(SAY), get cur() { return cur; } };
 })();
