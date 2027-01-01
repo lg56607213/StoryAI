@@ -1,12 +1,12 @@
 /* 농장 마트 — 농장 오른쪽 위에 '🏪 마트' 가 선다(village.js 의 EXT_FILES 로 늦게 받아 온다). 주인은 너구리 아저씨(NPCS.trader).
    하는 일 셋:
    1) 매입(팔기): 바구니의 달걀 · 우유 · 채소 · 과일 · 꿀 · 밀 · 표고버섯과 집 부엌 선반의 연못 물고기를 '늘 같은 값'으로 사 준다.
-      값은 집 부엌에서 살 때 값(cook.js GOODS)보다 별 1개 낮다(생선은 부엌 10 → 7~9). 시장(village.js)은 날마다 값이 다르고, 단골 가게는 작물 기본값이다 —
+      값은 집 부엌에서 살 때 값(cook.js GOODS)보다 별 1개 낮다(생선은 부엌 10 → 5~9). 시장(village.js)은 날마다 값이 다르고, 단골 가게와 마트는 같은 값(village_data price)이다 —
       어디에 파는 것이 이득인지 견주어 보는 공부가 된다(마트 줄에 '시장은 오늘 ⭐n' 이 같이 보인다).
-   2) 씨앗 봉지: 당근 · 밀 5개 ⭐1, 감자 · 토마토 5개 ⭐2, 딸기 5개 ⭐3, 사과 3개 ⭐4. 한 종류 하루 2봉지까지(오늘 들어온 만큼만).
+   2) 씨앗 봉지: 3개 한 봉지에 당근 · 밀 ⭐10, 감자 ⭐15, 토마토 ⭐22, 딸기 ⭐30, 사과 ⭐45(밭에서 하나씩 심는 씨앗값보다 17%쯤 싸다). 한 종류 하루 2봉지까지(오늘 들어온 만큼만).
       씨앗 주머니(save.town.mt.seeds)에 들어가고, 밭에 심을 때 주머니에 씨앗이 있으면 별 대신 씨앗 한 개를 쓴다(village.js seedSheet). 별로 바로 사는 길(기존 씨앗값)은 그대로다.
-   3) 미끼 가게: fish.js 의 baitShop 을 그대로 연다(지렁이 · 떡밥 10개 ⭐1, 새우 5개 ⭐1).
-   교육: 6~7세 — 같은 값과 다른 값, 세기. 8세부터 — 팔기 전에 받을 별을 먼저 계산(하루 한 번), '5개에 별 1개면 한 개는?' 나눗셈 느낌.
+   3) 미끼 가게: fish.js 의 baitShop 을 그대로 연다(지렁이 · 떡밥 10개 ⭐3, 새우 5개 ⭐3).
+   교육: 6~7세 — 같은 값과 다른 값, 세기. 8세부터 — 팔기 전에 받을 별을 먼저 계산(하루 한 번), '3개 한 봉지가 하나씩 세 번보다 얼마나 싼가?' 견주기.
    저장: save.town.mt = { seeds{}, day{d, got{}, q}, n{sold, earned, seed, fish} } */
 (function () {
   'use strict';
@@ -18,15 +18,15 @@
   const eul = (w) => w + (bat(w) ? '을' : '를');
   // ── 매입 값: 집 부엌에서 살 때(kitchen, cook.js GOODS)보다 별 1개 낮게 ──
   const BUY = [
-    { id: 'egg', price: 6, kitchen: 7 }, { id: 'milk', price: 6, kitchen: 7 }, { id: 'honey', price: 9, kitchen: 10 },
-    { id: 'carrot', price: 4, kitchen: 5 }, { id: 'potato', price: 4, kitchen: 5 }, { id: 'tomato', price: 6, kitchen: 7 },
-    { id: 'apple', price: 7, kitchen: 8 }, { id: 'berry', price: 7, kitchen: 8 }, { id: 'wheat', price: 4, kitchen: 5 }, { id: 'mu_pyogo', price: 6, kitchen: 7 },
+    { id: 'egg', price: 5, kitchen: 6 }, { id: 'milk', price: 5, kitchen: 6 }, { id: 'honey', price: 7, kitchen: 8 },
+    { id: 'carrot', price: 4, kitchen: 5 }, { id: 'potato', price: 4, kitchen: 5 }, { id: 'tomato', price: 5, kitchen: 6 },
+    { id: 'apple', price: 6, kitchen: 7 }, { id: 'berry', price: 5, kitchen: 6 }, { id: 'wheat', price: 3 }, { id: 'mu_pyogo', price: 6, kitchen: 7 },
   ];
-  const FISH = { f_bungeo: 8, f_ingeo: 9, f_megi: 9, f_mikku: 7 }; // 부엌 생선 값 10 보다 낮게
+  const FISH = { f_bungeo: 8, f_ingeo: 9, f_megi: 9, f_mikku: 5 }; // 부엌 생선 값 10 보다 낮게
   // ── 씨앗 봉지 ──
   const SEEDS = [
-    { id: 'carrot', n: 5, price: 1 }, { id: 'wheat', n: 5, price: 1 }, { id: 'potato', n: 5, price: 2 },
-    { id: 'tomato', n: 5, price: 2 }, { id: 'berry', n: 5, price: 3 }, { id: 'apple', n: 3, price: 4 },
+    { id: 'carrot', n: 3, price: 10 }, { id: 'wheat', n: 3, price: 10 }, { id: 'potato', n: 3, price: 15 },
+    { id: 'tomato', n: 3, price: 22 }, { id: 'berry', n: 3, price: 30 }, { id: 'apple', n: 3, price: 45 },
   ];
   const SEED_DAY = 2;
   const SAY = {
@@ -38,7 +38,7 @@
     seedGot: (name, n) => `${name} 씨앗 ${n}개를 주머니에 넣었어요. 농장 밭에 심어요.`, seedOut: '오늘 들어온 씨앗은 다 팔렸어요. 내일 또 들어와요.',
     noStar: (n) => `별이 ${n}개 더 있어야 해요. 거둔 것을 팔면 별이 생겨요.`,
     calc: '팔기 전에 받을 별을 먼저 세어 봐요.', bye: '또 와요! 거둔 것은 언제든 사 줄게요.',
-    div: '다섯 개에 별 한 개면, 씨앗 한 개는 별 한 개를 다섯으로 나눈 만큼이에요. 봉지로 사면 더 싸요.',
+    div: '세 개가 든 봉지로 사면, 밭에서 하나씩 세 번 심을 때보다 별을 아껴요.',
   };
   const KEEPER = () => (C.NPCS && C.NPCS.trader ? C.NPCS.trader : { name: '너구리 아저씨', icon: '🦝' });
 
@@ -75,7 +75,7 @@
       const rows = sellable().map((x) => {
         const mk = !x.fish && x.c.price ? C.todayPrice(x.c) : null;
         return `<div class="mt-row"><span class="mt-pic">${C.ipic ? C.ipic(x.c) : C.pic(x.c.art, x.c.icon)}</span><div class="mt-name"><b>${x.c.name} ${x.n}${x.fish ? '마리' : '개'}</b>${window.EnBoot && !x.fish ? window.EnBoot.tag(x.id) : ''}
-          <small class="${mk && mk.price > x.price ? 'up' : ''}">한 ${x.fish ? '마리' : '개'}에 늘 ⭐ ${x.price}${tr ? ` · 부엌에서 살 때 ⭐ ${x.kitchen}` : ''}${mk ? ` · 시장은 오늘 ⭐ ${mk.price}` : ''}</small></div>
+          <small class="${mk && mk.price > x.price ? 'up' : ''}">한 ${x.fish ? '마리' : '개'}에 늘 ⭐ ${x.price}${tr && x.kitchen ? ` · 부엌에서 살 때 ⭐ ${x.kitchen}` : ''}${mk ? ` · 시장은 오늘 ⭐ ${mk.price}` : ''}</small></div>
           <button class="big-btn small go" data-mtsell="${x.id}" data-from="${x.from}">팔기 ⭐ ${x.price * x.n}</button></div>`;
       }).join('');
       body = `<p class="vl-sub">${SAY.same}</p>${rows ? `<div class="mt-rows">${rows}</div>` : `<div class="vl-empty"><i>🧺</i><p>${SAY.empty}</p></div>`}`;
@@ -84,7 +84,7 @@
         const c = C.item(x.id), got = s.day.got[x.id] || 0, out = got >= SEED_DAY, can = !out && C.stars() >= x.price;
         return `<button class="vl-seed${can ? '' : ' off'}" data-mtseed="${x.id}"><i>${C.ipic ? C.ipic(c) : C.pic(c.art, c.icon)}</i><b>${c.name} 씨앗</b><small>${out ? '오늘은 다 팔렸어요' : `${x.n}개 · 주머니 ${seedN(x.id)}`}</small><em>${out ? '내일 또' : `⭐ ${x.price}`}</em></button>`;
       }).join('');
-      body = `<p class="vl-sub">${SAY.seedHi} 한 종류 하루 ${SEED_DAY}봉지예요.</p><div class="vl-seeds mt-seeds">${cards}</div>${tr ? `<p class="fsh-note">${SAY.div} (밭에서 별로 바로 심으면 당근 씨앗 한 번에 별 ${(C.item('carrot') || {}).seed || 10}개예요.)</p>` : ''}`;
+      body = `<p class="vl-sub">${SAY.seedHi} 한 종류 하루 ${SEED_DAY}봉지예요.</p><div class="vl-seeds mt-seeds">${cards}</div>${tr ? `<p class="fsh-note">${SAY.div} (밭에서 별로 바로 심으면 당근 씨앗 한 번에 별 ${(C.item('carrot') || {}).seed || 4}개예요.)</p>` : ''}`;
     }
     C.overlay(`<h2>🏪 농장 마트 <small>⭐ ${C.stars()}</small></h2>
       <div class="mt-top"><span class="mt-keeper">${C.pic(k.art, k.icon)}</span><div class="mt-tabs"><button class="mt-tab${tab === 'sell' ? ' on' : ''}" data-mttab="sell">🧺 팔기</button><button class="mt-tab${tab === 'seed' ? ' on' : ''}" data-mttab="seed">🌱 씨앗 봉지${seedAll() ? ` <b>${seedAll()}</b>` : ''}</button><button class="mt-tab" data-mttab="bait">🪱 미끼</button></div></div>
@@ -148,7 +148,7 @@
   function parentHtml() {
     const s = mt(), n = s.n;
     return `<section><h3>농장 마트</h3><dl class="vp-facts"><div><dt>판 것</dt><dd>${n.sold || 0}개(물고기 ${n.fish || 0}마리) · 받은 별 ${n.earned || 0}개</dd></div><div><dt>씨앗 봉지</dt><dd>산 봉지 ${n.seed || 0}개 · 주머니로 심음 ${n.plant || 0}번 · 지금 ${SEEDS.filter((x) => seedN(x.id)).map((x) => `${C.item(x.id).name} ${seedN(x.id)}`).join(' · ') || '없음'}</dd></div></dl>
-      <p class="vp-note">농장 마트(너구리 아저씨)는 달걀 · 우유 · 꿀 · 채소 · 과일 · 밀 · 표고버섯과 연못 물고기를 늘 같은 값으로 삽니다. 값은 집 부엌에서 살 때보다 별 1개 낮습니다(달걀 6, 우유 6, 꿀 9, 당근 · 감자 · 밀 4, 토마토 6, 사과 · 딸기 7, 표고버섯 6, 붕어 8, 잉어 · 메기 9, 미꾸라지 7). 시장은 날마다 값이 달라 마트 줄에 '시장은 오늘 ⭐n' 이 같이 보여, 어디에 파는 것이 이득인지 견주게 됩니다. 씨앗 봉지는 당근 · 밀 5개 별 1개, 감자 · 토마토 5개 별 2개, 딸기 5개 별 3개, 사과 3개 별 4개이고 한 종류 하루 ${SEED_DAY}봉지까지 삽니다. 주머니의 씨앗은 밭에 심을 때 별 대신 쓰입니다(별로 바로 심는 값은 그대로). 미끼 가게는 연못가와 같습니다. 8세부터는 팔기 전에 받을 별을 먼저 계산합니다(하루 한 번, 틀려도 팝니다).</p></section>`;
+      <p class="vp-note">농장 마트(너구리 아저씨)는 달걀 · 우유 · 꿀 · 채소 · 과일 · 밀 · 표고버섯과 연못 물고기를 늘 같은 값으로 삽니다. 값은 집 부엌에서 살 때보다 별 1개 낮습니다(밀 3, 당근 · 감자 4, 토마토 · 딸기 · 달걀 · 우유 5, 사과 · 표고버섯 6, 꿀 7, 붕어 8, 잉어 · 메기 9, 미꾸라지 5). 단골 가게도 같은 값입니다. 시장은 날마다 값이 달라 마트 줄에 '시장은 오늘 ⭐n' 이 같이 보여, 어디에 파는 것이 이득인지 견주게 됩니다. 씨앗 봉지는 3개가 들었고 당근 · 밀 별 10개, 감자 15개, 토마토 22개, 딸기 30개, 사과 45개이며(밭에서 하나씩 심는 것보다 조금 쌉니다) 한 종류 하루 ${SEED_DAY}봉지까지 삽니다. 주머니의 씨앗은 밭에 심을 때 별 대신 쓰입니다(별로 바로 심는 값은 그대로). 미끼 가게는 연못가와 같습니다. 8세부터는 팔기 전에 받을 별을 먼저 계산합니다(하루 한 번, 틀려도 팝니다).</p></section>`;
   }
   function lines() {
     const out = Object.values(SAY).filter((v) => typeof v === 'string');

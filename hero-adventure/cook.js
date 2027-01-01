@@ -1,11 +1,11 @@
 /* 우리 집 부엌 — 재료를 꺼내 손수 요리한다. home.js 의 요리하기(가스레인지) · 냉장고 열기에서 넘어온다 (home.js 가 늦게 받아 온다).
-   흐름: 요리 고르기 → 모자란 재료는 그 자리에서 별로 산다(5~10개, 농장·숲에서 모은 것은 공짜) → 손 씻기 · 어른과 불 켜기 약속 →
+   흐름: 요리 고르기 → 모자란 재료는 그 자리에서 별로 산다(1~10개, 농장·숲에서 모은 것은 공짜) → 손 씻기 · 어른과 불 켜기 약속 →
          냉장고로 걸어가 재료를 꺼내고 → 가스레인지 앞에서 요리 판이 열린다. 재료를 손에 들고 톡톡 깨고 · 붓고 · 썰고 · 뿌리고 · 섞고 · 뒤집고 · 익히고 →
          접시에 담고 설거지까지. 그릇 안 그림과 손질법은 놀이의 요리 학원(play.js 의 Play.kitchen())과 같은 엔진이라 손맛이 같다.
    만든 요리는 집의 요리 목록(HomeLife.MEALS · save.town.home.meals)에 들어가서 식탁에서 먹고, 단짝에게도 준다(buddy.js 의 밥 고르기가 HomeLife.foods() 를 본다).
    생선은 농장 연못 낚시(fish.js)로 잡은 것과 바다 낚시(sea.js)로 잡은 것을 쓴다.
    교육: 차례(레시피) 읽기 · 셈(8세부터: 재료 수 · 두 접시 · 재료값) · 생활 습관(손 씻기 · 불 조심 · 설거지) · 나눔(단짝과 나눠 먹기). 보호자 기록에 남는다.
-   별: 재료 사기는 별을 쓰는 곳(5~10개). 요리를 처음 만든 때만 별 3개 — 집 안 활동은 원래 별을 주지 않아서 작게 둔다. 기존 값·보상은 바꾸지 않는다.
+   별: 재료 사기는 별을 쓰는 곳(1~10개). 요리를 처음 만든 때만 별 3개 — 집 안 활동은 원래 별을 주지 않아서 작게 둔다. 기존 값·보상은 바꾸지 않는다.
    저장: save.town.ck = { pantry{재료:개수}, made{요리:횟수}, first{요리:1}, bought, spent, q{ok,hint}, day{d, n} }
    새 요리는 RECIPES 에 한 줄(그림은 tools/village_art.py 의 item_meal_*), 새 살 거리는 GOODS 에 한 줄. */
 (function () {
@@ -25,22 +25,22 @@
   const VER = '4';
   const FIRST_STAR = 3; // 처음 만든 요리에만. 바꾸면 SAY.first 도 고친다
 
-  // ── 살 수 있는 재료(별 5~10개). farm 인 것은 농장·숲에서 모은 것을 먼저 쓰고, 없을 때만 산다. 산 것은 부엌 선반(pantry)에만 두고 팔 수는 없다 ──
+  // ── 살 수 있는 재료(별 1~10개). 농장 것은 파는 값(village_data price)보다 1개 비싸게 둔다. unit 은 살 때 보이는 양(공방 빵 한 덩이 · 방앗간 밀가루 한 포대와 다른 물건). farm 인 것은 농장·숲에서 모은 것을 먼저 쓰고, 없을 때만 산다. 산 것은 부엌 선반(pantry)에만 두고 팔 수는 없다 ──
   const GOODS = [
-    { id: 'egg', name: '달걀', icon: '🥚', price: 7, farm: 1 }, { id: 'milk', name: '우유', icon: '🥛', price: 7, farm: 1 },
-    { id: 'carrot', name: '당근', icon: '🥕', price: 5, farm: 1 }, { id: 'tomato', name: '토마토', icon: '🍅', price: 7, farm: 1 },
-    { id: 'potato', name: '감자', icon: '🥔', price: 5, farm: 1 }, { id: 'apple', name: '사과', icon: '🍎', price: 8, farm: 1 },
-    { id: 'berry', name: '딸기', icon: '🍓', price: 8, farm: 1 }, { id: 'honey', name: '꿀', icon: '🍯', price: 10, farm: 1 },
-    { id: 'bread', name: '빵', icon: '🍞', price: 8, farm: 1 }, { id: 'mushroom', name: '버섯', icon: '🍄', price: 7, farm: 'mu_pyogo' },
-    { id: 'rice', name: '쌀밥', icon: '🍚', price: 5 }, { id: 'flour', name: '밀가루', icon: '🌾', price: 5 }, { id: 'oil', name: '식용유', icon: '🫗', price: 5 },
-    { id: 'salt', name: '소금', icon: '🧂', price: 5 }, { id: 'sugar', name: '설탕', icon: '🍬', price: 5 }, { id: 'butter', name: '버터', icon: '🧈', price: 7 },
-    { id: 'cheese', name: '치즈', icon: '🧀', price: 8 }, { id: 'ham', name: '햄', icon: '🥓', price: 8 }, { id: 'gim', name: '김', icon: '🟩', price: 5 },
-    { id: 'tteok', name: '떡', icon: '🍡', price: 7 }, { id: 'eomuk', name: '어묵', icon: '🍢', price: 7 }, { id: 'onion', name: '양파', icon: '🧅', price: 5 },
-    { id: 'cucumber', name: '오이', icon: '🥒', price: 5 }, { id: 'lettuce', name: '상추', icon: '🥬', price: 5 }, { id: 'gochu', name: '고추장', icon: '🌶️', price: 5 },
-    { id: 'doenjang', name: '된장', icon: '🟤', price: 5 }, { id: 'miyeok', name: '미역', icon: '🌿', price: 5 }, { id: 'curry', name: '카레', icon: '🍛', price: 7 },
-    { id: 'yubu', name: '유부', icon: '🟨', price: 7 }, { id: 'garae', name: '가래떡', icon: '🤍', price: 7 }, { id: 'ricepowder', name: '쌀가루', icon: '🥡', price: 5 },
-    { id: 'sesame', name: '참깨', icon: '✨', price: 5 }, { id: 'syrup', name: '시럽', icon: '🍯', price: 5 }, { id: 'choco', name: '초콜릿', icon: '🍫', price: 7 },
-    { id: 'banana', name: '바나나', icon: '🍌', price: 7 }, { id: 'fish', name: '생선', icon: '🐟', price: 10, fish: 1 },
+    { id: 'egg', name: '달걀', icon: '🥚', price: 6, farm: 1 }, { id: 'milk', name: '우유', icon: '🥛', price: 6, farm: 1 },
+    { id: 'carrot', name: '당근', icon: '🥕', price: 5, farm: 1 }, { id: 'tomato', name: '토마토', icon: '🍅', price: 6, farm: 1 },
+    { id: 'potato', name: '감자', icon: '🥔', price: 5, farm: 1 }, { id: 'apple', name: '사과', icon: '🍎', price: 7, farm: 1 },
+    { id: 'berry', name: '딸기', icon: '🍓', price: 6, farm: 1 }, { id: 'honey', name: '꿀', icon: '🍯', price: 8, farm: 1 },
+    { id: 'bread', name: '빵', icon: '🍞', price: 3, unit: '한 쪽', art: 'item_bread' }, { id: 'mushroom', name: '버섯', icon: '🍄', price: 7, farm: 'mu_pyogo' },
+    { id: 'rice', name: '쌀밥', icon: '🍚', price: 2 }, { id: 'flour', name: '밀가루', icon: '🌾', price: 2, unit: '한 컵' }, { id: 'oil', name: '식용유', icon: '🫗', price: 1 },
+    { id: 'salt', name: '소금', icon: '🧂', price: 1 }, { id: 'sugar', name: '설탕', icon: '🍬', price: 1 }, { id: 'butter', name: '버터', icon: '🧈', price: 3 },
+    { id: 'cheese', name: '치즈', icon: '🧀', price: 3 }, { id: 'ham', name: '햄', icon: '🥓', price: 3 }, { id: 'gim', name: '김', icon: '🟩', price: 2 },
+    { id: 'tteok', name: '떡', icon: '🍡', price: 3 }, { id: 'eomuk', name: '어묵', icon: '🍢', price: 3 }, { id: 'onion', name: '양파', icon: '🧅', price: 2 },
+    { id: 'cucumber', name: '오이', icon: '🥒', price: 2 }, { id: 'lettuce', name: '상추', icon: '🥬', price: 2 }, { id: 'gochu', name: '고추장', icon: '🌶️', price: 2 },
+    { id: 'doenjang', name: '된장', icon: '🟤', price: 2 }, { id: 'miyeok', name: '미역', icon: '🌿', price: 2 }, { id: 'curry', name: '카레', icon: '🍛', price: 3 },
+    { id: 'yubu', name: '유부', icon: '🟨', price: 3 }, { id: 'garae', name: '가래떡', icon: '🤍', price: 3 }, { id: 'ricepowder', name: '쌀가루', icon: '🥡', price: 2 },
+    { id: 'sesame', name: '참깨', icon: '✨', price: 1 }, { id: 'syrup', name: '시럽', icon: '🍯', price: 2 }, { id: 'choco', name: '초콜릿', icon: '🍫', price: 3 },
+    { id: 'banana', name: '바나나', icon: '🍌', price: 3 }, { id: 'fish', name: '생선', icon: '🐟', price: 10, fish: 1 },
   ];
   const GOOD = {}; GOODS.forEach((g) => { GOOD[g.id] = g; });
   const POND_FISH = ['f_bungeo', 'f_ingeo', 'f_megi', 'f_mikku']; // fish.js 가 잡아 선반에 넣는 것
@@ -213,7 +213,7 @@
   }
   /** 재료 이름·그림: 살 거리(GOODS) → 마을 물건(village_data) → 숲의 것 → 연못·바다 물고기 */
   function good(id) {
-    if (GOOD[id]) { const g = GOOD[id], it = g.farm ? C.item(farmId(id)) : null; return { id, name: g.name, icon: g.icon, art: it ? it.art : null, price: g.price }; }
+    if (GOOD[id]) { const g = GOOD[id], it = g.farm ? C.item(farmId(id)) : null; return { id, name: g.name, icon: g.icon, art: it ? it.art : g.art || null, price: g.price }; }
     const it = C.item(id) || (window.Forest && window.Forest.item && window.Forest.item(id)) || (window.VFish && window.VFish.item(id)) || (window.VSea && window.VSea.FISH.find((f) => f.id === id));
     return it ? { id, name: it.name, icon: it.icon, art: it.art || `item_${id}` } : { id, name: id, icon: '🍽️' };
   }
@@ -242,7 +242,7 @@
   /** 재료 가게. want 가 있으면 모자란 것(그 요리에 필요한 것)을 먼저 보여 주고 '모두 사기'를 둔다 */
   function shopSheet(want, back) {
     const p = ck().pantry, miss = want ? missing(want) : [];
-    const card = (g, n) => `<button class="vl-seed ck-good${n ? ' want' : ''}" data-ckbuy="${g.id}"><i>${C.pic(good(g.id).art, g.icon)}</i><b>${g.name}</b><small>${n ? `${n}개 모자라요` : `선반에 ${stock(g.id)}개`}</small><em>⭐ ${g.price}</em></button>`;
+    const card = (g, n) => `<button class="vl-seed ck-good${n ? ' want' : ''}" data-ckbuy="${g.id}"><i>${C.pic(good(g.id).art, g.icon)}</i><b>${g.name}${g.unit ? ` ${g.unit}` : ''}</b><small>${n ? `${n}개 모자라요` : `선반에 ${stock(g.id)}개`}</small><em>⭐ ${g.price}</em></button>`;
     const noBuy = miss.filter((x) => !canBuy(x.id));
     const wantHtml = want ? `<p>${esc(want.name)}에 ${miss.length ? '모자란 재료예요.' : '필요한 재료가 다 있어요!'}</p>${miss.length ? `<div class="vl-seeds ck-goods">${miss.filter((x) => canBuy(x.id)).map((x) => card(GOOD[x.id], x.n)).join('')}</div>` : ''}${noBuy.map((x) => `<p class="vl-sub">${esc(good(x.id).name)}: ${WHERE[x.id] || WHERE[farmId(x.id)] || '마을에서 모아 와요'}</p>`).join('')}${miss.length && !noBuy.length ? `<button class="big-btn go" data-ckbuyall>🛒 모자란 재료 모두 사기 <small>⭐ ${cost(miss)}</small></button>` : ''}<p class="vl-sub">다른 재료</p>` : '';
     C.overlay(`<h2>🛒 재료 사기</h2>${wantHtml}<div class="vl-seeds ck-goods">${GOODS.filter((g) => !want || !miss.some((x) => x.id === g.id)).map((g) => card(g, 0)).join('')}</div>
