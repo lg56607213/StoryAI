@@ -742,6 +742,8 @@ export interface DashSource {
   payers: number
   won: number
 }
+/** 날짜(yyyy-MM-dd) · 링크별 집계 */
+export interface DashSourceDay { day: string; src: string; visit: number; signups: number; payers: number; won: number }
 export interface AdminDashboardData {
   days: number
   from: string
@@ -760,6 +762,7 @@ export interface AdminDashboardData {
     list: DashGameUser[]
     mailReports?: DashMailReport[]
     sources?: DashSource[]
+    sourceDays?: DashSourceDay[]
   }
   payments: {
     paidCount: number
