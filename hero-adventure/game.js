@@ -269,17 +269,25 @@
   const passUntil = () => (AC.state === 'in' && AC.user && AC.user.pass > Date.now() ? AC.user.pass : 0);
   const subscribed = () => AC.state === 'in' && !!AC.user && (!!AC.user.premium || passUntil() > 0);
   // ── 가입 · 결제 측정 (서버 worker.js track) ──
-  // 광고 링크의 이름(?c=insta1)을 30일 동안 이 기기에 적어 두고, 하루 한 번 방문과 가입 때 그 이름만 보낸다. 누구인지는 보내지 않는다.
+  // 광고 링크의 이름(?c=reel1, 또는 손으로 치기 쉬운 주소 /insta · /yt1)을 30일 동안 이 기기에 적어 두고, 하루 한 번 방문과 가입 때 그 이름만 보낸다. 누구인지는 보내지 않는다.
+  // 이름이 없으면 눌러서 온 사이트(또는 앱 안 브라우저)로 정한다. 로그인·결제를 마치고 돌아온 주소는 들어온 곳으로 치지 않는다.
+  const SRC_PATH = /^\/((?:instagram|insta|youtube|reel|yt|kakao|blog|cafe|tiktok|threads)\d{0,3})$/;
+  const SRC_HOST = [[/^(www\.)?todayhero\.co\.kr$/, 'home'], [/(^|\.)(instagram\.com|com\.instagram\.android)$/, 'instagram'], [/(^|\.)(youtube\.com|youtu\.be|com\.google\.android\.youtube)$/, 'youtube'],
+    [/^(accounts|kauth|nid|mail)\./, ''], [/(^|\.)naver\.com$|^com\.nhn\.android\./, 'naver'], [/(^|\.)google\.(com|co\.[a-z]{2}|[a-z]{2})$|^com\.google\.android\.googlequicksearchbox$/, 'google'],
+    [/(^|\.)kakao\.com$|^com\.kakao\.talk$/, 'kakao'], [/(^|\.)facebook\.com$|^com\.facebook\./, 'facebook']];
+  const SRC_UA = [[/Instagram/, 'instagram'], [/KAKAOTALK/i, 'kakao'], [/NAVER\(inapp/i, 'naver'], [/FBA[NV]\//, 'facebook']];
   const srcOf = () => {
-    const KEEP = 30 * 86400000, old = readJson('hero-src');
-    const q = new URLSearchParams(location.search), c = (q.get('c') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
-    let from = c;
-    if (!from && (!old || Date.now() - old.t > KEEP)) {
+    const KEEP = 30 * 86400000, old = readJson('hero-src'), keep = old && old.src && Date.now() - old.t <= KEEP ? old.src : '';
+    const q = new URLSearchParams(location.search), path = SRC_PATH.exec(location.pathname.toLowerCase());
+    let from = (q.get('c') || q.get('utm_source') || (path && path[1]) || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+    if (!from && window.HERO_APP) from = 'app';
+    if (!from && (!keep || keep === 'direct') && !q.has('social')) { // 그냥 들어온 적만 있으면, 나중에 어디를 눌러 왔을 때 그곳으로 바꾼다
       let host = ''; try { host = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { /* 주소가 이상하면 직접 온 것으로 */ }
-      const hit = host === location.hostname ? null : [[/(^|\.)todayhero\.co\.kr$/, 'home'], [/(^|\.)naver\.com$/, 'naver'], [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'], [/(^|\.)google\./, 'google'], [/(^|\.)kakao\.com$/, 'kakao']].find((r) => r[0].test(host));
-      from = hit ? hit[1] : 'direct';
+      const hit = host === location.hostname ? null : SRC_HOST.find((r) => r[0].test(host)) || SRC_UA.find((r) => r[0].test(navigator.userAgent));
+      from = hit ? hit[1] : '';
     }
-    if (!from) return old.src;
+    if (!from && keep) return keep;
+    from = from || 'direct';
     try { localStorage.setItem('hero-src', JSON.stringify({ src: from, t: Date.now() })); } catch (e) { /* 못 적어도 이번 방문은 센다 */ }
     return from;
   };

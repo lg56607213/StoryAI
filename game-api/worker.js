@@ -1478,7 +1478,7 @@ async function draw(req, env, ctx, user) {
 // 광고 링크(?c=이름)마다 몇 명이 와서, 가입하고, 사진 캐릭터를 만들고, 결제했는지 센다. 관리자 집계(/api/admin/summary 의 track)에서 본다.
 // 방문은 날짜·링크 이름별 개수만 센다(누가 왔는지는 적지 않는다). 가입한 계정에는 어느 링크로 왔는지(이름)만 한 번 적고, 계정을 지우면 같이 지운다.
 // 표가 없으면 처음 쓸 때 만든다 (손으로 마이그레이션을 돌리지 않아도 되게. 내용은 migrations/0011_track.sql 과 같다).
-const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100;
+const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100, TRACK_DAYS = 365;
 const TRACK_SQL = ['CREATE TABLE IF NOT EXISTS track_daily (day TEXT NOT NULL, src TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, src, ev))',
   'CREATE TABLE IF NOT EXISTS user_src (user_id INTEGER PRIMARY KEY, src TEXT NOT NULL, created INTEGER NOT NULL)'];
 async function withTrack(env, fn) {
@@ -1514,9 +1514,16 @@ async function trackSummary(env) {
     const by = {}, at = (src) => (by[src] || (by[src] = { src, visit: 0, signups: 0, photos: 0, lock: 0, store: 0, payers: 0, won: 0 }));
     visits.forEach((r) => { at(r.src)[r.ev] = r.n; });
     users.forEach((r) => Object.assign(at(r.src), { signups: r.signups, photos: r.photos || 0, payers: r.payers || 0, won: r.won || 0 }));
-    return { sources: Object.values(by).sort((a, b) => b.won - a.won || b.signups - a.signups || b.visit - a.visit), daily };
+    // 날짜 · 링크별 (관리자 화면에서 기간을 골라 본다). 가입은 가입한 날, 결제는 결제한 날에 넣는다.
+    const KST = (c) => `date(${c} / 1000, 'unixepoch', '+9 hours')`, from = dayKey(Date.now() - TRACK_DAYS * DAY), cells = {};
+    const cell = (day, src) => (cells[`${day} ${src}`] || (cells[`${day} ${src}`] = { day, src, visit: 0, signups: 0, payers: 0, won: 0 }));
+    (await env.DB.prepare("SELECT day, src, n FROM track_daily WHERE ev = 'visit' AND day >= ?1").bind(from).all()).results.forEach((r) => { cell(r.day, r.src).visit = r.n; });
+    (await env.DB.prepare(`SELECT ${KST('u.created')} AS day, COALESCE(s.src, 'before') AS src, COUNT(*) AS n FROM users u LEFT JOIN user_src s ON s.user_id = u.id WHERE ${KST('u.created')} >= ?1 GROUP BY 1, 2`).bind(from).all()).results.forEach((r) => { cell(r.day, r.src).signups = r.n; });
+    (await env.DB.prepare(`SELECT ${KST('o.paid_at')} AS day, COALESCE(s.src, 'before') AS src, COUNT(DISTINCT o.user_id) AS n, SUM(o.won - o.refund_won) AS won FROM orders o JOIN users u ON u.id = o.user_id LEFT JOIN user_src s ON s.user_id = o.user_id
+      WHERE o.status IN ('paid', 'refunded') AND o.won > o.refund_won AND ${KST('o.paid_at')} >= ?1 GROUP BY 1, 2`).bind(from).all()).results.forEach((r) => { Object.assign(cell(r.day, r.src), { payers: r.n, won: r.won }); });
+    return { sources: Object.values(by).sort((a, b) => b.won - a.won || b.signups - a.signups || b.visit - a.visit), daily, days: Object.values(cells) };
   } catch (e) {
-    if (noTable(e)) return { sources: [], daily: [] };
+    if (noTable(e)) return { sources: [], daily: [], days: [] };
     throw e;
   }
 }
