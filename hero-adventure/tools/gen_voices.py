@@ -31,6 +31,13 @@ TAG = {'plain': '', 'happy': '[happy]', 'excited': '[excited]', 'sad': '[sad]', 
        'curious': '[curious]', 'surprised': '[surprised]', 'sleepy': '[sleepy]'}
 
 
+def mood_of(l, moods):
+    """이 대사를 읽는 감정. 짧은 영어(낱말·글자·짧은 문장)에는 말투 표시를 붙이지 않는다 —
+    [happy] 를 붙이면 cow 같은 짧은 말은 웃음소리로 읽혀 발음이 안 들린다(2027-01-01 에 101개를 다시 녹음함)."""
+    if (l.get('lang') == 'en' or l['speaker'] == 'en') and len(l['text']) <= 40: return 'plain'
+    return moods.get(kof(l), 'plain')
+
+
 def key_of(t):
     """game.js 의 vkey 와 똑같은 해시 (UTF-16 단위 djb2-xor, 36진수)."""
     b = t.encode('utf-16-le')
@@ -117,7 +124,7 @@ def main():
         rows = [json.loads(x) for x in open(up, encoding='utf-8') if x.strip()]
         rows = [r for r in rows if r.get('cost') not in (None, '') and r.get('model', 'eleven_multilingual_v2') == a.model][-400:]
         if len(rows) >= 50: ratio = min(1.0, 1.2 * sum(int(r['cost']) for r in rows) / max(1, sum(r.get('sent', r['chars']) for r in rows)))
-    sent_len = lambda l: len(l['text']) + len(TAG.get(moods.get(kof(l), 'plain'), '')) + 1
+    sent_len = lambda l: len(l['text']) + len(TAG.get(mood_of(l, moods), '')) + 1
     spent = {'c': 0}
     if cap is not None:
         print(f'글자 수 대비 실제 차감 어림 {ratio:.2f}')
@@ -128,7 +135,7 @@ def main():
         todo = pick
     print(f'녹음할 대사 {left_n}줄 ({left_c}자) 가운데 이번에 {len(todo)}줄 ({sum(len(l["text"]) for l in todo)}자, 어림 차감 {int(sum(sent_len(l) for l in todo) * ratio):,})')
     if a.dry:
-        for l in todo[:40]: print(f'  [{l.get("pri", 3)}] {moods.get(kof(l), "plain"):9} {l["text"][:40]}')
+        for l in todo[:40]: print(f'  [{l.get("pri", 3)}] {mood_of(l, moods):9} {l["text"][:40]}')
         return
     if not todo: return
 
@@ -145,7 +152,7 @@ def main():
         vids = voices.get(l['speaker']) or voices.get('default')
         if isinstance(vids, str): vids = [vids]
         if not vids: return f'✗ 목소리 ID 없음({l["speaker"]})'
-        mood = moods.get(kof(l), 'plain') if v4 else 'plain'
+        mood = mood_of(l, moods) if v4 else 'plain'
         tag = TAG.get(mood, '')
         text = f'{tag} {l["text"]}' if tag else l['text']
         body = {'text': text, 'model_id': a.model, 'voice_settings': settings_for(a.model)}
@@ -164,7 +171,7 @@ def main():
                     tmp = os.path.join(VDIR, kof(l) + '.tmp')
                     open(tmp, 'wb').write(r.content); os.replace(tmp, os.path.join(VDIR, kof(l) + '.mp3'))  # 다 받은 뒤 바꿔서 옛 파일이 반쯤 깨지지 않게
                     with lock:
-                        made[kof(l)] = {'g': GEN if v4 else 'v2', 'm': mood, 'v': vid}
+                        made[kof(l)] = {'g': GEN if v4 else 'v2', 'm': mood, 'v': vid, **({'r': made[kof(l)].get('r', 0) + 1} if made.get(kof(l), {}).get('g') == GEN else {})}
                         usage.write(json.dumps({'key': kof(l), 'speaker': l['speaker'], 'voice': vid, 'model': a.model, 'mood': mood, 'chars': len(l['text']),
                                                 'sent': len(text), 'cost': r.headers.get('character-cost')}, ensure_ascii=False) + '\n'); usage.flush()
                     return ('ok' if vid == vids[0] else f'ok(대신 {vid[:6]})') + note
@@ -178,12 +185,12 @@ def main():
         with cf.ThreadPoolExecutor(a.workers) as ex:
             for l, res in zip(todo, ex.map(rec, todo)):
                 n += 1
-                print(f'  {res}  [{l["speaker"]}/{moods.get(kof(l), "plain")}] {l["text"][:30]}', flush=True)
+                print(f'  {res}  [{l["speaker"]}/{mood_of(l, moods)}] {l["text"][:30]}', flush=True)
                 if n % 100 == 0: save_made(); print(f'  … {n}/{len(todo)} 차감 {spent["c"]:,}', flush=True)
     finally:
         save_made()
     all_lines = json.load(open(os.path.join(VDIR, 'lines.json'), encoding='utf-8'))
-    ver = lambda k: ('?' + made[k]['g']) if made.get(k, {}).get('g') == GEN else ''  # 새 세대 녹음은 주소를 바꿔 옛 캐시를 피한다
+    ver = lambda k: ('?' + made[k]['g'] + (f"r{made[k]['r']}" if made[k].get('r') else '')) if made.get(k, {}).get('g') == GEN else ''  # 새 세대 녹음은 주소를 바꿔 옛 캐시를 피한다. 같은 세대에서 다시 녹음한 것은 r(몇 번째)을 더 붙인다
     have = {kof(l): f'assets/voice/{kof(l)}.mp3{ver(kof(l))}' for l in all_lines if os.path.exists(os.path.join(VDIR, kof(l) + '.mp3'))}
     ip = os.path.join(VDIR, 'index.js')  # 예전 목록에 있던 녹음(지금 목록에서 빠진 대사)도 파일이 있으면 그대로 둔다
     if os.path.exists(ip):
