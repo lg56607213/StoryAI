@@ -28,6 +28,7 @@ const payState = (p: GamePay) =>
   p.status === 'FAILED' ? '실패'
     : p.status === 'READY' ? '결제 안 끝남'
     : p.status === 'REFUNDED' ? (p.refundSynced ? '환불' : '환불 (게임 반영 안 됨)')
+    : p.refundRequestedAt ? `환불 접수 (${p.refundRequestedAt})`
     : p.granted ? '결제 완료' : '미지급'
 
 /** 엑셀에서 바로 열리는 CSV 내려받기. 수식으로 읽힐 수 있는 칸은 앞에 ' 를 붙인다. */
@@ -295,7 +296,7 @@ function Pays({ data, onChanged }: { data: GameAdminData; onChanged: () => void 
   const [busy, setBusy] = useState<number | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
 
-  const run = async (id: number, action: 'grant' | 'refund' | 'refund-sync') => {
+  const run = async (id: number, action: 'grant' | 'refund' | 'refund-sync', asked = false) => {
     setBusy(id)
     setMsg(null)
     try {
@@ -310,8 +311,10 @@ function Pays({ data, onChanged }: { data: GameAdminData; onChanged: () => void 
         )
         if (!ok) return
       }
-      await gamePaymentAction(id, action)
-      setMsg(action === 'grant' ? '다시 지급했습니다.' : action === 'refund' ? '환불했습니다.' : '환불을 게임에 반영했습니다.')
+      if (action === 'refund-sync' && asked && !window.confirm('키움페이 상점관리자에서 이 결제를 이미 취소하셨나요?\n이 단추는 돈을 돌려주지 않고 장부에만 적습니다.')) return
+      const r = await gamePaymentAction(id, action)
+      setMsg(action === 'grant' ? '다시 지급했습니다.' : action === 'refund-sync' ? '환불을 게임에 반영했습니다.'
+        : r.status === 'REFUNDED' ? '환불했습니다.' : '환불을 접수했습니다. 지금은 키움페이의 취소가능 금액이 모자라 서버가 하루 몇 번 다시 취소합니다.')
       onChanged()
     } catch (e) {
       setMsg(e instanceof Error ? e.message : '처리하지 못했습니다.')
@@ -365,7 +368,10 @@ function Pays({ data, onChanged }: { data: GameAdminData; onChanged: () => void 
                         <button className="ad-btn" disabled={busy === id} onClick={() => run(id, 'grant')}>다시 지급</button>
                       )}
                       {id != null && p.status === 'PAID' && p.granted && (
-                        <button className="ad-btn" disabled={busy === id} onClick={() => run(id, 'refund')}>환불</button>
+                        <button className="ad-btn" disabled={busy === id} onClick={() => run(id, 'refund')}>{p.refundRequestedAt ? '지금 다시 취소' : '환불'}</button>
+                      )}
+                      {id != null && p.refundRequestedAt && (
+                        <button className="ad-btn" disabled={busy === id} onClick={() => run(id, 'refund-sync', true)}>환불 반영</button>
                       )}
                       {id != null && p.status === 'REFUNDED' && !p.refundSynced && (
                         <button className="ad-btn" disabled={busy === id} onClick={() => run(id, 'refund-sync')}>게임에 반영</button>

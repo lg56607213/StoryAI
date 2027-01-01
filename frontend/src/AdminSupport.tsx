@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import CoinPays from './CoinPays'
 import {
   answerAdminQna,
   deleteAdminNotice,
@@ -14,15 +15,16 @@ import {
 
 /** 관리자 > 고객센터: 질문 답변, 환불 요청 처리, 공지사항 쓰기. */
 export default function AdminSupport() {
-  const [sub, setSub] = useState<'qna' | 'refund' | 'notice'>('qna')
+  const [sub, setSub] = useState<'qna' | 'refund' | 'coin' | 'notice'>('qna')
   return (
     <section className="ad-section ads">
       <div className="ads-tabs">
         <button className={sub === 'qna' ? 'on' : ''} onClick={() => setSub('qna')}>Q&A 답변</button>
         <button className={sub === 'refund' ? 'on' : ''} onClick={() => setSub('refund')}>환불 요청</button>
+        <button className={sub === 'coin' ? 'on' : ''} onClick={() => setSub('coin')}>코인인베스트 결제</button>
         <button className={sub === 'notice' ? 'on' : ''} onClick={() => setSub('notice')}>공지사항</button>
       </div>
-      {sub === 'qna' ? <QnaAdmin /> : sub === 'refund' ? <RefundAdmin /> : <NoticeAdmin />}
+      {sub === 'qna' ? <QnaAdmin /> : sub === 'refund' ? <RefundAdmin /> : sub === 'coin' ? <CoinPays /> : <NoticeAdmin />}
     </section>
   )
 }

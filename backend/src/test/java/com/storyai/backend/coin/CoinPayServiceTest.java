@@ -5,6 +5,7 @@ import com.storyai.backend.domain.coinpay.CoinPayment;
 import com.storyai.backend.domain.coinpay.CoinPaymentRepository;
 import com.storyai.backend.payment.KiwoomLink;
 import com.storyai.backend.payment.KiwoomPayClient;
+import com.storyai.backend.payment.KiwoomShortBalanceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -162,6 +163,20 @@ class CoinPayServiceTest {
         assertEquals(CoinPayStatus.REFUNDED, service.refund(1L).getStatus());
         verify(kiwoom).cancel("CARD", "TRX1", 9900, "고객 환불");
         assertThrows(IllegalArgumentException.class, () -> service.refund(1L));
+        assertEquals("REFUNDED", service.status(ORDER).get("status"));
+    }
+
+    @Test
+    void shortBalanceIsKeptAndRetriedUntilCancelled() {
+        service.prepare(ORDER, "tester1", "pass7", 9900, "P", "CARD");
+        service.handleNotify(notice(ORDER, 9900));
+        assertThrows(IllegalArgumentException.class, () -> service.markRefunded(1L));            // 접수하지 않은 것은 장부만 바꿀 수 없다
+        org.mockito.Mockito.doThrow(new KiwoomShortBalanceException("[9029]")).when(kiwoom).cancel(any(), any(), anyInt(), any());
+        assertTrue(service.refund(1L).refundPending());
+        assertEquals("PAID", service.status(ORDER).get("status"));
+        assertFalse(service.retryRefund(1L));
+        org.mockito.Mockito.doNothing().when(kiwoom).cancel(any(), any(), anyInt(), any());
+        assertTrue(service.retryRefund(1L));
         assertEquals("REFUNDED", service.status(ORDER).get("status"));
     }
 }

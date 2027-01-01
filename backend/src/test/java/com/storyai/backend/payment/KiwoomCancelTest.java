@@ -22,6 +22,7 @@ class KiwoomCancelTest {
     private String answer;
     private int answerStatus = 200;
     private boolean drop;
+    private Charset charset = Charset.forName("EUC-KR");
 
     @BeforeEach
     void setUp() throws Exception {
@@ -37,7 +38,7 @@ class KiwoomCancelTest {
         pg.createContext("/cancel", x -> {
             x.getRequestBody().readAllBytes();
             if (!drop) {
-                byte[] b = answer.getBytes(Charset.forName("EUC-KR"));
+                byte[] b = answer.getBytes(charset);
                 x.sendResponseHeaders(answerStatus, b.length);
                 x.getResponseBody().write(b);
             }
@@ -60,6 +61,13 @@ class KiwoomCancelTest {
     void successCode() {
         answer = "{\"RESULTCODE\":\"0000\"}";
         assertThatCode(this::cancel).doesNotThrowAnyException();
+    }
+
+    @Test
+    void shortBalanceIsItsOwnFailureAndUtf8ReasonIsReadable() {
+        charset = java.nio.charset.StandardCharsets.UTF_8;
+        answer = "{\"RESULTCODE\":\"9029\",\"ERRORMESSAGE\":\"상점의 취소가능 금액이 부족합니다\"}";
+        assertThatThrownBy(this::cancel).isInstanceOf(KiwoomShortBalanceException.class).hasMessageContaining("취소가능 금액이 부족");
     }
 
     @Test
