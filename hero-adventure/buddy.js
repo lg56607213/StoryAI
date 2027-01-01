@@ -514,7 +514,11 @@
   async function showTeeth() {
     const a = A.h, q = A.q, l = lv();
     const b1 = prop({ id: 'bd_brush', emo: '🪥', on: 'h', hand: 1, h: 30 });
-    await tapN('🪥 칫솔로 치카치카 문질러요', 2, async () => { ft(a, '치카치카', '#cfeaff'); C.sfx('blip'); await tw(b1, { rot: 0.5 }, 0.15); await tw(b1, { rot: -0.3 }, 0.2); await tw(b1, { rot: 0 }, 0.15); }, G.rub('myface', b1, { bits: ['🫧'] }));
+    await new Promise((res, rej) => { // 입이 크게 커지고 이를 하나하나 닦는다(teeth.js)
+      if (!A.on) return rej(STOP);
+      const h = window.Teeth.open({ host: $('#town'), src: C.api.heroSrc && C.api.heroSrc(), kind: 'hero', quick: 1, sfx: (k) => C.sfx(k), say: (t) => C.say(t), done: () => { A.tap = null; res(); }, close: () => { C.api.hush(); flush(); } });
+      A.tap = { rej: (e) => { h.stop(); rej(e); }, hit: h.hit, stop: h.stop };
+    });
     const b2 = prop({ id: 'bd_brush', emo: '🪥', on: 'q', dx: 18, dy: -TALLK[Math.max(1, l)] * 0.6 - (q.lift || 0) * 0, h: 26 });
     ft(q, '치카치카', '#cfeaff'); await wait(0.9); drop(b1); drop(b2);
     saw('teeth');

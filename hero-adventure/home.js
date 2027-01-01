@@ -488,7 +488,8 @@
     const h = hm();
     if (!h.day.teeth) { const r = await ask('teeth'); if (r.skip) return; }
     C.sfx('magic'); sparkle(['#ffffff', '#c9f0ff']);
-    mine({ title: '🪥 이 닦기', thing: '🪥', tip: '🪥 칫솔을 입으로 가져가 치카치카', n: 3, g: (G, me, at) => G.rub(me(0.4, 0.2), '🪥', { at, bits: ['🫧', '✨'] }) }, () => { did('teeth'); C.sfx('good'); C.tell(SAYH.teethDone); if (then) C.later(900, then); });
+    const fin = () => { did('teeth'); C.sfx('good'); C.tell(SAYH.teethDone); if (then) C.later(900, then); }; // 입이 크게 커지고 이를 하나하나 닦는다(teeth.js). 중간에 나가면 닦은 것으로 치지 않는다
+    window.Teeth.open({ host: document.querySelector('#town'), src: C.api.heroSrc && C.api.heroSrc(), kind: 'hero', sfx: (k) => C.sfx(k), say: (t) => C.say(t), done: fin, close: () => C.api.hush() });
   }
   /** 변기: 쉬 → 물 내리기 → 손 씻기(생활 습관) */
   function toilet() {
@@ -1041,7 +1042,7 @@
     C.say('추억 상자예요. 마을에서 해 온 것들이 차곡차곡 모여 있어요.');
   }
   function lines() {
-    const out = Object.values(SAYH).concat(['맞아요! 참 잘 알고 있어요.', '오늘 집에서 할 일을 모두 했어요! 정말 대단해요.']);
+    const out = Object.values(SAYH).concat(window.Teeth ? window.Teeth.lines() : [], ['맞아요! 참 잘 알고 있어요.', '오늘 집에서 할 일을 모두 했어요! 정말 대단해요.']);
     SAFE.forEach((s) => out.push(s.q, s.ok[1], s.no[1], s.why));
     MEALS.forEach((m) => out.push(`${m.name} 완성! ${SAYH.cookDone}`));
     UPS.forEach((u) => { out.push(...u.steps, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 할 수 있어요. 별 ${u.star}개가 들어요.`, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 마쳤어요! 새로 생긴 것은 ${u.open}.`); });

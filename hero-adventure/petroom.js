@@ -164,6 +164,15 @@
       waits.push({ t: 0, rej: (e) => { h.stop(); rej(e); } });
     });
   }
+  /** 입이 크게 커지고 이를 하나하나 닦는다(teeth.js). who: 'hero' 내 이 · 'pet' 단짝 이. 그만두면 장면도 그만둔다 */
+  function brushTeeth(who, quick) {
+    const id = run, p = P();
+    return new Promise((res, rej) => {
+      const h = window.Teeth.open({ host: stage().closest('.screen'), src: (who === 'hero' ? el() : me()).querySelector('img').src, kind: who === 'hero' ? 'hero' : p.kind, quick, sfx: (k) => S().sfx(k), say: (t) => api.speak(t),
+        done: () => { tapQ = null; if (id === run) res(); else rej(STOP); }, close: () => { api.hush(); cancel(); } });
+      tapQ = { h, rej: (e) => { h.stop(); rej(e); }, hit: h.hit };
+    });
+  }
   /** 고르기 판(밥 · 놀이). 닫으면 null */
   function choose(title, opts, line) {
     return new Promise((res) => {
@@ -345,7 +354,7 @@
   async function showTeeth() {
     const q = me();
     const b1 = prop({ id: 'bd_brush', emo: '🪥', on: 'hero', dx: 82, dy: 44, h: 30 });
-    await tapN('🪥 칫솔로 치카치카 문질러요', 2, async () => { float(el(), '치카치카'); S().sfx('blip'); b1.rot(28); await wait(0.15); b1.rot(-18); await wait(0.2); b1.rot(0); await wait(0.15); }, G.rub('myface', b1, { bits: ['🫧'] }));
+    await brushTeeth('hero', 1);
     const b2 = prop({ id: 'bd_brush', emo: '🪥', on: 'pet', dx: 80, dy: 48, h: 30 });
     float(q, '치카치카'); await wait(0.9); b1.drop(); b2.drop();
     B().saw('teeth');
@@ -486,7 +495,7 @@
     return true;
   }
   // petneeds.js(돌봄 상황 · 놀이 더하기)가 같은 도구로 장면을 그린다
-  const ENG = { G, at: bodyAt, emo: emoItem, prop, tapN, heroTo, petTo, wait, float, hearts, foam, say, petSay, carry, hand, sit, lay, unlay, toPet, hop, el, me, X, setFace, face: (f) => H.face(f), lv, P, H: () => H, api: () => api, S, FX, B, vsrc, scene, choose, start, hero, play: (id) => play(id) };
+  const ENG = { G, at: bodyAt, emo: emoItem, prop, tapN, brushTeeth, heroTo, petTo, wait, float, hearts, foam, say, petSay, carry, hand, sit, lay, unlay, toPet, hop, el, me, X, setFace, face: (f) => H.face(f), lv, P, H: () => H, api: () => api, S, FX, B, vsrc, scene, choose, start, hero, play: (id) => play(id) };
   const lines = () => Object.values(R).concat(['좋은 아침!', '안녕!']);
   const palLines = () => Object.values(RP).concat(Object.values(PT()));
   window.PetRoom = {
