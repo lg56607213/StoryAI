@@ -4,6 +4,9 @@ name: hero-app 시험용 APK
 on:
   pull_request:
     paths: ['hero-app/**', 'hero-adventure/**', '.github/workflows/hero-app-apk.yml']
+  # 플레이 콘솔에 올릴 파일을 만드는 가지(서명은 키가 있는 곳에서 따로 한다)
+  push:
+    branches: ['claude/project-thread-im78re']
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,4 +43,9 @@ jobs:
         with:
           name: hero-app-debug
           path: hero-app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hero-app-release-unsigned
+          path: hero-app/android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
