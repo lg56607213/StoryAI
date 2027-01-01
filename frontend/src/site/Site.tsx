@@ -2,18 +2,26 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Me } from '../api'
 import { APP_COMPANY, COMPANY } from '../Legal'
 import LegalPage, { LEGAL_PAGES, legalPageOf } from './LegalPages'
-import { GAME_URL, MENU, groupOf, type MenuGroup } from './menu'
+import { BOOK_ORDER_OPEN, MENU, groupOf, type MenuGroup } from './menu'
 import { Link, navigate, usePath } from './router'
 import HomePage from './HomePage'
 import { BookGallery, BookHow, BookIntro, BookPricing } from './BookPages'
-import { GameEcosystem, GameIntro, GameParents } from './GamePages'
+import BookClosed from './BookClosed'
+import { GameIntro, GameParents, TopicPage } from './GamePages'
+import { PLAY_URL } from './source'
+import { PlayButton } from './Stage'
+import { TOPICS } from './topics'
 import ReviewsPage from './ReviewsPage'
 import { FaqPage, NoticePage, QnaPage, RefundPage, SupportHome } from './SupportPages'
 import './site.css'
+import './home.css'
 
 export interface SiteProps {
   me: Me | null
+  /** 동화책 새로 만들기(BOOK_ORDER_OPEN 일 때만 쓰인다). */
   onStart: () => void
+  /** 로그인 전이면 로그인 화면, 뒤면 내 동화책. */
+  onBooks: () => void
   onLogout: () => void
   onAdmin?: () => void
   onMyPage?: () => void
@@ -24,16 +32,20 @@ function route(path: string, p: SiteProps): { title: string; node: ReactNode } {
   const seg = path.split('/').filter(Boolean)
   switch (seg[0]) {
     case undefined:
-      return { title: '우리 아이가 주인공인 동화책과 한글·영어·수학 게임', node: <HomePage onStart={p.onStart} /> }
+      return { title: '히어로 탐험대, 아이들이 먼저 찾는 학습 게임', node: <HomePage /> }
     case 'book':
+      if (!BOOK_ORDER_OPEN) return { title: '동화책 안내', node: <BookClosed me={p.me} onMyPage={p.onBooks} /> }
       if (seg[1] === 'how') return { title: '만드는 과정', node: <BookHow onStart={p.onStart} /> }
       if (seg[1] === 'gallery') return { title: '작품 갤러리', node: <BookGallery onStart={p.onStart} /> }
       if (seg[1] === 'pricing') return { title: '가격 안내', node: <BookPricing onStart={p.onStart} /> }
       return { title: '동화책 소개', node: <BookIntro onStart={p.onStart} /> }
     case 'game':
-      if (seg[1] === 'ecosystem') return { title: '히어로 생태계', node: <GameEcosystem /> }
       if (seg[1] === 'parents') return { title: '보호자 안내', node: <GameParents /> }
-      return { title: '학습 게임 소개', node: <GameIntro /> }
+      {
+        const topic = TOPICS.find((t) => t.id === seg[1])
+        if (topic) return { title: `${topic.label} | 히어로 탐험대`, node: <TopicPage key={topic.id} topic={topic} /> }
+      }
+      return { title: '게임에서 하는 것', node: <GameIntro /> }
     case 'reviews':
       return { title: '고객 후기', node: <ReviewsPage me={p.me} /> }
     case 'support': {
@@ -58,7 +70,7 @@ export default function Site(props: SiteProps) {
   const { title, node } = route(path, props)
 
   useEffect(() => {
-    document.title = path === '/' ? `TodayHero · ${title}` : `${title} | TodayHero`
+    document.title = path === '/' ? title : `${title} | TodayHero`
   }, [path, title])
 
   // 고객센터에서 로그인하러 갔다가 돌아오면 보던 페이지로 되돌린다.
@@ -86,6 +98,7 @@ export default function Site(props: SiteProps) {
       <SiteHeader {...props} path={path} />
       <main className="site-main">{node}</main>
       <SiteFooter />
+      <div className="gh-bar"><PlayButton /></div>
     </div>
   )
 }
@@ -112,12 +125,7 @@ function SiteHeader({ me, onStart, onLogout, onAdmin, onMyPage, path }: SiteProp
               </Link>
               {g.items.length > 1 && (
                 <div className="site-dropdown">
-                  {g.items.map((it) =>
-                    it.external ? (
-                      <a key={it.to} href={it.to} target="_blank" rel="noopener">{it.label} ↗</a>
-                    ) : (
-                      <Link key={it.to} to={it.to} className={path === it.to ? 'on' : ''}>{it.label}</Link>
-                    ),
+                  {g.items.map((it) => <Link key={it.to} to={it.to} className={path === it.to ? 'on' : ''}>{it.label}</Link>,
                   )}
                 </div>
               )}
@@ -134,7 +142,8 @@ function SiteHeader({ me, onStart, onLogout, onAdmin, onMyPage, path }: SiteProp
               <button className="linklike small" onClick={onLogout}>로그아웃</button>
             </>
           ) : null}
-          <button className="btn primary small" onClick={onStart}>아이책 만들기</button>
+          {BOOK_ORDER_OPEN && <button className="btn ghost small" onClick={onStart}>아이책 만들기</button>}
+          <PlayButton />
         </div>
 
         <button
@@ -153,12 +162,7 @@ function SiteHeader({ me, onStart, onLogout, onAdmin, onMyPage, path }: SiteProp
             <div key={g.base} className="site-mobile-group">
               <b>{g.label}</b>
               <div>
-                {g.items.map((it) =>
-                  it.external ? (
-                    <a key={it.to} href={it.to} target="_blank" rel="noopener">{it.label} ↗</a>
-                  ) : (
-                    <Link key={it.to} to={it.to} className={path === it.to ? 'on' : ''}>{it.label}</Link>
-                  ),
+                {g.items.map((it) => <Link key={it.to} to={it.to} className={path === it.to ? 'on' : ''}>{it.label}</Link>,
                 )}
               </div>
             </div>
@@ -170,7 +174,6 @@ function SiteHeader({ me, onStart, onLogout, onAdmin, onMyPage, path }: SiteProp
                 <button className="btn ghost small" onClick={onLogout}>로그아웃</button>
               </>
             ) : null}
-            <button className="btn primary small" onClick={onStart}>아이책 만들기</button>
           </div>
         </div>
       )}
@@ -205,13 +208,9 @@ export function PageHead({ group, title, lead }: { group?: MenuGroup; title: str
         <nav className="site-tabs" aria-label={`${g?.label} 하위 메뉴`}>
           <div className="site-tabs-in">
             {tabs.map((t) =>
-              t.external ? (
-                <a key={t.to} href={t.to} target="_blank" rel="noopener">{t.label} ↗</a>
-              ) : (
-                <Link key={t.to} to={t.to} className={isOn(t.to) ? 'on' : ''} aria-current={isOn(t.to) ? 'page' : undefined}>
+              <Link key={t.to} to={t.to} className={isOn(t.to) ? 'on' : ''} aria-current={isOn(t.to) ? 'page' : undefined}>
                   {t.label}
-                </Link>
-              ),
+                </Link>,
             )}
           </div>
         </nav>
@@ -243,12 +242,7 @@ function SiteFooter() {
             {MENU.map((g) => (
               <div key={g.base}>
                 <b>{g.label}</b>
-                {g.items.map((it) =>
-                  it.external ? (
-                    <a key={it.to} href={it.to} target="_blank" rel="noopener">{it.label}</a>
-                  ) : (
-                    <Link key={it.to} to={it.to}>{it.label}</Link>
-                  ),
+                {g.items.map((it) => <Link key={it.to} to={it.to}>{it.label}</Link>,
                 )}
               </div>
             ))}
@@ -258,7 +252,8 @@ function SiteFooter() {
           {LEGAL_PAGES.map((p) => (
             <Link key={p.to} to={p.to}>{p.doc === 'privacy' ? <b>{p.title}</b> : p.title}</Link>
           ))}
-          <a href={GAME_URL} target="_blank" rel="noopener">게임 바로가기</a>
+          <Link to="/book">동화책 주문 조회</Link>
+          <a href={PLAY_URL}>게임으로 접속하기</a>
         </div>
         <div className="site-footer-biz">
           <p>웹 서비스와 웹 결제 : {COMPANY.name} | 대표 {COMPANY.ceo} | 사업자등록번호 {COMPANY.bizNo}</p>

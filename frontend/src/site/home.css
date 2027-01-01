@@ -1,0 +1,198 @@
+/* 히어로 탐험대 중심 홈페이지(2027-01). 제목 글꼴은 게임과 같은 Jua(SIL OFL). */
+@font-face { font-family: Jua; src: url('/fonts/Jua.woff2') format('woff2'); font-display: swap; }
+
+.site { --gh-ink: #26304f; --gh-sun: #ffcb3d; --gh-sun-edge: #d9930f; --gh-pad: max(24px, calc((100vw - 1320px) / 2)); background: #fffaf0; color: var(--gh-ink); }
+.site h1, .site h2, .gh-play, .gh-detail dt, .gh-contents dt, .gh-qa summary, .gh-place b, .gh-others b { font-family: Jua, 'Malgun Gothic', sans-serif; font-weight: 400; letter-spacing: 0; }
+.site-header { background: #fffaf0; backdrop-filter: none; }
+.site-header-in { max-width: none; padding-inline: var(--gh-pad); }
+.site-menu-top { font-size: 16.5px; }
+.site-actions .gh-play { min-height: 46px; padding: 9px 20px 11px; font-size: 17px; }
+
+/* 게임 안 단추와 같은 모양 */
+.gh-play {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 30px 15px; border-radius: 999px;
+  background: var(--gh-sun); color: #3b2703 !important; font-size: 21px; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  box-shadow: inset 0 -5px 0 var(--gh-sun-edge); transition: transform .14s var(--ease-out), box-shadow .14s var(--ease-out), background .14s;
+}
+.gh-play.big { min-height: 66px; font-size: 25px; padding: 14px 38px 18px; }
+.gh-play:active { transform: translateY(3px); box-shadow: inset 0 -2px 0 var(--gh-sun-edge); }
+@media (hover: hover) { .gh-play:hover { background: #ffd863; } }
+.gh-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 16.5px; text-decoration: underline; text-decoration-thickness: 2px; }
+.gh-note { font-size: 15px; }
+.gh-bar { display: none; }
+
+/* ── 첫 화면: 고른 놀이에 따라 장면과 색이 함께 바뀐다 ── */
+.gh-stage {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 52vw); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'copy clip' 'strip clip';
+  min-height: min(calc(100svh - 73px), 920px); background: var(--bg); color: var(--ink); transition: background .45s var(--ease-out), color .3s;
+}
+.gh-clip { grid-area: clip; position: relative; min-height: 0; overflow: hidden; border-radius: 64px 0 0 64px; }
+.gh-clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gh-pause { position: absolute; right: 20px; bottom: 20px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(20, 24, 50, .62); color: #fff; display: grid; place-items: center; }
+.gh-copy { grid-area: copy; align-self: center; padding: 36px 48px 24px var(--gh-pad); max-width: 820px; animation: gh-in .4s var(--ease-out); }
+@keyframes gh-in { from { opacity: 0; transform: translateY(10px); } }
+.gh-name { font-size: 16.5px; font-weight: 700; }
+.gh-copy h1 { margin: 14px 0 16px; font-size: clamp(38px, 4.3vw, 66px); line-height: 1.16; text-wrap: balance; }
+.gh-lead { font-size: 19px; line-height: 1.65; max-width: 32em; }
+.gh-facts { list-style: none; margin: 20px 0 26px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-weight: 700; font-size: 17px; }
+.gh-facts li { display: flex; align-items: center; gap: 8px; }
+.gh-facts li::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--gh-sun); box-shadow: 0 0 0 2px var(--ink); }
+.gh-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+.gh-copy .gh-note { margin-top: 14px; }
+
+.gh-strip { grid-area: strip; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 8px 32px 28px var(--gh-pad); position: relative; }
+.gh-strip::-webkit-scrollbar { display: none; }
+.gh-strip button { flex: none; width: 84px; padding: 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 700; }
+.gh-strip img { width: 84px; height: 84px; object-fit: cover; border-radius: 22px; border: 4px solid transparent; transition: border-color .2s, transform .2s var(--ease-out); }
+.gh-strip span { display: block; margin-top: 5px; white-space: nowrap; }
+.gh-strip button[aria-pressed='true'] img { border-color: var(--gh-sun); }
+@media (hover: hover) { .gh-strip button:hover img { transform: translateY(-3px); } }
+
+@media (min-width: 901px) and (min-height: 800px) { .gh-strip { flex-wrap: wrap; gap: 10px 14px; padding-right: 24px; } .gh-strip button { width: 78px; } .gh-strip img { width: 68px; height: 68px; margin: 0 auto; border-radius: 20px; } .gh-strip span { margin-top: 2px; } }
+
+/* ── 단짝 ── */
+.gh-pal { display: grid; grid-template-columns: minmax(0, 46vw) minmax(0, 1fr); background: #ffcf9a; color: #4b2a12; }
+.gh-pal .gh-clip { grid-area: auto; border-radius: 0 64px 64px 0; min-height: 720px; background: #232858; }
+.gh-pal-copy { padding: 72px var(--gh-pad) 72px clamp(28px, 5vw, 80px); align-self: center; }
+.gh-pal h2 { font-size: clamp(30px, 3.4vw, 50px); line-height: 1.22; text-wrap: balance; }
+.gh-pal-copy > p { margin-top: 16px; font-size: 18.5px; line-height: 1.65; max-width: 30em; }
+.gh-pals { list-style: none; margin: 26px 0 22px; padding: 0; display: flex; gap: 10px; }
+.gh-pals li { flex: 1; text-align: center; font: 400 17px Jua, sans-serif; }
+.gh-pals img { display: block; height: clamp(64px, 7.4vw, 112px); width: 100%; object-fit: contain; margin-bottom: 6px; }
+.gh-pal dl { margin: 0 0 14px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; line-height: 1.6; }
+.gh-pal dt { font: 400 19px/1.5 Jua, sans-serif; }
+.gh-pal dd { margin: 0; font-size: 17px; }
+
+/* ── 이야기로 하는 셈 ── */
+.gh-tales { padding: 88px var(--gh-pad) 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 32px 80px; align-items: center; }
+.gh-tales h2 { font-size: clamp(32px, 3.8vw, 54px); line-height: 1.2; text-wrap: balance; }
+.gh-tales > img { width: 100%; height: auto; border-radius: 44px; animation: gh-in .35s var(--ease-out); }
+.gh-sums { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 22px; }
+.gh-sums button { min-height: 50px; padding: 8px 20px; border-radius: 999px; border: 3px solid var(--gh-ink); background: none; color: var(--gh-ink); font: 400 20px Jua, sans-serif; white-space: nowrap; }
+.gh-sums button[aria-pressed='true'] { background: var(--gh-ink); color: #fff; }
+.gh-tales blockquote { margin: 0; animation: gh-in .35s var(--ease-out); }
+.gh-tales blockquote b { display: inline-block; padding: 3px 14px; border-radius: 10px; background: var(--gh-ink); color: #fff; font-size: 16px; }
+.gh-tales blockquote p { margin-top: 12px; font: 400 clamp(23px, 2.2vw, 31px)/1.45 Jua, sans-serif; min-height: 2.9em; }
+.gh-tales-more { margin: 18px 0 6px; font-size: 17.5px; line-height: 1.65; max-width: 34em; }
+
+/* ── 마을 ── */
+.gh-village { background: #a5dc78; position: relative; }
+.gh-village-head { padding: 64px var(--gh-pad) 28px; background: #fffaf0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; }
+.site .gh-village-head h2, .gh-contents h2, .gh-parents h2, .gh-closing h2, .gh-others h2, .gh-others h1, .gh-detail h2 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.2; text-wrap: balance; }
+.gh-village-head p, .gh-contents-head p, .gh-parents-side p { font-size: 18px; line-height: 1.6; }
+.gh-map { overflow-x: auto; scrollbar-width: none; }
+.gh-map::-webkit-scrollbar { display: none; }
+.gh-map-in { position: relative; min-width: 1180px; }
+.gh-map-in img { width: 100%; height: auto; }
+.gh-pin { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border: 0; padding: 0; background: none; }
+.gh-pin span { display: block; width: 28px; height: 28px; margin: 10px; border-radius: 50%; background: var(--gh-sun); border: 5px solid #fff; box-shadow: 0 3px 0 rgba(60, 40, 0, .45); transition: transform .2s var(--ease-out), background .2s; }
+.gh-pin[aria-pressed='true'] span { transform: scale(1.45); background: #ee3f6d; }
+@media (hover: hover) { .gh-pin:hover span { transform: scale(1.3); } }
+.gh-place { position: absolute; left: var(--gh-pad); bottom: 28px; width: min(400px, calc(100vw - 48px)); padding: 24px 26px 18px; border-radius: 26px; background: #fffaf0; border: 4px solid var(--gh-ink); }
+.gh-place b { font-size: 26px; line-height: 1.2; }
+.gh-place p { margin: 6px 0 4px; font-size: 17px; min-height: 3.2em; }
+.gh-next { position: absolute; right: 18px; bottom: 18px; min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 0; background: var(--gh-ink); color: #fff; font-weight: 700; font-size: 15.5px; }
+
+/* ── 모험 차림표 ── */
+.gh-contents { padding: 96px var(--gh-pad); display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.4fr); gap: 32px 72px; }
+.gh-contents-head p { margin-top: 16px; }
+.site mark { background: #ffe07a; color: inherit; padding: .06em .34em; border-radius: .3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.gh-contents dl, .gh-detail dl { margin: 0; }
+.gh-contents dl > div { padding: 18px 0 20px; border-top: 3px solid var(--gh-ink); display: grid; grid-template-columns: 150px 1fr; gap: 8px 20px; }
+.gh-contents dt { font-size: 24px; line-height: 1.4; }
+.gh-contents dd { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 18.5px; line-height: 1.5; }
+
+/* ── 보호자 ── */
+.gh-parents { padding: 88px var(--gh-pad); background: #26304f; color: #fff; display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.7fr); gap: 32px 72px; }
+.gh-parents-side p { margin: 16px 0 8px; }
+.gh-qa details { border-bottom: 1px solid #56608a; }
+.gh-qa summary { list-style: none; cursor: pointer; padding: 18px 44px 18px 0; font-size: 22px; line-height: 1.35; position: relative; }
+.gh-qa summary::-webkit-details-marker { display: none; }
+.gh-qa summary::after { content: ''; position: absolute; right: 8px; top: 24px; width: 11px; height: 11px; border: solid var(--gh-sun); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform .2s var(--ease-out); }
+.gh-qa details[open] summary::after { transform: translateY(5px) rotate(225deg); }
+.gh-qa p { padding: 0 40px 22px 0; font-size: 17.5px; line-height: 1.7; max-width: 40em; }
+
+/* ── 마지막 접속 ── */
+.gh-closing { position: relative; padding: 96px 24px 84px; background: #a5dc78 url('/game/map-farm.webp') center / cover; display: grid; justify-items: center; gap: 24px; }
+.gh-closing-card { width: min(620px, 100%); padding: 42px 36px 28px; border-radius: 36px; background: #fffaf0; border: 4px solid var(--gh-ink); text-align: center; }
+.gh-closing-card p { margin: 12px 0 24px; font-size: 18px; line-height: 1.6; }
+.gh-closing-card .gh-note { margin: 14px 0 0; font-size: 15px; }
+.gh-notice { padding: 10px 20px; border-radius: 999px; background: #fffaf0; font-size: 15.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-footer { margin-top: 0; background: #1b2340; color: #cfd4e6; }
+.site-footer-cols a, .site-footer-biz p { color: #b4bbd4; }
+.site-footer-links { border-top-color: #3b4569; flex-wrap: wrap; }
+.site-footer-top { justify-content: space-between; }
+
+/* ── 주제별 자세히 ── */
+.gh-topic { grid-template-areas: 'copy clip'; grid-template-rows: minmax(0, 1fr); min-height: min(calc(100svh - 73px), 760px); }
+.gh-detail { max-width: 1000px; margin: 0 auto; padding: 76px 24px; }
+.gh-detail h2 { margin-bottom: 24px; }
+.gh-detail dl > div { display: grid; grid-template-columns: 240px 1fr; gap: 6px 32px; padding: 22px 0; border-top: 3px solid var(--gh-ink); }
+.gh-detail dt { font-size: 24px; line-height: 1.35; }
+.gh-detail dd { margin: 0; font-size: 18px; line-height: 1.7; }
+.gh-free { margin-top: 12px; padding: 20px 24px; border-radius: 20px; background: #ffe9a8; font-size: 18px; line-height: 1.6; }
+.gh-free b { margin-right: 8px; }
+.gh-others { padding: 0 var(--gh-pad) 84px; }
+.gh-all { padding-top: 56px; }
+.gh-all > p { font-size: 18px; margin-top: 8px; }
+.gh-others > div { margin-top: 26px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 22px; }
+.gh-others a { text-decoration: none; display: flex; flex-direction: column; }
+.gh-others img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 30px; transition: transform .25s var(--ease-out); }
+@media (hover: hover) { .gh-others a:hover img { transform: translateY(-4px); } }
+.gh-others b { font-size: 25px; margin-top: 12px; }
+.gh-others span { font-size: 16.5px; line-height: 1.5; }
+.gh-book { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.gh-book h2 { font-size: 26px; }
+.gh-book p { margin: 8px 0 18px; }
+
+@media (max-width: 1080px) { .site-header-in { padding-inline: 20px; } .site .site-actions { display: flex; } .site-actions > :not(.gh-play) { display: none; } .site-burger { margin-left: 4px; } }
+@media (max-width: 900px) {
+  .site { --gh-pad: 20px; padding-bottom: 84px; }
+  .site-header-in { height: 58px; }
+  .site-actions { display: none !important; }
+  .lp-logo-rainbow { width: 46px; }
+  .gh-bar { display: block; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fffaf0; border-top: 1px solid #eadfc8; }
+  .gh-bar .gh-play { width: 100%; min-height: 60px; font-size: 23px; }
+  .gh-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: 'clip' 'strip' 'copy'; min-height: 0; }
+  .gh-clip { height: min(44svh, 100vw); border-radius: 0 0 32px 32px; }
+  .gh-pause { right: 12px; bottom: 12px; }
+  .gh-copy { padding: 6px 20px 28px; }
+  .gh-copy h1 { font-size: clamp(28px, 8vw, 44px); margin: 6px 0 8px; }
+  .gh-name { font-size: 14.5px; }
+  .gh-lead { font-size: 16.5px; line-height: 1.6; }
+  .gh-facts { margin: 12px 0 8px; font-size: 15.5px; gap: 4px 16px; }
+  .gh-go .gh-play { display: none; }
+  .gh-copy .gh-note { margin-top: 4px; }
+  .gh-strip { padding: 12px 20px 8px; gap: 10px; }
+  .gh-strip button { width: 64px; font-size: 13.5px; }
+  .gh-strip img { width: 64px; height: 64px; border-radius: 18px; border-width: 3px; }
+  .gh-topic { grid-template-areas: 'clip' 'copy'; grid-template-rows: auto auto; }
+  .gh-topic .gh-copy { padding-top: 22px; }
+  .gh-pal { grid-template-columns: minmax(0, 1fr); }
+  .gh-pal .gh-clip { height: 108vw; max-height: 700px; min-height: 0; border-radius: 0 0 32px 32px; }
+  .gh-pal-copy { padding: 30px 20px 40px; }
+  .gh-pal dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .gh-pal dd { margin-bottom: 12px; }
+  .gh-tales { grid-template-columns: minmax(0, 1fr); padding-block: 52px 16px; gap: 22px; }
+  .gh-tales > img { border-radius: 30px; max-width: 480px; }
+  .gh-sums { gap: 8px; margin: 18px 0; }
+  .gh-sums button { padding: 8px 14px; font-size: 18px; flex: 1; }
+  .gh-tales-more { font-size: 16.5px; }
+  .gh-village-head { padding-block: 44px 20px; }
+  .gh-map-in { min-width: 1040px; }
+  .gh-place { position: relative; left: 0; bottom: 0; width: auto; border: 0; border-radius: 0; padding: 20px 20px 18px; }
+  .gh-place p { font-size: 16.5px; }
+  .gh-contents, .gh-parents { grid-template-columns: minmax(0, 1fr); padding-block: 56px; }
+  .gh-contents dl > div, .gh-detail dl > div { grid-template-columns: minmax(0, 1fr); padding: 14px 0 18px; }
+  .gh-contents dd { font-size: 17px; }
+  .gh-qa summary { font-size: 20px; }
+  .gh-qa p { padding-right: 0; }
+  .gh-closing { padding: 64px 16px 56px; }
+  .gh-closing-card { padding: 32px 20px 22px; }
+  .gh-closing-card .gh-play { width: 100%; padding-inline: 12px; }
+  .gh-detail { padding: 44px 20px; }
+  .gh-others > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .gh-others img { border-radius: 22px; }
+  .gh-others span { font-size: 15px; }
+  .gh-book { grid-template-columns: 1fr; }
+}

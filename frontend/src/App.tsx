@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import ImageCropper from './ImageCropper'
 import Site from './site/Site'
+import { BOOK_ORDER_OPEN } from './site/menu'
+import { navigate } from './site/router'
 import AdminDashboard from './AdminDashboard'
 import MyPage from './MyPage'
 import OutlineReview from './OutlineReview'
@@ -232,6 +234,11 @@ function App() {
       try { saved = JSON.parse(sessionStorage.getItem('th_prefill') || 'null') } catch { saved = null }
     }
     if (!saved || !saved.story) return
+    if (!BOOK_ORDER_OPEN) {
+      // 새 주문을 쉬는 동안에는 만들기 대신 안내를 보여 준다.
+      if (fromUrl) navigate('/book', { replace: true })
+      return
+    }
     prefill.current = saved
     setStoryDirection(saved.story)
     setCustomTheme(saved.title)
@@ -275,7 +282,7 @@ function App() {
       }
       landFromPay(kind, jobId)
       // 주소창을 정리해 새로고침 시 배너가 반복되지 않게 한다.
-      window.history.replaceState(null, '', '/')
+      navigate('/', { replace: true })
     }
   }, [])
 
@@ -587,6 +594,20 @@ function App() {
     }
   }
 
+  // 홈(랜딩) 화면. 서버 답을 기다리지 않고 바로 보여 준다(서버가 잠깐 쉬어도 홈페이지와 게임 접속 단추는 열린다).
+  if (view === 'home') {
+    return (
+      <Site
+        me={me}
+        onStart={startCreate}
+        onBooks={me?.authenticated ? goMyPage : startCreate}
+        onLogout={onLogout}
+        onAdmin={me?.isAdmin ? () => setView('admin') : undefined}
+        onMyPage={me?.authenticated ? () => setView('mypage') : undefined}
+      />
+    )
+  }
+
   if (loadError) {
     return (
       <main className="app">
@@ -612,29 +633,17 @@ function App() {
     .map((cat) => [cat, options.themes.filter((t) => t.category === cat)] as [string, ThemeOption[]])
     .filter(([, list]) => list.length > 0)
 
-  // 홈(랜딩) 화면.
-  if (view === 'home') {
-    return (
-      <Site
-        me={me}
-        onStart={startCreate}
-        onLogout={onLogout}
-        onAdmin={me?.isAdmin ? () => setView('admin') : undefined}
-        onMyPage={me?.authenticated ? () => setView('mypage') : undefined}
-      />
-    )
-  }
-
   if (view === 'admin') {
     return <AdminDashboard onHome={goHome} />
   }
 
-  if (view === 'mypage') {
+  // 새 주문을 쉬는 동안 만들기 화면으로 오면(주문을 고르지 않은 채) 내 동화책을 보여 준다.
+  if (view === 'mypage' || (view === 'create' && !job && !BOOK_ORDER_OPEN && me.authenticated)) {
     return (
       <MyPage
         me={me}
         onHome={goHome}
-        onStart={startCreate}
+        onStart={BOOK_ORDER_OPEN ? startCreate : undefined}
         onLogout={onLogout}
         onOpenBook={openBook}
       />
@@ -654,7 +663,7 @@ function App() {
             <p>아이 사진으로 만드는 우리 아이 주인공 동화책</p>
           </header>
           <section className="card login-card">
-            <p className="login-lead">로그인하고 우리 아이 동화를 만들어보세요</p>
+            <p className="login-lead">{BOOK_ORDER_OPEN ? '로그인하고 우리 아이 동화를 만들어보세요' : '로그인하면 주문하신 동화책을 볼 수 있어요'}</p>
             {me.loginEnabled && (
               <>
                 {KAKAO_LOGIN_ENABLED && (
