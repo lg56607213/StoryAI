@@ -1688,6 +1688,7 @@ p { margin: 0; }
 .hands-me > i img { width: 96px; height: 96px; object-fit: contain; }
 .hands-tip b { font-weight: 400; }
 .bd-scene .hands > .hands-bar { justify-content: flex-end; right: max(14px, env(safe-area-inset-right, 0px)); }
+
 /* 이 닦기(teeth.js): 입이 화면 가득 커진다 */
 #pet > .teeth:not(.pet-bg), .teeth { position: absolute; inset: 0; z-index: 40; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; outline: none; animation: fade-in .25s; }
 .teeth canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -1705,3 +1706,37 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .teeth-face img { animation: none; } }
 /* 이 닦는 동안은 전체 화면 단추가 입을 가리지 않게 */
 body:has(.teeth) #btnFull { display: none; }
+
+/* ── 휴대폰을 가로로 들었을 때: 상태 표시줄 · 내비게이션 단추가 보여 높이가 더 줄어도 대기실 카드의 글이 잘리지 않게 ──
+   .mode-card 는 overflow: hidden 이라 줄 높이를 정해 주지 않으면 내용보다 작게 눌린다 → 줄은 내용만큼은 지키고, 넘치면 목록을 내려 본다.
+   화면 높이가 아니라 실제로 남은 높이(.lobby-side)로 가려, 좁으면 그림을 왼쪽에 두는 납작한 카드로 바꾼다. */
+@media (orientation: landscape) and (max-height: 460px) {
+  .lobby-side { container: lobby-side / size; }
+  #modes .mode-cards:not([data-tab="play"]) { grid-auto-rows: max-content; touch-action: pan-y; }
+  .lobby-new { right: -2px; top: -8px; font-size: 10px; padding: 0 6px; }
+}
+@container lobby-side (max-height: 285px) {
+  #btnVillage.village-go { padding: 2px 14px; border-width: 3px; box-shadow: 0 4px 0 #2b8a76; }
+  #btnVillage.village-go .vg-ico { font-size: 24px; }
+  #btnVillage.village-go .vg-txt { flex-direction: row; align-items: baseline; gap: 10px; }
+  #btnVillage.village-go b { font-size: 19px; white-space: nowrap; }
+  #modes .mode-cards:not([data-tab="play"]) { grid-template-rows: repeat(2, minmax(max-content, 82px)); }
+  #modes .mode-cards:not([data-tab="play"]) .mode-card {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 7px; row-gap: 0; align-content: center; align-items: center; justify-items: start;
+    min-height: 54px; padding: 3px 6px 4px 8px; text-align: left;
+  }
+  #modes .mode-cards:not([data-tab="play"]) .mode-card::before { height: 100%; width: 46px; right: auto; }
+  #modes .mode-cards:not([data-tab="play"]) .mc-icon { grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 10px; font-size: 20px; }
+  #modes .mode-cards:not([data-tab="play"]) .mode-card b { grid-column: 2; align-self: end; font-size: clamp(13px, 2.1vw, 16px); line-height: 1.2; margin: 0; }
+  #modes .mode-cards:not([data-tab="play"]) .mode-card em { grid-column: 2; align-self: start; font-size: 12px; line-height: 1.25; white-space: nowrap; }
+  #modes .mode-cards:not([data-tab="play"]) .mc-prog { display: none; }
+  #modes .mode-cards:not([data-tab="play"]) .mode-card:has(> .mc-free) { padding-top: 15px; }
+  #modes .mode-card > .mc-free { top: 0; right: 0; transform: none; padding: 0 8px 1px; border-radius: 0 0 0 9px; font-size: 9.5px; line-height: 1.3; }
+  #modes .mode-card > .mc-alert { left: 2px; right: auto; top: 2px; width: 18px; height: 18px; font-size: 11px; line-height: 14px; border-width: 2px; }
+  .en-lobby-note { font-size: 12px; line-height: 1.2; color: var(--navy); text-shadow: none; }
+}
+/* 창을 내려 볼 때 붙어 있는 돌아가기 단추가 글을 가리지 않게, 가로 화면에서는 왼쪽에 단추 자리를 따로 둔다 */
+@media (orientation: landscape) and (min-width: 560px) {
+  .sheet:not(.closet):not(.account):has(> .sheet-back) { padding-left: 58px; }
+  .sheet:not(.closet):not(.account) > .sheet-back { margin-left: -50px; }
+}
