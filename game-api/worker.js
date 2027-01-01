@@ -1478,9 +1478,12 @@ async function draw(req, env, ctx, user) {
 // 광고 링크(?c=이름)마다 몇 명이 와서, 가입하고, 사진 캐릭터를 만들고, 결제했는지 센다. 관리자 집계(/api/admin/summary 의 track)에서 본다.
 // 방문은 날짜·링크 이름별 개수만 센다(누가 왔는지는 적지 않는다). 가입한 계정에는 어느 링크로 왔는지(이름)만 한 번 적고, 계정을 지우면 같이 지운다.
 // 표가 없으면 처음 쓸 때 만든다 (손으로 마이그레이션을 돌리지 않아도 되게. 내용은 migrations/0011_track.sql 과 같다).
-const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100;
+const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100, TRACK_DAYS = 365;
 const TRACK_SQL = ['CREATE TABLE IF NOT EXISTS track_daily (day TEXT NOT NULL, src TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, src, ev))',
   'CREATE TABLE IF NOT EXISTS user_src (user_id INTEGER PRIMARY KEY, src TEXT NOT NULL, created INTEGER NOT NULL)'];
+// 문을 열기 전에는 대표와 지인만 써 봤다(2027-01-02 01:04 대표 확인). 1월 2일 0시 전에 만든 계정과 방문은 'test' 로 묶어 진짜 손님과 섞이지 않게 한다. 기록은 지우지 않는다.
+const TEST_UNTIL = Date.parse('2027-01-02T00:00:00+09:00'), TEST_DAY = '2027-01-02';
+const SRC_OF = `CASE WHEN u.created < ${TEST_UNTIL} THEN 'test' ELSE COALESCE(s.src, 'before') END`, VISIT_SRC = `CASE WHEN day < '${TEST_DAY}' THEN 'test' ELSE src END`;
 async function withTrack(env, fn) {
   try { return await fn(); } catch (e) {
     if (!noTable(e)) throw e;
@@ -1500,23 +1503,32 @@ async function track(req, env) {
   }
   if (!TRACK_EV.includes(ev)) return fail(400, 'ev', '알 수 없는 표시예요.');
   if (await bump(env, `tr:${req.headers.get('cf-connecting-ip') || 'local'}:${dayKey()}`, 2 * DAY) > TRACK_IP_DAY) return json({ ok: true }); // 한 곳에서 숫자를 부풀리지 못하게
+  const who = await whoami(req, env);
+  if (who && await env.DB.prepare('SELECT 1 AS y FROM users WHERE id = ?1 AND created < ?2').bind(who.id, TEST_UNTIL).first()) return json({ ok: true }); // 시험 계정으로 들어온 것은 세지 않는다
   await withTrack(env, () => env.DB.prepare('INSERT INTO track_daily (day, src, ev, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, src, ev) DO UPDATE SET n = n + 1').bind(dayKey(), src, ev).run());
   return json({ ok: true });
 }
 /** 관리자 집계: 링크별 방문 → 가입 → 사진 캐릭터 → 결제(환불 뺀 금액). 표를 만들기 전에 가입한 계정은 'before' 로 센다. */
 async function trackSummary(env) {
   try {
-    const visits = (await env.DB.prepare('SELECT src, ev, SUM(n) AS n FROM track_daily GROUP BY src, ev').all()).results;
-    const users = (await env.DB.prepare(`SELECT COALESCE(s.src, 'before') AS src, COUNT(*) AS signups, SUM(u.sheets > 0) AS photos, SUM(COALESCE(p.won, 0) > 0) AS payers, SUM(COALESCE(p.won, 0)) AS won
+    const visits = (await env.DB.prepare(`SELECT ${VISIT_SRC} AS src, ev, SUM(n) AS n FROM track_daily GROUP BY 1, 2`).all()).results;
+    const users = (await env.DB.prepare(`SELECT ${SRC_OF} AS src, COUNT(*) AS signups, SUM(u.sheets > 0) AS photos, SUM(COALESCE(p.won, 0) > 0) AS payers, SUM(COALESCE(p.won, 0)) AS won
       FROM users u LEFT JOIN user_src s ON s.user_id = u.id
       LEFT JOIN (SELECT user_id, SUM(won - refund_won) AS won FROM orders WHERE status IN ('paid', 'refunded') GROUP BY user_id) p ON p.user_id = u.id GROUP BY 1`).all()).results;
     const daily = (await env.DB.prepare('SELECT day, ev, SUM(n) AS n FROM track_daily GROUP BY day, ev ORDER BY day DESC LIMIT 180').all()).results;
     const by = {}, at = (src) => (by[src] || (by[src] = { src, visit: 0, signups: 0, photos: 0, lock: 0, store: 0, payers: 0, won: 0 }));
     visits.forEach((r) => { at(r.src)[r.ev] = r.n; });
     users.forEach((r) => Object.assign(at(r.src), { signups: r.signups, photos: r.photos || 0, payers: r.payers || 0, won: r.won || 0 }));
-    return { sources: Object.values(by).sort((a, b) => b.won - a.won || b.signups - a.signups || b.visit - a.visit), daily };
+    // 날짜 · 링크별 (관리자 화면에서 기간을 골라 본다). 가입은 가입한 날, 결제는 결제한 날에 넣는다.
+    const KST = (c) => `date(${c} / 1000, 'unixepoch', '+9 hours')`, from = dayKey(Date.now() - TRACK_DAYS * DAY), cells = {};
+    const cell = (day, src) => (cells[`${day} ${src}`] || (cells[`${day} ${src}`] = { day, src, visit: 0, signups: 0, payers: 0, won: 0 }));
+    (await env.DB.prepare(`SELECT day, ${VISIT_SRC} AS src, SUM(n) AS n FROM track_daily WHERE ev = 'visit' AND day >= ?1 GROUP BY 1, 2`).bind(from).all()).results.forEach((r) => { cell(r.day, r.src).visit = r.n; });
+    (await env.DB.prepare(`SELECT ${KST('u.created')} AS day, ${SRC_OF} AS src, COUNT(*) AS n FROM users u LEFT JOIN user_src s ON s.user_id = u.id WHERE ${KST('u.created')} >= ?1 GROUP BY 1, 2`).bind(from).all()).results.forEach((r) => { cell(r.day, r.src).signups = r.n; });
+    (await env.DB.prepare(`SELECT ${KST('o.paid_at')} AS day, ${SRC_OF} AS src, COUNT(DISTINCT o.user_id) AS n, SUM(o.won - o.refund_won) AS won FROM orders o JOIN users u ON u.id = o.user_id LEFT JOIN user_src s ON s.user_id = o.user_id
+      WHERE o.status IN ('paid', 'refunded') AND o.won > o.refund_won AND ${KST('o.paid_at')} >= ?1 GROUP BY 1, 2`).bind(from).all()).results.forEach((r) => { Object.assign(cell(r.day, r.src), { payers: r.n, won: r.won }); });
+    return { sources: Object.values(by).sort((a, b) => b.won - a.won || b.signups - a.signups || b.visit - a.visit), daily, days: Object.values(cells) };
   } catch (e) {
-    if (noTable(e)) return { sources: [], daily: [] };
+    if (noTable(e)) return { sources: [], daily: [], days: [] };
     throw e;
   }
 }
@@ -1592,6 +1604,7 @@ async function adminMembers(req, env) {
   put(await rows('SELECT user_id, premium_until AS t FROM user_pay WHERE premium_until > ?1', now), (u, r) => { u.pass = r.t; });
   put(await rows("SELECT user_id, SUM(won - refund_won) AS won, COUNT(*) AS n FROM orders WHERE status IN ('paid', 'refunded') GROUP BY user_id"), (u, r) => { u.won = r.won; u.pays = r.n; });
   put(await rows('SELECT user_id, src FROM user_src'), (u, r) => { u.src = r.src; });
+  list.forEach((u) => { if (u.created < TEST_UNTIL) u.src = 'test'; });
   const access = await rows('SELECT u.login, u.label, a.at, a.how FROM access_log a JOIN users u ON u.id = a.user_id ORDER BY a.at DESC LIMIT 500');
   const days = await rows("SELECT date(at / 1000, 'unixepoch', '+9 hours') AS day, COUNT(DISTINCT user_id) AS n FROM access_log GROUP BY 1 ORDER BY 1 DESC LIMIT 90");
   const first = (await rows('SELECT MIN(at) AS t FROM access_log'))[0];
