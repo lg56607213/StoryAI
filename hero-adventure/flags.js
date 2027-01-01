@@ -22,5 +22,7 @@ window.HERO_FLAGS = Object.freeze({
   //   APP_SOCIAL_LOGIN  구글·카카오 간편 로그인. 어린이 대상 앱에는 OAuth 로그인을 넣을 수 없다. 끄면 아이디·비밀번호 로그인만 보인다.
   //   APP_FRIEND_MAIL   친구에게 글을 보내는 우편. 켜려면 보호자가 직접 허락하는 단계와 안전 안내가 먼저 있어야 한다. 끄면 결제한 별 우편만 보인다.
   APP_SOCIAL_LOGIN: false,
+  //   APP_PHOTO_ART     아이 사진으로 캐릭터 그리기(Gemini). 그림 AI 약관이 18세 미만이 쓰는 앱에 쓰는 것을 막아서 끈다. 끄면 기본 주인공으로 논다.
   APP_FRIEND_MAIL: false,
+  APP_PHOTO_ART: false,
 });
