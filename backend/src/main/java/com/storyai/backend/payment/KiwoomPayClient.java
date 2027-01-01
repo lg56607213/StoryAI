@@ -88,8 +88,12 @@ public class KiwoomPayClient {
 
     @PostConstruct
     void logConfig() {
-        log.info("KiwoomPayClient 설정: provider={}, configured={}, live={}, card={}, methods={}, linkBase={}, notifyIps={}",
-                provider, isConfigured(), isLive(), cardMethod, enabled, linkBase, notifyIps.isBlank() ? "(검사 안 함)" : notifyIps);
+        log.info("KiwoomPayClient 설정: provider={}, configured={}, live={}, card={}, methods={}, linkBase={}, apiBase={}, canCancel={}, notifyIps={}",
+                provider, isConfigured(), isLive(), cardMethod, enabled, linkBase, apiBase, canCancel(), notifyIps.isBlank() ? "(검사 안 함)" : notifyIps);
+        if (isConfigured() && isLive() == apiBase.contains("apitest")) {
+            log.warn("키움페이 결제창({})과 취소 API({})의 운영/테스트가 서로 다릅니다. 이대로면 결제한 것을 취소할 수 없습니다. KIWOOM_API_BASE 를 확인하세요.",
+                    linkBase, apiBase);
+        }
     }
 
     /** 결제 UI(결제 흐름)를 노출할지. provider=kiwoom이면 true (CPID 없어도 심사용 결제화면 표시 가능). */
@@ -266,6 +270,8 @@ public class KiwoomPayClient {
      * @param payMethod 취소결제수단(CARD/CARDK/KAKAOPAY/NAVERPAY/BANK/MOBILE — 삼성페이·애플페이는 CARD, {@link Method#cancelNameOf})
      * @param trxId 승인거래번호(DAOUTRX)
      * @param amount 취소금액
+     * @throws KiwoomCancelUnknownException 2단계 요청을 보냈는데 결과를 알 수 없을 때(취소됐을 수 있다).
+     *         그 밖의 IllegalStateException 은 취소가 확실히 안 된 것이다.
      */
     public void cancel(String payMethod, String trxId, int amount, String reason) {
         requireConfigured();
@@ -285,7 +291,7 @@ public class KiwoomPayClient {
         String returnUrl = readyRes.path("RETURNURL").asText("");
         String token = readyRes.path("TOKEN").asText("");
         if (returnUrl.isBlank() || token.isBlank()) {
-            throw new IllegalStateException("키움페이 취소 ready 실패: " + snippet(readyRes.toString()));
+            throw new IllegalStateException("키움페이 취소 준비 실패" + detail(payMethod, apiBase, readyRes));
         }
 
         // 2단계: RETURNURL 로 실제 취소 요청
@@ -294,15 +300,59 @@ public class KiwoomPayClient {
         cancel.put("TRXID", trxId);
         cancel.put("AMOUNT", String.valueOf(amount));
         cancel.put("CANCELREASON", reason == null || reason.isBlank() ? "고객 요청" : reason);
-        JsonNode res = postJson(returnUrl, cancel, Charset.forName("EUC-KR"), cancelAuthKey, token);
+        JsonNode res;
+        try {
+            res = postJson(returnUrl, cancel, Charset.forName("EUC-KR"), cancelAuthKey, token);
+        } catch (IllegalStateException e) {
+            if (notSent(e.getCause())) {
+                throw e; // 연결조차 안 됐다 — 취소 요청이 나가지 않았다
+            }
+            throw new KiwoomCancelUnknownException("키움페이 취소 결과를 확인하지 못했습니다. 상점관리자에서 거래번호 "
+                    + trxId + " 를 확인해 주세요. (" + e.getMessage() + ")", e);
+        }
+        String detail = detail(payMethod, returnUrl, res);
         String code = res.path("RESULTCODE").asText("");
+        if (code.isBlank()) {
+            throw new KiwoomCancelUnknownException("키움페이 취소 답에 결과 코드가 없습니다. 상점관리자에서 거래번호 "
+                    + trxId + " 를 확인해 주세요." + detail, null);
+        }
         if (!"0000".equals(code)) {
             throw new IllegalStateException("키움페이 취소 실패 [" + code + "] "
-                    + res.path("ERRORMESSAGE").asText(""));
+                    + res.path("ERRORMESSAGE").asText("") + detail);
         }
     }
 
     // ---------- 내부 ----------
+
+    /** 답에서 지울 항목: 인증값과 카드 · 고객 정보. */
+    private static final java.util.regex.Pattern HIDDEN = java.util.regex.Pattern.compile(
+            "TOKEN|AUTHORIZATION|KEY|ENC|CARDNO|CARDNUM|ACCOUNT|USER|NAME|MAIL|PHONE|TEL|BIRTH",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** 취소가 안 된 까닭을 가리는 단서: 요청을 보낸 주소(물음표 뒤는 뺌), 취소 수단, 키움페이 답 전체(민감한 값은 가림). */
+    private String detail(String payMethod, String url, JsonNode res) {
+        JsonNode shown = res.deepCopy();
+        mask(shown);
+        return " (주소 " + url.replaceAll("[?#].*$", "") + ", 수단 " + payMethod + ", 답 " + snippet(shown.toString()) + ")";
+    }
+
+    private static void mask(JsonNode n) {
+        if (n instanceof ObjectNode o) {
+            List<String> names = new ArrayList<>();
+            o.fieldNames().forEachRemaining(names::add);
+            for (String f : names) {
+                if (HIDDEN.matcher(f).find()) {
+                    o.put(f, "***");
+                }
+            }
+        }
+        n.forEach(KiwoomPayClient::mask);
+    }
+
+    /** 서버에 연결하지 못해 요청이 나가지 않은 실패인지. */
+    private static boolean notSent(Throwable cause) {
+        return cause instanceof java.net.ConnectException || cause instanceof java.net.http.HttpConnectTimeoutException;
+    }
 
     private JsonNode postJson(String url, JsonNode body, Charset charset, String authKey, String... token) {
         try {

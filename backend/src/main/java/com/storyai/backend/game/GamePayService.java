@@ -5,6 +5,7 @@ import com.storyai.backend.admin.GameAdminClient;
 import com.storyai.backend.domain.gamepay.GamePayStatus;
 import com.storyai.backend.domain.gamepay.GamePayment;
 import com.storyai.backend.domain.gamepay.GamePaymentRepository;
+import com.storyai.backend.payment.KiwoomCancelUnknownException;
 import com.storyai.backend.payment.KiwoomLink;
 import com.storyai.backend.payment.KiwoomLink.Method;
 import com.storyai.backend.payment.KiwoomPayClient;
@@ -208,6 +209,20 @@ public class GamePayService {
      * 결제 금액보다 많이, 또는 두 번 환불하지 않는다. 가상계좌는 취소 API 가 없어 계좌로 돌려준 뒤 '환불 반영'만 한다.
      */
     public GamePayment refund(Long id) {
+        if (!cancelling.add(id)) {
+            throw new KiwoomCancelUnknownException("이미 취소를 처리하고 있습니다. 잠시 뒤에 다시 확인해 주세요.", null);
+        }
+        try {
+            return doRefund(id);
+        } finally {
+            cancelling.remove(id);
+        }
+    }
+
+    /** 지금 취소 요청이 나가 있는 결제. 같은 결제를 겹쳐 취소하지 않게 한다. */
+    private final java.util.Set<Long> cancelling = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private GamePayment doRefund(Long id) {
         GamePayment p = find(id);
         if (p.getStatus() == GamePayStatus.REFUNDED) {
             throw new IllegalArgumentException("이미 환불한 주문입니다.");
@@ -225,7 +240,16 @@ public class GamePayService {
             throw new IllegalArgumentException("가상계좌(무통장) 결제는 카드 취소가 없습니다. 고객 계좌로 " + won
                     + "원을 송금한 뒤 '환불 반영'을 눌러 주세요.");
         }
-        kiwoom.cancel(Method.cancelNameOf(p.getPayMethod()), p.getDaoutrx(), won, "고객 환불"); // 실패하면 예외 — 아무것도 바꾸지 않는다
+        try {
+            kiwoom.cancel(Method.cancelNameOf(p.getPayMethod()), p.getDaoutrx(), won, "고객 환불");
+        } catch (IllegalStateException e) { // 상태는 바꾸지 않고, 관리자 화면에서 볼 수 있게 사유만 적는다
+            boolean unknown = e instanceof KiwoomCancelUnknownException;
+            log.error("게임 결제 취소 {} order={} method={} daoutrx={}: {}", unknown ? "결과 모름" : "실패",
+                    p.getOrderNo(), p.getPayMethod(), p.getDaoutrx(), e.getMessage());
+            p.setSyncError(cut((unknown ? "취소 결과 확인 필요: " : "취소 실패: ") + e.getMessage()));
+            repo.save(p);
+            throw e;
+        }
         p.setStatus(GamePayStatus.REFUNDED);
         p.setRefundedAmount(won);
         p.setRefundedStars(stars);

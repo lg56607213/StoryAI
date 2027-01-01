@@ -6,6 +6,7 @@ import com.storyai.backend.admin.GameAdminClient;
 import com.storyai.backend.domain.gamepay.GamePayStatus;
 import com.storyai.backend.domain.gamepay.GamePayment;
 import com.storyai.backend.domain.gamepay.GamePaymentRepository;
+import com.storyai.backend.payment.KiwoomCancelUnknownException;
 import com.storyai.backend.payment.KiwoomLink;
 import com.storyai.backend.payment.KiwoomPayClient;
 import org.junit.jupiter.api.BeforeEach;
@@ -245,7 +246,26 @@ class GamePayServiceTest {
         doThrow(new IllegalStateException("키움페이 취소 실패")).when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
         assertThatThrownBy(() -> service.refund(1L)).isInstanceOf(IllegalStateException.class);
         assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.PAID);
+        assertThat(rows.get(1L).getSyncError()).isEqualTo("취소 실패: 키움페이 취소 실패"); // 관리자 화면에서 사유를 본다
         verify(game, never()).refund(anyString(), anyInt(), anyInt());
+    }
+
+    @Test
+    void withdrawAnswers409OnlyWhenCancelSurelyFailed() {
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
+        when(game.refundQuote(ORDER)).thenReturn(quote(1100, 100));
+        when(game.tokenMatches("t")).thenReturn(true);
+        GamePayController web = new GamePayController(service, repo, game, null);
+        var req = new GamePayController.WithdrawRequest(ORDER);
+
+        doThrow(new IllegalStateException("거절")).when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
+        assertThat(web.withdraw("Bearer t", req).getStatusCode().value()).isEqualTo(409);
+
+        doThrow(new KiwoomCancelUnknownException("답 없음", null)).when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
+        assertThat(web.withdraw("Bearer t", req).getStatusCode().value()).isEqualTo(502); // 게임 서버가 우편을 잠근 채 둔다
+        assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.PAID);
+        assertThat(rows.get(1L).getSyncError()).startsWith("취소 결과 확인 필요");
     }
 
     @Test

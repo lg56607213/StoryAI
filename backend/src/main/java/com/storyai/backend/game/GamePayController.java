@@ -5,6 +5,7 @@ import com.storyai.backend.auth.AdminGuard;
 import com.storyai.backend.domain.gamepay.GamePayStatus;
 import com.storyai.backend.domain.gamepay.GamePayment;
 import com.storyai.backend.domain.gamepay.GamePaymentRepository;
+import com.storyai.backend.payment.KiwoomCancelUnknownException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -33,6 +34,10 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 public class GamePayController {
+
+    /** 취소가 확실히 안 됐을 때 고객에게 보이는 말. 키움페이 답은 관리자 목록의 비고와 기록에만 남긴다. */
+    private static final String WITHDRAW_FAILED = "결제 취소가 아직 안 됐어요. 별은 우편함에 그대로 있어요. 고객센터로 알려 주시면 확인해서 돌려드릴게요.";
+
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
 
@@ -84,8 +89,10 @@ public class GamePayController {
             return ResponseEntity.ok(view(service.withdraw(req.orderNo())));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", "bad", "message", e.getMessage()));
+        } catch (KiwoomCancelUnknownException e) { // 취소됐을 수 있다 — 게임 서버가 우편 잠금을 풀지 않게 409 로 답하지 않는다
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of("error", "unknown", "message", "취소 결과를 확인하고 있어요. 고객센터로 알려 주세요."));
         } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "cancel", "message", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "cancel", "message", WITHDRAW_FAILED));
         }
     }
 
