@@ -21,16 +21,16 @@
 
   // ── 바다에서 만나는 것 ── min: 우리 마을 '작은 물고기 약속'(이 길이보다 작으면 놓아준다. 0 이면 크기 약속이 없다)
   const FISH = [
-    { id: 'f_dodari', name: '도다리', en: 'flounder', icon: '🐟', seasons: ['spring'], len: [14, 32], min: 20, price: 5, tip: '봄에 살이 오르는 납작한 물고기예요. 두 눈이 한쪽에 몰려 있어요.' },
-    { id: 'f_jjukkumi', name: '주꾸미', en: 'octopus', icon: '🐙', seasons: ['spring'], len: [8, 18], min: 0, price: 4, tip: '봄이 제철인 작은 문어 친구예요. 다리가 여덟 개예요.' },
-    { id: 'f_nolaemi', name: '노래미', en: 'greenling', icon: '🐟', seasons: ['spring', 'winter'], len: [12, 30], min: 20, price: 4, tip: '바위 사이에 숨어 사는 얼룩덜룩한 물고기예요.' },
-    { id: 'f_jeongaengi', name: '전갱이', en: 'horse mackerel', icon: '🐟', seasons: ['summer'], len: [12, 30], min: 15, price: 3, tip: '떼를 지어 다니는 은빛 물고기예요.' },
-    { id: 'f_godeungeo', name: '고등어', en: 'mackerel', icon: '🐟', seasons: ['summer', 'fall'], len: [15, 36], min: 21, price: 5, tip: '등에 푸른 물결 무늬가 있어요. 우리 식탁에 자주 오르는 물고기예요.' },
-    { id: 'f_jeoneo', name: '전어', en: 'gizzard shad', icon: '🐟', seasons: ['fall'], len: [10, 22], min: 0, price: 4, tip: '가을에 고소해지는 은빛 물고기예요.' },
-    { id: 'f_galchi', name: '갈치', en: 'hairtail', icon: '🐟', seasons: ['fall', 'summer'], len: [40, 100], min: 0, price: 6, tip: '칼처럼 길고 은빛으로 반짝이는 물고기예요.' },
-    { id: 'f_daegu', name: '대구', en: 'cod', icon: '🐟', seasons: ['winter'], len: [28, 80], min: 35, price: 6, tip: '입이 크고 턱에 수염이 하나 있어요. 겨울 바다의 물고기예요.' },
-    { id: 'f_bangeo', name: '방어', en: 'yellowtail', icon: '🐟', seasons: ['winter'], len: [30, 70], min: 0, price: 6, tip: '옆구리에 노란 줄이 있는 힘센 물고기예요. 겨울에 맛있어요.' },
-    { id: 'f_ureok', name: '우럭', en: 'rockfish', icon: '🐟', seasons: ['spring', 'summer', 'fall', 'winter'], len: [12, 36], min: 23, price: 5, tip: '눈이 크고 지느러미가 뾰족한 바위 물고기예요.' },
+    { id: 'f_dodari', name: '도다리', en: 'flounder', icon: '🐟', seasons: ['spring'], len: [14, 32], min: 20, price: 8, tip: '봄에 살이 오르는 납작한 물고기예요. 두 눈이 한쪽에 몰려 있어요.' },
+    { id: 'f_jjukkumi', name: '주꾸미', en: 'octopus', icon: '🐙', seasons: ['spring'], len: [8, 18], min: 0, price: 6, tip: '봄이 제철인 작은 문어 친구예요. 다리가 여덟 개예요.' },
+    { id: 'f_nolaemi', name: '노래미', en: 'greenling', icon: '🐟', seasons: ['spring', 'winter'], len: [12, 30], min: 20, price: 6, tip: '바위 사이에 숨어 사는 얼룩덜룩한 물고기예요.' },
+    { id: 'f_jeongaengi', name: '전갱이', en: 'horse mackerel', icon: '🐟', seasons: ['summer'], len: [12, 30], min: 15, price: 5, tip: '떼를 지어 다니는 은빛 물고기예요.' },
+    { id: 'f_godeungeo', name: '고등어', en: 'mackerel', icon: '🐟', seasons: ['summer', 'fall'], len: [15, 36], min: 21, price: 8, tip: '등에 푸른 물결 무늬가 있어요. 우리 식탁에 자주 오르는 물고기예요.' },
+    { id: 'f_jeoneo', name: '전어', en: 'gizzard shad', icon: '🐟', seasons: ['fall'], len: [10, 22], min: 0, price: 6, tip: '가을에 고소해지는 은빛 물고기예요.' },
+    { id: 'f_galchi', name: '갈치', en: 'hairtail', icon: '🐟', seasons: ['fall', 'summer'], len: [40, 100], min: 0, price: 9, tip: '칼처럼 길고 은빛으로 반짝이는 물고기예요.' },
+    { id: 'f_daegu', name: '대구', en: 'cod', icon: '🐟', seasons: ['winter'], len: [28, 80], min: 35, price: 9, tip: '입이 크고 턱에 수염이 하나 있어요. 겨울 바다의 물고기예요.' },
+    { id: 'f_bangeo', name: '방어', en: 'yellowtail', icon: '🐟', seasons: ['winter'], len: [30, 70], min: 0, price: 9, tip: '옆구리에 노란 줄이 있는 힘센 물고기예요. 겨울에 맛있어요.' },
+    { id: 'f_ureok', name: '우럭', en: 'rockfish', icon: '🐟', seasons: ['spring', 'summer', 'fall', 'winter'], len: [12, 36], min: 23, price: 8, tip: '눈이 크고 지느러미가 뾰족한 바위 물고기예요.' },
   ];
   const MUD = [
     { id: 'c_bajirak', name: '바지락', en: 'clam', icon: '🐚', tip: '모래 섞인 갯벌 속에 살아요. 물을 빨아들여 작은 먹이를 걸러 먹어요.' },

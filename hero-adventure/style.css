@@ -1689,6 +1689,24 @@ p { margin: 0; }
 .hands-tip b { font-weight: 400; }
 .bd-scene .hands > .hands-bar { justify-content: flex-end; right: max(14px, env(safe-area-inset-right, 0px)); }
 
+/* 이 닦기(teeth.js): 입이 화면 가득 커진다 */
+#pet > .teeth:not(.pet-bg), .teeth { position: absolute; inset: 0; z-index: 40; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; outline: none; animation: fade-in .25s; }
+.teeth canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.teeth-face { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(#cdebff, #eaf8ff); pointer-events: none; animation: teeth-face 1.7s ease-in forwards; }
+.teeth-face[hidden], .teeth-tip[hidden] { display: none; }
+.teeth-face img { height: 92%; width: auto; animation: teeth-zoom 1.7s cubic-bezier(.6, 0, .8, .3) forwards; }
+@keyframes teeth-zoom { 0%, 22% { transform: scale(1); } 100% { transform: scale(9); } }
+@keyframes teeth-face { 0%, 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.teeth-back { position: absolute; left: max(10px, env(safe-area-inset-left, 0px)); top: max(10px, env(safe-area-inset-top, 0px)); z-index: 2; }
+.teeth-bar { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: rgba(255, 253, 244, .94); border: 3px solid #f0cf8a; pointer-events: none; }
+.teeth-bar i { font-style: normal; font-size: 20px; line-height: 1; }
+.teeth-bar span { width: clamp(70px, 13vw, 150px); height: 13px; border-radius: 99px; background: rgba(90, 58, 20, .16); overflow: hidden; }
+.teeth-bar b { display: block; height: 100%; width: 0; border-radius: 99px; background: #4fb6ee; transition: width .15s; }
+.teeth-tip { position: absolute; left: 50%; bottom: max(6px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0; max-width: calc(100% - 24px); padding: 7px 20px; border-radius: 99px; background: rgba(255, 253, 244, .96); border: 3px solid #f0cf8a; color: #4a3826; font-size: clamp(17px, 2.5vw, 24px); line-height: 1.25; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .teeth-face img { animation: none; } }
+/* 이 닦는 동안은 전체 화면 단추가 입을 가리지 않게 */
+body:has(.teeth) #btnFull { display: none; }
+
 /* ── 휴대폰을 가로로 들었을 때: 상태 표시줄 · 내비게이션 단추가 보여 높이가 더 줄어도 대기실 카드의 글이 잘리지 않게 ──
    .mode-card 는 overflow: hidden 이라 줄 높이를 정해 주지 않으면 내용보다 작게 눌린다 → 줄은 내용만큼은 지키고, 넘치면 목록을 내려 본다.
    화면 높이가 아니라 실제로 남은 높이(.lobby-side)로 가려, 좁으면 그림을 왼쪽에 두는 납작한 카드로 바꾼다. */
