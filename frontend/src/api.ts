@@ -698,6 +698,8 @@ export interface DashGamePayment {
   refundedStars: number
   refundedAt: string | null
   refundSynced: boolean
+  /** 환불을 접수했고 아직 취소되지 않았으면 접수한 때. 서버가 하루 몇 번 다시 취소한다. */
+  refundRequestedAt?: string | null
   cardName: string | null
   note: string | null
 }
@@ -860,6 +862,28 @@ export function gamePaymentAction(id: number, action: 'grant' | 'refund' | 'refu
   return fetch(apiUrl(`/api/admin/game-payments/${id}/${action}`), { method: 'POST', ...withCreds }).then((r) =>
     handle<DashGamePayment>(r),
   )
+}
+
+export interface CoinPay {
+  id: number
+  orderNo: string
+  login: string
+  product: string
+  amount: number
+  status: 'PAID' | 'REFUNDED' | 'FAILED'
+  paidAt: string | null
+  refundedAt: string | null
+  refundRequestedAt: string | null
+  cardName: string | null
+  note: string | null
+}
+/** 코인인베스트 결제 목록(같은 키움페이 상점). */
+export function getCoinPays(): Promise<CoinPay[]> {
+  return fetch(apiUrl('/api/admin/coin-payments'), withCreds).then((r) => handle<CoinPay[]>(r))
+}
+/** 코인인베스트 결제: 전액 환불(refund) · 상점관리자에서 취소한 것 반영(refund-sync). */
+export function coinPayAction(id: number, action: 'refund' | 'refund-sync'): Promise<CoinPay> {
+  return fetch(apiUrl(`/api/admin/coin-payments/${id}/${action}`), { method: 'POST', ...withCreds }).then((r) => handle<CoinPay>(r))
 }
 
 /** 게임 친구 우편 신고: 확인(done) · 보낸 아이의 친구 우편 끄기(mute) */

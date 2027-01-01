@@ -86,7 +86,9 @@ public class GamePayController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "none"));
         }
         try {
-            return ResponseEntity.ok(view(service.withdraw(req.orderNo())));
+            GamePayment p = service.withdraw(req.orderNo());
+            // 202 = 환불을 접수했다. 취소는 나중에 되므로 게임 서버는 우편을 잠근 채 둔다.
+            return ResponseEntity.status(p.refundPending() ? HttpStatus.ACCEPTED : HttpStatus.OK).body(view(p));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", "bad", "message", e.getMessage()));
         } catch (KiwoomCancelUnknownException e) { // 취소됐을 수 있다 — 게임 서버가 우편 잠금을 풀지 않게 409 로 답하지 않는다
@@ -163,7 +165,8 @@ public class GamePayController {
         m.put("vaccount", p.getAccountNo() == null ? null
                 : (p.getBankName() == null ? "" : p.getBankName() + " ") + p.getAccountNo()
                   + (p.getDepositEndDate() == null ? "" : " (입금기한 " + p.getDepositEndDate() + ")"));
-        m.put("note", p.getSyncError() != null ? p.getSyncError() : p.getFailReason());
+        m.put("refundRequestedAt", p.refundPending() ? p.getRefundRequestedAt().format(DT) : null);
+        m.put("note", p.refundPending() ? p.getRefundNote() : p.getSyncError() != null ? p.getSyncError() : p.getFailReason());
         return m;
     }
 }

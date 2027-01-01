@@ -5,7 +5,9 @@ import com.storyai.backend.domain.coinpay.CoinPayment;
 import com.storyai.backend.domain.coinpay.CoinPaymentRepository;
 import com.storyai.backend.payment.KiwoomLink;
 import com.storyai.backend.payment.KiwoomLink.Method;
+import com.storyai.backend.payment.KiwoomCancelUnknownException;
 import com.storyai.backend.payment.KiwoomPayClient;
+import com.storyai.backend.payment.KiwoomShortBalanceException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -218,17 +220,107 @@ public class CoinPayService {
         return out;
     }
 
-    /** 전액 환불(취소 API). 실패하면 예외 — 아무것도 바꾸지 않는다. */
+    /** 지금 취소 요청이 나가 있는 결제. 같은 결제를 겹쳐 취소하지 않게 한다. */
+    private final java.util.Set<Long> cancelling = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * 전액 환불(취소 API). 취소가능 금액이 모자라면(9029) 접수만 해 두고 나중에 다시 취소한다(상태는 PAID 그대로).
+     * 그 밖의 실패는 예외.
+     */
     public CoinPayment refund(Long id) {
+        if (!cancelling.add(id)) {
+            throw new IllegalStateException("이미 취소를 처리하고 있습니다. 잠시 뒤에 다시 확인해 주세요.");
+        }
+        try {
+            return doRefund(id);
+        } finally {
+            cancelling.remove(id);
+        }
+    }
+
+    private CoinPayment doRefund(Long id) {
         CoinPayment p = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("결제 내역을 찾을 수 없습니다."));
         if (p.getStatus() != CoinPayStatus.PAID) {
             throw new IllegalArgumentException(p.getStatus() == CoinPayStatus.REFUNDED ? "이미 환불한 주문입니다." : "결제가 끝난 주문만 환불할 수 있습니다.");
         }
-        kiwoom.cancel(Method.cancelNameOf(p.getPayMethod()), p.getDaoutrx(), p.getAmount(), "고객 환불");
+        try {
+            kiwoom.cancel(Method.cancelNameOf(p.getPayMethod()), p.getDaoutrx(), p.getAmount(), "고객 환불");
+        } catch (KiwoomShortBalanceException e) {
+            if (p.getRefundRequestedAt() == null) {
+                p.setRefundRequestedAt(LocalDateTime.now());
+            }
+            p.setRefundTriedAt(LocalDateTime.now());
+            p.setRefundNote(cut(e.getMessage()));
+            p.setRefundHold(null);
+            log.warn("코인 환불 접수(취소가능 금액 부족) order={} won={}", p.getOrderNo(), p.getAmount());
+            return repo.save(p);
+        } catch (IllegalStateException e) {
+            if (p.refundPending()) {
+                p.setRefundTriedAt(LocalDateTime.now());
+                p.setRefundNote(cut(e.getMessage()));
+                p.setRefundHold(e instanceof KiwoomCancelUnknownException ? Boolean.TRUE : null);
+                repo.save(p);
+            }
+            throw e;
+        }
         p.setStatus(CoinPayStatus.REFUNDED);
         p.setRefundedAt(LocalDateTime.now());
         log.info("코인 결제 환불 order={} won={}", p.getOrderNo(), p.getAmount());
         return repo.save(p);
+    }
+
+    /** 접수한 환불을 다시 취소해 본다(예약 작업). 이번에 취소됐으면 true. 결과를 모르는 것은 건드리지 않는다. */
+    public boolean retryRefund(Long id) {
+        CoinPayment p = repo.findById(id).orElse(null);
+        if (p == null || !p.refundPending() || p.refundHeld()) {
+            return false;
+        }
+        try {
+            return refund(id).getStatus() == CoinPayStatus.REFUNDED;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("코인 환불 다시 취소 안 됨 order={}: {}", p.getOrderNo(), e.getMessage());
+            return false;
+        }
+    }
+
+    /** 상점관리자에서 직접 취소한 것을 장부에 적는다. 접수해 둔 환불만 된다. */
+    public CoinPayment markRefunded(Long id) {
+        CoinPayment p = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("결제 내역을 찾을 수 없습니다."));
+        if (!p.refundPending() || cancelling.contains(id)) {
+            throw new IllegalArgumentException("환불을 접수해 둔 주문만 반영할 수 있습니다.");
+        }
+        p.setStatus(CoinPayStatus.REFUNDED);
+        p.setRefundedAt(LocalDateTime.now());
+        return repo.save(p);
+    }
+
+    /** 키움페이의 결제 취소 통지(거래번호로 찾는다). 전액이면 환불로 적고, 아니면 사람이 보게 세운다. 우리 거래면 true. */
+    public boolean handleCancelNotify(Map<String, String> params) {
+        String daoutrx = params.get("DAOUTRX");
+        CoinPayment p = daoutrx == null || daoutrx.isBlank() ? null : repo.findByDaoutrx(daoutrx).orElse(null);
+        if (p == null) {
+            return false;
+        }
+        if (p.getStatus() != CoinPayStatus.PAID || cancelling.contains(p.getId())) {
+            return true;
+        }
+        if (parseInt(params.get("AMOUNT")) == p.getAmount()) {
+            p.setStatus(CoinPayStatus.REFUNDED);
+            p.setRefundedAt(LocalDateTime.now());
+        } else {
+            if (p.getRefundRequestedAt() == null) {
+                p.setRefundRequestedAt(LocalDateTime.now());
+            }
+            p.setRefundHold(Boolean.TRUE);
+            p.setRefundNote("키움페이에서 취소됐다는 통지를 받았는데 금액이 결제 금액과 다름. 상점관리자 확인 필요");
+        }
+        repo.save(p);
+        log.info("코인 결제 취소 통지 order={} status={}", p.getOrderNo(), p.getStatus());
+        return true;
+    }
+
+    private static String cut(String s) {
+        return s != null && s.length() > 290 ? s.substring(0, 290) : s;
     }
 
     private static int parseInt(String s) {

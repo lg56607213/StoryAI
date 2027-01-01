@@ -9,6 +9,7 @@ import com.storyai.backend.payment.KiwoomCancelUnknownException;
 import com.storyai.backend.payment.KiwoomLink;
 import com.storyai.backend.payment.KiwoomLink.Method;
 import com.storyai.backend.payment.KiwoomPayClient;
+import com.storyai.backend.payment.KiwoomShortBalanceException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -228,7 +229,7 @@ public class GamePayService {
             throw new IllegalArgumentException("이미 환불한 주문입니다.");
         }
         Map<String, Object> q = refundQuote(id);
-        int won = (int) q.get("won");
+        int won = wonOf(p, q);
         int stars = (int) q.get("stars");
         if (won <= 0) {
             throw new IllegalArgumentException(String.valueOf(q.get("reason")));
@@ -242,20 +243,105 @@ public class GamePayService {
         }
         try {
             kiwoom.cancel(Method.cancelNameOf(p.getPayMethod()), p.getDaoutrx(), won, "고객 환불");
+        } catch (KiwoomShortBalanceException e) { // 그날 매출이 모자랄 뿐이다 — 접수해 두고 나중에 다시 취소한다
+            if (p.getRefundRequestedAt() == null) {
+                p.setRefundRequestedAt(LocalDateTime.now());
+                p.setRefundRequestedWon(won);
+            }
+            p.setRefundTriedAt(LocalDateTime.now());
+            p.setRefundNote(cut(e.getMessage()));
+            p.setRefundHold(null);
+            p.setSyncError(null);
+            log.warn("게임 환불 접수(취소가능 금액 부족) order={} won={}", p.getOrderNo(), won);
+            return repo.save(p);
         } catch (IllegalStateException e) { // 상태는 바꾸지 않고, 관리자 화면에서 볼 수 있게 사유만 적는다
             boolean unknown = e instanceof KiwoomCancelUnknownException;
             log.error("게임 결제 취소 {} order={} method={} daoutrx={}: {}", unknown ? "결과 모름" : "실패",
                     p.getOrderNo(), p.getPayMethod(), p.getDaoutrx(), e.getMessage());
             p.setSyncError(cut((unknown ? "취소 결과 확인 필요: " : "취소 실패: ") + e.getMessage()));
+            if (p.refundPending()) {
+                p.setRefundTriedAt(LocalDateTime.now());
+                p.setRefundNote(cut(e.getMessage()));
+                p.setRefundHold(unknown ? Boolean.TRUE : null);
+            }
             repo.save(p);
             throw e;
         }
+        log.info("게임 결제 환불 order={} won={} stars={}", p.getOrderNo(), won, stars);
+        return markRefunded(p, won, stars);
+    }
+
+    /**
+     * 돌려줄 금액. 접수해 둔 환불은 접수한 날의 금액을 지킨다 — 이용권은 기다리는 동안 7일이 지나도 줄지 않는다.
+     * 별은 그 사이에 썼을 수 있어 지금 남은 만큼까지만(받지 않은 우편은 늘 전액).
+     */
+    private static int wonOf(GamePayment p, Map<String, Object> q) {
+        int now = (int) q.get("won");
+        Integer asked = p.getRefundRequestedAt() == null ? null : p.getRefundRequestedWon();
+        if (asked == null) {
+            return now;
+        }
+        return p.getOrderNo().startsWith("GP") ? asked : Math.min(asked, now);
+    }
+
+    /** 접수한 환불을 다시 취소해 본다(예약 작업). 이번에 취소됐으면 true. 결과를 모르는 것은 건드리지 않는다. */
+    public boolean retryRefund(Long id) {
+        GamePayment p = find(id);
+        if (!p.refundPending() || p.refundHeld()) {
+            return false;
+        }
+        try {
+            return refund(id).getStatus() == GamePayStatus.REFUNDED;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("게임 환불 다시 취소 안 됨 order={}: {}", p.getOrderNo(), e.getMessage());
+            GamePayment now = find(id);
+            if (now.refundPending()) {
+                now.setRefundTriedAt(LocalDateTime.now());
+                now.setRefundNote(cut(e.getMessage()));
+                repo.save(now);
+            }
+            return false;
+        }
+    }
+
+    /**
+     * 키움페이의 결제 취소 통지(…CANCEL, 주문번호 없이 거래번호만 온다). 상점관리자나 '입금 후 취소'로 취소된 것을 장부에 적는다.
+     * @return 우리 거래를 찾았으면 true
+     */
+    public boolean handleCancelNotify(Map<String, String> params) {
+        String daoutrx = params.get("DAOUTRX");
+        GamePayment p = daoutrx == null || daoutrx.isBlank() ? null : repo.findByDaoutrx(daoutrx).orElse(null);
+        if (p == null) {
+            return false;
+        }
+        if (p.getStatus() != GamePayStatus.PAID || cancelling.contains(p.getId())) {
+            return true; // 이미 적었거나, 지금 우리가 취소하고 있는 것의 통지
+        }
+        int won = parseInt(params.get("AMOUNT"));
+        try {
+            if (won <= 0 || won > p.getAmount()) {
+                throw new IllegalStateException("취소 금액 " + params.get("AMOUNT"));
+            }
+            markRefunded(p, won, (int) refundQuote(p.getId()).get("stars"));
+            log.info("게임 결제 취소 통지 반영 order={} won={}", p.getOrderNo(), won);
+        } catch (RuntimeException e) { // 돈은 돌아갔다 — 다시 취소하지 않게 세우고 사람이 '환불 반영'을 누르게 한다
+            log.error("게임 결제 취소 통지를 반영하지 못함 order={}: {}", p.getOrderNo(), e.getMessage());
+            if (p.getRefundRequestedAt() == null) {
+                p.setRefundRequestedAt(LocalDateTime.now());
+            }
+            p.setRefundHold(Boolean.TRUE);
+            p.setRefundNote(cut("키움페이에서 취소됐다는 통지를 받음. '환불 반영' 필요: " + e.getMessage()));
+            repo.save(p);
+        }
+        return true;
+    }
+
+    private GamePayment markRefunded(GamePayment p, int won, int stars) {
         p.setStatus(GamePayStatus.REFUNDED);
         p.setRefundedAmount(won);
         p.setRefundedStars(stars);
         p.setRefundedAt(LocalDateTime.now());
         repo.save(p);
-        log.info("게임 결제 환불 order={} won={} stars={}", p.getOrderNo(), won, stars);
         return syncRefund(p);
     }
 
@@ -275,22 +361,20 @@ public class GamePayService {
 
     /**
      * 카드 취소는 끝났는데 게임 서버 반영이 안 됐을 때 다시 보낸다(게임 서버가 한 번만 적는다).
-     * 가상계좌 주문은 송금을 마친 관리자가 이걸로 환불을 적는다.
+     * 가상계좌 주문은 송금을 마친 관리자가, 접수해 둔 환불은 상점관리자에서 취소를 마친 관리자가 이걸로 환불을 적는다.
      */
     public GamePayment resyncRefund(Long id) {
         GamePayment p = find(id);
-        if (p.getStatus() == GamePayStatus.PAID && Method.VACCOUNT.name().equals(p.getPayMethod())) {
+        if (p.refundPending() || p.getStatus() == GamePayStatus.PAID && Method.VACCOUNT.name().equals(p.getPayMethod())) {
+            if (cancelling.contains(id)) {
+                throw new IllegalStateException("지금 취소를 처리하고 있습니다. 잠시 뒤에 다시 눌러 주세요.");
+            }
             Map<String, Object> q = refundQuote(id);
-            int won = (int) q.get("won");
+            int won = wonOf(p, q);
             if (won <= 0) {
                 throw new IllegalArgumentException(String.valueOf(q.get("reason")));
             }
-            p.setStatus(GamePayStatus.REFUNDED);
-            p.setRefundedAmount(won);
-            p.setRefundedStars((int) q.get("stars"));
-            p.setRefundedAt(LocalDateTime.now());
-            repo.save(p);
-            return syncRefund(p);
+            return markRefunded(p, won, (int) q.get("stars"));
         }
         if (p.getStatus() != GamePayStatus.REFUNDED) {
             throw new IllegalArgumentException("환불한 주문이 아닙니다.");

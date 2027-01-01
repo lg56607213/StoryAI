@@ -105,6 +105,17 @@ public class CoinPayController {
         }
     }
 
+    /** 상점관리자에서 직접 취소한 접수 건을 장부에 적는다. */
+    @PostMapping("/api/admin/coin-payments/{id}/refund-sync")
+    public Map<String, Object> refundSync(@PathVariable Long id, Authentication auth) {
+        adminGuard.require(auth);
+        try {
+            return view(service.markRefunded(id));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
     public static Map<String, Object> view(CoinPayment p) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", p.getId());
@@ -118,7 +129,8 @@ public class CoinPayController {
         m.put("refundedAt", p.getRefundedAt() == null ? null : p.getRefundedAt().format(DT));
         m.put("method", p.getPayMethod());
         m.put("cardName", p.getCardName());
-        m.put("note", p.getFailReason());
+        m.put("refundRequestedAt", p.refundPending() ? p.getRefundRequestedAt().format(DT) : null);
+        m.put("note", p.refundPending() ? p.getRefundNote() : p.getFailReason());
         return m;
     }
 }

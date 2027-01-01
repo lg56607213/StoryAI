@@ -73,9 +73,29 @@ public class CoinPayment {
 
     private LocalDateTime refundedAt;
 
+    /** 환불을 접수한 때. 취소가능 금액이 모자라 바로 취소하지 못했고, 서버가 나중에 다시 취소한다(RefundRetryJob). */
+    private LocalDateTime refundRequestedAt;
+    /** 마지막으로 다시 취소해 본 때와 그 결과 사유. */
+    private LocalDateTime refundTriedAt;
+    @Column(length = 300)
+    private String refundNote;
+    /** 취소 결과를 알 수 없어 자동으로 다시 취소하지 않는다(사람이 상점관리자에서 확인). */
+    private Boolean refundHold;
+    /** 담당자에게 마지막으로 메일을 보낸 때. */
+    private LocalDateTime refundMailedAt;
+
     @Column(length = 300)
     private String failReason;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
+
+    /** 환불을 접수했고 아직 취소되지 않았는지. */
+    public boolean refundPending() {
+        return refundRequestedAt != null && status == CoinPayStatus.PAID;
+    }
+
+    public boolean refundHeld() {
+        return Boolean.TRUE.equals(refundHold);
+    }
 }

@@ -149,6 +149,9 @@ public class PaymentService {
         if ("VACCOUNTCANCEL".equals(payMethod)) {
             return handleVaccountCancel(params);
         }
+        if (payMethod.endsWith("CANCEL")) { // 결제 취소 통지: 승인으로 다루면 안 된다
+            return handleCancelNotify(params);
+        }
         if (orderNo == null || orderNo.isBlank()) {
             log.warn("결제 통지에 ORDERNO 없음: {}", params.keySet());
             return false;
@@ -213,6 +216,18 @@ public class PaymentService {
     }
 
     /** 가상계좌 은행 측 취소(드묾). 거래번호로 찾아 취소로 적는다. 주문번호는 올 수도, 안 올 수도 있다. */
+    private boolean handleCancelNotify(Map<String, String> params) {
+        if (gamePayService.handleCancelNotify(params) || coinPayService.handleCancelNotify(params)) {
+            return true;
+        }
+        String daoutrx = params.get("DAOUTRX");
+        boolean book = daoutrx != null && !daoutrx.isBlank() && paymentRepository.findByDaoutrx(daoutrx).isPresent();
+        // 책 주문은 제작이 시작됐을 수 있어 자동으로 바꾸지 않는다
+        log.warn("결제 취소 통지 daoutrx={} amount={} — {}", daoutrx, params.get("AMOUNT"),
+                book ? "책 주문, 관리자 확인 필요" : "모르는 거래");
+        return book;
+    }
+
     private boolean handleVaccountCancel(Map<String, String> params) {
         String daoutrx = params.get("DAOUTRX");
         String orderNo = params.get("ORDERNO");

@@ -9,6 +9,7 @@ import com.storyai.backend.domain.gamepay.GamePaymentRepository;
 import com.storyai.backend.payment.KiwoomCancelUnknownException;
 import com.storyai.backend.payment.KiwoomLink;
 import com.storyai.backend.payment.KiwoomPayClient;
+import com.storyai.backend.payment.KiwoomShortBalanceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
@@ -65,6 +66,8 @@ class GamePayServiceTest {
         });
         when(repo.findByOrderNo(anyString())).thenAnswer(inv ->
                 rows.values().stream().filter(p -> p.getOrderNo().equals(inv.getArgument(0))).findFirst());
+        when(repo.findByDaoutrx(anyString())).thenAnswer(inv ->
+                rows.values().stream().filter(p -> inv.getArgument(0).equals(p.getDaoutrx())).findFirst());
         when(repo.findById(anyLong())).thenAnswer(inv -> Optional.ofNullable(rows.get((Long) inv.getArgument(0))));
         service = new GamePayService(kiwoom, repo, game);
     }
@@ -266,6 +269,96 @@ class GamePayServiceTest {
         assertThat(web.withdraw("Bearer t", req).getStatusCode().value()).isEqualTo(502); // 게임 서버가 우편을 잠근 채 둔다
         assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.PAID);
         assertThat(rows.get(1L).getSyncError()).startsWith("취소 결과 확인 필요");
+    }
+
+    private void shortBalance() {
+        doThrow(new KiwoomShortBalanceException("[9029] 부족")).when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
+    }
+
+    @Test
+    void shortBalanceIsAcceptedThenCancelledLater() {
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
+        when(game.refundQuote(ORDER)).thenReturn(quote(1100, 100));
+        when(game.tokenMatches("t")).thenReturn(true);
+        shortBalance();
+        var res = new GamePayController(service, repo, game, null).withdraw("Bearer t", new GamePayController.WithdrawRequest(ORDER));
+        assertThat(res.getStatusCode().value()).isEqualTo(202);             // 접수 — 게임 서버는 우편을 잠근 채 둔다
+        assertThat(res.getBody().get("status")).isEqualTo("PAID");
+        assertThat(res.getBody().get("refundRequestedAt")).isNotNull();
+        GamePayment p = rows.get(1L);
+        var asked = p.getRefundRequestedAt();
+        assertThat(service.retryRefund(1L)).isFalse();
+        assertThat(p.getRefundRequestedAt()).isEqualTo(asked);              // 접수한 때는 그대로
+
+        org.mockito.Mockito.doNothing().when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
+        assertThat(service.retryRefund(1L)).isTrue();
+        assertThat(p.getStatus()).isEqualTo(GamePayStatus.REFUNDED);
+        verify(game, times(1)).refund(ORDER, 1100, 100);
+        assertThat(service.retryRefund(1L)).isFalse();                      // 끝난 것은 다시 보내지 않는다
+        verify(kiwoom, times(3)).cancel(anyString(), anyString(), anyInt(), anyString());
+    }
+
+    @Test
+    void unknownResultStopsAutomaticRetry() {
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
+        when(game.refundQuote(ORDER)).thenReturn(quote(1100, 100));
+        shortBalance();
+        service.refund(1L);
+        doThrow(new KiwoomCancelUnknownException("답 없음", null)).when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
+        assertThat(service.retryRefund(1L)).isFalse();
+        assertThat(rows.get(1L).refundHeld()).isTrue();
+        service.retryRefund(1L);
+        verify(kiwoom, times(2)).cancel(anyString(), anyString(), anyInt(), anyString());
+        service.resyncRefund(1L);                                           // 상점관리자에서 확인한 뒤 '환불 반영'
+        assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.REFUNDED);
+        verify(game).refund(ORDER, 1100, 100);
+    }
+
+    @Test
+    void waitingRefundKeepsThePassAmountButNotSpentStars() {
+        String pass = "GP12-abc123ff";
+        service.prepare(pass, "kid_parent", "pass1m", 9900, "M", null);
+        service.handleNotify(notice(pass, 9900));
+        when(game.refundQuote(pass)).thenReturn(quote(9900, 0));
+        shortBalance();
+        service.refund(1L);
+        when(game.refundQuote(pass)).thenReturn(quote(0, 0));               // 기다리는 동안 7일이 지났다
+        org.mockito.Mockito.doNothing().when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
+        assertThat(service.retryRefund(1L)).isTrue();
+        assertThat(rows.get(1L).getRefundedAmount()).isEqualTo(9900);
+
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(Map.of("ORDERNO", ORDER, "AMOUNT", "1100", "DAOUTRX", "TRX2"));
+        when(game.refundQuote(ORDER)).thenReturn(quote(1100, 100));
+        shortBalance();
+        service.refund(2L);
+        when(game.refundQuote(ORDER)).thenReturn(quote(440, 40));           // 기다리는 동안 60개를 썼다
+        org.mockito.Mockito.doNothing().when(kiwoom).cancel(anyString(), anyString(), anyInt(), anyString());
+        service.retryRefund(2L);
+        verify(kiwoom).cancel("CARD", "TRX2", 440, "고객 환불");
+    }
+
+    @Test
+    void cancelNoticeWritesTheLedgerOnce() {
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
+        when(game.refundQuote(ORDER)).thenReturn(quote(1100, 100));
+        Map<String, String> n = Map.of("PAYMETHOD", "KAKAOCANCEL", "DAOUTRX", "TRX1", "AMOUNT", "1100");
+        assertThat(service.handleCancelNotify(Map.of("DAOUTRX", "OTHER", "AMOUNT", "1100"))).isFalse();
+        assertThat(service.handleCancelNotify(n)).isTrue();
+        assertThat(service.handleCancelNotify(n)).isTrue();
+        assertThat(rows.get(1L).getStatus()).isEqualTo(GamePayStatus.REFUNDED);
+        verify(game, times(1)).refund(ORDER, 1100, 100);
+        verify(kiwoom, never()).cancel(anyString(), anyString(), anyInt(), anyString());
+    }
+
+    @Test
+    void ledgerOnlyRefundNeedsAnAcceptedRequest() {
+        service.prepare(ORDER, "kid_parent", "stars100", 1100, "M", null);
+        service.handleNotify(notice(ORDER, 1100));
+        assertThatThrownBy(() -> service.resyncRefund(1L)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

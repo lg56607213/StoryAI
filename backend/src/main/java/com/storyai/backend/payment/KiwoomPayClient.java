@@ -317,8 +317,9 @@ public class KiwoomPayClient {
                     + trxId + " 를 확인해 주세요." + detail, null);
         }
         if (!"0000".equals(code)) {
-            throw new IllegalStateException("키움페이 취소 실패 [" + code + "] "
-                    + res.path("ERRORMESSAGE").asText("") + detail);
+            String why = "키움페이 취소 실패 [" + code + "] " + res.path("ERRORMESSAGE").asText("") + detail;
+            throw KiwoomShortBalanceException.CODE.equals(code)
+                    ? new KiwoomShortBalanceException(why) : new IllegalStateException(why);
         }
     }
 
@@ -369,7 +370,7 @@ public class KiwoomPayClient {
                 req.header("TOKEN", token[0]);
             }
             HttpResponse<byte[]> res = http.send(req.build(), HttpResponse.BodyHandlers.ofByteArray());
-            String text = new String(res.body(), charset);
+            String text = decode(res.body(), charset);
             if (res.statusCode() != 200) {
                 throw new IllegalStateException("키움페이 HTTP " + res.statusCode() + ": " + snippet(text));
             }
@@ -378,6 +379,15 @@ public class KiwoomPayClient {
             throw e;
         } catch (Exception e) {
             throw new IllegalStateException("키움페이 호출 오류: " + e.getMessage(), e);
+        }
+    }
+
+    /** 키움페이는 EUC-KR 로 물어도 UTF-8 로 답할 때가 있다. UTF-8 로 바르게 읽히면 그대로, 아니면 물어본 글자표로 읽는다. */
+    private static String decode(byte[] body, Charset charset) {
+        try {
+            return java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(body)).toString();
+        } catch (java.nio.charset.CharacterCodingException e) {
+            return new String(body, charset);
         }
     }
 

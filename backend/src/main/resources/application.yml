@@ -86,6 +86,7 @@ storyai:
   #   provider=none: 결제 없이 바로 생성(내부 E2E 테스트용). Railway에서 PAYMENT_PROVIDER=none으로 전환 가능.
   payment:
     provider: ${PAYMENT_PROVIDER:kiwoom}   # none | kiwoom
+    refund-mail: ${REFUND_MAIL:${COIN_REFUND_MAIL:jdgp@jdgp.co.kr}}   # 자동으로 취소하지 못한 환불을 모아 받을 담당자 메일
     kiwoom:
       cpid: ${KIWOOM_CPID:}
       # 결제창 주소. 테스트 ssltest.kiwoompay.co.kr → 운영은 "test"를 뺀 https://ssl.kiwoompay.co.kr
