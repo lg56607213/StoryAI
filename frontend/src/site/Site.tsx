@@ -252,7 +252,6 @@ function SiteFooter() {
           {LEGAL_PAGES.map((p) => (
             <Link key={p.to} to={p.to}>{p.doc === 'privacy' ? <b>{p.title}</b> : p.title}</Link>
           ))}
-          <Link to="/book">동화책 주문 조회</Link>
           <a href={PLAY_URL}>게임으로 접속하기</a>
         </div>
         <div className="site-footer-biz">
