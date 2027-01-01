@@ -154,11 +154,11 @@
     { id: 'mill', name: '풍차 방앗간', icon: '🌬️', art: 'bld_windmill', lv: 4, cost: 260, up: 300, in: { wheat: 3 }, out: 'flour', n: 2, cap: [2, 4], say: '밀을 맡기면 바람의 힘으로 밀가루를 빻아요.' },
     { id: 'depot', name: '마을 운송', icon: '🚚', art: 'bld_depot', lv: 4, cost: 300, up: 350, ship: 1, cap: [6, 12], say: '창고에 있는 것을 맡기면 이웃 마을에 실어다 팔아 줘요. 다음 날 별이 와요.' },
   ];
-  const GOODS = [{ id: 'flour', name: '밀가루', icon: '🌾', art: 'item_flour', price: 12 }]; // 마을기업이 만드는 새 물건
+  const GOODS = [{ id: 'flour', name: '밀가루', icon: '🌾', art: 'item_flour', price: 8 }]; // 마을기업이 만드는 새 물건
   // ── 납품 계약: 한 주에 하나, 정한 개수를 채워 가져가면 약속한 값을 받는다(못 채워도 벌이 없다) ──
   const CONTRACTS = [
-    { item: 'carrot', n: 6, pay: 54, who: '이웃 마을 식당' }, { item: 'wheat', n: 8, pay: 60, who: '이웃 마을 빵집' }, { item: 'potato', n: 5, pay: 52, who: '마을 학교 급식실' },
-    { item: 'egg', n: 6, pay: 45, who: '이웃 마을 빵집' }, { item: 'tomato', n: 6, pay: 80, who: '이웃 마을 식당' }, { item: 'berry', n: 8, pay: 140, who: '잔치 준비 모임' }, { item: 'milk', n: 6, pay: 45, who: '마을 학교 급식실' },
+    { item: 'carrot', n: 6, pay: 36, who: '이웃 마을 식당' }, { item: 'wheat', n: 8, pay: 36, who: '이웃 마을 빵집' }, { item: 'potato', n: 5, pay: 30, who: '마을 학교 급식실' },
+    { item: 'egg', n: 6, pay: 45, who: '이웃 마을 빵집' }, { item: 'tomato', n: 6, pay: 45, who: '이웃 마을 식당' }, { item: 'berry', n: 8, pay: 60, who: '잔치 준비 모임' }, { item: 'milk', n: 6, pay: 45, who: '마을 학교 급식실' },
   ];
 
   // ── 모으기: 새 곳에서 날마다 몇 가지가 나타난다. 다가가서 잡으면 도감(박물관)에 실린다 ──

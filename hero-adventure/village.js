@@ -909,13 +909,31 @@
       W().walkTo(id, true);
     });
   }
+  /** 2027-01-01 에 물건값을 내렸다. 그 전부터 놀던 아이에게 갖고 있던 것의 값 차이를 한 번만 별로 돌려준다(돌려준 별 수).
+      바구니 · 창고 · 내 가게에 진열한 것은 파는 값 차이, 심어 둔 밭은 씨앗값 차이, 꿀벌은 데려온 값 차이. town.pv 가 있으면 이미 본 것이다 */
+  function priceGift() {
+    const t = T(), O = window.VillageData.PRICE_OLD;
+    if (t.pv) return 0;
+    t.pv = 1;
+    if (!t.seen) { api.persist(); return 0; } // 처음 온 아이
+    const st = (t.shop.stall && t.shop.stall.stock) || {}, pan = (t.ck && t.ck.pantry) || {};
+    let n = t.animals.bee ? O.bee : 0;
+    Object.entries(O.sell).forEach(([id, was]) => { n += Math.max(0, was - item(id).price) * ((t.bag[id] || 0) + (t.carry[id] || 0) + ((st[id] || {}).n || 0)); });
+    Object.entries(O.fish).forEach(([id, d]) => { n += d * (pan[id] || 0); });
+    t.plots.forEach((p) => { if (p && O.seed[p.c]) n += Math.max(0, O.seed[p.c] - crop(p.c).seed); });
+    if (n) addCoins(n);
+    api.persist(); hud();
+    return n;
+  }
   // 걸어 다니는 마을(농장)을 연다
   function drawHome() {
     const t = T();
     if (!curArea) loadArea(area); else refreshWorld();
     W().active(true);
     chips();
-    if (!t.seen) { t.seen = 1; t.seenW = 1; t.pg.told = 1; api.persist(); later(600, () => tell(FIRST_HI, NPCS.gran.name)); }
+    const pg = priceGift();
+    if (pg) later(600, () => tell(['마을 물건값이 새로 바뀌었어요.', `갖고 있던 것의 값이 내려간 만큼 별 ${pg}개를 돌려줄게요.`], NPCS.gran.name));
+    else if (!t.seen) { t.seen = 1; t.seenW = 1; t.pg.told = 1; api.persist(); later(600, () => tell(FIRST_HI, NPCS.gran.name)); }
     else if (!t.seenW) { t.seenW = 1; api.persist(); later(600, () => tell(['마을이 넓어졌어요! 이제 친구가 직접 걸어 다녀요.', '화면을 누르면 그곳으로 걸어가요.', '농장에 가면 밭을 갈고, 씨앗을 심고, 물을 줄 수 있어요.'])); }
     else if (!t.pg.told && area === 'village') { t.pg.told = 1; api.persist(); later(600, () => tell(PGM.SAYP.newPg)); }
     else if (rainToday() && t.rainSaid !== today()) { t.rainSaid = today(); later(600, () => tell(['오늘은 비가 와요. 밭에는 하늘이 물을 주고 있어요.', SAY.umbHint])); }
@@ -930,13 +948,13 @@
     S().sfx('tap');
     const pouch = (id) => (window.VMart ? window.VMart.seedN(id) : 0); // 마트에서 산 씨앗 봉지(mart.js): 있으면 별 대신 쓴다
     const cards = CROPS.map((c) => {
-      const gift = free && c.seed === CHEAPEST, bag = pouch(c.id), can = gift || bag || coins() >= c.seed;
+      const gift = free && c.id === 'carrot', bag = pouch(c.id), can = gift || bag || coins() >= c.seed;
       return `<button class="vl-seed${can ? '' : ' off'}" data-seed="${c.id}"><i>${ipic(c)}</i><b>${c.name}</b><small>${c.days}밤 · ${c.n}개</small><em>${gift ? '선물이에요!' : bag ? `🌱 주머니 ${bag}개` : `⭐ ${c.seed}`}</em></button>`;
     }).join('');
     overlay(`<h2>어떤 씨앗을 심을까요?</h2>${free ? '<p class="vl-sub">별이 없어도 괜찮아요. 당근 씨앗을 선물로 줄게요.</p>' : ''}<div class="vl-seeds">${cards}</div>`, (e) => {
       const b = e.target.closest('[data-seed]');
       if (!b) return;
-      const c = crop(b.dataset.seed), gift = free && c.seed === CHEAPEST, bag = !gift && pouch(c.id) > 0;
+      const c = crop(b.dataset.seed), gift = free && c.id === 'carrot', bag = !gift && pouch(c.id) > 0;
       if (!gift && !bag && coins() < c.seed) { S().sfx('nope'); FX().shake(b); return say(`별이 ${c.seed - coins()}개 더 있어야 해요. 거둔 것을 시장에 팔면 별이 생겨요.`); }
       S().sfx('good');
       // 배우는 단계: 그 작물의 이름을 글자로 고른다 (건너뛸 수 없다)
@@ -1120,7 +1138,8 @@
   // ── 맡기기(정기 예금): 맡길 때 1일·3일·5일을 고르고, 오래 맡길수록 이자율이 높다(총 이자 5% · 10% · 15%, 만기에 한 번 붙는다).
   //    만기가 지나도 이자가 더 쌓이지 않는다 — 날짜가 되면 찾아가야 한다(늦게 찾아도 이자는 그대로). 만기 전에 찾으면 맡긴 별만 돌려받는다.
   //    맡기는 별은 아이가 모은 별(충전 별은 못 맡긴다)이고, 찾은 별(원금+이자)은 저금통(saved)에 들어가 목표 짓기에 쓸 수 있다.
-  const TERMS = [{ d: 1, r: 0.05 }, { d: 3, r: 0.10 }, { d: 5, r: 0.15 }], DEP_MAX = 5;
+  const TERMS = [{ d: 1, r: 0.05 }, { d: 3, r: 0.10 }, { d: 5, r: 0.15 }], DEP_MAX = 5, DEP_SUM = 200; // DEP_SUM: 맡긴 별을 모두 더해 이만큼까지(이자가 끝없이 불어나지 않게). 이미 더 맡긴 것은 그대로 이자를 준다
+  const depLeft = () => Math.max(0, DEP_SUM - deps().reduce((a, p) => a + p.n, 0));
   const deps = () => { const b = T().bank; if (!Array.isArray(b.deps)) b.deps = []; return b.deps; };
   const depInt = (p) => Math.ceil(p.n * p.r);
   const isDue = (p) => Date.now() >= p.due;
@@ -1128,7 +1147,8 @@
   let depDays = 1;
   function deposit(n, days) {
     const t = T(), term = TERMS.find((x) => x.d === days);
-    n = Math.min(n, mine());
+    if (!depLeft()) { S().sfx('nope'); return say(`맡기기는 모두 더해 별 ${DEP_SUM}개까지예요. 맡긴 것을 찾으면 또 맡길 수 있어요.`); }
+    n = Math.min(n, mine(), depLeft());
     if (!term || n <= 0) return;
     if (deps().length >= DEP_MAX) { S().sfx('nope'); return say(`맡긴 것이 ${DEP_MAX}개나 있어요. 날짜가 된 것을 먼저 찾아요.`); }
     api.save().stars -= n;
@@ -1159,9 +1179,9 @@
     const full = g && saved >= g.cost;
     const sel = TERMS.some((x) => x.d === depDays) ? depDays : 1;
     const depRows = deps().map((p, i) => `<div class="vl-dep-row${isDue(p) ? ' due' : ''}"><span>⭐ ${p.n} · ${p.d}일 · 이자 ⭐ ${depInt(p)}</span>${isDue(p) ? `<button class="big-btn small go" data-collect="${i}">찾기 ⭐ ${p.n + depInt(p)}</button>` : `<em>${dueIn(p)} 뒤</em><button class="big-btn small ghost" data-collect="${i}">지금 찾기 (이자 없음)</button>`}</div>`).join('');
-    const depHtml = `<div class="vl-pig vl-dep"><div class="vl-pig-top"><span class="vl-pig-pic">🏦</span><div class="vl-pig-txt"><b>맡기기 — 날짜를 정해 맡기면 이자가 붙어요</b><em>1일 5% · 3일 10% · 5일 15%. 날짜가 되면 찾아가요. 늦게 찾아도 이자는 그대로이고, 날짜 전에 찾으면 이자가 없어요.${t.bank.intTotal ? ` 지금까지 받은 이자 ⭐ ${t.bank.intTotal}` : ''}</em></div></div>
+    const depHtml = `<div class="vl-pig vl-dep"><div class="vl-pig-top"><span class="vl-pig-pic">🏦</span><div class="vl-pig-txt"><b>맡기기 — 날짜를 정해 맡기면 이자가 붙어요</b><em>1일 5% · 3일 10% · 5일 15%. 모두 더해 별 ${DEP_SUM}개까지 맡겨요. 날짜가 되면 찾아가요. 늦게 찾아도 이자는 그대로이고, 날짜 전에 찾으면 이자가 없어요.${t.bank.intTotal ? ` 지금까지 받은 이자 ⭐ ${t.bank.intTotal}` : ''}</em></div></div>
       <div class="vl-io"><div><small>며칠 맡길까요?</small><div class="vl-amts" data-terms>${TERMS.map((x) => `<button class="vl-amt${x.d === sel ? ' on' : ''}" data-days="${x.d}">${x.d}일 · ${Math.round(x.r * 100)}%</button>`).join('')}</div></div>
-        <div><small>얼마를 맡길까요? (모은 별 ${c})</small><div class="vl-amts" data-io="dep">${amt([10, 50, 100], c) || '<span class="vl-none">맡길 별이 없어요</span>'}</div></div></div>
+        <div><small>얼마를 맡길까요? (모은 별 ${c} · ${depLeft()}개 더 맡길 수 있어요)</small><div class="vl-amts" data-io="dep">${amt([10, 50, 100], Math.min(c, depLeft())) || `<span class="vl-none">${c ? '맡긴 것을 찾으면 또 맡길 수 있어요' : '맡길 별이 없어요'}</span>`}</div></div></div>
       ${depRows ? `<div class="vl-dep-list">${depRows}</div>` : ''}</div>`;
     body().innerHTML = `${banner('bank', '갖고 싶은 것을 정하고 조금씩 모아요. 넣고 빼는 것은 언제든 괜찮아요. 날짜를 정해 맡기면 이자가 붙어요.')}
       <div class="vl-goals">${goals}</div>

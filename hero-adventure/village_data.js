@@ -44,39 +44,45 @@
 
   // ── 농장 작물: 씨앗값 · 자라는 날 · 거두는 개수 · 한 개 값 ──
   const CROPS = [
-    { id: 'carrot', name: '당근', icon: '🥕', art: 'item_carrot', seed: 10, days: 1, n: 3, price: 6 },
-    { id: 'wheat', name: '밀', icon: '🌾', art: 'item_wheat', seed: 12, days: 1, n: 4, price: 5 },
-    { id: 'potato', name: '감자', icon: '🥔', art: 'item_potato', seed: 20, days: 2, n: 5, price: 7 },
-    { id: 'tomato', name: '토마토', icon: '🍅', art: 'item_tomato', seed: 30, days: 3, n: 6, price: 9 },
-    { id: 'berry', name: '딸기', icon: '🍓', art: 'item_berry', seed: 50, days: 3, n: 8, price: 12 },
-    { id: 'apple', name: '사과', icon: '🍎', art: 'item_apple', seed: 80, days: 5, n: 10, price: 15 },
+    { id: 'carrot', name: '당근', icon: '🥕', art: 'item_carrot', seed: 4, days: 1, n: 3, price: 4 },
+    { id: 'wheat', name: '밀', icon: '🌾', art: 'item_wheat', seed: 4, days: 1, n: 4, price: 3 },
+    { id: 'potato', name: '감자', icon: '🥔', art: 'item_potato', seed: 6, days: 2, n: 5, price: 4 },
+    { id: 'tomato', name: '토마토', icon: '🍅', art: 'item_tomato', seed: 9, days: 3, n: 6, price: 5 },
+    { id: 'berry', name: '딸기', icon: '🍓', art: 'item_berry', seed: 12, days: 3, n: 8, price: 5 },
+    { id: 'apple', name: '사과', icon: '🍎', art: 'item_apple', seed: 18, days: 5, n: 10, price: 6 },
   ];
   // ── 목장 동물: 데려오는 값 · 날마다 주는 것(gives) · 열리는 마을 등급(lv) ──
   const ANIMALS = [
     { id: 'chicken', name: '닭', icon: '🐔', art: 'ani_chicken', cost: 0, gives: 'egg', per: 2, lv: 2, say: '꼬꼬댁! 닭이 달걀을 낳았어요.' },
     { id: 'cow', name: '소', icon: '🐄', art: 'ani_cow', cost: 120, gives: 'milk', per: 2, lv: 2, say: '음매! 소가 우유를 주었어요.' },
     { id: 'sheep', name: '양', icon: '🐑', art: 'ani_sheep', cost: 150, gives: 'wool', per: 1, lv: 3, say: '매애! 양이 포근한 털을 주었어요.' },
-    { id: 'bee', name: '꿀벌', icon: '🐝', art: 'ani_bee', cost: 180, gives: 'honey', per: 1, lv: 4, say: '붕붕! 꿀벌이 달콤한 꿀을 모았어요.' },
+    { id: 'bee', name: '꿀벌', icon: '🐝', art: 'ani_bee', cost: 90, gives: 'honey', per: 1, lv: 4, say: '붕붕! 꿀벌이 달콤한 꿀을 모았어요.' },
   ];
   // 동물이 주는 것
   const PRODUCTS = [
     { id: 'egg', name: '달걀', icon: '🥚', art: 'item_egg', price: 5 },
     { id: 'milk', name: '우유', icon: '🥛', art: 'item_milk', price: 5 },
     { id: 'wool', name: '양털', icon: '🧶', art: 'item_wool', price: 12 },
-    { id: 'honey', name: '꿀', icon: '🍯', art: 'item_honey', price: 14 },
+    { id: 'honey', name: '꿀', icon: '🍯', art: 'item_honey', price: 7 },
   ];
   // ── 공방에서 만드는 것: 재료(need) → 물건. 재료값보다 비싸게 팔린다(만들면 값이 오른다) ──
   const RECIPES = [
-    { id: 'bread', name: '빵', icon: '🍞', art: 'item_bread', price: 35, need: { wheat: 2, egg: 1, milk: 1 }, lv: 3, steps: [['🌾', '밀을 빻아요'], ['🥣', '반죽해요'], ['🔥', '구워요']] },
-    { id: 'jam', name: '딸기잼', icon: '🍓', art: 'item_jam', price: 38, need: { berry: 2 }, lv: 3, steps: [['🍓', '딸기를 씻어요'], ['🍲', '보글보글 끓여요'], ['🫙', '병에 담아요']] },
-    { id: 'juice', name: '사과주스', icon: '🧃', art: 'item_juice', price: 44, need: { apple: 2 }, lv: 3, steps: [['🍎', '사과를 씻어요'], ['🌀', '갈아요'], ['🧃', '병에 담아요']] },
-    { id: 'cloth', name: '옷감', icon: '🧵', art: 'item_cloth', price: 38, need: { wool: 2 }, lv: 3, steps: [['🧶', '양털을 빗어요'], ['🧵', '실을 뽑아요'], ['🪡', '옷감을 짜요']] },
+    { id: 'bread', name: '빵', icon: '🍞', art: 'item_bread', price: 24, need: { wheat: 2, egg: 1, milk: 1 }, lv: 3, steps: [['🌾', '밀을 빻아요'], ['🥣', '반죽해요'], ['🔥', '구워요']] },
+    { id: 'jam', name: '딸기잼', icon: '🍓', art: 'item_jam', price: 18, need: { berry: 2 }, lv: 3, steps: [['🍓', '딸기를 씻어요'], ['🍲', '보글보글 끓여요'], ['🫙', '병에 담아요']] },
+    { id: 'juice', name: '사과주스', icon: '🧃', art: 'item_juice', price: 20, need: { apple: 2 }, lv: 3, steps: [['🍎', '사과를 씻어요'], ['🌀', '갈아요'], ['🧃', '병에 담아요']] },
+    { id: 'cloth', name: '옷감', icon: '🧵', art: 'item_cloth', price: 32, need: { wool: 2 }, lv: 3, steps: [['🧶', '양털을 빗어요'], ['🧵', '실을 뽑아요'], ['🪡', '옷감을 짜요']] },
     // 숲길에서 주운 것으로 만드는 것(forest.js 의 열매)
-    { id: 'bampang', name: '밤빵', icon: '🌰', art: 'item_bampang', price: 30, need: { wheat: 2, nu_bam: 2 }, lv: 3, steps: [['🌰', '밤 껍질을 벗겨요'], ['🥣', '반죽에 밤을 넣어요'], ['🔥', '노릇하게 구워요']] },
-    { id: 'sanjam', name: '산딸기잼', icon: '🍓', art: 'item_sanjam', price: 26, need: { nu_sanddalgi: 4 }, lv: 3, steps: [['🍓', '산딸기를 씻어요'], ['🍲', '보글보글 졸여요'], ['🫙', '병에 담아요']] },
-    { id: 'muk', name: '도토리묵', icon: '🟫', art: 'item_muk', price: 24, need: { nu_dotori: 4 }, lv: 3, steps: [['🌰', '도토리를 빻아요'], ['🍲', '저으며 끓여요'], ['🧊', '식혀서 굳혀요']] },
+    { id: 'bampang', name: '밤빵', icon: '🌰', art: 'item_bampang', price: 22, need: { wheat: 2, nu_bam: 2 }, lv: 3, steps: [['🌰', '밤 껍질을 벗겨요'], ['🥣', '반죽에 밤을 넣어요'], ['🔥', '노릇하게 구워요']] },
+    { id: 'sanjam', name: '산딸기잼', icon: '🍓', art: 'item_sanjam', price: 20, need: { nu_sanddalgi: 4 }, lv: 3, steps: [['🍓', '산딸기를 씻어요'], ['🍲', '보글보글 졸여요'], ['🫙', '병에 담아요']] },
+    { id: 'muk', name: '도토리묵', icon: '🟫', art: 'item_muk', price: 16, need: { nu_dotori: 4 }, lv: 3, steps: [['🌰', '도토리를 빻아요'], ['🍲', '저으며 끓여요'], ['🧊', '식혀서 굳혀요']] },
   ];
 
+  // ── 2027-01-01 가격 고치기 전 값 — 그때 갖고 있던 것의 값 차이를 한 번 돌려줄 때만 쓴다(village.js priceGift). 새 값을 바꿔도 여기는 고치지 않는다 ──
+  const PRICE_OLD = {
+    sell: { carrot: 6, wheat: 5, potato: 7, tomato: 9, berry: 12, apple: 15, honey: 14, bread: 35, jam: 38, juice: 44, cloth: 38, bampang: 30, sanjam: 26, muk: 24, flour: 12 },
+    seed: { carrot: 10, wheat: 12, potato: 20, tomato: 30, berry: 50, apple: 80 },
+    fish: { f_mikku: 2 }, bee: 90, // 미꾸라지 7 → 5, 꿀벌 180 → 90 은 차이만 적는다
+  };
   // ── 저금 목표 — 다 모으면 마을에 지어진다 ──
   const GOALS = [
     { id: 'garden', name: '꽃 정원', icon: '🌷', cost: 500 },
@@ -171,7 +177,7 @@
     R('ec1', 'eco', 'owl', '비가 오는 날이에요. 지금 꼭 필요한 것은 무엇일까요?', [C('비가 와요. 꼭 필요한 것은 무엇일까요?', [['☂️', '우산'], ['🧸', '장난감']], '우산은 비를 막아 주니까 꼭 필요한 것이에요. 장난감은 갖고 싶은 것이에요.')]),
     R('ec2', 'eco', 'trader', '똑같은 사과를 두 가게에서 팔아요. 어디에서 사면 좋을지 알려 줄래요?', [C('똑같은 사과예요. 어느 가게에서 살까요?', [['⭐ 5', '별 다섯 개 가게'], ['⭐ 8', '별 여덟 개 가게']], '똑같은 것이라면 값이 싼 곳에서 사면 별이 남아요.')], 1),
     R('ec3', 'eco', 'owl', '토리가 놀이터를 짓고 싶대요. 별이 생기면 어떻게 하면 좋을까요?', [C('놀이터를 짓고 싶어요. 별이 생기면 어떻게 할까요?', [['🐷', '조금씩 모아요'], ['🍬', '오늘 다 써요']], '갖고 싶은 것이 있을 때는 조금씩 모으면 가질 수 있어요.')]),
-    R('ec4', 'eco', 'farmer', '씨앗을 별 열 개에 사서 당근을 별 열여덟 개에 팔았어요. 얼마가 남았을까요?', [Q('별 열여덟 개에서 별 열 개를 빼면 별 몇 개일까요?', 8, '⭐ 18 ➖ ⭐ 10')], 3),
+    R('ec4', 'eco', 'farmer', '씨앗을 별 네 개에 사서 당근을 별 열두 개에 팔았어요. 얼마가 남았을까요?', [Q('별 열두 개에서 별 네 개를 빼면 별 몇 개일까요?', 8, '⭐ 12 ➖ ⭐ 4')], 3),
     R('ec5', 'eco', 'baker', '밀로 빵을 만들면 값이 어떻게 될까요? 친구 생각을 듣고 싶어요.', [C('밀로 빵을 만들면 값이 어떻게 될까요?', [['⬆️', '더 비싸져요'], ['⬇️', '더 싸져요']], '정성을 들여 만들면 더 값진 것이 돼요.')], 2),
     R('ec6', 'eco', 'trader', '오늘은 딸기가 마을에 아주 많이 나왔어요. 값은 어떻게 될까요?', [C('딸기가 아주 많이 나왔어요. 값은 어떻게 될까요?', [['⬇️', '내려가요'], ['⬆️', '올라가요']], '물건이 많아지면 값이 내려가요.')], 2),
     R('ec7', 'eco', 'gran', '손자가 장난감을 사고 싶은데 별이 모자란대요. 어떻게 하면 좋을까요?', [C('별이 모자라요. 어떻게 할까요?', [['⏳', '모을 때까지 기다려요'], ['😭', '떼를 써요']], '모자랄 때는 기다리며 모으면 돼요. 기다린 만큼 더 기뻐요.')]),
@@ -281,5 +287,5 @@
       { say: '너구리는 생각했어요. 별보다 더 소중한 것이 있구나. 그날부터 너구리의 가게는 웃음소리로 가득했답니다.' }] },
   ];
 
-  window.VillageData = { H: { W, E, N, Q, C, O, G, S }, EDU, AGES, NPCS, CROPS, ANIMALS, PRODUCTS, RECIPES, GOALS, SITES, LEVELS, SLOTS, FURN, REQUESTS, QUESTS, TALES };
+  window.VillageData = { H: { W, E, N, Q, C, O, G, S }, EDU, AGES, NPCS, CROPS, ANIMALS, PRODUCTS, RECIPES, GOALS, SITES, LEVELS, SLOTS, FURN, REQUESTS, QUESTS, TALES, PRICE_OLD };
 })();

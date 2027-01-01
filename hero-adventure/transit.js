@@ -62,7 +62,7 @@
     U(CH('버스를 탈 때 기사님께 뭐라고 할까요?', [['🙇', '"안녕하세요" 하고 인사하고 요금을 내요'], ['😶', '아무 말 없이 지나가요']], '인사 한마디가 버스 안을 기분 좋게 해요.'),
       K('fare', '버스에 어른 {a}명, 어린이 {c}명이 타요. 어른 요금은 별 {pa}개, 어린이 요금은 별 {pc}개예요. 요금은 모두 얼마일까요?', { unit: '개' })),
   ];
-  const SEA = [{ id: 'kelp', name: '미역', icon: '🌿', buy: 3, sell: 5 }, { id: 'clam', name: '조개', icon: '🐚', buy: 4, sell: 7 }, { id: 'anchovy', name: '멸치', icon: '🐟', buy: 5, sell: 8 }, { id: 'salt', name: '소금', icon: '🧂', buy: 6, sell: 9 }];
+  const SEA = [{ id: 'kelp', name: '미역 다발', icon: '🌿', buy: 3, sell: 5 }, { id: 'clam', name: '조개', icon: '🐚', buy: 4, sell: 7 }, { id: 'anchovy', name: '멸치', icon: '🐟', buy: 5, sell: 8 }, { id: 'salt', name: '소금 자루', icon: '🧂', buy: 6, sell: 9 }];
   const SAFE = [['cross', '🚦', `초록불에 횡단보도 건너기 ${NEED_CROSS}번`], ['bus', '🚌', '차례를 지켜 버스 타기'], ['train', '🚆', '표를 사서 기차 타기'], ['ferry', '⛴️', '구명조끼 입고 배 타기'], ['bike', '🚲', '자전거 안전 길 한 바퀴']];
   const M_BOARD = { title: '🚌 버스 타기', art: 'wk_bus', emoji: '🚌', verb: '하기', steps: ['차례대로 줄을 서요', '버스가 완전히 설 때까지 기다려요', '내리는 사람이 먼저 내려요', '"안녕하세요" 하고 요금을 내요', '손잡이를 잡거나 자리에 앉아요'] };
   const M_BOARD2 = { title: '🚌 버스 타기', art: 'wk_bus', emoji: '🚌', verb: '하기', steps: ['줄을 서서 기다려요', '내리는 사람 다음에 타요', '요금을 내고 손잡이를 잡아요'] };

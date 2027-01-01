@@ -529,7 +529,7 @@
   }
   /** 부엌 요리(cook.js: 재료를 꺼내 손수 만들고, 모자란 재료는 별로 산다)는 처음 쓸 때 받아 온다. 못 받으면 예전의 간단한 요리로 */
   let ckLoad = null;
-  function cookJs() { if (window.Cook) return Promise.resolve(true); if (!ckLoad) ckLoad = new Promise((res) => { const s = document.createElement('script'); s.src = 'cook.js?v=3'; s.onload = () => res(!!window.Cook); s.onerror = () => res(false); document.head.appendChild(s); }); return ckLoad; }
+  function cookJs() { if (window.Cook) return Promise.resolve(true); if (!ckLoad) ckLoad = new Promise((res) => { const s = document.createElement('script'); s.src = 'cook.js?v=4'; s.onload = () => res(!!window.Cook); s.onerror = () => res(false); document.head.appendChild(s); }); return ckLoad; }
   function fridge() { cookJs().then((ok) => (ok ? window.Cook.pantry(C) : fridge0())); }
   function cook() { cookJs().then((ok) => (ok ? window.Cook.open(C) : cook0())); }
   /** 단짝과 같이 요리하기(단짝 방의 단추 → buddy.js): 재료는 모두 있는 것으로 하고 요리 판에 단짝이 같이 선다 */
