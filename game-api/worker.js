@@ -1481,8 +1481,8 @@ async function draw(req, env, ctx, user) {
 const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100, TRACK_DAYS = 365;
 const TRACK_SQL = ['CREATE TABLE IF NOT EXISTS track_daily (day TEXT NOT NULL, src TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, src, ev))',
   'CREATE TABLE IF NOT EXISTS user_src (user_id INTEGER PRIMARY KEY, src TEXT NOT NULL, created INTEGER NOT NULL)'];
-// 문을 열기 전에는 대표와 지인만 써 봤다(2027-01-02 01:04 대표 확인). 그때까지 만든 계정과 그 전날까지의 방문은 'test' 로 묶어 진짜 손님과 섞이지 않게 한다. 기록은 지우지 않는다.
-const TEST_UNTIL = Date.parse('2027-01-02T01:05:00+09:00'), TEST_DAY = '2027-01-02';
+// 문을 열기 전에는 대표와 지인만 써 봤다(2027-01-02 01:04 대표 확인). 1월 2일 0시 전에 만든 계정과 방문은 'test' 로 묶어 진짜 손님과 섞이지 않게 한다. 기록은 지우지 않는다.
+const TEST_UNTIL = Date.parse('2027-01-02T00:00:00+09:00'), TEST_DAY = '2027-01-02';
 const SRC_OF = `CASE WHEN u.created < ${TEST_UNTIL} THEN 'test' ELSE COALESCE(s.src, 'before') END`, VISIT_SRC = `CASE WHEN day < '${TEST_DAY}' THEN 'test' ELSE src END`;
 async function withTrack(env, fn) {
   try { return await fn(); } catch (e) {
