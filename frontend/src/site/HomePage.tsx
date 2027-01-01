@@ -3,7 +3,7 @@ import { getNotices, type SupportListItem } from '../api'
 import { Link } from './router'
 import { EPISODE } from './source'
 import { Clip, PlayButton } from './Stage'
-import { EPISODES, EPISODE_TOPIC, INTRO, TOPICS } from './topics'
+import { EPISODES, EPISODE_TOPIC, INTRO, PALS, TALES, TOPICS } from './topics'
 
 /** 마을 그림 위의 표지. 자리는 마을 좌표(3600x2400, hero-adventure/world_data.js). */
 const PLACES = [
@@ -34,6 +34,8 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <Pal />
+      <Tales />
       <Village />
       <Contents />
       <Parents />
@@ -78,6 +80,51 @@ function Hero() {
         </div>
         <p className="gh-note">설치 없이 바로 열려요. 가입하기 전에 게스트로 먼저 해 볼 수 있어요.</p>
       </div>
+    </section>
+  )
+}
+
+/** 아이가 다시 들어오는 까닭, 단짝. 다친 단짝을 글자로 낫게 하는 실제 장면. */
+function Pal() {
+  return (
+    <section className="gh-pal">
+      <Clip topic={{ id: 'cure', alt: '다친 원숭이 단짝에게 발라 줄 약을 글자로 써서 만드는 게임 화면' }} lazy />
+      <div className="gh-pal-copy">
+        <h2>단짝이 다쳤어요. 약이라고 쓰면 약이 생겨요</h2>
+        <p>아이는 단짝을 돌보러 들어와요. 단짝을 낫게 해 주고 싶으니 글자를 쓸 까닭이 생겨요.</p>
+        <ul className="gh-pals">
+          {PALS.map(([id, name]) => <li key={id}><img src={`/game/pal/${id}.webp`} alt="" loading="lazy" /><span>{name}</span></li>)}
+        </ul>
+        <dl>
+          <dt>알에서 만나요</dt><dd>다섯 가운데 한 마리를 골라 알을 두드려 깨우고, 이름을 지어 줘요.</dd>
+          <dt>날마다 챙겨요</dt><dd>먹이고, 씻기고, 재우고, 모은 별로 옷과 선물을 골라 줘요.</dd>
+          <dt>아이를 보고 배워요</dt><dd>아이가 인사와 양치를 사흘 보여 주면 단짝도 스스로 해요.</dd>
+        </dl>
+        <Link className="gh-more" to="/game/pet">단짝 키우기 자세히 보기</Link>
+      </div>
+    </section>
+  )
+}
+
+/** 셈도 글자도 이야기 속 일로 나온다는 것을 실제 장면으로 보여 준다. */
+function Tales() {
+  const [i, setI] = useState(0)
+  const t = TALES[i]
+  return (
+    <section className="gh-tales">
+      <div className="gh-tales-copy">
+        <h2>문제보다 이야기가 먼저 나와요</h2>
+        <div className="gh-sums" role="group" aria-label="셈 고르기">
+          {TALES.map((x, n) => <button key={x.id} aria-pressed={n === i} onClick={() => setI(n)}>{x.sum}</button>)}
+        </div>
+        <blockquote key={t.id} aria-live="polite">
+          <b>{t.who}</b>
+          <p>{t.say}</p>
+        </blockquote>
+        <p className="gh-tales-more">영어도 그래요. 호랑이의 생일 케이크를 만들려면 egg, milk, cake를 써요.</p>
+        <Link className="gh-more" to="/game/math">수학 이야기 자세히 보기</Link>
+      </div>
+      <img key={t.id} src={`/game/tale/${t.id}.webp`} alt={`${t.who}의 이야기로 셈을 하는 게임 화면`} width="900" height="1000" />
     </section>
   )
 }

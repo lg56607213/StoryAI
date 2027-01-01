@@ -8,7 +8,7 @@ export function PlayButton({ big, label = '게임으로 접속하기' }: { big?:
 }
 
 /** 실제 게임 화면 녹화. 소리 없음. 움직임 줄이기를 켠 기기에서는 그림만 보인다. */
-export function Clip({ topic }: { topic: Topic }) {
+export function Clip({ topic, lazy }: { topic: Pick<Topic, 'id' | 'alt'>; lazy?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
@@ -16,8 +16,8 @@ export function Clip({ topic }: { topic: Topic }) {
     const v = ref.current
     if (!v) return
     if (paused) v.pause()
-    else v.play().catch(() => { /* 자동 재생이 막히면 그림이 보인다 */ })
-  }, [paused, topic.id])
+    else if (!lazy) v.play().catch(() => { /* 자동 재생이 막히면 그림이 보인다 */ })
+  }, [paused, topic.id, lazy])
 
   // 화면 밖으로 나가면 멈춘다(배터리, 데이터).
   useEffect(() => {
@@ -34,7 +34,7 @@ export function Clip({ topic }: { topic: Topic }) {
   const src = `/game/play/${topic.id}`
   return (
     <div className="gh-clip">
-      <video key={topic.id} ref={ref} muted loop playsInline preload="auto" poster={`${src}.webp`} aria-label={topic.alt}>
+      <video key={topic.id} ref={ref} muted loop playsInline preload={lazy ? 'none' : 'auto'} poster={`${src}.webp`} aria-label={topic.alt}>
         <source src={`${src}.mp4`} type="video/mp4" />
       </video>
       <button className="gh-pause" onClick={() => setPaused((p) => !p)} aria-label={paused ? '영상 재생' : '영상 멈추기'}>

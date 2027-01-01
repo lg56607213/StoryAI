@@ -50,6 +50,31 @@
 
 @media (min-width: 901px) and (min-height: 800px) { .gh-strip { flex-wrap: wrap; gap: 10px 14px; padding-right: 24px; } .gh-strip button { width: 78px; } .gh-strip img { width: 68px; height: 68px; margin: 0 auto; border-radius: 20px; } .gh-strip span { margin-top: 2px; } }
 
+/* ── 단짝 ── */
+.gh-pal { display: grid; grid-template-columns: minmax(0, 46vw) minmax(0, 1fr); background: #ffcf9a; color: #4b2a12; }
+.gh-pal .gh-clip { grid-area: auto; border-radius: 0 64px 64px 0; min-height: 720px; background: #232858; }
+.gh-pal-copy { padding: 72px var(--gh-pad) 72px clamp(28px, 5vw, 80px); align-self: center; }
+.gh-pal h2 { font-size: clamp(30px, 3.4vw, 50px); line-height: 1.22; text-wrap: balance; }
+.gh-pal-copy > p { margin-top: 16px; font-size: 18.5px; line-height: 1.65; max-width: 30em; }
+.gh-pals { list-style: none; margin: 26px 0 22px; padding: 0; display: flex; gap: 10px; }
+.gh-pals li { flex: 1; text-align: center; font: 400 17px Jua, sans-serif; }
+.gh-pals img { display: block; height: clamp(64px, 7.4vw, 112px); width: 100%; object-fit: contain; margin-bottom: 6px; }
+.gh-pal dl { margin: 0 0 14px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; line-height: 1.6; }
+.gh-pal dt { font: 400 19px/1.5 Jua, sans-serif; }
+.gh-pal dd { margin: 0; font-size: 17px; }
+
+/* ── 이야기로 하는 셈 ── */
+.gh-tales { padding: 88px var(--gh-pad) 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 32px 80px; align-items: center; }
+.gh-tales h2 { font-size: clamp(32px, 3.8vw, 54px); line-height: 1.2; text-wrap: balance; }
+.gh-tales > img { width: 100%; height: auto; border-radius: 44px; animation: gh-in .35s var(--ease-out); }
+.gh-sums { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 22px; }
+.gh-sums button { min-height: 50px; padding: 8px 20px; border-radius: 999px; border: 3px solid var(--gh-ink); background: none; color: var(--gh-ink); font: 400 20px Jua, sans-serif; white-space: nowrap; }
+.gh-sums button[aria-pressed='true'] { background: var(--gh-ink); color: #fff; }
+.gh-tales blockquote { margin: 0; animation: gh-in .35s var(--ease-out); }
+.gh-tales blockquote b { display: inline-block; padding: 3px 14px; border-radius: 10px; background: var(--gh-ink); color: #fff; font-size: 16px; }
+.gh-tales blockquote p { margin-top: 12px; font: 400 clamp(23px, 2.2vw, 31px)/1.45 Jua, sans-serif; min-height: 2.9em; }
+.gh-tales-more { margin: 18px 0 6px; font-size: 17.5px; line-height: 1.65; max-width: 34em; }
+
 /* ── 마을 ── */
 .gh-village { background: #a5dc78; position: relative; }
 .gh-village-head { padding: 64px var(--gh-pad) 28px; background: #fffaf0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; }
@@ -143,6 +168,16 @@
   .gh-strip img { width: 64px; height: 64px; border-radius: 18px; border-width: 3px; }
   .gh-topic { grid-template-areas: 'clip' 'copy'; grid-template-rows: auto auto; }
   .gh-topic .gh-copy { padding-top: 22px; }
+  .gh-pal { grid-template-columns: minmax(0, 1fr); }
+  .gh-pal .gh-clip { height: 108vw; max-height: 700px; min-height: 0; border-radius: 0 0 32px 32px; }
+  .gh-pal-copy { padding: 30px 20px 40px; }
+  .gh-pal dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .gh-pal dd { margin-bottom: 12px; }
+  .gh-tales { grid-template-columns: minmax(0, 1fr); padding-block: 52px 16px; gap: 22px; }
+  .gh-tales > img { border-radius: 30px; max-width: 480px; }
+  .gh-sums { gap: 8px; margin: 18px 0; }
+  .gh-sums button { padding: 8px 14px; font-size: 18px; flex: 1; }
+  .gh-tales-more { font-size: 16.5px; }
   .gh-village-head { padding-block: 44px 20px; }
   .gh-map-in { min-width: 1040px; }
   .gh-place { position: relative; left: 0; bottom: 0; width: auto; border: 0; border-radius: 0; padding: 20px 20px 18px; }
