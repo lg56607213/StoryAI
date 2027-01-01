@@ -164,15 +164,17 @@
       waits.push({ t: 0, rej: (e) => { h.stop(); rej(e); } });
     });
   }
-  /** 입이 크게 커지고 이를 하나하나 닦는다(teeth.js). who: 'hero' 내 이 · 'pet' 단짝 이. 그만두면 장면도 그만둔다 */
-  function brushTeeth(who, quick) {
-    const id = run, p = P();
+  /** 화면 가득 커지는 놀이(teeth.js · care.js)를 연다. who: 'hero' 나 · 'pet' 단짝. 그만두면 장면도 그만둔다 */
+  function big(open, who, o) {
+    const id = run, p = P(), me1 = who === 'hero';
     return new Promise((res, rej) => {
-      const h = window.Teeth.open({ host: stage().closest('.screen'), src: (who === 'hero' ? el() : me()).querySelector('img').src, kind: who === 'hero' ? 'hero' : p.kind, quick, sfx: (k) => S().sfx(k), say: (t) => api.speak(t),
-        done: () => { tapQ = null; if (id === run) res(); else rej(STOP); }, close: () => { api.hush(); cancel(); } });
+      const h = open(Object.assign({ host: stage().closest('.screen'), src: me1 ? art('down', 0).src : me().querySelector('img').src, kind: me1 ? 'hero' : p.kind, me: me1, sfx: (k) => S().sfx(k), say: (t) => api.speak(t),
+        done: () => { tapQ = null; if (id === run) res(); else rej(STOP); }, close: () => { api.hush(); cancel(); } }, o));
       tapQ = { h, rej: (e) => { h.stop(); rej(e); }, hit: h.hit };
     });
   }
+  const brushTeeth = (who, quick) => big(window.Teeth.open, who, { quick }); // 이를 하나하나 닦는다
+  const care = (k, who, o) => big(window.Care[k], who, o); // 손 씻기 · 몸 씻기 · 먹기 · 젖병
   /** 고르기 판(밥 · 놀이). 닫으면 null */
   function choose(title, opts, line) {
     return new Promise((res) => {
@@ -242,6 +244,7 @@
   }
 
   // ── 밥 ──
+  const pot = (f) => ({ src: vsrc(f.art), icon: f.icon, soft: window.Care.SOFT[f.id] });
   async function feed() {
     const p = P(), l = lv();
     if (p.st.food >= 95) { S().sfx('pop'); return say(L().full); }
@@ -259,7 +262,7 @@
         await toPet(); carry(true); hearts(q); say(L().fd0b);
         await heroTo(X.chair - 12);
         item.on('pet', 72, 30); item.size(60); item.rot(-50);
-        await tapN('🍼 젖병을 잡아 입에 대 줘요', 3, async (i) => { S().sfx('good'); float(q, ['꿀꺽', '꿀꺽꿀꺽', '쪽쪽'][i]); H.pose('eat', 800); item.rot(-72); await wait(0.25); item.rot(-50); await wait(0.3); }, G.drag(item, 'mouth', { dwell: 900 }));
+        await care('bottle', 'pet'); hearts(q);
         item.drop(); say(L().fd0c);
         await tapN('🤲 등을 토닥토닥 두드려요', 2, async () => { float(q, '토닥', 'good'); H.pose('wiggle', 600); await wait(0.4); }, G.tap('pal'));
         float(q, '꺼억!'); S().sfx('pop'); await wait(0.6);
@@ -271,13 +274,7 @@
         await heroTo(X.chair - 13); hand(false); setFace(1);
         await petTo(X.chair, false, true); H.face(-1); sit(24);
         item.free(X.chair + 9, 34); item.size(13); item.z(4);
-        const spoon = prop({ id: 'bd_spoon', emo: '🥄', on: 'hero', dx: 84, dy: 42, h: 22 });
-        say(L().fd1c);
-        await tapN('🥄 숟가락으로 떠서 입에 넣어 줘요', 4, async (i) => {
-          S().sfx('good'); float(q, ['아~', '냠냠', '오물오물', '맛있어!'][i]); H.pose('eat', 800); await wait(0.6);
-        }, G.drag(spoon, 'mouth', { via: item, stay: 1, load: 1 }));
-        spoon.drop(); item.drop();
-        await tapN('🧻 휴지로 입을 쓱쓱 닦아 줘요', 1, async () => { float(q, '방긋', 'good'); hearts(q); await wait(0.4); }, G.rub('mouth', { emo: '🧻' }));
+        await care('eat', 'pet', { food: pot(food) }); item.drop(); float(q, '방긋', 'good'); hearts(q);
         sit(0); await petTo(X.chair - 8, false, true); say(L().fd1d);
         B().album('spoon');
       } else {
@@ -295,7 +292,7 @@
           item.free(X.table, 24); item.size(15); item.z(4);
         }
         say(L().fd2b);
-        await tapN('🍚 밥을 떠서 단짝 한 입, 나 한 입', 3, async (i) => { S().sfx('good'); float(el(), '냠냠'); float(q, ['냠냠', '오물오물', '맛있다!'][i]); H.pose('eat', 800); hop(el(), 1); await wait(0.5); }, (i) => G.drag({ id: 'bd_spoon', emo: '🥄' }, i % 2 ? 'myface' : 'mouth', { via: item || [X.table, 32], from: [X.table - 6, 40], load: 1 }));
+        await care('eat', 'pet', { food: pot(food), fork: H.FOODS.some((f) => f.id === food.id), n: 2, quick: 1 }); float(q, '맛있다!'); await care('eat', 'hero', { food: pot(food), fork: H.FOODS.some((f) => f.id === food.id), n: 2, quick: 1 });
         if (set) { say(L().fd4c); await tapN('💛 머리를 쓰다듬으며 고마워!', 1, async () => { float(el(), '고마워!', 'good'); hearts(q); await wait(0.5); }, G.rub('head', null, { bits: ['💛'] })); B().saw('thanks'); }
         say(L().fd2c); await wait(0.9);
         if (l >= 3 && item) { item.on('pet', 50, 52); item.size(42); say(L().fd3c); prop({ id: 'home_sink', x: X.sink, b: 3, h: 46, z: 1 }); await petTo(X.sink + 9, false, true); item.drop(); float(q, PT().self, 'good'); await wait(0.5); }
@@ -370,16 +367,14 @@
         await petTo(X.tub + 4, false, true); H.face(1); sit(8);
         const front = prop({ id: 'bd_tub', x: X.tub + 4, b: 3, h: 32, z: 4, cls: 'clip' }); // 욕조 앞쪽을 한 번 더 그려 몸이 물에 잠겨 보이게
         say(L().ws0b);
-        await tapN('🧽 거품으로 살살 문질러 씻겨요', 4, async (i) => { S().sfx('blip'); foam(q); float(q, ['보글', '보글보글', '쓱쓱', '반짝!'][i]); hop(el(), 1); await wait(0.3); }, G.rub('belly', { emo: '🧽' }, { bits: ['🫧'] }));
+        await care('wash', 'pet', { quick: 1 }); foam(q);
         front.drop(); sit(0); await petTo(X.tub + 13, false, true); H.face(-1);
-        const tw1 = prop({ id: 'bd_towel', emo: '🧺', on: 'pet', dx: 50, dy: 2, h: 92 });
-        await tapN('🧺 수건으로 뽀송뽀송 문질러요', 1, async () => { S().sfx('good'); float(q, '뽀송뽀송', 'good'); await wait(0.6); }, G.rub('pal', null, { bits: ['✨'] }));
-        tw1.drop(); say(L().ws0c);
+        float(q, '뽀송뽀송', 'good'); await wait(0.5); say(L().ws0c);
         if (l === 1) { await wait(0.8); say(L().ws1b); await showTeeth(); }
       } else if (l === 2) {
         say(L().ws2a); prop({ id: 'home_basin', x: X.sink, b: 3, h: 48, z: 1 });
         await Promise.all([petTo(X.sink + 11, false, true), heroTo(X.sink - 9)]); setFace(1); H.face(-1);
-        await tapN('🧼 비누로 두 손을 문질러요', 2, async () => { S().sfx('blip'); foam(el()); foam(q); hop(el(), 1); await wait(0.3); }, G.rub([X.sink + 1, 34, 16], { emo: '🧼' }, { bits: ['🫧'] }));
+        await care('hands', 'hero', { quick: 1 }); foam(el()); foam(q); await wait(0.5);
         await showTeeth(); say(L().ws2b);
       } else {
         say(L().ws3a); prop({ id: 'home_bath', x: X.tub + 4, b: 3, h: 40, z: 1 });
@@ -495,7 +490,7 @@
     return true;
   }
   // petneeds.js(돌봄 상황 · 놀이 더하기)가 같은 도구로 장면을 그린다
-  const ENG = { G, at: bodyAt, emo: emoItem, prop, tapN, brushTeeth, heroTo, petTo, wait, float, hearts, foam, say, petSay, carry, hand, sit, lay, unlay, toPet, hop, el, me, X, setFace, face: (f) => H.face(f), lv, P, H: () => H, api: () => api, S, FX, B, vsrc, scene, choose, start, hero, play: (id) => play(id) };
+  const ENG = { G, at: bodyAt, emo: emoItem, prop, tapN, brushTeeth, care, heroTo, petTo, wait, float, hearts, foam, say, petSay, carry, hand, sit, lay, unlay, toPet, hop, el, me, X, setFace, face: (f) => H.face(f), lv, P, H: () => H, api: () => api, S, FX, B, vsrc, scene, choose, start, hero, play: (id) => play(id) };
   const lines = () => Object.values(R).concat(['좋은 아침!', '안녕!']);
   const palLines = () => Object.values(RP).concat(Object.values(PT()));
   window.PetRoom = {
