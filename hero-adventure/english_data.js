@@ -171,6 +171,13 @@
   // ── 단원 ──────────────────────────────────────────────────
   const WU = (id, sec, name, icon, tier, words, desc) => ({ id, sec, kind: 'words', name, icon, tier, words, desc });
   const QU = (id, name, icon, tier, gen, desc) => ({ id, sec: 'base', kind: 'quiz', name, icon, tier, gen, desc });
+  // 문장 쓰기 — [묶음 이름, [[id, 영어, 뜻, 그림 낱말]]]. 모두 원어민 녹음이 있는 문장(문장·대화, 읽기)에서 골랐다. 짧은 것부터
+  const SENTS = [
+    ['짧은 문장', [['red', 'It is red.', '빨간색이에요.', 'c_red'], ['happy', 'I am happy.', '나는 기뻐요.', 'happy'], ['swim', 'I can swim.', '나는 수영할 수 있어요.', 'swim'], ['fly', "I can't fly.", '나는 날 수 없어요.', 'bird'], ['thank', 'Thank you.', '고마워요.', 'flower'], ['yes', 'Yes, I can.', '네, 할 수 있어요.', 'star']]],
+    ['인사하는 문장', [['how', 'How are you?', '어떻게 지내요?', 'friend'], ['morning', 'Good morning.', '좋은 아침이에요.', 'sun'], ['here', 'Here you are.', '여기 있어요.', 'box'], ['excuse', 'Excuse me.', '실례합니다.', 'door'], ['meet', 'Nice to meet you.', '만나서 반가워요.', 'hand'], ['see', 'See you tomorrow.', '내일 만나요.', 'moon']]],
+    ['나를 말하는 문장', [['apples', 'I like apples.', '나는 사과를 좋아해요.', 'apple'], ['cat', 'I have a cat.', '나는 고양이가 있어요.', 'cat'], ['hungry', "I'm hungry.", '나는 배고파요.', 'hungry'], ['love', 'I love my cat.', '나는 내 고양이를 사랑해요.', 'cat'], ['books', 'I have two books.', '나는 책이 두 권 있어요.', 'book'], ['park', 'I go to the park.', '나는 공원에 가요.', 'park']]],
+    ['보고 말하는 문장', [['bag', 'This is my bag.', '이것은 내 가방이에요.', 'bag'], ['bird', 'A bird sings.', '새가 노래해요.', 'bird'], ['white', 'My cat is white.', '내 고양이는 하얘요.', 'cat'], ['tree', 'I see a big tree.', '큰 나무가 보여요.', 'tree'], ['milk', 'My cat likes milk.', '내 고양이는 우유를 좋아해요.', 'milk'], ['family', 'This is my family.', '우리 가족이에요.', 'family']]],
+  ];
   // 단어 쓰기: 네 줄 공책에 손으로 쓰는 낱말. 짧은 것부터(여섯 글자까지, 소문자만)
   const WRITE = [
     ['세 글자', ['cat', 'dog', 'pig', 'cow', 'bee', 'sun', 'sea', 'sky', 'car', 'bus', 'bed', 'box', 'hat', 'key', 'egg', 'jam']],
@@ -180,6 +187,7 @@
   const UNITS = [
     { id: 'abc', sec: 'base', kind: 'alpha', name: '알파벳', icon: 'Aa', tier: 0, desc: '듣고, 큰 글자·작은 글자 쓰고, 낱말 찾기' },
     { id: 'wrt', sec: 'base', kind: 'write', name: '단어 쓰기', icon: '✏️', tier: 0, desc: 'cat, sun, apple … 손으로 쓰기', sets: WRITE },
+    { id: 'wrs', sec: 'base', kind: 'sent', name: '문장 쓰기', icon: '📝', tier: 1, desc: 'I am happy. … 손으로 쓰기', sets: SENTS },
     WU('num1', 'base', '숫자 1~10', '1', 0, num1, 'one, two, three …'),
     QU('numc', '세어서 고르기', '🍎', 0, 'count', 'How many? 몇 개일까'),
     WU('num2', 'base', '숫자 11~20', '12', 0, num2, 'eleven, twelve …'),
