@@ -12,7 +12,7 @@
   const isBaby = read(K) === 'baby';
   window.addEventListener('load', () => {
     const st = document.createElement('style');
-    st.textContent = '#gdDemo{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-family:inherit}#gdDemo button{min-height:40px;padding:0 12px;border:2px solid #fff;border-radius:14px;background:#5b3fa8;color:#fff;font:inherit;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}#gdDemo.off button:not(:first-child){display:none}#gdDemo.hide{display:none}';
+    st.textContent = '#gdDemo{position:fixed;left:8px;top:96px;z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-family:inherit}#gdDemo button{min-height:40px;padding:0 12px;border:2px solid #fff;border-radius:14px;background:#5b3fa8;color:#fff;font:inherit;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}#gdDemo.off button:not(:first-child){display:none}#gdDemo.hide{display:none}';
     document.head.appendChild(st);
     const box = document.createElement('div'); box.id = 'gdDemo'; box.className = 'off';
     const add = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', f); box.appendChild(b); return b; };
