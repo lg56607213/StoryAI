@@ -4,6 +4,9 @@ import android.net.Uri;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
@@ -21,6 +24,23 @@ public class MainActivity extends BridgeActivity {
     protected void load() {
         super.load();
         bridge.setWebViewClient(new GameWebViewClient(bridge));
+    }
+
+    /** 알림이나 다른 앱, 자판에서 돌아올 때마다 위아래 표시줄을 다시 숨긴다. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemBars();
+    }
+
+    /**
+     * SystemBars(hidden) 플러그인은 켤 때 한 번만 숨긴다. 그 뒤 가장자리를 쓸면 상태 표시줄과 내비게이션 단추가 나와
+     * 그대로 남고 게임 높이가 줄어든다. 쓸었을 때 잠깐만 겹쳐 보였다가 저절로 사라지게 한다.
+     */
+    private void hideSystemBars() {
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        bars.hide(WindowInsetsCompat.Type.systemBars());
     }
 
     private class GameWebViewClient extends BridgeWebViewClient {

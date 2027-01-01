@@ -1,7 +1,7 @@
 {
   "name": "hero-app",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.2",
   "description": "히어로 탐험대 안드로이드·iOS 앱 (Capacitor). 게임 화면은 앱 안에 넣고, 계정과 목소리는 game.todayhero.co.kr 에서 받는다.",
   "scripts": {
     "copy-game": "node copy-game.mjs",
