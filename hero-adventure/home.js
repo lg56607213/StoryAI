@@ -575,7 +575,7 @@
     const h = hm();
     if (!thirsty(id)) { C.sfx('pop'); return C.tell(SAYH.watered); }
     C.sfx('magic');
-    C.W().tool({ src: C.vsrc('tool_can'), emoji: '💧', h: 62, dur: 1.4, swings: 2, amp: 0.3, drops: 1, tip: '💧 물뿌리개를 잡고 흔들어 물을 줘요', done: () => { h.day.water[id] = 1; count('water'); C.api.persist(); const e = C.W().ent(id); if (e) C.W().burst(e.x, e.y - 50, 10, ['#bfe8ff', '#8fd0f0']); C.refresh(); C.sfx('good'); C.tell(yardBed ? SAYH.hose : SAYH.water); } });
+    window.Craft.water({ src: C.vsrc(yardBed ? 'crop_mid' : 'crop_sprout'), host: document.querySelector('#town'), sfx: (k) => C.sfx(k), say: (x) => C.say(x), close: () => C.api.hush(), done: () => { h.day.water[id] = 1; count('water'); C.api.persist(); const e = C.W().ent(id); if (e) C.W().burst(e.x, e.y - 50, 10, ['#bfe8ff', '#8fd0f0']); C.refresh(); C.sfx('good'); C.tell(yardBed ? SAYH.hose : SAYH.water); } });
   }
   function read() {
     const t = C.T(), mine = Object.keys(t.stat.words || {});
@@ -1044,7 +1044,7 @@
     C.say('추억 상자예요. 마을에서 해 온 것들이 차곡차곡 모여 있어요.');
   }
   function lines() {
-    const out = Object.values(SAYH).concat(window.Teeth ? window.Teeth.lines() : [], window.Care ? window.Care.lines() : [], ['맞아요! 참 잘 알고 있어요.', '오늘 집에서 할 일을 모두 했어요! 정말 대단해요.']);
+    const out = Object.values(SAYH).concat(window.Teeth ? window.Teeth.lines() : [], window.Care ? window.Care.lines() : [], window.Craft ? window.Craft.lines() : [], ['맞아요! 참 잘 알고 있어요.', '오늘 집에서 할 일을 모두 했어요! 정말 대단해요.']);
     SAFE.forEach((s) => out.push(s.q, s.ok[1], s.no[1], s.why));
     MEALS.forEach((m) => out.push(`${m.name} 완성! ${SAYH.cookDone}`));
     UPS.forEach((u) => { out.push(...u.steps, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 할 수 있어요. 별 ${u.star}개가 들어요.`, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 마쳤어요! 새로 생긴 것은 ${u.open}.`); });
