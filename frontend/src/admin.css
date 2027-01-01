@@ -127,6 +127,8 @@
 .adg-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--ad-line); overflow-x: auto; }
 .adg-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; padding: 10px 12px; font-size: 14px; font-weight: 600; color: var(--ad-text2); white-space: nowrap; }
 .adg-tabs button.on { color: var(--ad-text); border-bottom-color: var(--ad-accent); }
+.adg-range { margin-bottom: 12px; }
+.ad-table .adg-sub td:first-child { padding-left: 26px; color: var(--ad-text2); }
 .adg-find { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .adg-find input, .adg-find select { font: inherit; font-size: 14px; border: 1px solid var(--ad-line); border-radius: 8px; padding: 8px 11px; background: #fff; color: var(--ad-text); }
 .adg-find input { flex: 1 1 160px; max-width: 320px; min-width: 0; }
