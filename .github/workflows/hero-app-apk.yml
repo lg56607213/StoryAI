@@ -27,6 +27,15 @@ jobs:
       - run: bash ./gradlew assembleDebug --no-daemon --stacktrace
         working-directory: hero-app/android
       - run: ls -la hero-app/android/app/build/outputs/apk/debug
+      # 스토어에 낼 형식(AAB)도 만들어지는지 본다. 서명이 없어 스토어에는 올릴 수 없다(올릴 파일은 서명 키가 있는 PC 에서 만든다)
+      - run: bash ./gradlew bundleRelease --no-daemon --stacktrace
+        working-directory: hero-app/android
+      - name: 등록용 형식의 크기와 권한
+        working-directory: hero-app/android/app/build
+        run: |
+          ls -la outputs/bundle/release
+          M=$(find intermediates/merged_manifests/release -name AndroidManifest.xml | head -1)
+          grep -E 'uses-permission|versionCode|versionName|targetSdkVersion|debuggable' "$M"
       - uses: actions/upload-artifact@v4
         with:
           name: hero-app-debug
