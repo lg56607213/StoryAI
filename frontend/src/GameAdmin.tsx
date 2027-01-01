@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BarChart, Tile } from './adminParts'
 import { num, won } from './adminFormat'
+import { byChannel, channelOf, linkOf, sourceLabel, type SourceSum } from './gameSource'
 import {
   gameMailReportAction,
   gamePaymentAction,
@@ -10,14 +11,15 @@ import {
   type AdminDashboardData,
   type DashMailReport,
   type DashSource,
+  type DashSourceDay,
   type GameAccess,
   type GameAdminData,
   type GameMember,
   type GamePay,
 } from './api'
 
-type View = 'dash' | 'members' | 'pay' | 'access' | 'etc'
-const VIEWS: [View, string][] = [['dash', '대시보드'], ['members', '가입 회원'], ['pay', '결제'], ['access', '최근 접속'], ['etc', '유입 · 신고']]
+type View = 'dash' | 'members' | 'source' | 'pay' | 'access' | 'etc'
+const VIEWS: [View, string][] = [['dash', '대시보드'], ['members', '가입 회원'], ['source', '유입 경로'], ['pay', '결제'], ['access', '최근 접속'], ['etc', '신고']]
 const HOW: Record<string, string> = { signup: '가입', login: '로그인', open: '게임 열기' }
 
 /** 'yyyy-MM-dd'(한국 날짜)에서 n 일 전. 서버가 주는 'yyyy.MM.dd HH:mm' 과 글자 그대로 견줄 수 있다. */
@@ -105,8 +107,11 @@ export default function GameAdmin() {
       {view === 'pay' && <Pays data={data} onChanged={() => load(days)} />}
       {view === 'access' && <Access data={data} onMember={setWho} />}
       {view === 'etc' && (extra
-        ? <><SourcePanel list={extra.game.sources ?? []} /><MailReportPanel list={extra.game.mailReports} onChanged={() => load(days)} /></>
-        : <div className="ad-panel ad-muted">유입과 신고를 읽지 못했습니다.</div>)}
+        ? <MailReportPanel list={extra.game.mailReports} onChanged={() => load(days)} />
+        : <div className="ad-panel ad-muted">신고를 읽지 못했습니다.</div>)}
+      {view === 'source' && (extra?.game.available
+        ? <SourcePanel total={extra.game.sources ?? []} days={extra.game.sourceDays ?? []} today={data.today} />
+        : <div className="ad-panel ad-muted">{loading ? '불러오는 중…' : '유입 경로를 읽지 못했습니다.'}</div>)}
       {who && <MemberDialog member={who} data={data} onClose={() => setWho(null)} />}
     </section>
   )
@@ -172,15 +177,18 @@ type Filter = 'all' | 'paid' | 'pass' | 'week' | 'away'
 function Members({ data, onMember }: { data: GameAdminData; onMember: (m: GameMember) => void }) {
   const [q, setQ] = useState('')
   const [f, setF] = useState<Filter>('all')
+  const [from, setFrom] = useState('')
+  const channels = [...new Set(data.members.list.map((u) => channelOf(u.source)))].sort()
   const week = daysBefore(data.today, 6), month = daysBefore(data.today, 29)
   const text = q.trim().toLowerCase()
   const list = data.members.list.filter((u) =>
+    (!from || channelOf(u.source) === from) &&
     (!text || nameOf(u).toLowerCase().includes(text) || u.login.includes(text)) &&
     (f === 'all' || (f === 'paid' && u.payCount > 0) || (f === 'pass' && !!u.passUntil)
       || (f === 'week' && since(u.seenAt, week)) || (f === 'away' && !since(u.seenAt, month))))
   const excel = () => saveCsv(`히어로탐험대_회원_${data.today}.csv`, [
     ['계정', '가입 방법', '가입일', '마지막 접속', '마지막 로그인', '캐릭터', '남은 충전 별', '이용권 끝', '결제 건수', '결제 금액(환불 뺌)', '들어온 곳'],
-    ...list.map((u) => [nameOf(u), u.provider, u.createdAt, u.seenAt, u.loginAt, u.heroes, u.paidStars, u.passUntil, u.payCount, u.paidAmount, u.source]),
+    ...list.map((u) => [nameOf(u), u.provider, u.createdAt, u.seenAt, u.loginAt, u.heroes, u.paidStars, u.passUntil, u.payCount, u.paidAmount, sourceLabel(u.source)]),
   ])
   return (
     <div className="ad-panel">
@@ -191,18 +199,21 @@ function Members({ data, onMember }: { data: GameAdminData; onMember: (m: GameMe
           <option value="all">전체</option><option value="paid">결제한 회원</option><option value="pass">이용권 있음</option>
           <option value="week">최근 7일 접속</option><option value="away">30일 넘게 접속 안 함</option>
         </select>
+        <select aria-label="들어온 곳 거르기" value={from} onChange={(e) => setFrom(e.target.value)}>
+          <option value="">들어온 곳 전체</option>{channels.map((c) => <option key={c}>{c}</option>)}
+        </select>
         <button className="ad-btn" onClick={excel} disabled={list.length === 0}>엑셀로 받기</button>
       </div>
       {list.length === 0 ? <p className="ad-muted">해당하는 회원이 없습니다.</p> : (
         <div className="ad-table-wrap adg-tall">
           <table className="ad-table">
-            <thead><tr><th>계정</th><th>마지막 접속</th><th>가입일</th><th>가입 방법</th><th className="r">오늘 논 시간</th><th className="r">캐릭터</th>
+            <thead><tr><th>계정</th><th>마지막 접속</th><th>가입일</th><th>들어온 곳</th><th>가입 방법</th><th className="r">오늘 논 시간</th><th className="r">캐릭터</th>
               <th className="r">남은 충전 별</th><th>이용권</th><th className="r">결제</th></tr></thead>
             <tbody>
               {list.map((u) => (
                 <tr key={u.login}>
                   <td><button className="adg-name" onClick={() => onMember(u)}>{nameOf(u)}</button></td>
-                  <td>{u.seenAt ?? '-'}</td><td>{u.createdAt ?? '-'}</td><td>{u.provider}</td>
+                  <td>{u.seenAt ?? '-'}</td><td>{u.createdAt ?? '-'}</td><td>{sourceLabel(u.source)}</td><td>{u.provider}</td>
                   <td className="r">{u.todayMinutes ? `${num(u.todayMinutes)}분` : '-'}</td>
                   <td className="r">{num(u.heroes)}</td><td className="r">{num(u.paidStars)}</td>
                   <td>{u.passUntil ? `${u.passUntil.slice(0, 10)}까지` : u.premium ? '직접 켠 계정' : '-'}</td>
@@ -271,6 +282,7 @@ function MemberDialog({ member: u, data, onClose }: { member: GameMember; data: 
         <header><h2>{nameOf(u)}</h2><button className="ad-btn" onClick={() => ref.current?.close()}>닫기</button></header>
         <dl className="ad-facts">
           <div><dt>가입</dt><dd>{u.createdAt ?? '-'} · {u.provider}</dd></div>
+          <div><dt>들어온 곳</dt><dd>{sourceLabel(u.source)}</dd></div>
           <div><dt>마지막 접속</dt><dd>{u.seenAt ?? '-'}</dd></div>
           <div><dt>캐릭터</dt><dd>{num(u.heroes)}명 (사진 {num(u.photoCharacters)}명)</dd></div>
           <div><dt>이용권</dt><dd>{u.passUntil ? `${u.passUntil}까지` : '-'}</dd></div>
@@ -400,49 +412,70 @@ function Pays({ data, onChanged }: { data: GameAdminData; onChanged: () => void 
   )
 }
 
-const SRC_NAME: Record<string, string> = {
-  direct: '직접 들어옴', before: '측정 전 가입', home: '홈페이지', naver: '네이버', instagram: '인스타그램', youtube: '유튜브', google: '구글', kakao: '카카오',
-}
+const SRC_LINKS: [string, string][] = [
+  ['인스타 프로필 링크', 'https://game.todayhero.co.kr/?c=instagram'],
+  ['유튜브 채널 링크', 'https://game.todayhero.co.kr/?c=youtube'],
+  ['영상이나 글에 글자로 적을 주소(인스타)', 'game.todayhero.co.kr/insta'],
+  ['영상이나 글에 글자로 적을 주소(유튜브)', 'game.todayhero.co.kr/youtube'],
+  ['네이버 블로그', 'https://game.todayhero.co.kr/?c=blog'],
+  ['카카오톡으로 보낼 때', 'https://game.todayhero.co.kr/?c=kakao'],
+]
+const RANGES: [number, string][] = [[1, '오늘'], [7, '7일'], [30, '30일'], [90, '90일'], [0, '전체']]
 
-/** 어느 링크로 온 사람이 가입하고 결제했는지. 광고 주소 끝에 ?c=이름 을 붙이면 그 이름으로 나뉜다. */
-function SourcePanel({ list }: { list: DashSource[] }) {
+/** 어디서 온 사람이 가입하고 결제했는지. 채널로 묶고, 누르면 편별 링크가 펼쳐진다. */
+function SourcePanel({ total, days, today }: { total: DashSource[]; days: DashSourceDay[]; today: string }) {
+  const [range, setRange] = useState(0)
+  const [open, setOpen] = useState<string | null>(null)
+  const from = range ? daysBefore(today, range - 1).replaceAll('.', '-') : ''
+  const list = byChannel(range ? days.filter((d) => d.day >= from) : total)
+  const cells = (r: SourceSum) => (
+    <>
+      <td className="r">{num(r.visit)}</td><td className="r strong">{num(r.signups)}</td>
+      <td className="r">{num(r.payers)}</td><td className="r">{won(r.won)}</td>
+    </>
+  )
   return (
-    <div className="ad-panel">
-      <h2>게임 유입 <span className="ad-count">링크별 가입과 결제</span></h2>
-      {list.length === 0 ? (
-        <p className="ad-muted">아직 모인 기록이 없습니다.</p>
-      ) : (
-        <div className="ad-table-wrap">
-          <table className="ad-table">
-            <thead>
-              <tr>
-                <th>들어온 곳</th><th className="r">방문</th><th className="r">가입</th><th className="r">사진 캐릭터</th>
-                <th className="r">잠긴 이야기 누름</th><th className="r">가게 열기</th><th className="r">결제한 사람</th><th className="r">가입 중 결제</th><th className="r">결제 금액</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((s) => (
-                <tr key={s.src}>
-                  <td className="strong">{SRC_NAME[s.src] ?? s.src}</td>
-                  <td className="r">{num(s.visit)}</td>
-                  <td className="r">{num(s.signups)}</td>
-                  <td className="r">{num(s.photos)}</td>
-                  <td className="r">{num(s.lock)}</td>
-                  <td className="r">{num(s.store)}</td>
-                  <td className="r">{num(s.payers)}</td>
-                  <td className="r">{s.signups ? `${((s.payers / s.signups) * 100).toFixed(1)}%` : '-'}</td>
-                  <td className="r">{num(s.won)}원</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <>
+      <div className="ad-panel">
+        <h2>어디서 보고 왔는지 <span className="ad-count">채널별 방문, 가입, 결제</span></h2>
+        <div className="ad-seg adg-range" role="group" aria-label="기간">
+          {RANGES.map(([n, label]) => <button key={n} className={range === n ? 'on' : ''} aria-pressed={range === n} onClick={() => setRange(n)}>{label}</button>)}
         </div>
-      )}
-      <p className="ad-note">
-        광고마다 주소 끝에 이름을 붙이면 따로 셉니다. 예: game.todayhero.co.kr/?c=insta1 (영문 소문자, 숫자, -, _). 방문은 기기마다 하루 한 번만 세고,
-        결제 금액은 환불을 뺀 값입니다.
-      </p>
-    </div>
+        {list.length === 0 ? <p className="ad-muted">이 기간에 모인 기록이 없습니다.</p> : (
+          <div className="ad-table-wrap">
+            <table className="ad-table">
+              <thead><tr><th>들어온 곳</th><th className="r">방문</th><th className="r">가입</th><th className="r">결제한 사람</th><th className="r">결제 금액</th></tr></thead>
+              <tbody>
+                {list.map((c) => {
+                  const more = c.links.length > 1 || linkOf(c.links[0].src) !== c.links[0].src
+                  return [
+                    <tr key={c.channel}>
+                      <td className="strong">{more
+                        ? <button className="adg-name" aria-expanded={open === c.channel} onClick={() => setOpen(open === c.channel ? null : c.channel)}>{c.channel} {open === c.channel ? '▴' : '▾'}</button>
+                        : c.channel}</td>
+                      {cells(c)}
+                    </tr>,
+                    ...(more && open === c.channel ? c.links.map((l) => <tr key={l.src} className="adg-sub"><td>{linkOf(l.src)}</td>{cells(l)}</tr>) : []),
+                  ]
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="ad-note">
+          방문은 기기마다 하루 한 번만 셉니다. 가입 경로는 1월 5일(개인정보처리방침 시행일)부터 적으므로 그 전 회원은 &lsquo;기록 없음&rsquo;입니다.
+          1월 1일까지 대표와 지인이 써 본 계정과 방문은 &lsquo;시험 회원&rsquo;으로 따로 묶습니다.
+          링크를 누르지 않고 주소를 직접 친 사람은 어디서 봤는지 알 수 없어 &lsquo;직접 입력&rsquo;에 들어갑니다. 결제 금액은 환불을 뺀 값입니다.
+        </p>
+      </div>
+      <div className="ad-panel">
+        <h2>곳마다 넣을 주소</h2>
+        <div className="ad-table-wrap"><table className="ad-table"><tbody>
+          {SRC_LINKS.map(([where, url]) => <tr key={url}><td>{where}</td><td className="mono">{url}</td></tr>)}
+        </tbody></table></div>
+        <p className="ad-note">새로 올리는 곳에는 주소 끝에 ?c=이름(영문 소문자, 숫자)을 붙이면 따로 셉니다. 릴스는 reel1, 쇼츠는 yt1 처럼 편 번호를 붙입니다.</p>
+      </div>
+    </>
   )
 }
 

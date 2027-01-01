@@ -193,6 +193,18 @@ public class AdminDashboardController {
                 sources.add(s);
             }
             game.put("sources", sources);
+            // 날짜 · 링크별 (기간을 골라 보는 표). 옛 게임 서버에는 없어서 빈 목록이 된다
+            List<Map<String, Object>> sourceDays = new ArrayList<>();
+            for (JsonNode n : g.path("track").path("days")) {
+                Map<String, Object> s = new LinkedHashMap<>();
+                s.put("day", n.path("day").asText(""));
+                s.put("src", n.path("src").asText(""));
+                for (String k : List.of("visit", "signups", "payers", "won")) {
+                    s.put(k, n.path(k).asLong(0));
+                }
+                sourceDays.add(s);
+            }
+            game.put("sourceDays", sourceDays);
         } catch (Exception e) {
             game.put("available", false);
             game.put("error", e.getMessage());
