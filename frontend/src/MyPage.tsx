@@ -20,7 +20,8 @@ export default function MyPage({
   me: Me
   onHome: () => void
   onOpenBook: (id: number) => void
-  onStart: () => void
+  /** 새 동화 만들기. 새 주문을 쉬는 동안에는 없다. */
+  onStart?: () => void
   onLogout: () => void
 }) {
   const [tab, setTab] = useState<Tab>('books')
@@ -68,7 +69,7 @@ export default function MyPage({
       <div className="login-bar">
         <button className="btn ghost small" onClick={onHome}>← 홈</button>
         <span className="login-bar-spacer" />
-        <button className="btn ghost small" onClick={onStart}>+ 새 동화 만들기</button>
+        {onStart && <button className="btn ghost small" onClick={onStart}>+ 새 동화 만들기</button>}
       </div>
 
       <div className="mp-layout">
@@ -102,7 +103,7 @@ export default function MyPage({
           </section>
         ) : (
         <section className="mp-main">
-          {quota && quota.remaining >= 0 && (
+          {onStart && quota && quota.remaining >= 0 && (
             <div className="mp-quota">
               오늘 만들 수 있는 동화 <b>{quota.remaining}권</b> 남았어요
               <span className="muted small"> (하루 {quota.limit}권까지)</span>
@@ -125,7 +126,7 @@ export default function MyPage({
               <p className="muted">
                 {tab === 'orders' ? '아직 주문한 동화책이 없어요.' : '아직 만든 동화책이 없어요.'}
               </p>
-              <button className="btn primary" onClick={onStart}>첫 동화 만들기</button>
+              {onStart && <button className="btn primary" onClick={onStart}>첫 동화 만들기</button>}
             </div>
           )}
 
