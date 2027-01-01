@@ -384,3 +384,10 @@ button.gy-row:active { transform: scale(.98); }
 .pn-key.miss { animation: pn-miss .3s; }
 @keyframes pn-miss { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
 @media (max-height: 460px) { .pn-box { inset: 66px 0 0; gap: 4px; } .pn-sheet { min-height: 40px; padding: 4px 10px; font-size: 16px; } .pn-keys { height: 52vh; } .pn-pop { font-size: 44px; } }
+/* 자유투: 던지기 단추는 오른쪽 아래(왼쪽은 각도, 가운데 아래는 힘 막대) */
+.gy-hoop .pk-bar { left: auto; right: max(14px, env(safe-area-inset-right, 0px)); transform: none; }
+.gy-hoop .pk-tip { bottom: auto; top: 50px; }
+.gy-hoop .gy-shoot { min-width: 180px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.gy-hoop .gy-shoot:disabled { opacity: .45; }
+.gy-hoop .gy-shoot.glow:not(:disabled):not(.on) { animation: gy-glow 1s ease-in-out infinite; }
+@keyframes gy-glow { 50% { filter: brightness(1.15); transform: scale(1.05); } }
