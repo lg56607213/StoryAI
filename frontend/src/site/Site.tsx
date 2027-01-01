@@ -32,7 +32,7 @@ function route(path: string, p: SiteProps): { title: string; node: ReactNode } {
   const seg = path.split('/').filter(Boolean)
   switch (seg[0]) {
     case undefined:
-      return { title: '히어로 탐험대, 직접 해 보며 배우는 한글 영어 놀이 게임', node: <HomePage /> }
+      return { title: '히어로 탐험대, 단짝을 키우며 배우는 영어 한글 게임', node: <HomePage /> }
     case 'book':
       if (!BOOK_ORDER_OPEN) return { title: '동화책 안내', node: <BookClosed me={p.me} onMyPage={p.onBooks} /> }
       if (seg[1] === 'how') return { title: '만드는 과정', node: <BookHow onStart={p.onStart} /> }

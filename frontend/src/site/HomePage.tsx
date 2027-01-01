@@ -3,7 +3,7 @@ import { getNotices, type SupportListItem } from '../api'
 import { Link } from './router'
 import { EPISODE } from './source'
 import { Clip, PlayButton } from './Stage'
-import { EPISODES, EPISODE_TOPIC, TOPICS } from './topics'
+import { EPISODES, EPISODE_TOPIC, INTRO, TOPICS } from './topics'
 
 /** 마을 그림 위의 표지. 자리는 마을 좌표(3600x2400, hero-adventure/world_data.js). */
 const PLACES = [
@@ -27,7 +27,7 @@ const QUESTIONS: [string, string][] = [
   ['너무 오래 하면 어떡하죠?', '보호자 화면에서 하루 놀이 시간을 정해 두면 시간이 됐을 때 쉬자고 알려 줘요. 며칠 쉬어도 밭은 시들지 않고 단짝도 떠나지 않아요.'],
 ]
 
-/** 본 영상과 같은 주제가 먼저 뜬다(?c=reel5 → 경제). 아니면 한글부터. */
+/** 본 영상과 같은 주제가 먼저 뜬다(?c=reel5 → 경제). 아니면 단짝과 영어를 앞세운 소개부터. */
 const FIRST = Math.max(0, TOPICS.findIndex((t) => t.id === EPISODE_TOPIC[EPISODE]))
 
 export default function HomePage() {
@@ -44,8 +44,10 @@ export default function HomePage() {
 
 function Hero() {
   const [i, setI] = useState(FIRST)
+  const [intro, setIntro] = useState(!EPISODE_TOPIC[EPISODE])
   const strip = useRef<HTMLDivElement>(null)
   const t = TOPICS[i]
+  const say = intro ? INTRO : t
 
   // 고른 장면이 줄 안에서 보이게 옆으로만 민다.
   useEffect(() => {
@@ -59,17 +61,17 @@ function Hero() {
       <Clip topic={t} />
       <div className="gh-strip" ref={strip} role="group" aria-label="게임에서 하는 것 고르기">
         {TOPICS.map((x, n) => (
-          <button key={x.id} aria-pressed={n === i} onClick={() => setI(n)}>
+          <button key={x.id} aria-pressed={n === i} onClick={() => { setI(n); setIntro(false) }}>
             <img src={`/game/play/t-${x.id}.webp`} alt="" width="180" height="200" />
             <span>{x.label}</span>
           </button>
         ))}
       </div>
-      <div className="gh-copy" key={t.id}>
+      <div className="gh-copy" key={say.title}>
         <p className="gh-name">놀면서 배우는 학습 게임, 히어로 탐험대</p>
-        <h1>{t.title}</h1>
-        <p className="gh-lead">{t.lead}</p>
-        <ul className="gh-facts">{t.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+        <h1>{say.title}</h1>
+        <p className="gh-lead">{say.lead}</p>
+        <ul className="gh-facts">{say.facts.map((f) => <li key={f}>{f}</li>)}</ul>
         <div className="gh-go">
           <PlayButton big />
           <Link className="gh-more" to={`/game/${t.id}`}>{t.label} 자세히 보기</Link>
@@ -171,7 +173,7 @@ export function Closing() {
     <section className="gh-closing">
       <div className="gh-closing-card">
         <h2>오늘은 무엇부터 해 볼까요</h2>
-        <p>게스트로 한글을 써 보고, 단짝을 만나 보세요. 마음에 들면 그때 가입해도 늦지 않아요.</p>
+        <p>게스트로 단짝을 만나고, 영어와 한글을 써 보세요. 마음에 들면 그때 가입해도 늦지 않아요.</p>
         <PlayButton big />
         <p className="gh-note">일부 상품은 유료예요.</p>
       </div>

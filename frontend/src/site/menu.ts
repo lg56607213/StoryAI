@@ -22,8 +22,8 @@ const topicItems = (ids: string[]) =>
   ids.map((id) => ({ label: TOPICS.find((t) => t.id === id)?.label ?? id, to: `/game/${id}` }))
 
 export const MENU: MenuGroup[] = [
-  { label: '배우기', base: '/game/hangul', items: topicItems(['hangul', 'english', 'math', 'story']) },
-  { label: '마을 생활', base: '/game/economy', items: topicItems(['economy', 'farm', 'pet', 'job', 'habit', 'manner', 'play']) },
+  { label: '배우기', base: '/game/english', items: topicItems(['english', 'hangul', 'math', 'story']) },
+  { label: '마을 생활', base: '/game/pet', items: topicItems(['pet', 'economy', 'farm', 'job', 'habit', 'manner', 'play']) },
   { label: '보호자 안내', base: '/game/parents', items: [{ label: '보호자 안내', to: '/game/parents' }] },
   {
     label: '고객센터',
