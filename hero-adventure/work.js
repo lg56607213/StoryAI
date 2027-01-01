@@ -381,6 +381,7 @@
       step: () => { C.sfx(m.sfx || 'pop'); pic.classList.remove('bop'); void pic.offsetWidth; pic.classList.add('bop'); }, done: () => C.later(260, () => { if (box.isConnected) done(); }) });
   }
   function runMini(m, fin) {
+    if (m === WASH) return window.Care.hands({ host: document.querySelector('#town'), kind: 'hero', quick: 1, sfx: (k) => C.sfx(k), say: (t) => C.say(t), close: () => C.api.hush(), done: fin }); // 손 씻기는 두 손이 크게 나온다(care.js)
     let i = 0;
     const n = m.steps.length;
     const draw = () => {

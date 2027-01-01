@@ -1015,7 +1015,7 @@
   }
   function wash() {
     const d = pg();
-    C.W().tool({ emoji: '🧼', h: 54, dur: 1.6, swings: 4, amp: 0.4, hand: 'rub', on: 'me', n: 3, tip: '🧼 손을 쓱쓱 문질러 씻어요', done: () => { d.wash++; d.day.wash = 1; ev.wash = 0; C.api.persist(); C.sfx('good'); C.tell(SAYP.wash); missionCheck('habit'); C.refresh(); } });
+    window.Care.hands({ host: document.querySelector('#town'), kind: 'hero', sfx: (k) => C.sfx(k), say: (t) => C.say(t), close: () => C.api.hush(), done: () => { d.wash++; d.day.wash = 1; ev.wash = 0; C.api.persist(); C.sfx('good'); C.tell(SAYP.wash); missionCheck('habit'); C.refresh(); } });
   }
 
   // ── 들어오고 나가기 ──

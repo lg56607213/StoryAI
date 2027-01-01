@@ -467,13 +467,16 @@
   const act = (emoji, dur, done, src) => C.W().tool({ emoji, src: src || null, h: 60, dur: dur || 1.6, swings: 3, amp: 0.3, done });
   /** 내 몸에 하는 일은 저절로 하지 않고 손으로 직접 한다(touch.js 의 onMe) */
   const mine = (o, done) => (window.Hands ? window.Hands.onMe(C, Object.assign({ who: C.api.heroSrc && C.api.heroSrc() }, o), done) : act('✨', 1.6, done));
+  /** 얼굴 · 손 · 몸이 화면 가득 커지는 놀이(care.js). 중간에 나가면 한 것으로 치지 않는다 */
+  const big = (k, o, done) => window.Care[k](Object.assign({ host: document.querySelector('#town'), src: C.api.heroSrc && C.api.heroSrc(), kind: 'hero', me: 1, sfx: (n) => C.sfx(n), say: (t) => C.say(t), done, close: () => C.api.hush() }, o));
+  const DRINK = ['juice', 'milk', 'meal_shake'], SPOON = ['jam', 'honey', 'meal_soup', 'meal_bibim', 'meal_mushsoup'];
   const sparkle = (cols) => { const p = C.W().hero(); C.W().burst(p.x, p.y - 70, 12, cols || ['#bfe8ff', '#ffffff', '#8fd0f0']); };
   function did(k) { const h = hm(); const first = !h.day[k]; h.day[k] = (h.day[k] || 0) + 1; count(k); C.api.persist(); C.refresh(); const tr = { teeth: 'teeth', eat: 'thanks' }[k]; if (tr && window.Buddy) window.Buddy.saw(tr); return first; } // 단짝이 곁에서 보고 배운다
   async function wash(then) {
     const h = hm();
     if (!h.day.wash) { const r = await ask('wash'); if (r.skip) return; }
     C.sfx('magic'); sparkle();
-    mine({ title: '🧼 손 씻기', thing: '🧼', tip: '🧼 비누를 잡고 손을 쓱쓱 문질러요', n: 3, g: (G, me, at, i) => G.rub(me(0.6, 0.24), i < 2 ? '🧼' : '🚿', { at, bits: i < 2 ? ['🫧'] : ['💧'] }) }, () => { did('wash'); C.sfx('good'); C.tell(SAYH.washDone); if (then) C.later(900, then); });
+    big('hands', {}, () => { did('wash'); C.sfx('good'); C.tell(SAYH.washDone); if (then) C.later(900, then); });
   }
   function basin() {
     C.sfx('tap');
@@ -501,7 +504,7 @@
     if (!h.day.bath) { const r = await ask('bath'); if (r.skip) return; }
     C.sfx('magic');
     const p = C.W().hero(); for (let i = 0; i < 4; i++) C.later(i * 400, () => C.W().burst(p.x + (Math.random() - 0.5) * 60, p.y - 60 - Math.random() * 50, 8, ['#ffffff', '#dff4ff', '#bfe8ff']));
-    mine({ title: '🛁 목욕하기', thing: '🧽', tip: '🧽 거품으로 온몸을 쓱쓱 문질러요', n: 4, g: (G, me, at, i) => (i < 3 ? G.rub(me([0.3, 0.55, 0.8][i], 0.24), '🧽', { at, bits: ['🫧', '🫧', '💧'] }) : G.shake(me(0.4, 0.34), '🚿', { at, bits: ['💧'] })) }, () => { did('bath'); C.sfx('fanfare'); C.tell(SAYH.bathDone); });
+    big('wash', {}, () => { did('bath'); C.sfx('fanfare'); C.tell(SAYH.bathDone); });
   }
   // 먹을 것: 요리한 것 → 창고·바구니의 것
   const stock = (id) => { const t = C.T(); return (t.bag[id] || 0) + (t.carry[id] || 0); };
@@ -520,10 +523,9 @@
       const b = e.target.closest('[data-eat]'); if (!b) return;
       const id = b.dataset.eat; C.closeOverlay();
       if (!h.day.eat) { const r = await ask('thanks'); if (r.skip) return; }
-      if (h.meals[id]) { h.meals[id]--; if (!h.meals[id]) delete h.meals[id]; } else take(id, 1);
       C.sfx('good');
-      const food = (window.VILLAGE_ART || {})[good(id).art] ? `<img src="${C.vsrc(good(id).art)}" alt="" draggable="false">` : good(id).icon;
-      mine({ title: `🍽️ ${good(id).name} 먹기`, thing: food, tip: '🥄 잡아서 입으로 가져가 냠냠', n: 3, g: (G, me, at) => G.drag(food, me(0.4, 0.2), { from: at }), step: (i, box) => { C.sfx('pop'); box.querySelector('i').style.scale = 1 - (i + 1) * 0.2; } }, () => { const first = did('eat'); h.day.ate = 1; C.W().cheer(1.2); C.sfx('fanfare'); C.tell(first ? [SAYH.eatDone, SAYH.eatAfter] : SAYH.eatDone); });
+      const g = good(id), food = { src: (window.VILLAGE_ART || {})[g.art] ? C.vsrc(g.art) : '', icon: g.icon, soft: window.Care.SOFT[id] }, cup = DRINK.includes(id);
+      big(cup ? 'bottle' : 'eat', { food, cup, fork: !SPOON.includes(id) }, () => { useFood(id); const first = did('eat'); h.day.ate = 1; C.W().cheer(1.2); C.sfx('fanfare'); C.tell(first ? [SAYH.eatDone, SAYH.eatAfter] : SAYH.eatDone); }); // 다 먹었을 때 먹을 것이 하나 줄어든다
     });
     C.later(300, () => C.say(SAYH.eatAsk));
   }
@@ -600,7 +602,7 @@
     if (!p) { C.sfx('pop'); return C.tell(SAYH.noPal); }
     if (h.day.feed) { C.sfx('pop'); return C.tell(SAYH.fed); }
     C.sfx('magic');
-    mine({ title: '🥣 밥 주기', who: '', emoji: '🐾', thing: '🥄', tip: '🥄 숟가락을 잡아 단짝에게 줘요', n: 3, g: (G, me, at) => G.drag('🥄', me(0.45, 0.32), { from: at }) }, () => { did('feed'); const q = C.W().pal(); C.W().float(q.x, q.y - 110, '♥ ♥', '#ff8fb4'); q.hopT = 1.4; C.W().cheer(1); C.sfx('fanfare'); C.tell(SAYH.feed); });
+    big('eat', { src: p.src, me: 0, n: 3, food: { soft: window.Care.SOFT.porridge } }, () => { did('feed'); const q = C.W().pal(); C.W().float(q.x, q.y - 110, '♥ ♥', '#ff8fb4'); q.hopT = 1.4; C.W().cheer(1); C.sfx('fanfare'); C.tell(SAYH.feed); });
   }
   // 손님: 마을 주민(사이가 한 걸음 가까워진다) · 놀이터에서 만난 친구
   function guests() {
@@ -1042,7 +1044,7 @@
     C.say('추억 상자예요. 마을에서 해 온 것들이 차곡차곡 모여 있어요.');
   }
   function lines() {
-    const out = Object.values(SAYH).concat(window.Teeth ? window.Teeth.lines() : [], ['맞아요! 참 잘 알고 있어요.', '오늘 집에서 할 일을 모두 했어요! 정말 대단해요.']);
+    const out = Object.values(SAYH).concat(window.Teeth ? window.Teeth.lines() : [], window.Care ? window.Care.lines() : [], ['맞아요! 참 잘 알고 있어요.', '오늘 집에서 할 일을 모두 했어요! 정말 대단해요.']);
     SAFE.forEach((s) => out.push(s.q, s.ok[1], s.no[1], s.why));
     MEALS.forEach((m) => out.push(`${m.name} 완성! ${SAYH.cookDone}`));
     UPS.forEach((u) => { out.push(...u.steps, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 할 수 있어요. 별 ${u.star}개가 들어요.`, `${u.name}${(u.name.charCodeAt(u.name.length - 1) - 0xac00) % 28 ? '을' : '를'} 마쳤어요! 새로 생긴 것은 ${u.open}.`); });
