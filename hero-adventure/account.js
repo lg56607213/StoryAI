@@ -275,7 +275,8 @@
     get quota() { return st.quota; },
     get me() { return st.me; }, // 마지막으로 받은 /api/me 대답
     onMe: null, // game.js 가 넣는다: 로그인 상태·서버의 캐릭터를 받았을 때
-    signup: (login, pw, agree) => enter('/api/signup', login, pw, { agree }),
+    signup: (login, pw, agree, gift) => enter('/api/signup', login, pw, gift ? { agree, gift } : { agree }),
+    gift: (code) => api('POST', '/api/gift', { code }), // 어린이집 번호로 이야기 이용권 받기
     login: (login, pw) => enter('/api/login', login, pw),
     // 계정 삭제: 아이디 계정은 비밀번호를, 간편가입 계정은 방금 로그인했는지를 서버가 본다. confirm 은 "삭제" 그대로.
     deleteAccount: async (pw, confirm) => { await api('POST', '/api/account/delete', st.user.nopw ? { confirm } : { confirm, hash: await stretch(st.user.login, pw) }); st.state = 'out'; st.user = null; st.quota = null; st.me = null; parts.clear(); },
@@ -298,8 +299,8 @@
     // 간편가입(구글·카카오): 켜져 있는 것을 묻고, 시작하면 이 창이 로그인 화면으로 넘어갔다가 /?social=… 로 돌아온다.
     providers: () => (social || (social = api('GET', '/api/social/providers').catch(() => { social = null; return { google: false, kakao: false }; }))),
     // 앱(웹뷰)에서는 구글이 로그인을 막으므로 휴대폰 브라우저(Custom Tabs)로 열고, 끝나면 한 번 쓰는 번호를 들고 앱으로 돌아온다(아래 appLogin).
-    async socialStart(provider, agree) {
-      const base = `/api/social/start?provider=${encodeURIComponent(provider)}${agree ? '&agree=1' : ''}`;
+    async socialStart(provider, agree, gift) {
+      const base = `/api/social/start?provider=${encodeURIComponent(provider)}${agree ? '&agree=1' : ''}${gift ? `&gift=${encodeURIComponent(gift)}` : ''}`;
       const P = appPlugins();
       if (P && P.Browser && P.App) {
         const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
