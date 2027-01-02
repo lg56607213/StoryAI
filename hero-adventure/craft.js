@@ -136,11 +136,11 @@
   // ── 거두기 ──
   const KIND = { carrot: 'root', potato: 'root', wheat: 'grain' };
   function harvest(o) {
-    const kind = o.kind || KIND[o.id] || 'fruit', N = clamp(o.n || 3, 1, kind === 'root' ? 3 : 5), BK = { x: 1110, y: 590 };
+    const kind = o.kind || KIND[o.id] || 'fruit', N = clamp(o.n || 3, 1, kind === 'root' ? 3 : o.six ? 6 : 5), BK = { x: 1110, y: 590 };
     return C.stage(o, '거두기', '🧺', (S) => {
       const im = pic(o.src), leaf = pic(V('crop_mid')), stalk = pic(V('crop_wheat')), icon = o.icon || '🥕', fly = []; let got = 0, cur = null, off = { x: 0, y: 0 }, sick = { x: 700, y: 250 };
       const XS = kind === 'root' ? (N === 1 ? [520] : N === 2 ? [360, 720] : [240, 520, 800]) : kind === 'grain' ? Array.from({ length: N }, (_, i) => 170 + i * 760 / (N - 1)) : null;
-      const IT = kind === 'fruit' ? [[330, 330], [560, 230], [770, 340], [450, 430], [660, 440]].slice(0, N).map((q) => ({ x: q[0], y: q[1], hx: q[0], hy: q[1], st: 0 })) : XS.map((x) => ({ x, y: GY + 40, hx: x, hy: GY + 40, st: 0, up: 0 }));
+      const IT = kind === 'fruit' ? [[330, 330], [560, 230], [770, 340], [450, 430], [660, 440], [560, 345]].slice(0, N).map((q) => ({ x: q[0], y: q[1], hx: q[0], hy: q[1], st: 0 })) : XS.map((x) => ({ x, y: GY + 40, hx: x, hy: GY + 40, st: 0, up: 0 }));
       const all = () => got >= N;
       function take(q, x, y) { q.st = 2; fly.push({ x, y, x0: x, y0: y, t: 0 }); S.sfx('good'); S.twinkle(x, y, 46); cur = null; }
       function pop(q) { for (let i = 0; i < 14; i++) S.drop(q.x + rnd(-60, 60), GY + 30, ['#8a5a34', '#6d4324', '#b98a58'][i % 3], rnd(-240, 240), rnd(-480, -160), rnd(5, 13)); take(q, q.x, q.y - q.up); }

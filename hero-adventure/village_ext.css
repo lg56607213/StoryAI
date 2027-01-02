@@ -391,3 +391,12 @@ button.gy-row:active { transform: scale(.98); }
 .gy-hoop .gy-shoot:disabled { opacity: .45; }
 .gy-hoop .gy-shoot.glow:not(:disabled):not(.on) { animation: gy-glow 1s ease-in-out infinite; }
 @keyframes gy-glow { 50% { filter: brightness(1.15); transform: scale(1.05); } }
+
+/* 단짝이 먼저 말을 건다(garden.js) */
+.gd-ask { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 4px 44px 0; }
+.gd-ask img { width: clamp(84px, 16vw, 130px); height: clamp(84px, 24vh, 140px); object-fit: contain; }
+.gd-say { position: relative; max-width: 380px; padding: 10px 16px 12px; border-radius: 20px; background: #fff3cf; text-align: left; }
+.gd-say b { font-weight: 400; font-size: 16px; color: #a86a14; }
+.gd-say p { margin: 0; }
+.gd-who { display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: 99px; background: #ffe08a; color: #7a4a08; font-weight: 400; font-size: .8em; }
+.gd-tip { width: max-content; white-space: normal; word-break: keep-all; text-align: center; border-radius: 26px; }

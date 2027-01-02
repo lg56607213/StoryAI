@@ -60,7 +60,7 @@
     met: ['🐣', '처음 만난 날'], walk: ['👣', '첫 걸음마를 뗀 날'], spoon: ['🥄', '처음 숟가락으로 먹은 날'], meal: ['🍚', '처음 식탁에서 같이 먹은 날'], book: ['📖', '처음 그림책을 읽어 준 밤'],
     stroll: ['🌳', '처음 같이 산책한 날'], park: ['🛝', '놀이터에 처음 같이 간 날'], forest: ['🌰', '숲에 처음 같이 간 날'], harvest: ['🥕', '처음 같이 거둔 날'], friend: ['👋', '주민과 친구가 된 날'], learn: ['🌟', '본 대로 스스로 해낸 날'],
     s2: ['🎒', '어린이가 된 날'], s3: ['🚲', '청소년이 된 날'], s4: ['🎓', '다 자란 날'], move: ['📦', '이사하는 날'], warm: ['🏡', '집들이 한 날'], back: ['💌', '다시 돌아온 날'],
-    visit: ['🍽️', '단짝의 집에 처음 놀러 간 날'], meet: ['🎈', '밖에서 만나 같이 논 날'], over: ['🌙', '우리 집에서 같이 잔 밤'], sib: ['🧸', '동생을 같이 돌본 날'], letter: ['✉️', '첫 편지를 받은 날'], look: ['🏠', '집 모양을 같이 고른 날'], dress: ['👗', '처음 옷을 입혀 준 날'],
+    visit: ['🍽️', '단짝의 집에 처음 놀러 간 날'], meet: ['🎈', '밖에서 만나 같이 논 날'], over: ['🌙', '우리 집에서 같이 잔 밤'], sib: ['🧸', '동생을 같이 돌본 날'], letter: ['✉️', '첫 편지를 받은 날'], look: ['🏠', '집 모양을 같이 고른 날'], dress: ['👗', '처음 옷을 입혀 준 날'], tomato: ['🍅', '같이 키운 토마토를 나눠 먹은 날'],
   };
   const KEEPS = [['pebble', '🪨', '반들반들 조약돌'], ['clover', '🍀', '네 잎 클로버'], ['acorn', '🌰', '도토리 목걸이'], ['shell', '🐚', '예쁜 조개'], ['feather', '🪶', '고운 깃털'], ['leaf', '🍁', '빨간 단풍잎'], ['ring', '💍', '꽃반지'], ['draw', '🖼️', '단짝이 그린 그림']];
   const NLET = ['친구야, 잘 지내? 오늘 일을 하다가 친구 생각이 났어. 나를 키워 줘서 고마워.', '오늘은 하늘이 참 예뻤어. 다음에 같이 구름 구경 하자!', '친구가 가르쳐 준 대로 했더니 모두가 칭찬해 줬어. 다 친구 덕분이야.', '내 집 창가에 꽃을 심었어. 꽃이 피면 꼭 보러 와!',
@@ -1285,6 +1285,7 @@
     has: () => !!(C && P()), LV, TR, PLAYS, ALB, NL, LEARN, NBLOTS: NB2, WEAR, LOOKS, LOOKN, wardrobe, houseLook,
     L, PT, did, count, album, learned, own, // 단짝 방(petroom.js)이 같은 말·같은 기록을 쓴다
     pottyTap, pottyNeed, // 집 욕실 변기(home.js)
+    kit: { K, hgo, pgo, tw, wait, hop, ft, hearts, prop, drop, big, bg, lv, pname, need },  // 토마토밭(garden.js)이 같은 몸짓으로 장면을 만든다
     get busy() { return A.on; },
     _A: A, _bd: () => bd(), _tap: (e) => (A.tap ? (A.tap.hit(e), true) : false), _fast: (k) => { A.fast = k; }, _play: (id) => play(id), _scene: scene, _visit: visit, _meet: meet, _nbMenu: nbMenu, _invite: invite, _sleepover: sleepover, _sibling: sibling, _migrate: migrate, _moveOffer: moveOffer, _checkGrow: checkGrow, _mailTick: mailTick, _nbs: nbs, _need: need,
   };
