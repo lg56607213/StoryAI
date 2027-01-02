@@ -45,10 +45,10 @@
   const STOCK = Object.assign({}, EP);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const hasArt = (s) => !!(s && s.art && s.art.hero_down_0);
-  // 게스트(로그인 없이 둘러보기): GUEST_LOGIN 계정의 캐릭터 그림으로 한글 자음·모음·기초 한글, 영어 기초, 단짝 키우기만 한다.
+  // 게스트(로그인 없이 둘러보기): GUEST_LOGIN 계정의 캐릭터 그림으로 이야기 모험 1화, 한글 자음·모음·기초 한글, 영어 기초, 단짝 키우기만 한다.
   // 게스트 진행은 이 기기의 `${KEY}:guest` 에만 두고 계정에는 올리지 않는다(roster.ids 에 넣지 않는다).
   let GUEST = false, guestPrev = '';
-  const GUEST_ID = 'guest', GUEST_OK = ['title', 'modes', 'study', 'swrite', 'english', 'pet', 'write'], GUEST_STUDY = ['jaum', 'moum', 'gana'], GUEST_EN = ['base', 'review'];
+  const GUEST_ID = 'guest', GUEST_OK = ['title', 'modes', 'study', 'swrite', 'english', 'pet', 'write', 'cut', 'rpg', 'care'], GUEST_STUDY = ['jaum', 'moum', 'gana'], GUEST_EN = ['base', 'review'];
   const custom = (s) => hasArt(s) && (AC.state === 'in' || AC.state === 'wait' || !!s.guest);
   const artOf = (s) => (custom(s) ? s.art : STOCK);
   // 옷장: 주인공 그림을 통째로 갈아입힌다 (그림은 tools/ep1_art.py 의 hero_suit_<옷>)
@@ -480,6 +480,7 @@
   let pendingMe = null;
   function go(name) {
     if (GUEST && name === 'title') { endGuest(); return; } // 게스트가 처음 화면으로 가면 게스트를 마친다
+    if (GUEST && name === 'map') name = 'modes'; // 게스트는 1화만 하므로 지도 대신 대기실로 돌아간다
     if (GUEST && !GUEST_OK.includes(name)) { guestLock(); return; }
     AutoNext.cancel('line'); // 화면이 바뀌면 저절로 넘기려던 것은 버린다
     if (pendingMe && SAFE.includes(name)) adopt(pendingMe, true);
@@ -621,11 +622,13 @@
     const art = (save.suit && save.suit !== 'hero' && EP[`hero_suit_${save.suit}`]) || EP.hero_cheer || EP.hero_down_0;
     $('#titleHero').innerHTML = art ? imgTag(art.src, 'title-art') : H.svg(save.hero || { outfit: 0, hair: 2, hairColor: 0, skin: 0 });
     const n = roster.ids.length, guest = AC.state !== 'wait' && !member();
-    $('#btnPlay').textContent = guest ? '👤 로그인하고 모험 시작' : n ? '▶ 이어서 놀기' : '▶ 모험 시작';
+    $('#btnTale').hidden = !guest;
+    $('#btnPlay').classList.toggle('go', !guest); $('#btnPlay').classList.toggle('play', !guest); $('#btnPlay').classList.toggle('guest-btn', guest);
+    $('#btnPlay').textContent = guest ? '👤 로그인 · 회원가입' : n ? '▶ 이어서 놀기' : '▶ 모험 시작';
     $('#btnNew').hidden = !n || guest;
     $('#btnGuest').hidden = !guest;
     const doneN = Object.keys(save.done).length;
-    $('#titleProg').textContent = guest ? '회원가입하면 내 캐릭터로 모험을 떠나요!' : n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
+    $('#titleProg').textContent = guest ? (giftCode() ? '🎁 어린이집 번호가 있어요. 회원가입하면 이용권을 드려요!' : '첫 이야기는 가입하지 않아도 끝까지 해 볼 수 있어요') : n > 1 ? heroList().map((h) => h.s.hero.name || '이름 없음').join(' · ')
       : n ? `${heroName()} · Lv.${save.lv} · ⭐ ${starN()} · 끝낸 월드 ${doneN}` : '';
     const chip = $('#btnAccount');
     chip.hidden = AC.state !== 'in' && AC.state !== 'out';
@@ -659,10 +662,16 @@
     if (screen !== 'title') return;
     if (member()) startPlay(); else startGuest();
   });
+  $('#btnTale').addEventListener('click', async () => {
+    S.unlock(); S.sfx('good');
+    await AC.ready;
+    if (screen !== 'title') return;
+    if (member()) startPlay(); else startGuest(true);
+  });
 
   // ── 게스트 ────────────────────────────────────────────────
-  async function startGuest() {
-    const btn = $('#btnGuest');
+  async function startGuest(tale) {
+    const btn = $(tale ? '#btnTale' : '#btnGuest');
     btn.disabled = true;
     let art = null;
     try { art = (await AC.guest()).art; } catch (e) { /* 서버가 없거나 끊기면 기본 주인공으로 */ }
@@ -673,11 +682,28 @@
     const old = readJson(heroKey(GUEST_ID)) || {};
     roster.cur = GUEST_ID;
     save = normalize(Object.assign(fresh(), old, roster.shared, {
-      hero: { mode: 'make', name: '게스트', skin: 0, hair: 2, hairColor: 0, outfit: 0, hat: 0 }, art: art || {}, guest: true, suit: 'hero',
+      hero: { mode: 'make', name: '친구', skin: 0, hair: 2, hairColor: 0, outfit: 0, hat: 0 }, art: art || {}, guest: true, suit: 'hero',
     }));
     if (!['study', 'en', 'adv'].includes(save.tab)) save.tab = 'study';
     altLines.clear(); applyArt();
-    go('modes');
+    if (tale) guestTale(); else go('modes');
+  }
+  /** 게스트의 이야기: 1화만, 처음부터 끝까지 (이 기기에서 하던 데가 있으면 이어서) */
+  const GUEST_TALE = (window.STORY || [])[0];
+  function guestTale() {
+    seen('tale');
+    save.mode = 'story'; save.tab = 'adv'; save.world = GUEST_TALE.id; persist();
+    S.sfx('portal'); startStory(GUEST_TALE);
+  }
+  /** 게스트가 1화를 끝냈다: 다음 이야기는 회원가입한 뒤에. 아이 화면이라 값 이야기는 하지 않는다. */
+  function guestTaleEnd(ch) {
+    save.done[ch.id] = true; save.story[ch.id] = 0; persist();
+    seen('taleend'); S.sfx('fanfare'); confetti(60);
+    openModal(`<div class="ribbon gold">${ch.step}화 끝!</div><div class="rays gold"></div><div class="big-em trophy">${em(ch.reward.item)}</div>
+      <h2>정말 멋졌어요!</h2><p class="sub">"${ch.name}" 이야기를 끝냈어요.<br>부모님과 함께 회원가입하면 <b>내 얼굴로 만든 주인공</b>으로 다음 이야기를 떠나요.<br>두 번째 이야기도 그냥 볼 수 있어요.</p>
+      <div class="btns"><button class="big-btn go" data-act="join">👤 부모님과 회원가입</button><button class="big-btn ghost" data-act="ok">조금 더 둘러보기</button></div>`,
+    { join: () => { closeModal(); hush(); endGuest(); openAccount(startPlay); }, ok: () => { closeModal(); hush(); go('modes'); } }, 'reward');
+    speak('정말 멋졌어요!');
   }
   function endGuest() {
     if (!GUEST) return;
@@ -691,7 +717,7 @@
   function guestLock() {
     hush(); S.sfx('tap');
     openModal(`<div class="big-em">🔒</div><h2>회원이 되면 열려요</h2>
-      <p class="sub">게스트는 한글(자음 · 모음 · 기초 한글), 영어 기초, 단짝 키우기를 해 볼 수 있어요.<br>회원가입하면 내 사진으로 만든 캐릭터로 모든 모험을 떠나요!</p>
+      <p class="sub">가입하지 않아도 이야기 1화, 한글(자음 · 모음 · 기초 한글), 영어 기초, 단짝 키우기를 해 볼 수 있어요.<br>회원가입하면 내 사진으로 만든 캐릭터로 모든 모험을 떠나요!</p>
       <div class="btns"><button class="big-btn go" data-act="join">👤 회원가입 · 로그인</button><button class="big-btn" data-act="ok">계속 둘러보기</button><button class="big-btn ghost" data-act="out">처음 화면으로</button></div>`,
     { join: () => { closeModal(); endGuest(); openAccount(startPlay); }, ok: closeModal, out: () => { closeModal(); endGuest(); } });
   }
@@ -803,7 +829,29 @@
     else if (screen === 'modes') { if (save.hero) renderModes(); else go('title'); }
     else if (screen === 'setup') refreshSetup();
   }
-  function onMe(me) { if (me && me.user) seen('signup', me.user.login); if (window.Mail) Mail.badge(me && me.user ? me.user.mail || 0 : 0); if (SAFE.includes(screen)) adopt(me); else pendingMe = me; }
+  function onMe(me) { if (me && me.user) { seen('signup', me.user.login); giftTry(); } if (window.Mail) Mail.badge(me && me.user ? me.user.mail || 0 : 0); if (SAFE.includes(screen)) adopt(me); else pendingMe = me; }
+  // ── 어린이집 번호 ── 안내문의 주소(?n=번호)나 가입 창에서 받은 번호를 이 기기에 두었다가, 로그인하면 한 번 서버에 내고 지운다.
+  const GIFT_KEY = 'hero-gift';
+  function giftCode(v) {
+    try {
+      if (v !== undefined) { const c = String(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); if (c) localStorage.setItem(GIFT_KEY, c); else localStorage.removeItem(GIFT_KEY); }
+      return localStorage.getItem(GIFT_KEY) || '';
+    } catch (e) { return ''; }
+  }
+  let giftBusy = false;
+  async function giftTry() {
+    const code = giftCode();
+    if (!code || giftBusy || !AC.gift) return;
+    giftBusy = true;
+    let text = '', ok = false;
+    try { const r = await AC.gift(code); ok = true; giftCode(''); text = `이야기 이용권 ${r.days}일이 들어왔어요.<br><b>${dayText(r.pass)}</b>까지 모든 이야기를 볼 수 있어요.`; await AC.refresh().catch(() => null); }
+    catch (e) { if (/^gift/.test(e.code || '')) { giftCode(''); text = esc(e.message); } } // 연결이 끊긴 것이면 번호를 두었다가 다음에 다시 낸다
+    giftBusy = false;
+    if (!text) return;
+    const show = (n) => { if (!modal.hidden && n) { setTimeout(() => show(n - 1), 1500); return; } openModal(`<div class="big-em">${ok ? '🎁' : '🎫'}</div><h2>어린이집 번호</h2><p class="sub">${text}</p><div class="btns"><button class="big-btn go" data-act="ok">알겠어요</button></div>`, { ok: closeModal }); };
+    if (SAFE.includes(screen)) show(40);
+  }
+
   /** 로그인 상태를 받았다. 계정의 캐릭터와 이 기기의 캐릭터를 맞춘다(새것이 이긴다). */
   function adopt(me, quiet) {
     pendingMe = null; artStop = '';
@@ -873,7 +921,7 @@
         if (join && !$('#acAgree').checked) return err('아래의 보호자 동의에 먼저 표시해 주세요.');
         box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
         persist();
-        Promise.resolve(AC.socialStart(b.dataset.so, join)).then(() => { if (window.HERO_APP) box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }, () => { box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); err('로그인 창을 열지 못했어요. 다시 눌러 주세요.'); });
+        Promise.resolve(AC.socialStart(b.dataset.so, join, join ? giftCode() : '')).then(() => { if (window.HERO_APP) box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); }, () => { box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); err('로그인 창을 열지 못했어요. 다시 눌러 주세요.'); });
       }));
     });
   }
@@ -922,6 +970,12 @@
       close: () => openAccount(),
     }, 'account has-back');
   }
+  function openGift() {
+    openModal(`<div class="big-em">🎁</div><h2>어린이집 번호</h2><p class="sub">안내문에 적힌 번호를 넣으면 이야기 이용권을 드려요. 계정마다 한 번이에요.</p>
+      <label class="ac-gift"><input id="giftIn" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: ABCD-2345"></label>
+      <div class="btns"><button class="big-btn ghost small" data-act="close">닫기</button><button class="big-btn go" data-act="ok">넣기</button></div>`,
+    { close: closeModal, ok: () => { if (!giftCode($('#giftIn').value)) { S.sfx('nope'); FX.shake($('#giftIn')); return; } closeModal(); giftTry(); } }, 'account has-back');
+  }
   function openAccount(after, tab = 'join', keepId = '', note = '') {
     if (AC.state === 'in') {
       const q = AC.quota || {};
@@ -931,11 +985,12 @@
         <p class="ac-quota">🙋 캐릭터 ${roster.ids.length}명 · 한 명 더 만들기는 준비 중이에요</p>
         <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진으로 다시 그릴 수 있어요' : `${passUntil() ? '🗝️ 이야기 이용권' : '🎫 무료 회원'} · 사진 캐릭터 ${Math.min(AC.user.sheetMax || 1, AC.user.sheets || 0)}/${AC.user.sheetMax || 1}명`}</p>
         <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
+        <p class="ac-quota"><button type="button" class="link-btn" data-act="gift">🎁 어린이집에서 받은 번호 넣기</button></p>
         <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
         <p id="acErr" class="ac-err" hidden></p>
         <div class="btns"><button class="big-btn ghost small" data-act="out">로그아웃</button><button class="big-btn" data-act="close">닫기</button></div>
         <p class="ac-note"><button type="button" class="link-btn" data-act="del">계정 삭제</button> · <a href="https://todayhero.co.kr/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>`,
-      { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal, del: openDelete }, 'account has-back');
+      { out: (e) => { e.currentTarget.disabled = true; logout(); }, close: closeModal, del: openDelete, gift: openGift }, 'account has-back');
       const line = $('#acLink');
       if (AC.user.social && SOCIAL[AC.user.social]) { line.hidden = false; line.textContent = AC.user.nopw ? `🔗 ${SOCIAL[AC.user.social][0]}로 로그인하는 계정이에요` : `🔗 ${AC.user.label || SOCIAL[AC.user.social][0]} 이어짐 · 아이디로도 로그인할 수 있어요`; }
       else AC.providers().then((p) => { // 아직 잇지 않은 아이디 계정: 켜져 있는 간편 로그인을 이을 수 있다
@@ -957,6 +1012,7 @@
           ${join ? '<label>비밀번호 확인<input id="acPw2" type="password" maxlength="64" autocomplete="new-password" placeholder="한 번 더"></label>' : ''}
         </div>
         ${join ? `<label class="ac-agree"><input id="acAgree" type="checkbox"><span>저는 아이의 보호자이며, 캐릭터를 그리기 위해 <b>아이 사진을 Google 의 그림 AI(Gemini)로 보내는 것</b>에 동의해요. 사진은 서버에 저장하지 않고, 다 그린 그림만 계정에 보관해요. <a href="https://todayhero.co.kr/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="https://todayhero.co.kr/privacy" target="_blank" rel="noopener">개인정보처리방침</a>에도 동의해요.</span></label>` : ''}
+        ${join ? `<label class="ac-gift"><span>🎁 어린이집에서 받은 번호 (있을 때만)</span><input id="acGift" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(giftCode())}" placeholder="예: ABCD-2345"></label>` : ''}
         <p id="acErr" class="ac-err" hidden></p>
         <div class="btns"><button type="button" class="big-btn ghost small" data-act="close">닫기</button><button type="submit" id="acGo" class="big-btn go">${join ? '회원가입' : '로그인'}</button></div>
         <p class="ac-note">${join ? '이메일을 받지 않아서 비밀번호를 잊으면 찾을 수 없어요. 꼭 적어 두세요.' : '아이디가 없으면 위의 회원가입을 눌러 주세요.'}</p>
@@ -964,6 +1020,7 @@
       join: () => openAccount(after, 'join', $('#acId').value), login: () => openAccount(after, 'login', $('#acId').value), close: closeModal,
     }, 'account has-back');
     $('#acId').value = keepId;
+    if (join) $('#acGift').addEventListener('input', (e) => giftCode(e.target.value));
     let sending = false;
     const err = (t) => { const el = $('#acErr'); el.hidden = false; el.textContent = t; S.sfx('nope'); FX.shake(el); };
     if (note) { const el = $('#acErr'); el.hidden = false; el.textContent = note; }
@@ -977,7 +1034,7 @@
       if (join && pw !== $('#acPw2').value) return err('비밀번호 확인이 달라요. 다시 적어 주세요.');
       if (join && !$('#acAgree').checked) return err('보호자 동의에 표시해 주세요.');
       sending = true; btn.disabled = true; btn.textContent = '잠시만요…';
-      try { await (join ? AC.signup(id, pw, true) : AC.login(id, pw)); }
+      try { await (join ? AC.signup(id, pw, true, giftCode()) : AC.login(id, pw)); }
       catch (e2) {
         sending = false;
         if (!$('#acGo')) return;
@@ -1267,7 +1324,7 @@
     if (GUEST) $('#villageAlert').hidden = true;
     if (GUEST) {
       $('#modeCards').querySelectorAll('.mode-card').forEach((c) => {
-        const ok = c.dataset.study ? GUEST_STUDY.includes(c.dataset.study) : c.dataset.ensec ? GUEST_EN.includes(c.dataset.ensec) : c.dataset.mode === 'pet';
+        const ok = c.dataset.study ? GUEST_STUDY.includes(c.dataset.study) : c.dataset.ensec ? GUEST_EN.includes(c.dataset.ensec) : c.dataset.mode === 'pet' || c.dataset.mode === 'story';
         if (!ok) { c.classList.add('g-lock'); c.insertAdjacentHTML('beforeend', '<i class="g-lock-i" aria-hidden="true">🔒</i>'); }
       });
     }
@@ -1296,6 +1353,7 @@
     if (!b) return;
     S.sfx('good');
     if (b.dataset.mode === 'pet') { go('pet'); return; }
+    if (GUEST) { guestTale(); return; }
     save.mode = b.dataset.mode; persist();
     go('map');
   });
@@ -2111,6 +2169,7 @@
     if (q.got) speak(q.got); else if (en) speakEn(q.word); else speak(`${q.word}${josa(q.word, '을', '를')} 얻었어요! 가방에 쏙!`);
   }
   function finishStory(ch) {
+    if (GUEST) { guestTaleEnd(ch); return; }
     const firstTime = !save.done[ch.id];
     save.done[ch.id] = true; save.story[ch.id] = 0;
     const stars = firstTime ? ch.reward.stars : STAR.storyAgain;
@@ -3433,7 +3492,9 @@
   AC.onMe = onMe;
   applyArt();
   if (AC.me) { adopt(AC.me, true); if (AC.me.user) seen('signup', AC.me.user.login); } // 로그인 대답이 먼저 와 있었으면
+  { const n = new URLSearchParams(location.search).get('n'); if (n) giftCode(n); }
   seen('visit');
+  if (AC.me && AC.me.user) giftTry();
   go('title');
   payReturn();
   socialReturn();

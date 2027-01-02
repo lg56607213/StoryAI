@@ -148,3 +148,7 @@ CREATE TABLE IF NOT EXISTS access_log (
 );
 CREATE INDEX IF NOT EXISTS access_log_user ON access_log (user_id, at);
 CREATE INDEX IF NOT EXISTS access_log_at ON access_log (at);
+
+-- 어린이집 번호 (migrations/0013_gift.sql). gift_use: 번호 순번마다 쓴 횟수. gift_user: 이 계정이 이미 받았다는 표시(어느 번호인지는 적지 않는다).
+CREATE TABLE IF NOT EXISTS gift_use (no INTEGER PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS gift_user (user_id INTEGER PRIMARY KEY, at INTEGER NOT NULL);

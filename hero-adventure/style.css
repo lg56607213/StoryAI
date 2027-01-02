@@ -1425,6 +1425,9 @@ p { margin: 0; }
 .ac-fields input:focus { outline: none; border-color: var(--accent); }
 .ac-fields input::placeholder { font-size: 13px; color: #b9ab94; }
 .ac-agree { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 14px; background: #fff; border: 2px solid var(--line); font-size: 13px; line-height: 1.4; text-align: left; color: var(--ink-soft); cursor: pointer; }
+.ac-gift { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; width: 100%; font-size: 14px; color: var(--ink-soft); }
+.ac-gift input { width: 170px; min-height: 38px; padding: 4px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font: inherit; letter-spacing: 1px; text-transform: uppercase; }
+.ac-gift input::placeholder { text-transform: none; letter-spacing: 0; }
 .ac-agree input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); }
 .ac-agree b { font-weight: 400; color: var(--ink); }
 .ac-err { margin: 0; width: 100%; padding: 6px 10px; border-radius: 12px; background: #fff1f3; color: #d63a50; font-size: 15px; line-height: 1.35; }
@@ -1739,4 +1742,10 @@ body:has(.teeth) #btnFull { display: none; }
 @media (orientation: landscape) and (min-width: 560px) {
   .sheet:not(.closet):not(.account):has(> .sheet-back) { padding-left: 58px; }
   .sheet:not(.closet):not(.account) > .sheet-back { margin-left: -50px; }
+}
+
+/* 작은 가로 휴대폰(폭 760 아래): 손님용 첫 화면 단추 셋을 한 줄에 */
+@media (max-height: 430px) and (max-width: 760px) {
+  .title-btns:has(#btnTale:not([hidden])) { gap: 8px; flex-wrap: nowrap; }
+  .title-btns:has(#btnTale:not([hidden])) .big-btn { min-height: 44px; font-size: 16px; padding: 0 14px; min-width: 0; white-space: nowrap; }
 }

@@ -7,6 +7,8 @@
    - 그림 주문(/api/art)은 정해진 종류만 받는다. 글(프롬프트)은 모두 이 파일에 있고 밖에서 못 바꾼다.
    - 돈이 드는 일이라 계정마다 하루·전체 장수, 서비스 전체 하루 장수를 막아 둔다 (wrangler.jsonc 의 vars). */
 
+import { GIFTS } from './gift_codes.js';
+
 const DAY = 86400000;
 const SESSION_DAYS = 400;
 const MAX_HEROES = 5;
@@ -934,6 +936,55 @@ async function mailSetOff(req, env, user) {
   return json({ ok: true, off: !!b.off });
 }
 
+// ── 어린이집 번호 (gift_codes.js) ──
+// 어린이집 한 곳에 번호 하나. 그 번호를 넣은 계정은 이야기 이용권을 정해진 날수만큼 한 번 받는다. 어린이집처럼 같은 와이파이를 쓰는 곳에서 막히지 않게,
+// 맞는 번호를 가지고 가입하면 '같은 곳에서 하루 5명' 제한을 받지 않는다(대신 번호마다 정한 인원까지만 센다).
+// 어느 계정이 어느 번호를 썼는지는 적지 않는다(아이가 다니는 곳을 남기지 않으려고). 번호마다 쓴 횟수와, 계정이 이미 받았다는 표시만 둔다.
+const GIFT_SQL = ['CREATE TABLE IF NOT EXISTS gift_use (no INTEGER PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)',
+  'CREATE TABLE IF NOT EXISTS gift_user (user_id INTEGER PRIMARY KEY, at INTEGER NOT NULL)'];
+const GIFT_BAD = '번호가 맞지 않거나 기한이 지났어요. 안내문에 적힌 번호를 다시 봐 주세요.', GIFT_TRY = 30;
+async function withGift(env, fn) {
+  try { return await fn(); } catch (e) {
+    if (!noTable(e)) throw e;
+    await env.DB.batch(GIFT_SQL.map((q) => env.DB.prepare(q)));
+    return fn();
+  }
+}
+const giftText = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
+/** 쓸 수 있는 번호면 그 줄을, 아니면 null. 틀린 번호는 한 곳에서 하루 GIFT_TRY 번까지만 받는다(찍어 맞히지 못하게). */
+async function giftOf(req, env, raw) {
+  const code = giftText(raw), k = `gf:${req.headers.get('cf-connecting-ip') || 'local'}:${dayKey()}`;
+  if (!code || (await count(env, [k]))[0] >= GIFT_TRY) return null;
+  const hash = await sha(`hero-gift:${code}`), g = GIFTS.find((x) => x.hash === hash);
+  if (g && Date.now() < Date.parse(`${g.until}T23:59:59+09:00`)) return g;
+  await bump(env, k, 2 * DAY);
+  return null;
+}
+/** 번호를 가지고 가입하는 사람인가: 번호마다 하루에 정한 인원까지 가입 제한을 풀어 준다 */
+const giftJoin = async (env, g) => !!g && await bump(env, `gs:${g.no}:${dayKey()}`, 2 * DAY) <= g.max;
+/** 로그인한 계정에 이용권을 준다 (계정마다 한 번) */
+async function giftRedeem(req, env, user) {
+  const b = await req.json().catch(() => ({})), g = await giftOf(req, env, b.code), t = Date.now();
+  if (!g) return fail(400, 'gift', GIFT_BAD);
+  return withGift(env, async () => {
+    const mine = await env.DB.prepare('INSERT INTO gift_user (user_id, at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING').bind(user.id, t).run();
+    if (!mine.meta.changes) return fail(409, 'gift-used', '이 계정은 이미 어린이집 번호로 이용권을 받았어요.');
+    try {
+      const use = await env.DB.prepare('INSERT INTO gift_use (no, n) VALUES (?1, 1) ON CONFLICT(no) DO UPDATE SET n = n + 1 WHERE n < ?2').bind(g.no, g.max).run();
+      if (!use.meta.changes) {
+        await env.DB.prepare('DELETE FROM gift_user WHERE user_id = ?1').bind(user.id).run();
+        return fail(409, 'gift-full', '이 번호는 정한 인원이 모두 썼어요. 어린이집에 알려 주세요.');
+      }
+      await env.DB.batch([env.DB.prepare('INSERT INTO user_pay (user_id) VALUES (?1) ON CONFLICT(user_id) DO NOTHING').bind(user.id),
+        env.DB.prepare('UPDATE user_pay SET premium_until = MAX(premium_until, ?2) + ?3 WHERE user_id = ?1').bind(user.id, t, g.days * DAY)]);
+    } catch (e) { // 주지 못했으면 받았다는 표시도 지운다
+      await env.DB.prepare('DELETE FROM gift_user WHERE user_id = ?1').bind(user.id).run().catch(() => null);
+      throw e;
+    }
+    return json({ ok: true, days: g.days, pass: (await payRow(env, user.id)).premium_until || 0 });
+  });
+}
+
 const LOGIN = /^[a-z0-9_]{4,20}$/, HASH = /^[0-9a-f]{64}$/;
 async function signup(req, env) {
   const b = await req.json().catch(() => ({}));
@@ -941,8 +992,9 @@ async function signup(req, env) {
   if (!LOGIN.test(login)) return fail(400, 'login', '아이디는 영문 소문자·숫자 4~20자로 적어 주세요.');
   if (!HASH.test(b.hash || '')) return fail(400, 'password', '비밀번호를 다시 적어 주세요.');
   if (b.agree !== true) return fail(400, 'agree', '보호자 동의가 필요해요.');
-  const ip = req.headers.get('cf-connecting-ip') || 'local';
-  if (await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return fail(429, 'many', '오늘은 더 가입할 수 없어요. 내일 다시 해 주세요.');
+  const ip = req.headers.get('cf-connecting-ip') || 'local', gift = b.gift ? await giftOf(req, env, b.gift) : null;
+  if (b.gift && !gift) return fail(400, 'gift', GIFT_BAD);
+  if (!await giftJoin(env, gift) && await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return fail(429, 'many', '오늘은 더 가입할 수 없어요. 내일 다시 해 주세요.');
   const salt = rand(16);
   let row;
   try {
@@ -1021,6 +1073,8 @@ async function socialStart(req, env, url) {
   if (await bump(env, `so:${ip}:${dayKey()}`, 2 * DAY) > 60) return goto('/?social=many');
   const app = /^[0-9a-f]{64}$/.test(url.searchParams.get('app') || '') ? url.searchParams.get('app') : null; // 앱에서 휴대폰 브라우저로 연 로그인
   const state = await newState(env, provider, null, url.searchParams.get('agree') === '1', app);
+  const gift = await giftOf(req, env, url.searchParams.get('gift')); // 어린이집 번호를 가지고 시작했다는 표시(돌아왔을 때 가입 제한을 푼다)
+  if (gift) await bump(env, `gt:${state}:${gift.no}`, STATE_MS);
   return goto(startUrl(env, provider, state), [stateCookie(state, STATE_MS / 1000)]);
 }
 /** 아이디·비밀번호 계정에 간편 로그인을 잇기: 계정 비밀번호를 다시 적으면 시작 주소를 돌려준다. 계정을 저절로 합치는 일은 없다. */
@@ -1091,7 +1145,9 @@ async function socialCallback(req, env, url) {
   }
   if (!row.agree) return end('agree'); // 처음 온 사람은 보호자 동의에 표시하고 다시
   const ip = req.headers.get('cf-connecting-ip') || 'local';
-  if (await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return end('many');
+  const mark = await env.DB.prepare('DELETE FROM counters WHERE k >= ?1 AND k < ?2 RETURNING k').bind(`gt:${state}:`, `gt:${state};`).first();
+  const gift = mark ? GIFTS.find((g) => g.no === Number(mark.k.split(':')[2])) : null;
+  if (!await giftJoin(env, gift) && await bump(env, `su:${ip}:${dayKey()}`, 2 * DAY) > num(env.SIGNUP_IP_DAY, 5)) return end('many');
   for (let i = 0; i < 4; i++) { // 안에서만 쓰는 아이디가 겹치면 다시 뽑는다
     try {
       const made = await env.DB.prepare('INSERT INTO users (login, salt, hash, created, provider, subject, label, need_verify) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id')
@@ -1478,7 +1534,7 @@ async function draw(req, env, ctx, user) {
 // 광고 링크(?c=이름)마다 몇 명이 와서, 가입하고, 사진 캐릭터를 만들고, 결제했는지 센다. 관리자 집계(/api/admin/summary 의 track)에서 본다.
 // 방문은 날짜·링크 이름별 개수만 센다(누가 왔는지는 적지 않는다). 가입한 계정에는 어느 링크로 왔는지(이름)만 한 번 적고, 계정을 지우면 같이 지운다.
 // 표가 없으면 처음 쓸 때 만든다 (손으로 마이그레이션을 돌리지 않아도 되게. 내용은 migrations/0011_track.sql 과 같다).
-const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100, TRACK_DAYS = 365;
+const TRACK_EV = ['visit', 'lock', 'store', 'tale', 'taleend'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100, TRACK_DAYS = 365;
 const TRACK_SQL = ['CREATE TABLE IF NOT EXISTS track_daily (day TEXT NOT NULL, src TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, src, ev))',
   'CREATE TABLE IF NOT EXISTS user_src (user_id INTEGER PRIMARY KEY, src TEXT NOT NULL, created INTEGER NOT NULL)'];
 // 문을 열기 전에는 대표와 지인만 써 봤다(2027-01-02 01:04 대표 확인). 1월 2일 0시 전에 만든 계정과 방문은 'test' 로 묶어 진짜 손님과 섞이지 않게 한다. 기록은 지우지 않는다.
@@ -1636,7 +1692,7 @@ async function deleteAccount(req, env, user) {
       return fail(403, 'wrong', '계정 비밀번호가 맞지 않아요.');
     }
   }
-  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'user_src', 'access_log', 'social_state', 'sessions'];
+  const tables = ['heroes', 'art', 'reports', 'user_time', 'user_pay', 'user_src', 'gift_user', 'access_log', 'social_state', 'sessions'];
   for (const t of tables) {
     try { await env.DB.prepare(`DELETE FROM ${t} WHERE user_id = ?1`).bind(user.id).run(); } catch (e) { if (!noTable(e)) throw e; }
   }
@@ -1922,6 +1978,7 @@ export default {
       if (path === '/api/pay/store/config' && m === 'GET') return storeConfig(env); // 앱 결제(구글 플레이 · 애플)
       if (path === '/api/pay/store/start' && m === 'POST') return await storeStart(req, env, user);
       if (path === '/api/pay/store/verify' && m === 'POST') return await storeVerify(req, env, user);
+      if (path === '/api/gift' && m === 'POST') return await giftRedeem(req, env, user); // 어린이집 번호
       if (path === '/api/pass/use' && m === 'POST') return await passUse(env, user);
       if (path === '/api/mail' && m === 'GET') return await mailList(env, user);
       if (path === '/api/mail/count' && m === 'GET') return json({ unread: await mailUnread(env, user.id), paid: await paidOf(env, user.id) });
