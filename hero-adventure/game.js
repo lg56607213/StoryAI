@@ -717,7 +717,7 @@
   function guestLock() {
     hush(); S.sfx('tap');
     openModal(`<div class="big-em">🔒</div><h2>회원이 되면 열려요</h2>
-      <p class="sub">가입하지 않아도 이야기 1화, 한글(자음 · 모음 · 기초 한글), 영어 기초, 단짝 키우기를 해 볼 수 있어요.<br>회원가입하면 내 사진으로 만든 캐릭터로 모든 모험을 떠나요!</p>
+      <p class="sub">가입하지 않아도 이야기 1화, 한글(자음 · 모음 · 기초 한글), 영어 기초, 단짝 키우기를 해 볼 수 있어요.<br>${PHOTO_ON ? '회원가입하면 내 사진으로 만든 캐릭터로 모든 모험을 떠나요!' : '회원가입하면 모든 모험을 떠날 수 있어요!'}</p>
       <div class="btns"><button class="big-btn go" data-act="join">👤 회원가입 · 로그인</button><button class="big-btn" data-act="ok">계속 둘러보기</button><button class="big-btn ghost" data-act="out">처음 화면으로</button></div>`,
     { join: () => { closeModal(); endGuest(); openAccount(startPlay); }, ok: closeModal, out: () => { closeModal(); endGuest(); } });
   }
@@ -743,7 +743,7 @@
         <b></b><small>Lv.${s.lv} · ⭐ ${s.stars}</small>
       </button>`).join('') + (list.length < MAX_HEROES ? `<button class="pal-card hero-card add" data-hero="new">
         <span class="pal-pic"><i class="hero-plus">＋</i></span>
-        <b>새 캐릭터</b><small>${list.length >= HERO_SLOTS ? '준비 중' : '사진으로 만들기'}</small>
+        <b>새 캐릭터</b><small>${list.length >= HERO_SLOTS ? '준비 중' : PHOTO_ON ? '사진으로 만들기' : '만들기'}</small>
       </button>` : '');
     list.forEach(({ id, s }) => {
       const card = $(`.hero-card[data-hero="${id}"]`), ph = card.querySelector('.hero-photo');
@@ -765,6 +765,8 @@
   // isNew 면 새 캐릭터를 만들고(있던 캐릭터는 그대로), 아니면 지금 캐릭터를 고친다. from 은 ← 로 돌아갈 화면.
   function openSetup(isNew, from) { newHero = isNew; setupFrom = from; setPhoto(null); go('setup'); }
   // 사진으로 그리는 캐릭터는 한 명까지 무료. 이야기 이용권이 있으면 서버가 정한 수(sheetMax)까지 더 그린다 (서버도 막는다)
+  // 스토어 앱: 아이 사진을 그림 AI 로 보내는 기능을 쓰지 않는다 (flags.js APP_PHOTO_ART). 이미 그린 그림은 그대로 보인다.
+  const PHOTO_ON = !window.HERO_APP || !!FLAGS.APP_PHOTO_ART;
   const photoLocked = () => AC.state === 'in' && !!AC.user && (AC.user.sheets || 0) >= (AC.user.sheetMax || 1);
   function setPhoto(file) {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
@@ -782,19 +784,21 @@
   }
   function refreshSetup() {
     if (!save.hero) newHero = true;
-    const mine = !newHero && custom(save), inAcc = AC.state === 'in', server = AC.state !== 'none' && AC.state !== 'off', locked = photoLocked();
+    const mine = !newHero && custom(save), inAcc = AC.state === 'in', online = AC.state !== 'none' && AC.state !== 'off', server = PHOTO_ON && online, locked = PHOTO_ON && photoLocked();
     if (locked && photoFile) setPhoto(null);
     $('#previewHero').innerHTML = heroPic(newHero ? null : save, 'hero');
     $('#previewTag').textContent = mine ? '내 캐릭터' : '기본 주인공';
-    ['.photo-help', '#photoRow', '#photoTip', '#photoNote', '#btnJoin'].forEach((q) => { $(`#setup ${q}`).hidden = !server; });
+    ['.photo-help', '#photoRow', '#photoTip', '#photoNote'].forEach((q) => { $(`#setup ${q}`).hidden = !server; });
     ['#photoRow', '#photoTip', '#photoNote'].forEach((q) => { if (locked) $(`#setup ${q}`).hidden = true; });
     $('#photoLock').hidden = !locked;
     $('#photoThumb').hidden = !photoUrl;
     $('#photoThumb').style.backgroundImage = photoUrl ? `url(${photoUrl})` : '';
     $('#fileLabel').textContent = photoFile ? '🖼️ 다른 사진 고르기' : mine ? '🖼️ 새 사진 고르기' : '🖼️ 사진 고르기';
-    $('#joinBox').hidden = inAcc;
-    $('#joinText').textContent = !server ? '지금은 서버와 연결되지 않아서 기본 주인공으로 놀 수 있어요.'
-      : !newHero && hasArt(save) ? '로그인하면 내 캐릭터 그림이 돌아와요.' : '사진으로 내 캐릭터를 그리려면 회원가입이 필요해요. (첫 1명 무료)';
+    $('#joinBox').hidden = inAcc && PHOTO_ON;
+    $('#btnJoin').hidden = !online || inAcc;
+    $('#joinText').textContent = !online ? '지금은 서버와 연결되지 않아서 기본 주인공으로 놀 수 있어요.'
+      : inAcc ? '이름을 쓰고 모험을 시작해요!'
+      : !newHero && hasArt(save) ? '로그인하면 내 캐릭터 그림이 돌아와요.' : PHOTO_ON ? '사진으로 내 캐릭터를 그리려면 회원가입이 필요해요. (첫 1명 무료)' : '회원가입하면 모든 모험을 떠날 수 있어요.';
     $('#btnStart').textContent = photoFile ? (!inAcc ? '👤 회원가입하고 내 캐릭터 그리기 ▶' : mine ? '🎨 새 사진으로 다시 그리기 ▶' : '🎨 내 캐릭터 그리기 ▶')
       : newHero ? (server ? '기본 주인공으로 시작 ▶' : '모험 시작 ▶') : '저장 ▶';
   }
@@ -819,7 +823,7 @@
     if (newHero) addHero(draft); else { save.hero = draft; altLines.clear(); persist(); }
     newHero = false;
     S.sfx('win');
-    if (photoFile) paintHero(photoFile); else go('modes');
+    if (photoFile && PHOTO_ON) paintHero(photoFile); else go('modes');
   }
 
   // ── 계정 (회원가입 · 로그인) ───────────────────────────────
@@ -983,7 +987,7 @@
         <p class="sub">캐릭터와 모험이 이 계정에 저장돼요.<br>다른 기기에서도 로그인하면 이어서 놀 수 있어요.</p>
         <p class="ac-quota" id="acLink" hidden></p>
         <p class="ac-quota">🙋 캐릭터 ${roster.ids.length}명 · 한 명 더 만들기는 준비 중이에요</p>
-        <p class="ac-quota">${AC.user.premium ? '👑 결제 회원 · 사진으로 다시 그릴 수 있어요' : `${passUntil() ? '🗝️ 이야기 이용권' : '🎫 무료 회원'} · 사진 캐릭터 ${Math.min(AC.user.sheetMax || 1, AC.user.sheets || 0)}/${AC.user.sheetMax || 1}명`}</p>
+        <p class="ac-quota">${!PHOTO_ON ? (AC.user.premium || passUntil() ? '🗝️ 이야기 이용권' : '🎫 무료 회원') : AC.user.premium ? '👑 결제 회원 · 사진으로 다시 그릴 수 있어요' : `${passUntil() ? '🗝️ 이야기 이용권' : '🎫 무료 회원'} · 사진 캐릭터 ${Math.min(AC.user.sheetMax || 1, AC.user.sheets || 0)}/${AC.user.sheetMax || 1}명`}</p>
         <p class="ac-quota">🎨 오늘 그린 그림 ${q.day || 0}/${q.dayMax || 0}장 · 지금까지 ${q.total || 0}/${q.totalMax || 0}장</p>
         <p class="ac-quota"><button type="button" class="link-btn" data-act="gift">🎁 어린이집에서 받은 번호 넣기</button></p>
         <p class="ac-note">로그아웃하면 이 기기에서는 캐릭터가 보이지 않고, 다시 로그인하면 돌아와요.</p>
@@ -1011,7 +1015,7 @@
           <label>비밀번호<input id="acPw" type="password" maxlength="64" autocomplete="${join ? 'new-password' : 'current-password'}" placeholder="6자 이상"></label>
           ${join ? '<label>비밀번호 확인<input id="acPw2" type="password" maxlength="64" autocomplete="new-password" placeholder="한 번 더"></label>' : ''}
         </div>
-        ${join ? `<label class="ac-agree"><input id="acAgree" type="checkbox"><span>저는 아이의 보호자이며, 캐릭터를 그리기 위해 <b>아이 사진을 Google 의 그림 AI(Gemini)로 보내는 것</b>에 동의해요. 사진은 서버에 저장하지 않고, 다 그린 그림만 계정에 보관해요. <a href="https://todayhero.co.kr/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="https://todayhero.co.kr/privacy" target="_blank" rel="noopener">개인정보처리방침</a>에도 동의해요.</span></label>` : ''}
+        ${join ? `<label class="ac-agree"><input id="acAgree" type="checkbox"><span>${PHOTO_ON ? '저는 아이의 보호자이며, 캐릭터를 그리기 위해 <b>아이 사진을 Google 의 그림 AI(Gemini)로 보내는 것</b>에 동의해요. 사진은 서버에 저장하지 않고, 다 그린 그림만 계정에 보관해요.' : '저는 아이의 보호자이며, 아이가 이 계정으로 노는 것에 동의해요.'} <a href="https://todayhero.co.kr/terms" target="_blank" rel="noopener">이용약관</a>과 <a href="https://todayhero.co.kr/privacy" target="_blank" rel="noopener">개인정보처리방침</a>에도 동의해요.</span></label>` : ''}
         ${join ? `<label class="ac-gift"><span>🎁 어린이집에서 받은 번호 (있을 때만)</span><input id="acGift" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(giftCode())}" placeholder="예: ABCD-2345"></label>` : ''}
         <p id="acErr" class="ac-err" hidden></p>
         <div class="btns"><button type="button" class="big-btn ghost small" data-act="close">닫기</button><button type="submit" id="acGo" class="big-btn go">${join ? '회원가입' : '로그인'}</button></div>
@@ -1144,7 +1148,7 @@
   }
   const artFail = (id, key) => artFails[`${id}/${key}`] || 0;
   /** 아직 그릴 수 있는 남은 그림 (세 번 틀린 그림은 그만둔다) */
-  const artTodo = () => (AC.state === 'in' && custom(save)
+  const artTodo = () => (PHOTO_ON && AC.state === 'in' && custom(save)
     ? artJobs(save).filter((j) => artFail(roster.cur, j.key) < 3 && (!j.need || save.art[j.need] || artFail(roster.cur, j.need) < 3)) : []);
   const artPending = (key) => !artStop && artTodo().some((j) => j.key === key);
   function pumpArt() {
@@ -1197,12 +1201,12 @@
   function artNote() {
     const el = $('#lobbyNote');
     let text = '', act = '';
-    if (GUEST) { text = '👤 회원가입하면 내 사진으로 캐릭터를 만들어요'; act = 'guest'; }
+    if (GUEST) { text = PHOTO_ON ? '👤 회원가입하면 내 사진으로 캐릭터를 만들어요' : '👤 회원가입하면 모든 모험을 떠나요'; act = 'guest'; }
     else if (AC.state === 'in' && custom(save)) {
       const n = artTodo().length;
       text = !n ? '' : artStop ? `🎨 ${artStop}` : `🎨 이야기 그림을 그리는 중… ${n}장 남았어요`;
     } else if (AC.state === 'out' && hasArt(save)) { text = '👤 로그인하면 내 캐릭터가 돌아와요'; act = 'login'; }
-    else if ((AC.state === 'in' || AC.state === 'out') && !hasArt(save) && !photoLocked()) { text = '📷 사진으로 내 모습 만들기'; act = 'photo'; }
+    else if (PHOTO_ON && (AC.state === 'in' || AC.state === 'out') && !hasArt(save) && !photoLocked()) { text = '📷 사진으로 내 모습 만들기'; act = 'photo'; }
     el.hidden = !text; el.textContent = text; el.dataset.act = act;
     el.classList.toggle('cta', !!act);
   }
@@ -3108,7 +3112,7 @@
         ${inAcc ? '<button class="big-btn ghost small" data-act="history">🧾 결제 · 사용 내역 전체 보기</button>' : ''}
         <button class="big-btn ghost small" data-act="unlock">${save.unlockAll ? '🔒 체험용 전체 열기 끄기' : '🔓 체험용: 차례 없이 모두 열기'}</button>
         ${roster.ids.length > 1 ? '<button class="big-btn ghost small" data-act="heroes">🙋 캐릭터 바꾸기</button>' : '<button class="big-btn ghost small" data-act="more">🙋 캐릭터 추가 (준비 중)</button>'}
-        <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름·사진 바꾸기)</button>
+        <button class="big-btn ghost small" data-act="hero">이 주인공 고치기 (이름${PHOTO_ON ? '·사진' : ''} 바꾸기)</button>
         ${AC.state === 'in' || AC.state === 'out' ? `<button class="big-btn ghost small" data-act="account">👤 ${AC.state === 'in' ? `계정 (${esc(acName())})` : '로그인 · 회원가입'}</button>` : ''}
         ${AC.state === 'in' && idv().required && !idv().verified ? '<button class="big-btn ghost small" data-act="idv">🪪 보호자 본인인증</button>' : ''}
         <button class="big-btn ghost small" data-act="reset">이 캐릭터 모험 처음부터 다시</button>
@@ -3136,7 +3140,7 @@
       },
       // 캐릭터를 통째로 지운다. 화면을 먼저 빠져나와 하던 놀이를 정리한 뒤에 지운다.
       del: (e) => {
-        if (!sureDel) { sureDel = true; e.currentTarget.textContent = '이름·사진·모험이 모두 지워져요. 한 번 더 누르기'; return; }
+        if (!sureDel) { sureDel = true; e.currentTarget.textContent = '이름·그림·모험이 모두 지워져요. 한 번 더 누르기'; return; }
         closeModal(); go('title');
         removeHero(roster.cur);
         go(roster.ids.length > 1 ? 'heroes' : 'title');
@@ -3354,7 +3358,7 @@
         <p class="store-note">결제한 별은 <b>📮 우편함</b>으로 와요. 우편을 받으면 충전한 별이 돼요. 별은 옷·선물·가구와 이야기 열기(한 편 ${STORY_PRICE}개)에 써요. 놀아서 모은 별부터 쓰고, 모자랄 때만 충전한 별을 써요.</p>
         <h3>이야기 이용권</h3>
         ${PASSES.map((p) => `<div class="store-row"><span>📖 이야기 전체 이용 · ${p.name}<small>${p.days}일 동안${p.sub ? ` · ${p.sub}` : ''}</small></span>${tag(p, p.item)}${buy(p.item)}</div>`).join('')}
-        <p class="store-note">이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편을 열고, 사진 캐릭터를 3명까지 그리고, 1화의 핵심 장면도 우리 아이 그림으로 봐요.
+        <p class="store-note">이야기 모험 · 영어 이야기 · 수학 · 역사 · 세계 여행의 모든 편을 ${PHOTO_ON ? '열고, 사진 캐릭터를 3명까지 그리고, 1화의 핵심 장면도 우리 아이 그림으로 봐요' : '열어요'}.
           약정이 없고, <b>자동으로 다시 결제되지 않아요.</b> 기간이 남았을 때 또 사면 그만큼 뒤로 늘어나요.
           ${FREE_ALL ? '지금은 모든 이야기가 무료로 열려 있어요.' : '이용권이 없어도 모험마다 처음 두 편은 무료예요.'}</p>
       </div>
