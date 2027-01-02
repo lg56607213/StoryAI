@@ -1481,8 +1481,9 @@ async function draw(req, env, ctx, user) {
 const TRACK_EV = ['visit', 'lock', 'store'], SRC = /^[a-z0-9_-]{1,32}$/, TRACK_IP_DAY = 100, TRACK_DAYS = 365;
 const TRACK_SQL = ['CREATE TABLE IF NOT EXISTS track_daily (day TEXT NOT NULL, src TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, src, ev))',
   'CREATE TABLE IF NOT EXISTS user_src (user_id INTEGER PRIMARY KEY, src TEXT NOT NULL, created INTEGER NOT NULL)'];
-// 문을 열기 전에는 대표와 지인만 써 봤다(2027-01-02 01:04 대표 확인). 1월 2일 0시 전에 만든 계정과 방문은 'test' 로 묶어 진짜 손님과 섞이지 않게 한다. 기록은 지우지 않는다.
-const TEST_UNTIL = Date.parse('2027-01-02T00:00:00+09:00'), TEST_DAY = '2027-01-02';
+// 문을 열기 전에는 대표와 지인만 써 봤다(2027-01-02 01:04 대표 확인). 1월 2일 01:36 가입도 시험 계정이라고 확인해 그때까지 만든 계정과 1월 1일까지의 방문은 'test' 로 묶어 진짜 손님과 섞이지 않게 한다. 기록은 지우지 않는다.
+// 그 뒤의 시험 아이디는 기기로 가려낸다: 시험 계정으로 로그인한 기기(또는 ?c=test 로 연 기기)는 게임이 'test' 로 기억하고, 그 기기에서 새로 만든 계정도 user_src 에 'test' 로 적힌다.
+const TEST_UNTIL = Date.parse('2027-01-02T01:37:00+09:00'), TEST_DAY = '2027-01-02';
 const SRC_OF = `CASE WHEN u.created < ${TEST_UNTIL} THEN 'test' ELSE COALESCE(s.src, 'before') END`, VISIT_SRC = `CASE WHEN day < '${TEST_DAY}' THEN 'test' ELSE src END`;
 async function withTrack(env, fn) {
   try { return await fn(); } catch (e) {
@@ -1491,20 +1492,22 @@ async function withTrack(env, fn) {
     return fn();
   }
 }
+const isTest = async (env, id) => !!await withTrack(env, () => env.DB.prepare("SELECT 1 AS y FROM users u LEFT JOIN user_src s ON s.user_id = u.id WHERE u.id = ?1 AND (u.created < ?2 OR s.src = 'test')").bind(id, TEST_UNTIL).first());
 /** 게임이 보내는 표시 하나: { ev, src }. ev 'signup' 은 로그인한, 하루 안에 만든 계정에 한 번만 적는다. */
 async function track(req, env) {
   const b = await req.json().catch(() => ({}));
   const ev = String(b.ev || ''), src = SRC.test(b.src || '') ? b.src : 'direct', now = Date.now();
   if (ev === 'signup') {
-    if (now < Date.parse(env.TRACK_FROM || '2027-01-05T00:00:00+09:00')) return json({ ok: true }); // 가입 경로를 적는다고 알린 개인정보처리방침의 시행일부터 적는다
     const user = await whoami(req, env);
+    if (user && await isTest(env, user.id)) return json({ ok: true, test: true }); // 이 기기를 시험 기기로 기억하게 한다
+    if (now < Date.parse(env.TRACK_FROM || '2027-01-05T00:00:00+09:00')) return json({ ok: true }); // 가입 경로를 적는다고 알린 개인정보처리방침의 시행일부터 적는다
     if (user) await withTrack(env, () => env.DB.prepare('INSERT INTO user_src (user_id, src, created) SELECT id, ?2, created FROM users WHERE id = ?1 AND created > ?3 ON CONFLICT(user_id) DO NOTHING').bind(user.id, src, now - DAY).run());
     return json({ ok: true });
   }
   if (!TRACK_EV.includes(ev)) return fail(400, 'ev', '알 수 없는 표시예요.');
   if (await bump(env, `tr:${req.headers.get('cf-connecting-ip') || 'local'}:${dayKey()}`, 2 * DAY) > TRACK_IP_DAY) return json({ ok: true }); // 한 곳에서 숫자를 부풀리지 못하게
   const who = await whoami(req, env);
-  if (who && await env.DB.prepare('SELECT 1 AS y FROM users WHERE id = ?1 AND created < ?2').bind(who.id, TEST_UNTIL).first()) return json({ ok: true }); // 시험 계정으로 들어온 것은 세지 않는다
+  if (who && await isTest(env, who.id)) return json({ ok: true, test: true }); // 시험 계정으로 들어온 것은 세지 않는다
   await withTrack(env, () => env.DB.prepare('INSERT INTO track_daily (day, src, ev, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, src, ev) DO UPDATE SET n = n + 1').bind(dayKey(), src, ev).run());
   return json({ ok: true });
 }

@@ -278,6 +278,7 @@
   const SRC_UA = [[/Instagram/, 'instagram'], [/KAKAOTALK/i, 'kakao'], [/NAVER\(inapp/i, 'naver'], [/FBA[NV]\//, 'facebook']];
   const srcOf = () => {
     const KEEP = 30 * 86400000, old = readJson('hero-src'), keep = old && old.src && Date.now() - old.t <= KEEP ? old.src : '';
+    if (old && old.src === 'test') return 'test'; // 시험 기기는 어느 링크로 들어와도, 30일이 지나도 시험 기기다
     const q = new URLSearchParams(location.search), path = SRC_PATH.exec(location.pathname.toLowerCase());
     let from = (q.get('c') || q.get('utm_source') || (path && path[1]) || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
     if (!from && window.HERO_APP) from = 'app';
@@ -291,12 +292,18 @@
     try { localStorage.setItem('hero-src', JSON.stringify({ src: from, t: Date.now() })); } catch (e) { /* 못 적어도 이번 방문은 센다 */ }
     return from;
   };
-  const SRC_NAME = srcOf();
+  let SRC_NAME = srcOf();
+  /** 시험 계정(대표 · 지인)으로 로그인한 기기라고 서버가 알려 주면 적어 둔다. 이 기기에서 새로 만든 계정도 손님으로 세지 않게. */
+  const testDevice = (r) => {
+    if (!r || !r.test || SRC_NAME === 'test') return;
+    SRC_NAME = 'test';
+    try { localStorage.setItem('hero-src', JSON.stringify({ src: 'test', t: Date.now() })); } catch (e) { /* 못 적으면 이번만 */ }
+  };
   /** 하루에 한 번만 보낸다 (가입은 계정마다 한 번, 서버가 하루 안에 만든 계정만 적는다) */
   function seen(ev, id = '') {
     const d = new Date(), k = `hero-seen-${ev}`, v = ev === 'signup' ? id : `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     try { if (localStorage.getItem(k) === v) return; localStorage.setItem(k, v); } catch (e) { return; }
-    if (AC.track) AC.track(ev, SRC_NAME);
+    if (AC.track) AC.track(ev, SRC_NAME).then(testDevice);
   }
   const storyMine = (w) => FREE_ALL || w.idx < FREE_N || !!(save.storyOwn && save.storyOwn[w.id]) || !!save.done[w.id];
   const storyPaid = (w) => storyMine(w) || subscribed();
